@@ -21,8 +21,20 @@ with ZipFile("/tmp/en-pl.argosmodel") as archive:
 model_dir = next(Path("/tmp/en-pl").rglob("model.bin")).parent
 package_dir = model_dir.parent
 print([str(p.relative_to(package_dir)) for p in package_dir.rglob("*") if p.is_file()], flush=True)
-spm_path = next(p for p in package_dir.rglob("*") if p.is_file() and p.suffix in (".model", ".spm"))
-processor = sp.SentencePieceProcessor(model_file=str(spm_path))
+if (package_dir / "sentencepiece.model").exists():
+    processor = sp.SentencePieceProcessor(model_file=str(package_dir / "sentencepiece.model"))
+    encode = lambda value: processor.encode(value, out_type=str)
+    decode = processor.decode
+else:
+    from sacremoses import MosesDetokenizer, MosesPunctNormalizer, MosesTokenizer
+    from subword_nmt.apply_bpe import BPE
+    tokenizer = MosesTokenizer(lang="en")
+    detokenizer = MosesDetokenizer(lang="pl")
+    normalizer = MosesPunctNormalizer(lang="en")
+    with (package_dir / "bpe.model").open() as codes:
+        bpe = BPE(codes)
+    encode = lambda value: bpe.segment_tokens(tokenizer.tokenize(normalizer.normalize(value)))
+    decode = lambda tokens: detokenizer.detokenize(" ".join(tokens).replace("@@ ", "").split(" "))
 translator = ctranslate2.Translator(str(model_dir), intra_threads=4, compute_type="int8")
 
 # Keep Android formatting, paths, escaped characters, literals and brand names intact.
@@ -84,9 +96,9 @@ def safe_android(value):
     return re.sub(r'(?<!\\)[\'"]', lambda m: chr(92) + m[0], value)
 
 def run_batch(values):
-    tokens = [processor.encode(v, out_type=str) for v in values]
+    tokens = [encode(v) for v in values]
     result = translator.translate_batch(tokens, beam_size=3, max_input_length=1024, max_decoding_length=1024, batch_type="tokens", max_batch_size=512)
-    return [processor.decode(r.hypotheses[0]) for r in result]
+    return [decode(r.hypotheses[0]) for r in result]
 
 failures = []
 items = list(pending.items())

@@ -18,7 +18,7 @@ jobs:
         run: |
           trap 'tail -12 "$RUNNER_TEMP/translate.log" | while IFS= read -r line; do printf "::error::%s\n" "${line//%/%25}"; done' ERR
           exec > >(tee "$RUNNER_TEMP/translate.log") 2>&1
-          python3 -m pip install ctranslate2==4.6.2 sentencepiece==0.2.1 lxml==6.0.2
+          python3 -m pip install ctranslate2==4.6.2 sentencepiece==0.2.1 lxml==6.0.2 sacremoses==0.1.1 subword-nmt==0.3.8
           curl --fail --location --retry 3 https://argos-net.com/v1/translate-en_pl-1_9.argosmodel -o /tmp/en-pl.argosmodel
           python3 scripts/draft_polish_resources.py
           git config user.name github-actions
