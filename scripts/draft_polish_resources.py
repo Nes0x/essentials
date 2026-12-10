@@ -19,7 +19,10 @@ existing = {e.get("name"): e for e in polish.getroot() if isinstance(e.tag, str)
 with ZipFile("/tmp/en-pl.argosmodel") as archive:
     archive.extractall("/tmp/en-pl")
 model_dir = next(Path("/tmp/en-pl").rglob("model.bin")).parent
-processor = sp.SentencePieceProcessor(model_file=str(next(Path("/tmp/en-pl").rglob("sentencepiece.model"))))
+package_dir = model_dir.parent
+print([str(p.relative_to(package_dir)) for p in package_dir.rglob("*") if p.is_file()], flush=True)
+spm_path = next(p for p in package_dir.rglob("*") if p.is_file() and p.suffix in (".model", ".spm"))
+processor = sp.SentencePieceProcessor(model_file=str(spm_path))
 translator = ctranslate2.Translator(str(model_dir), intra_threads=4, compute_type="int8")
 
 # Keep Android formatting, paths, escaped characters, literals and brand names intact.
