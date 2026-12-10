@@ -2499,6 +2499,7 @@ class NotificationListener : NotificationListenerService() {
             smallIcon = smallIconBitmap,
             image = contentImage(notif),
             expandedText = expandedText,
+            latestMessageTimestamp = NotificationRepostFilter.latestMessageTimestamp(notif),
         )
     }
 

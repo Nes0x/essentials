@@ -24,11 +24,19 @@ object NotificationRepostFilter {
         if (sbn.isOngoing) return false
         val content = contentOf(sbn.notification)
         val sameContent = lastContent.put(sbn.key, content) == content
-        val messageTime = messageTimeOf(sbn.notification) ?: return sameContent
+        val actualMessageTime = latestMessageTimestamp(sbn.notification)
+        val messageTime = actualMessageTime ?: sbn.notification
+            .takeIf { it.category == Notification.CATEGORY_MESSAGE }
+            ?.`when`?.takeIf { it > 0 } ?: return sameContent
         val previous = lastMessageTime[sbn.key]
         if (previous == null || messageTime > previous) lastMessageTime[sbn.key] = messageTime
+        if (previous != null) {
+            // A real message timestamp can distinguish consecutive messages with identical text.
+            if (actualMessageTime != null) return messageTime <= previous
+            // Some apps keep Notification.when unchanged while replacing the conversation text.
+            return sameContent || messageTime < previous
+        }
         if (sameContent) return true
-        if (previous != null) return messageTime <= previous
         val now = System.currentTimeMillis()
         return now - messageTime > STALE_MS && sbn.postTime - messageTime > STALE_MS
     }
@@ -38,14 +46,11 @@ object NotificationRepostFilter {
         lastContent.remove(key)
     }
 
-    private fun messageTimeOf(n: Notification): Long? {
+    internal fun latestMessageTimestamp(n: Notification): Long? {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N) return null
         val extras = n.extras
         val messages = extras.getParcelableArray(Notification.EXTRA_MESSAGES)
-        val isMessaging = !messages.isNullOrEmpty() || n.category == Notification.CATEGORY_MESSAGE
-        if (!isMessaging) return null
-        val newest = messages?.mapNotNull { (it as? Bundle)?.getLong("time")?.takeIf { t -> t > 0 } }?.maxOrNull()
-        return newest ?: n.`when`.takeIf { it > 0 }
+        return messages?.mapNotNull { (it as? Bundle)?.getLong("time")?.takeIf { time -> time > 0 } }?.maxOrNull()
     }
 
     private fun contentOf(n: Notification): String {

@@ -19,6 +19,7 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.NotificationActionItem
+import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
 import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
 import com.sameerasw.essentials.island.model.CompactCell
@@ -370,7 +371,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         val existing = alerts.indexOfFirst { it.key == alert.key }
-        if (existing >= 0) {
+        val previous = alerts.getOrNull(existing)
+        // A hub snapshot may already contain the new text before its live alert arrives.
+        val shouldReopen = previous != null && alert.isConversation &&
+            (previous.hubOnly || alert.isNewConversationMessageAfter(previous))
+        if (previous != null && (!shouldReopen || copiedKey == alert.key)) {
             alerts[existing] = alert
             render()
             return
@@ -378,6 +383,17 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val now = System.currentTimeMillis()
         replied.values.removeAll { now - it > REPLY_REPOST_WINDOW_MS }
         if (replied.containsKey(alert.key)) return
+        if (previous != null) {
+            if (existing == currentIndex && (showingHere() || pendingPopUp)) {
+                alerts[existing] = alert
+                if (!pendingPopUp) scheduleTimeout()
+                render()
+                if (c.currentStage() == IslandStage.Line && showingHere()) popUp()
+                return
+            }
+            // Promote the latest message through the normal notification flow without duplicating its key.
+            removeQuietly(alert.key)
+        }
         if (copiedKey != null) {
             alerts.addLast(alert)
             while (alerts.size > MAX_QUEUE) alerts.removeFirst()
@@ -386,7 +402,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         c.mainHandler.removeCallbacks(catchUpRunnable)
         catchingUp = false
-        if (queueEnabled() && showingHere()) {
+        if (queueEnabled() && alerts.isNotEmpty() && showingHere()) {
             alerts.addLast(alert)
             while (alerts.size > maxQueue()) {
                 alerts.removeAt(if (currentIndex == 0) 1 else 0)

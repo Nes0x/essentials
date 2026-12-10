@@ -37,5 +37,15 @@ data class ActiveNotificationAlert(
     val smallIcon: Bitmap? = null,
     val image: Bitmap? = null,
     val expandedText: String? = null,
+    val latestMessageTimestamp: Long? = null,
 )
 
+
+internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: ActiveNotificationAlert): Boolean {
+    if (!isConversation || ongoing || key != previous.key) return false
+    val currentTime = latestMessageTimestamp
+    val previousTime = previous.latestMessageTimestamp
+    if (currentTime != null && previousTime != null) return currentTime > previousTime
+    return title != previous.title || text != previous.text ||
+        senderName != previous.senderName || expandedText != previous.expandedText
+}
