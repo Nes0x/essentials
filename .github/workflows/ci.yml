@@ -85,11 +85,19 @@ jobs:
               printf '::error::%s\n' "${line//%/%25}"
             done < "$RUNNER_TEMP/essentials-errors.log"
           fi
+          python3 - <<'PYTHON'
+          import pathlib
+          import xml.etree.ElementTree as ET
+          path = pathlib.Path("app/build/test-results/testDebugUnitTest/TEST-com.sameerasw.essentials.island.ConversationNotificationTest.xml")
+          if path.exists():
+              suite = ET.parse(path).getroot()
+              print(f"::notice::ConversationNotificationTest tests={suite.get('tests')} failures={suite.get('failures')} errors={suite.get('errors')}")
+          PYTHON
           exit "$result"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
-        if: success()
+        if: ${{ !cancelled() }}
         with:
           name: essentials-debug-apk
           path: app/build/outputs/apk/debug/*.apk
