@@ -1,0 +1,106 @@
+name: Essentials Fork Release
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: essentials-fork-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      signed: ${{ steps.apk.outputs.signed }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: corretto
+          java-version: '21'
+
+      - uses: gradle/actions/wrapper-validation@v4
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Run conversation regression tests and build Release
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ConversationNotificationTest' :app:assembleRelease
+
+      - name: Sign release APK
+        id: apk
+        shell: bash
+        env:
+          KS_BASE64: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_PASSWORD }}
+        run: |
+          unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+          test -s "$unsigned"
+          mkdir -p dist
+          if [[ -z "$KS_BASE64" && -z "$KS_PASS" ]]; then
+            cp "$unsigned" dist/Essentials-release-unsigned.apk
+            echo 'artifact=Essentials-release-unsigned' >> "$GITHUB_OUTPUT"
+            echo '::warning::Configure the Essentials signing secrets to publish an installable APK.'
+            exit 0
+          fi
+          if [[ -z "$KS_BASE64" || -z "$KS_PASS" ]]; then
+            echo 'Configure both Essentials release signing secrets.' >&2
+            exit 1
+          fi
+
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/essentials-keystore.XXXXXX")
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KS_BASE64" | base64 --decode > "$keystore"
+          unset KS_BASE64
+          # A text file copied on a phone can include a trailing line break.
+          KS_PASS=$(printf '%s' "$KS_PASS")
+          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$apksigner"
+          "$apksigner" sign --ks "$keystore" --ks-key-alias key --ks-pass env:KS_PASS \
+            --out dist/Essentials-release.apk "$unsigned"
+          "$apksigner" verify dist/Essentials-release.apk
+          echo 'artifact=Essentials-release' >> "$GITHUB_OUTPUT"
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ steps.apk.outputs.artifact }}
+          path: dist/*.apk
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: Essentials-release
+          path: dist
+
+      - name: Publish APK in GitHub Releases
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          apk=dist/Essentials-release.apk
+          tag="fork-${GITHUB_SHA:0:12}"
+          if assets=$(gh release view "$tag" --json assets --jq '.assets[].name'); then
+            if ! grep -Fxq 'Essentials-release.apk' <<< "$assets"; then
+              gh release upload "$tag" "$apk"
+            fi
+          else
+            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
+              --title "Essentials Fork · $tag" --notes "Signed release APK from commit $GITHUB_SHA."
+          fi
