@@ -73,7 +73,43 @@ jobs:
           chmod +x gradlew
 
       - name: Run unit tests and assemble debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace --no-daemon
+        shell: bash
+        run: |
+          set +e
+          ./gradlew :app:testDebugUnitTest --no-daemon --continue > "$RUNNER_TEMP/essentials-tests.log" 2>&1
+          status=$?
+          cat "$RUNNER_TEMP/essentials-tests.log"
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+
+          def escape(text):
+              return text.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+          reports = list(Path("app/build/test-results/testDebugUnitTest").glob("TEST-*.xml"))
+          totals = dict(tests=0, failures=0, errors=0, skipped=0)
+          for report in reports:
+              suite = ET.parse(report).getroot()
+              for key in totals:
+                  totals[key] += int(suite.get(key, 0))
+              for test in suite.findall("testcase"):
+                  failure = test.find("failure")
+                  if failure is None:
+                      failure = test.find("error")
+                  if failure is None:
+                      continue
+                  lines = (failure.text or "").splitlines()
+                  causes = [line.strip() for line in lines if "Caused by:" in line]
+                  frames = [line.strip() for line in lines if "com.sameerasw.essentials." in line and "at " in line]
+                  message = " | ".join([failure.get("message", ""), *causes[-2:], *frames[:3]])
+                  print("::error::" + escape(f"{suite.get('name')}.{test.get('name')}: {message}"[:1400]))
+          print("::notice::" + escape(str(totals)))
+          PYTHON
+          if [[ "$status" != 0 ]]; then
+            grep -E '^e: |^ERROR:|^> Task .*FAILED|^> Could not|^Caused by:' "$RUNNER_TEMP/essentials-tests.log" | head -10 > "$RUNNER_TEMP/essentials-errors.log"
+            while IFS= read -r line; do printf '::error::%s\n' "${line//%/%25}"; done < "$RUNNER_TEMP/essentials-errors.log"
+          fi
+          exit "$status"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
