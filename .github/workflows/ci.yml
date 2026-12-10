@@ -73,7 +73,19 @@ jobs:
           chmod +x gradlew
 
       - name: Run unit tests and assemble debug APK
-        run: ./gradlew testDebugUnitTest assembleDebug --stacktrace --no-daemon
+        shell: bash
+        run: |
+          set +e
+          ./gradlew testDebugUnitTest assembleDebug --continue --no-daemon > "$RUNNER_TEMP/essentials-build.log" 2>&1
+          result=$?
+          cat "$RUNNER_TEMP/essentials-build.log"
+          if [[ "$result" != 0 ]]; then
+            grep -E '(^e: |^ERROR:|^> Task .*FAILED|^> Could not|^   > Could not|^.*Could not GET|^.*failed to install|^.*license has not been accepted|^.*Daemon disappeared|^.*OutOfMemoryError|^.*FAILED$)' "$RUNNER_TEMP/essentials-build.log" | head -15 > "$RUNNER_TEMP/essentials-errors.log"
+            while IFS= read -r line; do
+              printf '::error::%s\n' "${line//%/%25}"
+            done < "$RUNNER_TEMP/essentials-errors.log"
+          fi
+          exit "$result"
 
       - name: Upload debug APK
         uses: actions/upload-artifact@v4
