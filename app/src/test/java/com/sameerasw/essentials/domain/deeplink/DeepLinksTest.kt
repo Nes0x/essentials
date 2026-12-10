@@ -52,8 +52,10 @@ class DeepLinksTest {
     @Test
     fun settingKeysAreUniqueWithinAFeature() {
         features.forEach { feature ->
-            val keys = feature.searchableSettings.map { it.targetSettingHighlightKey }
-            assertEquals("Duplicate setting keys in ${feature.id}", keys.size, keys.toSet().size)
+            // Several search entries may share one highlight key (e.g. options that live in a
+            // bottom sheet and highlight their parent row), but the same entry must not appear twice.
+            val entries = feature.searchableSettings.map { it.title to it.targetSettingHighlightKey }
+            assertEquals("Duplicate search entries in ${feature.id}", entries.size, entries.toSet().size)
         }
     }
 
@@ -172,8 +174,8 @@ class DeepLinksTest {
                     appendLine("### ${feature.id}")
                     appendLine()
                     appendLine("- `${DeepLinks.build(feature.id)}`")
-                    feature.searchableSettings.forEach {
-                        appendLine("- `${DeepLinks.build(feature.id, it.targetSettingHighlightKey)}`")
+                    feature.searchableSettings.map { it.targetSettingHighlightKey }.distinct().forEach {
+                        appendLine("- `${DeepLinks.build(feature.id, it)}`")
                     }
                 }
             }
