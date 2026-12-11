@@ -2518,7 +2518,7 @@ class NotificationListener : NotificationListenerService() {
             expandedText = expandedText,
             latestMessageTimestamp = NotificationRepostFilter.latestMessageTimestamp(notif),
             // Shortcut IDs identify a thread within one app and user profile.
-            conversationId = notif.shortcutId?.takeIf(String::isNotBlank)?.let { "${sbn.uid}:${sbn.packageName}:$it" },
+            conversationId = notif.shortcutId?.takeIf(String::isNotBlank)?.let { "${sbn.user}:${sbn.packageName}:$it" },
             conversationMessages = conversationMessages,
         )
     }
