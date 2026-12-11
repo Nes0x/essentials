@@ -344,10 +344,26 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 c.mainHandler.removeCallbacks(catchUpRunnable)
                 catchUpPaused = true
             }
-        } else if (catchUpPaused) {
-            catchUpPaused = false
-            if (alerts.isNotEmpty() && catchingUp && !settings.isIslandCatchUpInfinite()) {
-                c.mainHandler.postDelayed(catchUpRunnable, settings.getIslandCatchUpTimeoutMs())
+        } else {
+            if (catchUpPaused) {
+                catchUpPaused = false
+                if (alerts.isNotEmpty() && catchingUp && !settings.isIslandCatchUpInfinite()) {
+                    c.mainHandler.postDelayed(catchUpRunnable, settings.getIslandCatchUpTimeoutMs())
+                }
+            }
+            if (pendingPopUp && alerts.isNotEmpty()) {
+                c.mainHandler.post {
+                    if (pendingPopUp && alerts.isNotEmpty() &&
+                        c.currentStage() != IslandStage.Line &&
+                        c.currentStage() != IslandStage.Expanded &&
+                        !c.isContentSuppressed() &&
+                        !lockedOut()
+                    ) {
+                        pendingPopUp = false
+                        scheduleTimeout()
+                        popUp()
+                    }
+                }
             }
         }
     }
