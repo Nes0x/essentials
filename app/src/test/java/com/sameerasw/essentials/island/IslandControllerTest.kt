@@ -10,6 +10,10 @@ import com.sameerasw.essentials.island.model.QueueInfo
 import com.sameerasw.essentials.island.state.Cancellable
 import com.sameerasw.essentials.island.state.DelayScheduler
 import com.sameerasw.essentials.island.state.IslandController
+import com.sameerasw.essentials.island.plugins.notifications.PopupCountdown
+import com.sameerasw.essentials.island.plugins.notifications.hideInFullscreen
+import com.sameerasw.essentials.island.plugins.notifications.popupDuration
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
@@ -245,5 +249,63 @@ class IslandControllerTest {
         controller.dismissFocused()
         assertEquals(true, dismissed)
         assertEquals(IslandStage.Expanded, stage)
+    }
+
+    @Test fun fullscreenSettingRestoredAtTenSecondsWaitsForRelease() {
+        val timer = PopupCountdown()
+        assertEquals(12_000L, timer.start(0, 12_000))
+        assertFalse(hideInFullscreen(true, true, timer.held))
+        timer.pause(8_000)
+        // The external automation restores hiding while the finger stays down.
+        assertFalse(hideInFullscreen(true, false, timer.held))
+        timer.pause(10_000)
+        assertEquals(4_000L, timer.resume(30_000))
+        assertTrue(hideInFullscreen(true, false, timer.held))
+        assertFalse(hideInFullscreen(false, false, timer.held))
+        assertNull(timer.resume(31_000))
+    }
+
+    @Test fun pausedConversationResetsOnlyForFreshMessages() {
+        val timer = PopupCountdown()
+        timer.start(0, 4500)
+        timer.pause(3500)
+        assertNull(timer.start(5000, 8500))
+        assertEquals(8500L, timer.resume(15000))
+        timer.pause(16000)
+        assertEquals(7500L, timer.resume(20000))
+    }
+
+    @Test fun cancellingHeldAlertDoesNotRearmItsTimer() {
+        val timer = PopupCountdown()
+        timer.start(0, 3000)
+        timer.pause(500)
+        timer.cancel()
+        assertNull(timer.resume(12000))
+        assertFalse(timer.held)
+        assertEquals(5000L, timer.start(15000, 5000))
+    }
+
+    @Test fun appDurationOverridesDefaultButNotOneTimeCodes() {
+        assertEquals(4500L, popupDuration(4500, null, null))
+        assertEquals(4500L, popupDuration(4500, -1, null))
+        assertEquals(4500L, popupDuration(4500, 60001, null))
+        assertEquals(12000L, popupDuration(4500, 12000, null))
+        assertEquals(60000L, popupDuration(4500, 12000, 60000))
+    }
+
+    @Test fun globalTimeoutCannotShortenManagedNotification() {
+        controller.expandedTimeoutMs = 1000
+        controller.managesOwnTimeout = { it == "notifications" }
+        controller.setItems("notifications", listOf(item("notifications")))
+        controller.expand("notifications")
+        controller.setUserHold(true)
+        controller.onUserInteraction()
+        controller.setUserHold(false)
+        scheduler.runAll()
+        assertEquals(IslandStage.Expanded, stage)
+        controller.setItems("media", listOf(item("media")))
+        controller.expand("media")
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
     }
 }

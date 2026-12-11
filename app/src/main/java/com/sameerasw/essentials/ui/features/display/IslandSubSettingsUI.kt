@@ -1684,6 +1684,7 @@ fun IslandNotificationSettingsUI(
             )
 
             val notificationSettings = remember(context) { SettingsRepository(context) }
+            NotificationTimingSettings(notificationSettings)
             var conversations by remember(notificationSettings) {
                 mutableStateOf(notificationSettings.isIslandNotifConversationsEnabled())
             }

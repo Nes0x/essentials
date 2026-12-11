@@ -56,6 +56,7 @@ class IslandWindowHost(
     private var gestureTouching = false
 
     // Fired for touches anywhere outside the island, via FLAG_WATCH_OUTSIDE_TOUCH.
+    var onSurfaceTouch: ((Boolean) -> Unit)? = null
     var onOutsideTouch: (() -> Unit)? = null
 
     private val density get() = context.resources.displayMetrics.density
@@ -256,8 +257,15 @@ class IslandWindowHost(
         val touch = touchParams ?: return false
         val copy = MotionEvent.obtain(event)
         copy.offsetLocation((touch.x - draw.left).toFloat(), (touch.y - draw.top).toFloat())
-        target.dispatchTouchEvent(copy)
-        copy.recycle()
+        if (event.actionMasked == MotionEvent.ACTION_DOWN) onSurfaceTouch?.invoke(true)
+        try {
+            target.dispatchTouchEvent(copy)
+        } finally {
+            copy.recycle()
+            if (event.actionMasked == MotionEvent.ACTION_UP || event.actionMasked == MotionEvent.ACTION_CANCEL) {
+                onSurfaceTouch?.invoke(false)
+            }
+        }
         return true
     }
 
@@ -288,6 +296,7 @@ class IslandWindowHost(
 
     private fun removeTouchWindow() {
         if (!touchAdded) return
+        onSurfaceTouch?.invoke(false)
         try {
             touchView?.let { wm.removeViewImmediate(it) }
         } catch (_: Exception) {

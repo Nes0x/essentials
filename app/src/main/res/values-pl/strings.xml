@@ -3576,6 +3576,11 @@ Aby ustawienie zadziałało, może być konieczne wielokrotne zastosowanie.</str
     <string name="island_action_show">Pokaż</string>
     <string name="island_notif_conversations_title">Łącz wiadomości w rozmowy</string>
     <string name="island_notif_conversations_desc">Dopisuj nowe wiadomości do tej samej karty rozmowy i odliczaj czas jej wyświetlania od nowa.</string>
+    <string name="island_touch_pause">Wstrzymaj odliczanie podczas dotyku</string>
+    <string name="island_touch_pause_desc">Przytrzymaj powiadomienie, aby pozostało widoczne także na pełnym ekranie. Przytrzymanie nie otworzy już aplikacji.</string>
+    <string name="island_app_durations">Czas wyświetlania według aplikacji</string>
+    <string name="island_app_durations_desc">Wybierz aplikację, aby ustawić czas wyświetlania podglądu. Pozostałe aplikacje używają czasu domyślnego. Kody jednorazowe mają osobne ustawienie.</string>
+    <string name="island_reset_duration">Przywróć domyślny czas dla aplikacji %1$s</string>
     <string name="island_notif_skip_shown_title">Nie pokazuj ponownie wyświetlonych powiadomień</string>
     <string name="island_notif_skip_shown_desc">Nie pokazuj ponownie na wyspie aktywnego powiadomienia, które było już wyświetlone.</string>
     <string name="island_notif_queue_title">Kolejka powiadomień</string>

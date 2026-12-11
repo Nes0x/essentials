@@ -66,6 +66,7 @@ import com.sameerasw.essentials.island.plugins.media.MediaPlugin
 import com.sameerasw.essentials.island.plugins.navigation.NavigationPlugin
 import com.sameerasw.essentials.island.plugins.network.NetworkPlugin
 import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
+import com.sameerasw.essentials.island.plugins.notifications.hideInFullscreen
 import com.sameerasw.essentials.island.plugins.progress.ProgressPlugin
 import com.sameerasw.essentials.island.plugins.signal.SignalPlugin
 import com.sameerasw.essentials.island.plugins.soundmode.SoundModePlugin
@@ -145,10 +146,11 @@ class IslandCoordinator(
         latestItems.toMap().forEach { (id, items) -> publishItems(id, items) }
     }
 
+    private val notifications = NotificationsPlugin()
     private val plugins: List<IslandPlugin> = listOf(
         CallPlugin(),
         TimeBatteryPlugin(),
-        NotificationsPlugin(),
+        notifications,
         ProgressPlugin(),
         MediaPlugin(),
         CalendarPlugin(),
@@ -184,7 +186,7 @@ class IslandCoordinator(
     private var foregroundPackage: String? = null
     private var textInputActive = false
 
-    private val isWindowSuppressed get() = (isFullscreenApp && !settings.isIslandKeepInFullscreenEnabled()) ||
+    private val isWindowSuppressed get() = hideInFullscreen(isFullscreenApp, settings.isIslandKeepInFullscreenEnabled(), notifications.touchPaused) ||
         if (settings.isFoldableDevice()) {
             settings.isIslandHiddenInCurrentOrientation()
         } else {
@@ -227,18 +229,31 @@ class IslandCoordinator(
         }
     }
 
+    private fun onSurfaceTouch(down: Boolean) {
+        val state = controller.state.value
+        val pause = down && state.focusedKey == NotificationsPlugin.ITEM_KEY &&
+            (state.stage == IslandStage.Line || state.stage == IslandStage.Expanded) &&
+            settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_TOUCH_PAUSE, true)
+        if (pause == notifications.touchPaused) return
+        notifications.setTouchPaused(pause)
+        controller.setUserHold(pause)
+        if (!pause && running && isFullscreenApp) updateState()
+    }
+
     private val actions = object : IslandActions {
         override val compactGestures: CompactGestures get() = this@IslandCoordinator.compactGestures
         override fun onTap(itemKey: String?) = controller.onTap(itemKey)
-        override fun onLongPress(itemKey: String?) = controller.onLongPress(itemKey)
+        override fun onLongPress(itemKey: String?) {
+            if (!notifications.touchPaused) controller.onLongPress(itemKey)
+        }
         override fun onCollapse() = controller.collapse()
         override fun onDismiss(): Boolean = controller.dismissFocused()
         override fun onDismissIsland() = controller.dismissIsland()
         override fun onInteraction() {
             pokeStillness()
-            controller.onUserInteraction()
             val focused = controller.state.value.focusedKey
             plugins.forEach { it.onUserInteraction(focused) }
+            controller.onUserInteraction()
         }
 
         override fun onHold(held: Boolean) {
@@ -606,6 +621,7 @@ class IslandCoordinator(
         }
         applyConfig()
         val geo = geometry ?: return
+        windowHost.onSurfaceTouch = ::onSurfaceTouch
         windowHost.onOutsideTouch = ::onOutsideTouch
         windowHost.hiddenTouch = hiddenGestures::onTouch
         val attached = windowHost.attach(geo) {
@@ -679,7 +695,13 @@ class IslandCoordinator(
             controller.state
                 .map { it.stage to it.focusedKey }
                 .distinctUntilChanged()
-                .collect { (stage, key) -> plugins.forEach { it.onFocusChanged(stage, key) } }
+                .collect { (stage, key) ->
+                    if (notifications.touchPaused && (key != NotificationsPlugin.ITEM_KEY ||
+                            (stage != IslandStage.Line && stage != IslandStage.Expanded))) {
+                        onSurfaceTouch(false)
+                    }
+                    plugins.forEach { it.onFocusChanged(stage, key) }
+                }
         }
         controller.onAutoExpand = { autoExpandedAt = SystemClock.uptimeMillis() }
         newScope.launch { IslandPreviewRequests.queue.collect { showQueuePreview() } }
@@ -813,7 +835,7 @@ class IslandCoordinator(
         revealing = false
         applySuppression()
         if (!isContentSuppressed && !hiding) {
-            plugins.filterIsInstance<NotificationsPlugin>().forEach { it.onSuppressionChanged(false) }
+            notifications.onSuppressionChanged(false)
         }
     }
 
@@ -837,6 +859,7 @@ class IslandCoordinator(
         IslandStillness.set(false)
         revealing = false
         running = false
+        if (notifications.touchPaused) controller.setUserHold(false)
         controller.holdFocus = false
         controller.setItems(PREVIEW_SOURCE, emptyList())
         mainHandler.removeCallbacks(endQueuePreview)
@@ -970,6 +993,7 @@ class IslandCoordinator(
         controller.bubbleOnRight = settings.getIslandSecondaryBubbleSide() == SettingsRepository.ISLAND_CAMERA_POSITION_RIGHT
         controller.relayout()
         controller.expandedTimeoutMs = settings.getIslandExpandedTimeoutMs()
+        controller.managesOwnTimeout = { it == NotificationsPlugin.ITEM_KEY && notifications.ownsExpandedTimeout }
         controller.keepExpanded = { it == MediaPlugin.ITEM_KEY && settings.isIslandMediaKeepExpandedEnabled() }
         applyPreviewRing()
     }
@@ -1097,7 +1121,7 @@ class IslandCoordinator(
         }
         controller.setSuppressed(contentSuppressed || revealing || hiding)
         windowHost.setInteractionsDisabled(
-            isFullscreenApp && settings.isIslandKeepInFullscreenEnabled() && settings.isIslandDisableInteractionsInFullscreenEnabled(),
+            !notifications.touchPaused && isFullscreenApp && settings.isIslandKeepInFullscreenEnabled() && settings.isIslandDisableInteractionsInFullscreenEnabled(),
         )
         syncGestureHitbox()
     }

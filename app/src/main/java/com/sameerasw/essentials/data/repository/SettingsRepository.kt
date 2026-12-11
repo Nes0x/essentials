@@ -920,6 +920,8 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_KEEP_PROGRESS = "island_notif_keep_progress"
         const val KEY_ISLAND_LIVE_UPDATES_COUNT = "island_live_updates_count"
         const val KEY_ISLAND_LIVE_UPDATES_EXPANDED = "island_live_updates_expanded"
+        const val KEY_ISLAND_NOTIF_TOUCH_PAUSE = "island_notif_touch_pause"
+        private const val KEY_ISLAND_NOTIF_DURATIONS = "island_notif_durations"
         const val KEY_ISLAND_NOTIF_CONVERSATIONS = "island_notif_conversations"
         const val KEY_ISLAND_NOTIF_QUEUE = "island_notif_queue"
         const val KEY_ISLAND_NOTIF_SKIP_SHOWN = "island_notif_skip_shown"
@@ -4687,6 +4689,18 @@ class SettingsRepository(
         getString(KEY_ISLAND_DISMISS_DIRECTION, ISLAND_DISMISS_HORIZONTAL) ?: ISLAND_DISMISS_HORIZONTAL
 
     fun setIslandDismissDirection(value: String) = putString(KEY_ISLAND_DISMISS_DIRECTION, value)
+
+    fun islandNotificationDurations(): Map<String, Long> {
+        val raw = getString(KEY_ISLAND_NOTIF_DURATIONS) ?: return emptyMap()
+        return runCatching {
+            val json = org.json.JSONObject(raw)
+            json.keys().asSequence().associateWith { json.optLong(it, 0L) }
+                .filterValues { it in 2_000L..60_000L }
+        }.getOrDefault(emptyMap())
+    }
+
+    fun saveIslandNotificationDurations(values: Map<String, Long>) =
+        putString(KEY_ISLAND_NOTIF_DURATIONS, org.json.JSONObject(values).toString())
 
     fun getIslandTimeoutMs(): Long = getLong(KEY_ISLAND_TIMEOUT_MS, 4500L)
     fun setIslandTimeoutMs(value: Long) = putLong(KEY_ISLAND_TIMEOUT_MS, value)

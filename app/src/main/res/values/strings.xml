@@ -3716,6 +3716,11 @@
     <string name="island_action_show">Show</string>
     <string name="island_notif_conversations_title">Group conversation messages</string>
     <string name="island_notif_conversations_desc">Append new messages to the same conversation card and restart its display timer.</string>
+    <string name="island_touch_pause">Pause countdown while touching</string>
+    <string name="island_touch_pause_desc">Hold a notification to keep it visible, even in full screen. Long press will no longer open the app.</string>
+    <string name="island_app_durations">Display time by app</string>
+    <string name="island_app_durations_desc">Choose an app to set its popup duration. Other apps use the default. One-time codes keep their separate duration.</string>
+    <string name="island_reset_duration">Restore the default duration for %1$s</string>
     <string name="island_notif_skip_shown_title">Don\'t repeat shown notifications</string>
     <string name="island_notif_skip_shown_desc">Don\'t show an active notification again after it has already appeared on the island.</string>
     <string name="island_notif_queue_title">Notification queue</string>

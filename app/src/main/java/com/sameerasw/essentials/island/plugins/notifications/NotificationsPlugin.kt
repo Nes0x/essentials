@@ -5,6 +5,7 @@ import com.sameerasw.essentials.island.model.QueueOverflow
 import com.sameerasw.essentials.island.model.QueueInfo
 import com.sameerasw.essentials.island.model.StackIcon
 import android.widget.Toast
+import android.os.SystemClock
 import kotlin.math.ceil
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
@@ -112,7 +113,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (left && !pendingPopUp && alerts.isNotEmpty() && currentAlert()?.hubOnly == false && settings.isIslandCatchUpEnabled()) {
             val c = ctx
             if (c != null) {
-                c.mainHandler.removeCallbacks(timeoutRunnable)
+                cancelTimeout()
                 c.mainHandler.removeCallbacks(catchUpRunnable)
                 if (!settings.isIslandCatchUpInfinite()) c.mainHandler.postDelayed(catchUpRunnable, settings.getIslandCatchUpTimeoutMs())
             }
@@ -192,7 +193,26 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private var registered = false
     private var autoExpanded = false
 
-    private val timeoutRunnable = Runnable { onTimeout() }
+    private val countdown = PopupCountdown()
+    val touchPaused get() = countdown.held
+    val ownsExpandedTimeout get() = autoExpanded || manualPick
+
+    fun setTouchPaused(paused: Boolean) {
+        if (countdown.held == paused) return
+        val handler = ctx?.mainHandler ?: return
+        val now = SystemClock.uptimeMillis()
+        if (paused) {
+            countdown.pause(now)
+            handler.removeCallbacks(timeoutRunnable)
+        } else {
+            countdown.resume(now)?.let { handler.postDelayed(timeoutRunnable, it) }
+        }
+    }
+
+    private val timeoutRunnable = Runnable {
+        countdown.cancel()
+        onTimeout()
+    }
     private val catchUpRunnable = Runnable {
         if (ctx?.isContentSuppressed?.invoke() == true) catchUpPaused = true else endSession()
     }
@@ -227,6 +247,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             registered = false
         }
         clearAll()
+        countdown.resume(SystemClock.uptimeMillis())
         wasHere = false
     }
 
@@ -358,7 +379,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     override fun onUserInteraction(focusedKey: String?) {
-        if (alerts.isEmpty() || pendingPopUp) return
+        if (alerts.isEmpty() || pendingPopUp || touchPaused) return
         if (focusedKey == ITEM_KEY) autoExpanded = false
         ctx?.mainHandler?.removeCallbacks(catchUpRunnable)
         scheduleTimeout()
@@ -395,8 +416,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun isOtp(alert: ActiveNotificationAlert) = otpCodeOf(alert) != null
 
     private fun timeoutMs(): Long {
-        val base = settings.getIslandTimeoutMs()
-        return if (currentAlert()?.let(::otpCodeOf) != null) settings.getIslandOtpTimeoutMs() else base
+        val alert = currentAlert() ?: return settings.getIslandTimeoutMs()
+        return popupDuration(
+            settings.getIslandTimeoutMs(),
+            settings.islandNotificationDurations()[alert.packageName],
+            if (isOtp(alert)) settings.getIslandOtpTimeoutMs() else null,
+        )
     }
 
     private fun maskOtp(code: String) = formatOtp(code).map { if (it == ' ') ' ' else '•' }.joinToString("")
@@ -557,8 +582,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (settings.isIslandTimeoutAfterMarqueeEnabled() && c.currentStage() == IslandStage.Line) {
             val remaining = MarqueeProgress.remainingMs()
             if (remaining > 0L) {
-                c.mainHandler.removeCallbacks(timeoutRunnable)
-                c.mainHandler.postDelayed(timeoutRunnable, remaining + MARQUEE_SETTLE_MS)
+                scheduleTimeout(remaining + MARQUEE_SETTLE_MS)
                 return
             }
         }
@@ -692,14 +716,19 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
     }
 
-    private fun scheduleTimeout() {
+    private fun scheduleTimeout(duration: Long = timeoutMs()) {
         val handler = ctx?.mainHandler ?: return
         handler.removeCallbacks(timeoutRunnable)
-        handler.postDelayed(timeoutRunnable, timeoutMs())
+        countdown.start(SystemClock.uptimeMillis(), duration)?.let { handler.postDelayed(timeoutRunnable, it) }
+    }
+
+    private fun cancelTimeout() {
+        countdown.cancel()
+        ctx?.mainHandler?.removeCallbacks(timeoutRunnable)
     }
 
     private fun cancelTimers() {
-        ctx?.mainHandler?.removeCallbacks(timeoutRunnable)
+        cancelTimeout()
         ctx?.mainHandler?.removeCallbacks(catchUpRunnable)
         ctx?.mainHandler?.removeCallbacks(copiedRunnable)
     }

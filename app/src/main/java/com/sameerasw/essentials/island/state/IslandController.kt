@@ -62,6 +62,7 @@ class IslandController(
     }
     var lineStageEnabled: Boolean = true
     var expandedTimeoutMs: Long = 0L
+    var managesOwnTimeout: (String) -> Boolean = { false }
     var keepExpanded: (String) -> Boolean = { false }
     var holdFocus: Boolean = false
     var onStageChanged: ((IslandStage) -> Unit)? = null
@@ -369,7 +370,7 @@ class IslandController(
         val key = expandedKey ?: return
         val item = allItems()[key] ?: return
         val timeout = item.expandedTimeoutMs ?: expandedTimeoutMs
-        if (timeout <= 0L || holdFocus || stickyFocus || userHold || keepExpanded(key)) return
+        if (timeout <= 0L || holdFocus || stickyFocus || userHold || managesOwnTimeout(key) || keepExpanded(key)) return
         expandedTimer = scheduler.schedule(timeout) {
             if (expandedKey == key) {
                 expandedTimer = null
