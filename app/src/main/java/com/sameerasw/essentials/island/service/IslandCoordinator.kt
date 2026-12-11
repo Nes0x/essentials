@@ -413,21 +413,12 @@ class IslandCoordinator(
         mainHandler.post { controller.collapse() }
     }
 
-    private var pendingPackage: String? = null
-    private val applyForegroundPackage = Runnable {
-        val packageName = pendingPackage ?: return@Runnable
-        if (isTransientPackage(packageName) || foregroundPackage == packageName) return@Runnable
+    fun onForegroundPackage(packageName: String) {
+        if (isTransientPackage(packageName) || foregroundPackage == packageName) return
         foregroundPackage = packageName
         applyOwnerAppHiding()
         onLauncher = packageName in launcherPackages
         applyVisibilityRules()
-    }
-
-    fun onForegroundPackage(packageName: String) {
-        if (pendingPackage == packageName) return
-        pendingPackage = packageName
-        mainHandler.removeCallbacks(applyForegroundPackage)
-        mainHandler.postDelayed(applyForegroundPackage, SETTLE_MS)
     }
 
     private var onLauncher = true
@@ -501,6 +492,8 @@ class IslandCoordinator(
 
     private var pendingFullscreen = false
     private val applyFullscreen = Runnable {
+        // Edge-to-edge apps can fill the display even with a visible status bar.
+        if (pendingFullscreen && windowHost.statusBarVisible() == true) pendingFullscreen = false
         if (isFullscreenApp == pendingFullscreen) return@Runnable
         isFullscreenApp = pendingFullscreen
         updateState()
@@ -513,7 +506,7 @@ class IslandCoordinator(
             mainHandler.removeCallbacks(applyFullscreen)
             when {
                 isFullscreenApp == fullscreen -> Unit
-                fullscreen -> applyFullscreen.run()
+                !fullscreen -> applyFullscreen.run()
                 else -> mainHandler.postDelayed(applyFullscreen, SETTLE_MS)
             }
         }
@@ -560,7 +553,6 @@ class IslandCoordinator(
 
     fun onDestroy() {
         mainHandler.removeCallbacks(attachRetry)
-        mainHandler.removeCallbacks(applyForegroundPackage)
         mainHandler.removeCallbacks(applyFullscreen)
         mainHandler.removeCallbacks(applyShadeExpanded)
         mainHandler.removeCallbacks(lockPoll)
@@ -672,6 +664,7 @@ class IslandCoordinator(
                 isContentSuppressed = { isContentSuppressed },
                 currentStage = { controller.state.value.stage },
                 focusedKey = { controller.state.value.focusedKey },
+                isRevealing = { revealing },
             )
             plugin.start(context)
             newScope.launch { plugin.items.collect { syncItems(it) } }
@@ -819,6 +812,9 @@ class IslandCoordinator(
     private val endReveal = Runnable {
         revealing = false
         applySuppression()
+        if (!isContentSuppressed && !hiding) {
+            plugins.filterIsInstance<NotificationsPlugin>().forEach { it.onSuppressionChanged(false) }
+        }
     }
 
     private fun stop(animate: Boolean = false) {

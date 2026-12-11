@@ -838,7 +838,6 @@ class ScreenOffAccessibilityService :
         appFlowHandler.onPackageChanged(detectedPackage)
         screenshotShareCleanupHandler.onForegroundPackage(appFlowHandler.currentPackage)
         duoOverlayHandler.onForegroundPackage(appFlowHandler.currentPackage)
-        islandOverlayHandler.onForegroundPackage(detectedPackage)
         islandOverlayHandler.updateConsciousGateState()
     }
 
@@ -889,6 +888,13 @@ class ScreenOffAccessibilityService :
         } catch (_: Exception) {
             null
         }
+        // Events can come from overlays or background apps. Only a focused app
+        // window establishes ownership for the Island's hide-in-owner filter.
+        val focusedPackage = runCatching {
+            snapshot?.firstOrNull {
+                it.type == android.view.accessibility.AccessibilityWindowInfo.TYPE_APPLICATION && it.isFocused
+            }?.root?.packageName?.toString()
+        }.getOrNull()
         val fullscreen = fullscreenOf(snapshot)
         val shadeExpanded = try {
             isScreenOn && !keyguardManager.isKeyguardLocked &&
@@ -905,6 +911,7 @@ class ScreenOffAccessibilityService :
             false
         }
         uiHandler.post {
+            focusedPackage?.let { islandOverlayHandler.onForegroundPackage(it) }
             fullscreen?.let {
                 duoOverlayHandler.setFullscreen(it)
                 statusGlanceHandler.setFullscreen(it)

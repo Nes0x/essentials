@@ -15,6 +15,7 @@ class IslandPluginContext(
     val isContentSuppressed: () -> Boolean,
     val currentStage: () -> IslandStage,
     val focusedKey: () -> String?,
+    val isRevealing: () -> Boolean = { false },
 )
 
 interface IslandPlugin {

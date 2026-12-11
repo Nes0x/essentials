@@ -32,6 +32,11 @@ class IslandWindowHost(
     private val wm: WindowManager,
 ) {
     private var composeView: ComposeView? = null
+    fun statusBarVisible(): Boolean? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+            composeView?.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.statusBars())
+        } else null
+
     private var drawRect: Rect? = null
     private var touchView: View? = null
     private var touchParams: WindowManager.LayoutParams? = null

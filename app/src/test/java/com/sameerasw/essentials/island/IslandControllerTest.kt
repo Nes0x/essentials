@@ -35,9 +35,11 @@ class IslandControllerTest {
         dismissed: () -> Unit = {},
         timeoutMs: Long? = null,
         timedOut: (() -> Unit)? = null,
+        sourcePackage: String? = null,
     ) = IslandItem(
         key = key,
         priority = priority,
+        sourcePackage = sourcePackage,
         placement = CompactPlacement.Dynamic,
         compact = listOf(CompactCell("$key.icon") {}),
         line = LineContent(icon = {}, start = "a", end = "b"),
@@ -49,6 +51,19 @@ class IslandControllerTest {
     )
 
     private val stage get() = controller.state.value.stage
+
+    @Test fun messageCanExpandOverAnotherAppButStaysHiddenInItsOwner() {
+        val message = item("notification", sourcePackage = "com.facebook.orca")
+        controller.setHiddenPackage("com.facebook.orca")
+        controller.setItems("notifications", listOf(message))
+        controller.expand(message.key)
+        assertEquals(IslandStage.Hidden, stage)
+
+        controller.setHiddenPackage("com.twitter.android")
+        controller.expand(message.key)
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals(message.key, controller.state.value.focusedKey)
+    }
 
     @Test fun hiddenWithoutItems() = assertEquals(IslandStage.Hidden, stage)
 

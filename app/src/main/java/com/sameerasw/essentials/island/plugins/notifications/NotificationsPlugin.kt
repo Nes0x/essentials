@@ -122,7 +122,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (catchingUp) render()
         if (!pendingPopUp || alerts.isEmpty()) return
         if (stage == IslandStage.Line || stage == IslandStage.Expanded ||
-            ctx?.isContentSuppressed?.invoke() != false || lockedOut()) return
+            ctx?.isContentSuppressed?.invoke() != false || ctx?.isRevealing?.invoke() == true || lockedOut()) return
         pendingPopUp = false
         scheduleTimeout()
         popUp()
@@ -230,6 +230,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         pinnedKey = null
         alerts.clear()
         seen.clear()
+        pendingPopUp = false
         autoExpanded = false
         wasHere = false
     }
@@ -356,7 +357,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     if (pendingPopUp && alerts.isNotEmpty() &&
                         c.currentStage() != IslandStage.Line &&
                         c.currentStage() != IslandStage.Expanded &&
-                        !c.isContentSuppressed() &&
+                        !c.isContentSuppressed() && !c.isRevealing() &&
                         !lockedOut()
                     ) {
                         pendingPopUp = false
@@ -500,7 +501,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             render()
             return
         }
-        if (busyElsewhere()) {
+        if (c.isRevealing() || busyElsewhere()) {
             pendingPopUp = true
             cancelTimers()
             render()
