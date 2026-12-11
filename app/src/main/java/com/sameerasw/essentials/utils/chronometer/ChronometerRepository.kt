@@ -46,6 +46,7 @@ data class ChronometerEntry(
     val actions: List<ChronometerAction>,
     val contentIntent: PendingIntent?,
     val postedAt: Long,
+    val isScreenRecording: Boolean = false,
 ) {
     fun displayMillis(now: Long = System.currentTimeMillis()): Long = when {
         !running -> frozenMillis
@@ -57,6 +58,7 @@ data class ChronometerEntry(
 
 object ChronometerRepository {
     private const val EXTRA_COUNT_DOWN = "android.chronometerCountDown"
+    private const val MAX_CLOCK_AGE_MS = 7L * 24 * 3600 * 1000
 
     
     private const val EXTRA_METRICS = "android.metrics"
@@ -120,7 +122,7 @@ object ChronometerRepository {
 
     fun isCandidate(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
-        if (isRecorderSession(sbn)) return true
+        if (isRecorderSession(sbn) || sbn.isScreenRecordingSession()) return true
         if (CallNotificationParser.isCall(sbn) || n.category == Notification.CATEGORY_TRANSPORT) return false
         if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false
         val chronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) ||
@@ -138,7 +140,8 @@ object ChronometerRepository {
         val n = sbn.notification
         val extras = n.extras
         val previous = tracked[sbn.key]
-        if (!sbn.isOngoing || hasProgress(extras)) {
+        val screenRecording = sbn.isScreenRecordingSession()
+        if (!sbn.isOngoing || (hasProgress(extras) && !screenRecording)) {
             remove(sbn.key)
             return
         }
@@ -193,6 +196,11 @@ object ChronometerRepository {
             frozen = if (running) 0L else {
                 (if (countDown) base - now else now - base).coerceAtLeast(0L)
             }
+        } else if (screenRecording && !standardChronometer) {
+            running = true
+            countDown = false
+            base = previous?.base ?: n.`when`.takeIf { it in (sbn.postTime - MAX_CLOCK_AGE_MS)..sbn.postTime } ?: sbn.postTime
+            frozen = 0L
         } else {
             if (!standardChronometer && previous == null) return
             running = standardChronometer
@@ -205,7 +213,7 @@ object ChronometerRepository {
             }
         }
         
-        if (running && !countDown && abs(now - base) > 7L * 24 * 3600 * 1000) return
+        if (running && !countDown && abs(now - base) > MAX_CLOCK_AGE_MS) return
 
         val appName = previous?.appName ?: try {
             val pm = context.packageManager
@@ -235,7 +243,7 @@ object ChronometerRepository {
             glyph = glyph,
             title = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.takeIf { it.isNotBlank() }
                 ?: metric?.label?.takeIf { it.isNotBlank() }
-                ?: context.getString(R.string.island_recording_default).takeIf { recorder },
+                ?: context.getString(R.string.island_recording_default).takeIf { recorder || screenRecording },
             countDown = countDown,
             base = base,
             running = running,
@@ -243,6 +251,7 @@ object ChronometerRepository {
             actions = notifActions.ifEmpty { custom?.let { customViewActions(it) }.orEmpty() },
             contentIntent = n.contentIntent,
             postedAt = sbn.postTime,
+            isScreenRecording = screenRecording,
         )
         publish()
     }

@@ -31,7 +31,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
 
       - name: Run regression tests and build Release
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ConversationNotificationTest' --tests '*ClockNotificationTest' :app:assembleRelease
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ConversationNotificationTest' --tests '*ClockNotificationTest' --tests '*ScreenRecordingNotificationTest' :app:assembleRelease
 
       - name: Sign release APK
         id: apk

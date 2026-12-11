@@ -103,7 +103,7 @@ class TimerPlugin : BaseIslandPlugin() {
         val live = all.filterNot(::isExpired)
         val byRecorder = if (settings.isIslandTimersShowScreenRecorderEnabled()) {
             live
-        } else live.filterNot { isScreenRecorder(it.packageName) }
+        } else live.filterNot { it.isScreenRecording }
         val visible = if (settings.isIslandTimersFilterAppsEnabled()) {
             val allowed = settings.loadIslandTimersSelectedApps().filter { it.isEnabled }.map { it.packageName }.toSet()
             byRecorder.filter { it.packageName in allowed }
@@ -116,9 +116,6 @@ class TimerPlugin : BaseIslandPlugin() {
         }
         return visible
     }
-
-    private fun isScreenRecorder(packageName: String): Boolean =
-        packageName == "com.android.systemui" || packageName.contains("screenrecord", ignoreCase = true)
 
     private fun restartTicker() {
         ticker?.cancel()

@@ -20,6 +20,7 @@ import com.sameerasw.essentials.utils.PriorityModeUtil
 import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.utils.notification.NotificationRepostFilter
 import com.sameerasw.essentials.utils.chronometer.ChronometerRepository
+import com.sameerasw.essentials.utils.chronometer.isScreenRecordingSession
 import com.sameerasw.essentials.utils.call.CallNotificationParser
 import com.sameerasw.essentials.utils.call.CallStateRepository
 import android.app.Notification
@@ -233,6 +234,7 @@ class NotificationListener : NotificationListenerService() {
             val notif = sbn.notification
             val isOngoing = sbn.isOngoing || (notif.flags and Notification.FLAG_ONGOING_EVENT) != 0
             if (!isOngoing) return false
+            if (sbn.isScreenRecordingSession()) return true
 
             val pkg = sbn.packageName.lowercase()
             val channelId = notif.channelId?.lowercase() ?: ""
@@ -1187,26 +1189,13 @@ class NotificationListener : NotificationListenerService() {
                 // 1. Discovery
                 discoverSystemChannel(pkg, channelId, sbn.user)
 
-                // 2. Snoozing
-                if (channelId != null) {
-                    val blockedChannelsJson = prefs.getString("snooze_blocked_channels", null)
-                    val blockedChannels: Set<String> =
-                        if (blockedChannelsJson != null) {
-                            try {
-                                com.google.gson
-                                    .Gson()
-                                    .fromJson(blockedChannelsJson, Array<String>::class.java)
-                                    .toSet()
-                            } catch (_: Exception) {
-                                emptySet()
-                            }
-                        } else {
-                            emptySet()
-                        }
-
-                    if (blockedChannels.contains(channelId)) {
-                        snoozeNotification(sbn.key, 24 * 60 * 60 * 1000L) // Snooze for 24 hours
-                    }
+                // Discovery stays active while snoozing is off so the settings list can populate.
+                val settings = SettingsRepository(applicationContext)
+                if (channelId != null &&
+                    settings.getBoolean(SettingsRepository.KEY_SNOOZE_HEADS_UP_ENABLED) &&
+                    channelId in settings.loadSnoozeBlockedChannels()
+                ) {
+                    snoozeNotification(sbn.key, 24 * 60 * 60 * 1000L)
                 }
             }
         } catch (_: Exception) {
