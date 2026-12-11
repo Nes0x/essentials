@@ -30,8 +30,8 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Run conversation regression tests and build Release
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ConversationNotificationTest' :app:assembleRelease
+      - name: Run regression tests and build Release
+        run: bash ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ConversationNotificationTest' --tests '*ClockNotificationTest' :app:assembleRelease
 
       - name: Sign release APK
         id: apk

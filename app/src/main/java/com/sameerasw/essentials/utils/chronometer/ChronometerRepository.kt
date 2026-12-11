@@ -14,6 +14,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Chronometer
 import android.widget.FrameLayout
+import android.widget.RemoteViews
 import android.widget.TextView
 import com.sameerasw.essentials.R
 import android.service.notification.StatusBarNotification
@@ -111,12 +112,19 @@ object ChronometerRepository {
     private fun isRecorderSession(sbn: StatusBarNotification): Boolean =
         sbn.packageName == RECORDER_PACKAGE && sbn.notification.channelId == RECORDER_CHANNEL && sbn.isOngoing
 
+    private fun hasCustomClock(sbn: StatusBarNotification): Boolean {
+        val n = sbn.notification
+        return (n.contentView != null || n.bigContentView != null) &&
+            ClockNotification.isCounter(sbn.packageName, n.channelId, n.category == Notification.CATEGORY_STOPWATCH)
+    }
+
     fun isCandidate(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
         if (isRecorderSession(sbn)) return true
         if (CallNotificationParser.isCall(sbn) || n.category == Notification.CATEGORY_TRANSPORT) return false
         if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false
-        val chronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) || timeMetric(n.extras) != null
+        val chronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) ||
+            timeMetric(n.extras) != null || hasCustomClock(sbn)
         
         return (chronometer && sbn.isOngoing && !hasProgress(n.extras)) || synchronized(this) { tracked.containsKey(sbn.key) }
     }
@@ -141,8 +149,20 @@ object ChronometerRepository {
         val countDown: Boolean
         val base: Long
         val frozen: Long
-        val custom = if (recorder || n.actions.isNullOrEmpty()) inflateCustom(context, n) else null
-        val clock = custom?.let { findChronometer(it) }
+        val standardChronometer = extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
+        val customClock = if (!recorder && metric == null && !standardChronometer && hasCustomClock(sbn)
+        ) {
+            sequenceOf(n.contentView, n.bigContentView).filterNotNull().distinct()
+                .mapNotNull { remote ->
+                    val view = inflateCustom(context, remote) ?: return@mapNotNull null
+                    findChronometer(view)?.let { view to it }
+                }.firstOrNull()
+        } else null
+        val custom = customClock?.first
+            ?: if (recorder || n.actions.isNullOrEmpty()) {
+                (n.bigContentView ?: n.contentView)?.let { inflateCustom(context, it) }
+            } else null
+        val clock = custom?.takeIf { recorder }?.let(::findChronometer)
         if (recorder && clock != null) {
             // The custom view's Chronometer is the real counter; `when` is reset on every pause/resume repost.
             val elapsed = (SystemClock.elapsedRealtime() - clock.base).coerceAtLeast(0L)
@@ -164,8 +184,18 @@ object ChronometerRepository {
             countDown = metric.countDown
             base = metric.zeroEpochMillis ?: previous?.base ?: now
             frozen = metric.pausedMillis ?: 0L
+        } else if (customClock != null) {
+            val (view, timer) = customClock
+            val labels = n.actions.orEmpty().map { it.title?.toString().orEmpty() }
+            running = chronometerStarted(timer) ?: (ClockNotification.isRunning(null, labels) && !hasResumeButton(view))
+            countDown = timer.isCountDown
+            base = ClockNotification.epochBase(timer.base, SystemClock.elapsedRealtime(), now)
+            frozen = if (running) 0L else {
+                (if (countDown) base - now else now - base).coerceAtLeast(0L)
+            }
         } else {
-            running = extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
+            if (!standardChronometer && previous == null) return
+            running = standardChronometer
             countDown = if (running) extras.getBoolean(EXTRA_COUNT_DOWN) else previous?.countDown ?: false
             base = if (running) n.`when` else previous?.base ?: n.`when`
             frozen = when {
@@ -218,8 +248,7 @@ object ChronometerRepository {
     }
 
     // Apps like Recorder put their buttons only in a custom RemoteViews layout; inflate it and reuse its click handlers.
-    private fun inflateCustom(context: Context, n: Notification): View? {
-        val remote = n.bigContentView ?: n.contentView ?: return null
+    private fun inflateCustom(context: Context, remote: RemoteViews): View? {
         if (Looper.myLooper() != Looper.getMainLooper()) return null
         return runCatching { remote.apply(context, FrameLayout(context)) }.getOrNull()
     }
