@@ -28,6 +28,10 @@ import com.sameerasw.essentials.island.ui.components.RollingText
 import com.sameerasw.essentials.services.NotificationListener
 import com.sameerasw.essentials.utils.AppUtil
 import com.sameerasw.essentials.utils.CarConnectionMonitor
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+internal enum class IslandNavigationStatus { Idle, Waiting, HiddenInAndroidAuto, Available }
 
 class NavigationPlugin : BaseIslandPlugin() {
     override val id = "navigation"
@@ -85,6 +89,7 @@ class NavigationPlugin : BaseIslandPlugin() {
         ctx?.mainHandler?.removeCallbacks(endRoute)
         ctx?.mainHandler?.removeCallbacks(clearData)
         data = null
+        status.value = IslandNavigationStatus.Idle
         endRoute.run()
     }
 
@@ -146,12 +151,21 @@ class NavigationPlugin : BaseIslandPlugin() {
         c.mainHandler.postDelayed(endExpand, EXPANDED_MS)
     }
 
-    private fun enabled() = settings.isIslandShowNavigationEnabled() &&
-        !(settings.isIslandNavigationHideWhileDrivingEnabled() && AppUtil.isAndroidAutoRunning(context))
+    private fun hiddenInAndroidAuto() =
+        settings.isIslandNavigationHideWhileDrivingEnabled() && AppUtil.isAndroidAutoRunning(context)
+
+    private fun enabled() = settings.isIslandShowNavigationEnabled() && !hiddenInAndroidAuto()
 
     private fun render() {
+        if (ctx == null) return
         val d = data
-        if (ctx == null || d == null || !enabled()) {
+        status.value = when {
+            !settings.isIslandShowNavigationEnabled() -> IslandNavigationStatus.Idle
+            hiddenInAndroidAuto() -> IslandNavigationStatus.HiddenInAndroidAuto
+            d == null -> IslandNavigationStatus.Waiting
+            else -> IslandNavigationStatus.Available
+        }
+        if (d == null || status.value != IslandNavigationStatus.Available) {
             publish(null)
             return
         }
@@ -197,6 +211,8 @@ class NavigationPlugin : BaseIslandPlugin() {
 
     companion object {
         const val ITEM_KEY = "navigation"
+        private val status = MutableStateFlow(IslandNavigationStatus.Idle)
+        internal val observation = status.asStateFlow()
 
         private const val EXPANDED_MS = 6_000L
         private const val COLLAPSE_ANIM_MS = 600L

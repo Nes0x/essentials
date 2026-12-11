@@ -45,7 +45,7 @@ fun IslandLiveUpdatesOptionsBottomSheet(onDismissRequest: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             TranslatableText(
-                stringResId = R.string.island_live_updates_title,
+                stringResId = R.string.island_progress_notifications_title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),

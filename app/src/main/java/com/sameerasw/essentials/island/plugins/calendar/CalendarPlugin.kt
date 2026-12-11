@@ -25,8 +25,13 @@ import com.sameerasw.essentials.data.repository.CalendarRepository
 import com.sameerasw.essentials.utils.CalendarEventUtil
 import com.sameerasw.essentials.utils.UpcomingCalendarEvent
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+
+internal enum class IslandCalendarStatus { Idle, Loading, NoMatchingEvents, Hidden, Available }
 
 class CalendarPlugin : BaseIslandPlugin() {
     override val id = "calendar"
@@ -51,6 +56,7 @@ class CalendarPlugin : BaseIslandPlugin() {
     )
 
     private var events: List<UpcomingCalendarEvent> = emptyList()
+    private var refreshJob: Job? = null
     private val poll = Runnable { refresh() }
 
     private val onCalendarChanged: () -> Unit = { refresh() }
@@ -61,20 +67,25 @@ class CalendarPlugin : BaseIslandPlugin() {
 
     override fun onStop() {
         CalendarRepository.removeListener(onCalendarChanged)
+        refreshJob?.cancel()
         ctx?.mainHandler?.removeCallbacks(poll)
         events = emptyList()
+        status.value = IslandCalendarStatus.Idle
     }
 
     override fun refresh() {
         val c = ctx ?: return
         c.mainHandler.removeCallbacks(poll)
-        c.mainHandler.postDelayed(poll, POLL_MS)
+        refreshJob?.cancel()
         if (!settings.isIslandShowCalendarEnabled()) {
             events = emptyList()
-            render()
+            status.value = IslandCalendarStatus.Idle
+            publish(emptyList())
             return
         }
-        c.scope.launch {
+        if (status.value == IslandCalendarStatus.Idle) status.value = IslandCalendarStatus.Loading
+        c.mainHandler.postDelayed(poll, POLL_MS)
+        refreshJob = c.scope.launch {
             val next = withContext(Dispatchers.IO) {
                 val ids = c.settings.getStatusGlanceCalendarSelectedCalendars().mapNotNull { it.toLongOrNull() }.toSet()
                 CalendarEventUtil.queryUpcomingEvents(
@@ -98,6 +109,7 @@ class CalendarPlugin : BaseIslandPlugin() {
             return
         }
         if (events.isEmpty()) {
+            status.value = IslandCalendarStatus.NoMatchingEvents
             publish(emptyList())
             return
         }
@@ -105,6 +117,7 @@ class CalendarPlugin : BaseIslandPlugin() {
         val hiddenKeys = pruneHidden(now)
         val (hidden, visible) = events.partition { eventKey(it) in hiddenKeys }
         val shown = selection(visible, now)
+        status.value = if (shown.isEmpty()) IslandCalendarStatus.Hidden else IslandCalendarStatus.Available
         val parked = if (settings.isIslandBriefEnabled()) hidden.take(MAX_EVENTS) else emptyList()
         publish(shown.map { item(it, now, hidden = false) } + parked.map { item(it, now, hidden = true) })
     }
@@ -214,6 +227,8 @@ class CalendarPlugin : BaseIslandPlugin() {
 
     companion object {
         const val ITEM_KEY = "calendar"
+        private val status = MutableStateFlow(IslandCalendarStatus.Idle)
+        internal val observation = status.asStateFlow()
         private const val POLL_MS = 60_000L
         private const val MAX_EVENTS = 3
         private const val QUERY_LIMIT = 20

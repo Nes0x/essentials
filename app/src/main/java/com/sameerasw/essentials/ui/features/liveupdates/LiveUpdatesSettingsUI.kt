@@ -60,9 +60,29 @@ fun LiveUpdatesSettingsUI(
     highlightSetting: String? = null,
 ) {
     val context = LocalContext.current
+    if (!LiveUpdatesNotifier.isSupported()) {
+        RoundedCardContainer(
+            modifier = modifier.padding(16.dp),
+            spacing = 2.dp,
+            cornerRadius = 24.dp,
+        ) {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_downloading_24,
+                title = stringResource(R.string.island_live_updates_title),
+                description = stringResource(R.string.live_updates_android_version_desc),
+                showToggle = false,
+            )
+        }
+        return
+    }
     val view = LocalView.current
     val settings = remember { SettingsRepository(context) }
     var requestingPermissions by remember { mutableStateOf<List<String>?>(null) }
+    val missingPermissions = listOfNotNull(
+        "NOTIFICATION_LISTENER".takeUnless { viewModel.isNotificationListenerEnabled.value },
+        "POST_NOTIFICATIONS".takeUnless { viewModel.isPostNotificationsEnabled.value },
+    )
+
     var promotionAllowed by remember { mutableStateOf(LiveUpdatesNotifier.canPostPromoted(context)) }
     var optionsFor by remember { mutableStateOf<String?>(null) }
     var pairing by remember { mutableStateOf<ProviderInfo?>(null) }
@@ -118,22 +138,27 @@ fun LiveUpdatesSettingsUI(
                 isChecked = viewModel.isLiveUpdatesEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
-                    val missing = listOfNotNull(
-                        "NOTIFICATION_LISTENER".takeIf { !viewModel.isNotificationListenerEnabled.value },
-                        "POST_NOTIFICATIONS".takeIf { !viewModel.isPostNotificationsEnabled.value },
-                    )
-                    if (checked && missing.isNotEmpty()) {
-                        requestingPermissions = missing
+                    if (checked && missingPermissions.isNotEmpty()) {
+                        requestingPermissions = missingPermissions
                     } else {
                         viewModel.setLiveUpdatesEnabled(checked)
                     }
                 },
                 modifier = Modifier.highlight(SettingsRepository.KEY_LIVE_UPDATES_ENABLED, highlightSetting),
             )
+            if (viewModel.isLiveUpdatesEnabled.value && missingPermissions.isNotEmpty()) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_open_in_new_24,
+                    title = stringResource(R.string.island_status_permissions_title),
+                    description = stringResource(R.string.live_updates_permissions_missing),
+                    showToggle = false,
+                    onClick = { requestingPermissions = missingPermissions },
+                )
+            }
         }
 
         AnimatedVisibility(
-            visible = viewModel.isLiveUpdatesEnabled.value && !promotionAllowed,
+            visible = viewModel.isLiveUpdatesEnabled.value && missingPermissions.isEmpty() && !promotionAllowed,
             enter = expandVertically() + fadeIn(),
             exit = shrinkVertically() + fadeOut(),
         ) {

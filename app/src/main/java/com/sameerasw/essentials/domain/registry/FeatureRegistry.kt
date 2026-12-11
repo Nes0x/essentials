@@ -907,8 +907,8 @@ object FeatureRegistry {
                             "island_show_sound_mode",
                         ),
                         SearchSetting(
-                            R.string.island_live_updates_title,
-                            R.string.island_notif_keep_progress_desc,
+                            R.string.island_progress_notifications_title,
+                            R.string.island_progress_notifications_desc,
                             "island_notif_keep_progress",
                         ),
                         SearchSetting(
@@ -1392,13 +1392,16 @@ object FeatureRegistry {
                 override fun isToggleEnabled(
                     viewModel: MainViewModel,
                     context: Context,
-                ) = viewModel.isNotificationListenerEnabled.value && viewModel.isPostNotificationsEnabled.value
+                ) = LiveUpdatesNotifier.isSupported() &&
+                    viewModel.isNotificationListenerEnabled.value && viewModel.isPostNotificationsEnabled.value
 
                 override fun onToggle(
                     viewModel: MainViewModel,
                     context: Context,
                     enabled: Boolean,
-                ) = viewModel.setLiveUpdatesEnabled(enabled)
+                ) {
+                    if (!enabled || LiveUpdatesNotifier.isSupported()) viewModel.setLiveUpdatesEnabled(enabled)
+                }
             },
             object : Feature(
                 id = "Hilight",

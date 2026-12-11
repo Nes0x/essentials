@@ -45,6 +45,14 @@ import androidx.compose.runtime.Composable
 import com.sameerasw.essentials.ui.core.cards.LocalIconToggleStatus
 import com.sameerasw.essentials.island.state.IslandPresence
 import com.sameerasw.essentials.island.state.IslandItemsState
+import com.sameerasw.essentials.island.plugins.calendar.CalendarPlugin
+import com.sameerasw.essentials.island.plugins.calendar.IslandCalendarStatus
+import com.sameerasw.essentials.island.plugins.flashlight.FlashlightPlugin
+import com.sameerasw.essentials.island.plugins.flashlight.IslandFlashlightStatus
+import com.sameerasw.essentials.island.plugins.navigation.IslandNavigationStatus
+import com.sameerasw.essentials.island.plugins.navigation.NavigationPlugin
+import com.sameerasw.essentials.island.plugins.timer.IslandTimerStatus
+import com.sameerasw.essentials.island.plugins.timer.TimerPlugin
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.foundation.shape.CircleShape
@@ -65,6 +73,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import android.content.Intent
 import androidx.compose.runtime.LaunchedEffect
@@ -102,6 +112,7 @@ import com.sameerasw.essentials.ui.features.display.sheets.IslandSignalOptionsBo
 import com.sameerasw.essentials.ui.features.display.sheets.IslandTimerOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.StatusGlanceCalendarOptionsBottomSheet
 import com.sameerasw.essentials.ui.modifiers.highlight
+import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.utils.PermissionUIHelper
 import com.sameerasw.essentials.utils.PermissionUtils
@@ -118,6 +129,19 @@ fun IslandSettingsUI(
     val context = LocalContext.current
     val view = LocalView.current
     var requestingPermissionsFor by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
+    val hasNotificationAccess = viewModel.isNotificationListenerEnabled.value
+    val missingIslandPermissions = listOfNotNull(
+        "ACCESSIBILITY".takeUnless { viewModel.isAccessibilityEnabled.value },
+        "NOTIFICATION_LISTENER".takeUnless { hasNotificationAccess },
+    )
+    val flashlightStatus by FlashlightPlugin.observation.collectAsState()
+    val timerStatus by TimerPlugin.observation.collectAsState()
+    val navigationStatus by NavigationPlugin.observation.collectAsState()
+    val calendarStatus by CalendarPlugin.observation.collectAsState()
+    val presenceMap by IslandItemsState.presence.collectAsState()
+    val torchBlocked = DeviceUtils.isTorchRestrictedDevice() &&
+        !(viewModel.isEnableUnsupportedFeatures.value && viewModel.isForceFlashlightControls.value)
+
 
     val prioritySettings = remember { SettingsRepository(context) }
     var reorderMode by remember { mutableStateOf(false) }
@@ -213,6 +237,18 @@ fun IslandSettingsUI(
                 },
                 modifier = Modifier.highlight("island_enabled", highlightSetting),
             )
+            if (viewModel.isIslandEnabled.value && missingIslandPermissions.isNotEmpty()) {
+                IconToggleItem(
+                    title = stringResource(R.string.island_status_permissions_title),
+                    description = stringResource(
+                        if (!viewModel.isAccessibilityEnabled.value) R.string.island_status_accessibility_missing
+                        else R.string.island_status_notification_access_missing,
+                    ),
+                    iconRes = R.drawable.rounded_open_in_new_24,
+                    showToggle = false,
+                    onClick = { requestingPermissionsFor = R.string.island_title to missingIslandPermissions },
+                )
+            }
         }
 
         RoundedCardContainer(
@@ -320,7 +356,12 @@ fun IslandSettingsUI(
                     "live_updates" -> IconToggleItem(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_downloading_24,
-                        title = stringResource(R.string.island_live_updates_title),
+                        title = stringResource(R.string.island_progress_notifications_title),
+                        description = stringResource(
+                            if (viewModel.isIslandNotifKeepProgress.value && !hasNotificationAccess) {
+                                R.string.island_status_notification_access_missing
+                            } else R.string.island_progress_notifications_desc,
+                        ),
                         isChecked = viewModel.isIslandNotifKeepProgress.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -333,6 +374,9 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_notifications_unread_24,
                         title = stringResource(R.string.island_section_notifications),
+                        description = if (viewModel.isIslandShowNotifications.value && !hasNotificationAccess) {
+                            stringResource(R.string.island_status_notification_access_missing)
+                        } else null,
                         isChecked = viewModel.isIslandShowNotifications.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -376,6 +420,17 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_flashlight_on_24,
                         title = stringResource(R.string.feat_flashlight_title),
+                        description = stringResource(
+                            when {
+                                torchBlocked || flashlightStatus == IslandFlashlightStatus.BlockedByDevice ->
+                                    R.string.island_flashlight_device_blocked
+                                flashlightStatus == IslandFlashlightStatus.NoFlash -> R.string.island_flashlight_no_flash
+                                flashlightStatus == IslandFlashlightStatus.CannotObserve -> R.string.island_flashlight_observation_failed
+                                flashlightStatus == IslandFlashlightStatus.Unavailable -> R.string.island_flashlight_unavailable
+                                flashlightStatus == IslandFlashlightStatus.Off -> R.string.island_flashlight_waiting
+                                else -> R.string.island_flashlight_source_desc
+                            },
+                        ),
                         isChecked = viewModel.isIslandShowFlashlight.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -388,6 +443,16 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_timer_24,
                         title = stringResource(R.string.island_show_timers_title),
+                        description = stringResource(
+                            when {
+                                !viewModel.isIslandShowTimers.value -> R.string.island_timers_source_desc
+                                !hasNotificationAccess -> R.string.island_status_notification_access_missing
+                                timerStatus == IslandTimerStatus.Filtered -> R.string.island_timers_filtered
+                                timerStatus == IslandTimerStatus.Waiting -> R.string.island_timers_waiting
+                                presenceMap["timer"] == IslandPresence.Hidden -> R.string.island_status_detected_hidden
+                                else -> R.string.island_timers_source_desc
+                            },
+                        ),
                         isChecked = viewModel.isIslandShowTimers.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -448,6 +513,16 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_calendar_today_24,
                         title = stringResource(R.string.status_glance_show_calendar_title),
+                        description = stringResource(
+                            when {
+                                !viewModel.isCalendarPermissionGranted.value -> R.string.island_calendar_permission_missing
+                                calendarStatus == IslandCalendarStatus.NoMatchingEvents ->
+                                    R.string.island_calendar_no_matching_events
+                                calendarStatus == IslandCalendarStatus.Hidden || presenceMap["calendar"] == IslandPresence.Hidden ->
+                                    R.string.island_status_detected_hidden
+                                else -> R.string.status_glance_show_calendar_desc
+                            },
+                        ),
                         isChecked = viewModel.isIslandShowCalendar.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -500,6 +575,16 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.round_navigation_24,
                         title = stringResource(R.string.island_show_navigation_title),
+                        description = stringResource(
+                            when {
+                                !viewModel.isIslandShowNavigation.value -> R.string.island_navigation_source_desc
+                                !hasNotificationAccess -> R.string.island_status_notification_access_missing
+                                navigationStatus == IslandNavigationStatus.HiddenInAndroidAuto -> R.string.island_navigation_android_auto_hidden
+                                navigationStatus == IslandNavigationStatus.Waiting -> R.string.island_navigation_waiting
+                                presenceMap["navigation"] == IslandPresence.Hidden -> R.string.island_status_detected_hidden
+                                else -> R.string.island_navigation_source_desc
+                            },
+                        ),
                         isChecked = viewModel.isIslandShowNavigation.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -587,7 +672,6 @@ fun IslandSettingsUI(
                     }
                 }
             }
-            val presenceMap by IslandItemsState.presence.collectAsState()
             val renderEntry: @Composable (String, (@Composable () -> Unit)?) -> Unit = { entryId, handle ->
                 val groups = if (entryId == "calls") setOf("call") else IslandPriorityEntries.entries(providerEntries).firstOrNull { it.id == entryId }?.pluginIds.orEmpty()
                 val presence = groups.mapNotNull { presenceMap[it] }.let { found ->
@@ -972,12 +1056,17 @@ fun IslandSettingsUI(
 
 @Composable
 private fun IslandPresenceDot(presence: IslandPresence?) {
+    val state = when (presence) {
+        IslandPresence.Shown -> stringResource(R.string.island_status_shown)
+        IslandPresence.Hidden -> stringResource(R.string.island_status_detected_hidden)
+        null -> return
+    }
     val color = MaterialTheme.colorScheme.primary
-    Box(Modifier.size(10.dp), contentAlignment = Alignment.Center) {
-        when (presence) {
-            IslandPresence.Shown -> Box(Modifier.size(8.dp).background(color, CircleShape))
-            IslandPresence.Hidden -> Box(Modifier.size(8.dp).border(1.5.dp, color, CircleShape))
-            null -> Unit
-        }
+    Box(
+        Modifier.size(10.dp).semantics { contentDescription = state },
+        contentAlignment = Alignment.Center,
+    ) {
+        val dot = Modifier.size(8.dp)
+        Box(if (presence == IslandPresence.Shown) dot.background(color, CircleShape) else dot.border(1.5.dp, color, CircleShape))
     }
 }

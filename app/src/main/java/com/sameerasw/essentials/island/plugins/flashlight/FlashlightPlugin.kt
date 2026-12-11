@@ -5,6 +5,7 @@ import com.sameerasw.essentials.island.ui.components.islandAccent
 import com.sameerasw.essentials.utils.DeviceUtils
 import androidx.compose.material3.MaterialTheme
 import android.content.Context
+import android.content.pm.PackageManager
 import android.hardware.camera2.CameraManager
 import android.os.Build
 import androidx.annotation.RequiresApi
@@ -55,15 +56,26 @@ import com.sameerasw.essentials.island.ui.components.CameraRow
 import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.utils.FlashlightUtil
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+
+internal enum class IslandFlashlightStatus {
+    Idle, BlockedByDevice, NoFlash, CannotObserve, Unavailable, Off, On,
+}
 
 class FlashlightPlugin : BaseIslandPlugin() {
     override val id = "flashlight"
 
-    override val settingKeys = setOf(SettingsRepository.KEY_ISLAND_SHOW_FLASHLIGHT)
+    override val settingKeys = setOf(
+        SettingsRepository.KEY_ISLAND_SHOW_FLASHLIGHT,
+        SettingsRepository.KEY_ENABLE_UNSUPPORTED_FEATURES,
+        SettingsRepository.KEY_FORCE_FLASHLIGHT_CONTROLS,
+    )
 
     private val cameraManager by lazy { context.getSystemService(Context.CAMERA_SERVICE) as CameraManager }
     private var cameraId: String? = null
+    private var observingTorch = false
     private var torchOn = false
     private var percent = 100
     private var fadeJob: Job? = null
@@ -72,7 +84,15 @@ class FlashlightPlugin : BaseIslandPlugin() {
         override fun onTorchModeChanged(id: String, enabled: Boolean) {
             if (ctx == null || id != cameraId) return
             torchOn = enabled
+            status.value = if (enabled) IslandFlashlightStatus.On else IslandFlashlightStatus.Off
             refresh()
+        }
+
+        override fun onTorchModeUnavailable(id: String) {
+            if (ctx == null || id != cameraId) return
+            torchOn = false
+            status.value = IslandFlashlightStatus.Unavailable
+            render()
         }
 
         @RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -83,25 +103,51 @@ class FlashlightPlugin : BaseIslandPlugin() {
         }
     }
 
-    override fun onStart() {
-        if (DeviceUtils.isTorchAccessRestricted()) return
-        cameraId = FlashlightUtil.getCameraId(context)
-        try {
-            cameraManager.registerTorchCallback(callback, ctx!!.mainHandler)
-        } catch (_: Exception) {
-        }
+    override fun onStop() {
+        stopObservingTorch()
+        status.value = IslandFlashlightStatus.Idle
     }
 
-    override fun onStop() {
+    private fun stopObservingTorch() {
         fadeJob?.cancel()
-        if (DeviceUtils.isTorchAccessRestricted()) return
-        try {
-            cameraManager.unregisterTorchCallback(callback)
-        } catch (_: Exception) {
+        if (observingTorch) runCatching { cameraManager.unregisterTorchCallback(callback) }
+        observingTorch = false
+        cameraId = null
+        torchOn = false
+    }
+
+    private fun updateTorchObserver() {
+        val c = ctx ?: return
+        val blocked = DeviceUtils.isTorchRestrictedDevice() &&
+            !(settings.isEnableUnsupportedFeatures() && settings.isForceFlashlightControls())
+        when {
+            !settings.isIslandShowFlashlightEnabled() -> {
+                stopObservingTorch()
+                status.value = IslandFlashlightStatus.Idle
+            }
+            blocked -> {
+                stopObservingTorch()
+                status.value = IslandFlashlightStatus.BlockedByDevice
+            }
+            !observingTorch -> {
+                cameraId = FlashlightUtil.getCameraId(context)
+                if (cameraId == null) {
+                    status.value = if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)) {
+                        IslandFlashlightStatus.CannotObserve
+                    } else IslandFlashlightStatus.NoFlash
+                    return
+                }
+                observingTorch = runCatching {
+                    cameraManager.registerTorchCallback(callback, c.mainHandler)
+                }.isSuccess
+                status.value = if (observingTorch) IslandFlashlightStatus.Off else IslandFlashlightStatus.CannotObserve
+                if (!observingTorch) cameraId = null
+            }
         }
     }
 
     override fun refresh() {
+        updateTorchObserver()
         val id = cameraId
         if (ctx != null && id != null && torchOn) percent = toPercent(FlashlightUtil.getCurrentLevel(context, id))
         render()
@@ -187,6 +233,8 @@ class FlashlightPlugin : BaseIslandPlugin() {
 
     companion object {
         const val ITEM_KEY = "flashlight"
+        private val status = MutableStateFlow(IslandFlashlightStatus.Idle)
+        internal val observation = status.asStateFlow()
     }
 }
 

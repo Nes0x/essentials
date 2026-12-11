@@ -39,10 +39,14 @@ import com.sameerasw.essentials.island.ui.components.RollingText
 import com.sameerasw.essentials.utils.chronometer.ChronometerEntry
 import com.sameerasw.essentials.utils.chronometer.ChronometerRepository
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import java.util.Locale
+
+internal enum class IslandTimerStatus { Idle, Waiting, Filtered, Available }
 
 class TimerPlugin : BaseIslandPlugin() {
     override val id = "timer"
@@ -85,6 +89,7 @@ class TimerPlugin : BaseIslandPlugin() {
         ticker?.cancel()
         entries = emptyList()
         allEntries = emptyList()
+        status.value = IslandTimerStatus.Idle
     }
 
     override fun refresh() {
@@ -96,11 +101,20 @@ class TimerPlugin : BaseIslandPlugin() {
 
     private fun visible(all: List<ChronometerEntry>): List<ChronometerEntry> {
         val live = all.filterNot(::isExpired)
-        val byRecorder =
-            if (settings.isIslandTimersShowScreenRecorderEnabled()) live else live.filterNot { isScreenRecorder(it.packageName) }
-        if (!settings.isIslandTimersFilterAppsEnabled()) return byRecorder
-        val allowed = settings.loadIslandTimersSelectedApps().filter { it.isEnabled }.map { it.packageName }.toSet()
-        return byRecorder.filter { it.packageName in allowed }
+        val byRecorder = if (settings.isIslandTimersShowScreenRecorderEnabled()) {
+            live
+        } else live.filterNot { isScreenRecorder(it.packageName) }
+        val visible = if (settings.isIslandTimersFilterAppsEnabled()) {
+            val allowed = settings.loadIslandTimersSelectedApps().filter { it.isEnabled }.map { it.packageName }.toSet()
+            byRecorder.filter { it.packageName in allowed }
+        } else byRecorder
+        status.value = when {
+            !settings.isIslandShowTimersEnabled() -> IslandTimerStatus.Idle
+            live.isEmpty() -> IslandTimerStatus.Waiting
+            visible.isEmpty() -> IslandTimerStatus.Filtered
+            else -> IslandTimerStatus.Available
+        }
+        return visible
     }
 
     private fun isScreenRecorder(packageName: String): Boolean =
@@ -143,7 +157,7 @@ class TimerPlugin : BaseIslandPlugin() {
         entry.running && entry.countDown && System.currentTimeMillis() - entry.base > EXPIRED_GRACE_MS
 
     private fun render() {
-        if (entries.any(::isExpired)) entries = entries.filterNot(::isExpired)
+        if (entries.any(::isExpired)) entries = visible(allEntries)
         val entry = primary()
         if (ctx == null || entry == null || !settings.isIslandShowTimersEnabled()) {
             publish(null)
@@ -234,6 +248,8 @@ class TimerPlugin : BaseIslandPlugin() {
 
     companion object {
         const val ITEM_KEY = "timer"
+        private val status = MutableStateFlow(IslandTimerStatus.Idle)
+        internal val observation = status.asStateFlow()
         private const val URGENT_MS = 60_000L
         private const val EXPIRED_GRACE_MS = 10_000L
     }

@@ -80,6 +80,7 @@ import com.sameerasw.essentials.ui.components.EssentialsFloatingToolbar
 import com.sameerasw.essentials.ui.components.animations.LottieFeatureAnimation
 import com.sameerasw.essentials.ui.components.linkActions.LinkPickerScreen
 import com.sameerasw.essentials.ui.core.cards.FeatureCard
+import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.core.sheets.ShakeForHelp
@@ -639,6 +640,19 @@ private fun FeatureSettingsContent(
                                     statusBarHeight,
                                 ),
                         )
+                    }
+
+                    if (featureObj != null && featureId != LiveUpdatesNotifier.FEATURE_ID &&
+                        !featureObj.isDeviceSupported(context)
+                    ) {
+                        RoundedCardContainer(modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
+                            IconToggleItem(
+                                iconRes = R.drawable.rounded_warning_24,
+                                title = stringResource(R.string.feature_device_unsupported_title),
+                                description = stringResource(R.string.feature_device_unsupported_desc),
+                                showToggle = false,
+                            )
+                        }
                     }
 
                     if (featureId == "AOD wallpaper") {
