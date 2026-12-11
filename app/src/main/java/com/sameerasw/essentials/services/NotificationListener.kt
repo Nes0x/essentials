@@ -2203,12 +2203,19 @@ class NotificationListener : NotificationListenerService() {
         val notif = sbn.notification ?: return null
         val extras = notif.extras ?: return null
 
+        val appName = try {
+            val appInfo = packageManager.getApplicationInfo(sbn.packageName, 0)
+            packageManager.getApplicationLabel(appInfo).toString()
+        } catch (_: Exception) {
+            null
+        }
+
         val rawTitle = extras.getCharSequence(Notification.EXTRA_TITLE)?.toString()?.trim()
         val rawTitleBig = extras.getCharSequence(Notification.EXTRA_TITLE_BIG)?.toString()?.trim()
         val title = when {
             !rawTitle.isNullOrBlank() -> rawTitle
             !rawTitleBig.isNullOrBlank() -> rawTitleBig
-            else -> return null
+            else -> appName ?: getString(R.string.island_section_notifications)
         }
 
         val subText = extras.getCharSequence(Notification.EXTRA_SUB_TEXT)?.toString()?.trim()
@@ -2272,6 +2279,8 @@ class NotificationListener : NotificationListenerService() {
             textParts.add(summaryText)
         }
 
+        if (rawTitle.isNullOrBlank() && rawTitleBig.isNullOrBlank() && textParts.isEmpty()) return null
+
         var text = textParts.joinToString("\n")
 
         val bigText = extras.getCharSequence(Notification.EXTRA_BIG_TEXT)?.toString()?.trim()
@@ -2286,12 +2295,6 @@ class NotificationListener : NotificationListenerService() {
                 listOfNotNull(head, full).joinToString("\n")
             }
 
-        val appName = try {
-            val appInfo = packageManager.getApplicationInfo(sbn.packageName, 0)
-            packageManager.getApplicationLabel(appInfo).toString()
-        } catch (_: Exception) {
-            null
-        }
 
         var senderName: String? = null
         var personAvatar: Bitmap? = null

@@ -71,7 +71,7 @@ class IslandController(
         private set
 
     var collapseAnimator: ((commit: () -> Unit) -> Unit)? = null
-    private var collapsing = false
+    private var pendingCollapse: Any? = null
 
     private val itemsBySource = LinkedHashMap<String, List<IslandItem>>()
     private var suppressed = false
@@ -295,12 +295,10 @@ class IslandController(
             collapseNow()
             return
         }
-        if (collapsing) return
-        collapsing = true
-        animator {
-            collapsing = false
-            collapseNow()
-        }
+        if (pendingCollapse != null) return
+        val collapse = Any()
+        pendingCollapse = collapse
+        animator { if (pendingCollapse === collapse) collapseNow() }
     }
 
     fun collapseImmediately() = collapseNow()
@@ -313,6 +311,7 @@ class IslandController(
     fun expand(itemKey: String, sticky: Boolean = false) {
         val item = allItems()[itemKey] ?: return
         if (item.expanded == null || suppressed) return
+        pendingCollapse = null
         cancelPeek()
         expandedKey = itemKey
         stickyFocus = sticky
@@ -324,6 +323,7 @@ class IslandController(
         if ((!lineStageEnabled && !force) || suppressed || expandedKey != null) return
         val item = allItems()[itemKey] ?: return
         if (item.line == null) return
+        pendingCollapse = null
         cancelPeek()
         peekKey = itemKey
         stickyFocus = sticky
@@ -380,6 +380,7 @@ class IslandController(
     }
 
     private fun clearFocus() {
+        pendingCollapse = null
         cancelPeek()
         expandedTimer?.cancel()
         expandedTimer = null
@@ -408,10 +409,14 @@ class IslandController(
     private fun recompute() {
         val items = if (suppressed) emptyMap() else allItems()
         if (expandedKey != null && items[expandedKey]?.expanded == null) {
+            pendingCollapse = null
             expandedTimer?.cancel()
             expandedKey = null
         }
-        if (peekKey != null && items[peekKey]?.line == null) cancelPeek()
+        if (peekKey != null && items[peekKey]?.line == null) {
+            pendingCollapse = null
+            cancelPeek()
+        }
 
         val liveProgress = items.values.any { item ->
             item.sideBubble?.let { it.priority == SideBubblePriority.PROGRESS && !it.whenOccupiedOnly && it.icons.isNotEmpty() } == true

@@ -650,21 +650,31 @@ class IslandCoordinator(
         }
         attachRetries = 0
         mainHandler.postDelayed(endReveal, REVEAL_DELAY_MS)
-        val context = IslandPluginContext(
-            service = service,
-            settings = settings,
-            scope = newScope,
-            mainHandler = mainHandler,
-            request = { request -> mainHandler.post { controller.handle(request) } },
-            isContentSuppressed = { isContentSuppressed },
-            currentStage = { controller.state.value.stage },
-            focusedKey = { controller.state.value.focusedKey },
-        )
         latestItems.clear()
         userPriorities = resolvePriorities()
         plugins.forEach { plugin ->
+            fun syncItems(items: List<IslandItem>) {
+                if (latestItems[plugin.id] !== items) publishItems(plugin.id, items)
+            }
+            val context = IslandPluginContext(
+                service = service,
+                settings = settings,
+                scope = newScope,
+                mainHandler = mainHandler,
+                request = { request ->
+                    mainHandler.post {
+                        if (scope !== newScope || !running) return@post
+                        // A request can arrive before the item flow collector has run.
+                        syncItems(plugin.items.value)
+                        controller.handle(request)
+                    }
+                },
+                isContentSuppressed = { isContentSuppressed },
+                currentStage = { controller.state.value.stage },
+                focusedKey = { controller.state.value.focusedKey },
+            )
             plugin.start(context)
-            newScope.launch { plugin.items.collect { publishItems(plugin.id, it) } }
+            newScope.launch { plugin.items.collect { syncItems(it) } }
         }
         newScope.launch {
             controller.state

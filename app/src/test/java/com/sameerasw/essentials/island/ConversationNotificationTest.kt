@@ -2,6 +2,7 @@ package com.sameerasw.essentials.island
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
+import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.withConversationHistory
@@ -47,6 +48,17 @@ class ConversationNotificationTest {
     fun ongoingAndNonConversationUpdatesDoNotReopenTheIsland() {
         assertFalse(first.copy(ongoing = true, text = "Updated").isNewConversationMessageAfter(first))
         assertFalse(first.copy(isConversation = false, text = "Updated").isNewConversationMessageAfter(first))
+    }
+
+    @Test
+    fun changedOrdinaryNotificationCanReopenWhenItsAppReusesTheKey() {
+        val previous = first.copy(isConversation = false)
+
+        assertTrue(previous.copy(text = "Another alert").hasNewPopupContentAfter(previous))
+        assertTrue(previous.copy(expandedText = "More details").hasNewPopupContentAfter(previous))
+        assertFalse(previous.copy(timestamp = previous.timestamp + 100L).hasNewPopupContentAfter(previous))
+        assertFalse(previous.copy(key = "different", text = "Another alert").hasNewPopupContentAfter(previous))
+        assertFalse(previous.copy(ongoing = true, text = "Another alert").hasNewPopupContentAfter(previous))
     }
 
     @Test

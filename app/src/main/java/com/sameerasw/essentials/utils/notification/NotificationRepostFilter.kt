@@ -13,8 +13,6 @@ object NotificationRepostFilter {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, String>?) = size > MAX_TRACKED
     }
 
-    private const val STALE_MS = 2 * 60_000L
-
     private val lastMessageTime = object : LinkedHashMap<String, Long>(64, 0.75f, true) {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > MAX_TRACKED
     }
@@ -36,9 +34,8 @@ object NotificationRepostFilter {
             // Some apps keep Notification.when unchanged while replacing the conversation text.
             return sameContent || messageTime < previous
         }
-        if (sameContent) return true
-        val now = System.currentTimeMillis()
-        return now - messageTime > STALE_MS && sbn.postTime - messageTime > STALE_MS
+        // The system can deliver a new notification long after the sender’s timestamp.
+        return sameContent
     }
 
     @Synchronized
@@ -64,6 +61,9 @@ object NotificationRepostFilter {
             extras.getCharSequence(Notification.EXTRA_TITLE),
             extras.getCharSequence(Notification.EXTRA_TEXT),
             extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+            extras.getCharSequence(Notification.EXTRA_TITLE_BIG),
+            extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT),
+            extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.joinToString(SEPARATOR),
             lastMessage,
         ).joinToString(SEPARATOR) { it?.toString().orEmpty() }
     }

@@ -21,7 +21,7 @@ import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.withConversationHistory
-import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
+import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
 import com.sameerasw.essentials.island.model.CompactCell
@@ -102,6 +102,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val here = focusedKey == ITEM_KEY && (stage == IslandStage.Line || stage == IslandStage.Expanded)
         val left = wasHere && !here
         wasHere = here
+        if (left && autoExpanded && !pendingPopUp && !manualPick && advanceToUnseen()) {
+            pendingPopUp = true
+            render()
+        }
+        if (left) autoExpanded = false
         if (left && !pendingPopUp && alerts.isNotEmpty() && currentAlert()?.hubOnly == false && settings.isIslandCatchUpEnabled()) {
             val c = ctx
             if (c != null) {
@@ -114,7 +119,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         if (catchingUp) render()
         if (!pendingPopUp || alerts.isEmpty()) return
-        if (stage == IslandStage.Line || stage == IslandStage.Expanded) return
+        if (stage == IslandStage.Line || stage == IslandStage.Expanded ||
+            ctx?.isContentSuppressed?.invoke() != false || lockedOut()) return
         pendingPopUp = false
         scheduleTimeout()
         popUp()
@@ -153,7 +159,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val start = currentIndex.coerceIn(0, alerts.size - 1)
         for (offset in 1 until alerts.size) {
             val index = (start + offset) % alerts.size
-            if (alerts[index].key !in seen) {
+            if (!alerts[index].hubOnly && alerts[index].key !in seen) {
                 currentIndex = index
                 markSeen()
                 return true
@@ -222,6 +228,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         pinnedKey = null
         alerts.clear()
         seen.clear()
+        autoExpanded = false
+        wasHere = false
     }
 
     override fun refresh() {
@@ -276,7 +284,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             if (index >= 0) {
                 val previous = alerts[index]
                 // Leave fresh updates to the live event so it can also restart the timer.
-                if (!grouped || previous.hubOnly || previous.key == alert.key && !alert.isNewConversationMessageAfter(previous)) {
+                if (previous.hubOnly || (previous.key == alert.key && !alert.hasNewPopupContentAfter(previous))) {
                     alerts[index] = quietUpdate(alert, previous)
                 }
             } else {
@@ -405,8 +413,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val existing = alerts.indexOfFirst { it.key == alert.key || groupConversations && alert.isSameConversation(it) }
         val previous = alerts.getOrNull(existing)
         // A hub snapshot may already contain the new text before its live alert arrives.
-        val shouldReopen = previous != null && alert.isConversation &&
-            (previous.hubOnly || alert.isNewConversationMessageAfter(previous))
+        val shouldReopen = previous != null &&
+            (previous.hubOnly || alert.hasNewPopupContentAfter(previous))
         if (previous != null && (!shouldReopen || copiedKey == alert.key)) {
             if (previous.key == alert.key) {
                 alerts[existing] = if (groupConversations) alert.withConversationHistory(previous, append = false) else alert
@@ -420,13 +428,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (previous != null) {
             if (groupConversations) alert = alert.withConversationHistory(previous, append = true)
             val wasCurrent = existing == currentIndex
-            val keepQueuePosition = groupConversations && !previous.hubOnly
+            val keepQueuePosition = !previous.hubOnly
             if ((showingHere() || pendingPopUp) && (wasCurrent || keepQueuePosition)) {
                 alerts[existing] = alert
-                if (groupConversations) {
-                    seen.remove(previous.key)
-                    if (pinnedKey == previous.key) pinnedKey = alert.key
-                }
+                seen.remove(previous.key)
+                if (pinnedKey == previous.key) pinnedKey = alert.key
                 if (wasCurrent && !pendingPopUp) {
                     markSeen()
                     scheduleTimeout()
@@ -435,7 +441,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 if (wasCurrent && showingHere()) {
                     when (c.currentStage()) {
                         IslandStage.Line -> popUp()
-                        IslandStage.Expanded -> if (groupConversations) c.request(PluginRequest.Expand(ITEM_KEY))
+                        IslandStage.Expanded -> c.request(PluginRequest.Expand(ITEM_KEY))
                         else -> Unit
                     }
                 }
@@ -534,7 +540,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (showingHere() && alerts.size > 1 && !manualPick && advanceToUnseen()) {
             scheduleTimeout()
             render()
-            if (c.currentStage() == IslandStage.Line) popUp()
+            when (c.currentStage()) {
+                IslandStage.Line -> popUp()
+                IslandStage.Expanded -> if (autoExpanded) c.request(PluginRequest.Expand(ITEM_KEY))
+                else -> Unit
+            }
             return
         }
         if (manualPick) {
@@ -692,6 +702,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         catchUpPaused = false
         copiedKey = null
         postedWhileCopied = false
+        autoExpanded = false
         cancelTimers()
         alerts.clear()
         seen.clear()

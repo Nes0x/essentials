@@ -79,11 +79,20 @@ private fun ActiveNotificationAlert.messageHistory(): List<ConversationMessage> 
         text.takeIf { it.isNotBlank() }?.let { listOf(ConversationMessage(it, latestMessageTimestamp)) }.orEmpty()
     }
 
+internal fun ActiveNotificationAlert.hasNewPopupContentAfter(previous: ActiveNotificationAlert): Boolean {
+    if (ongoing || packageName != previous.packageName) return false
+    if (isSameConversation(previous)) return isNewConversationMessageAfter(previous)
+    return key == previous.key && hasDifferentText(previous)
+}
+
+private fun ActiveNotificationAlert.hasDifferentText(previous: ActiveNotificationAlert): Boolean =
+    title != previous.title || text != previous.text ||
+        senderName != previous.senderName || expandedText != previous.expandedText
+
 internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: ActiveNotificationAlert): Boolean {
     if (!isSameConversation(previous)) return false
     val currentTime = latestMessageTimestamp
     val previousTime = previous.latestMessageTimestamp
     if (currentTime != null && previousTime != null) return currentTime > previousTime
-    return title != previous.title || text != previous.text ||
-        senderName != previous.senderName || expandedText != previous.expandedText
+    return hasDifferentText(previous)
 }
