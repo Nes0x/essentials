@@ -41,6 +41,7 @@ object NotificationRepostFilter {
     @Synchronized
     fun forget(key: String) {
         lastContent.remove(key)
+        lastMessageTime.remove(key)
     }
 
     internal fun latestMessageTimestamp(n: Notification): Long? {

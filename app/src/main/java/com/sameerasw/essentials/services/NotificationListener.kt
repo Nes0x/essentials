@@ -161,15 +161,6 @@ class NotificationListener : NotificationListenerService() {
             listenersCopy.forEach { it.onNotificationAlertRemoved(key) }
         }
 
-        fun dismissSilentNotifications() {
-            val listener = instance ?: return
-            runCatching {
-                listener.activeNotifications?.forEach { sbn ->
-                    if (sbn.isClearable && !sbn.isOngoing && listener.isSilentNotification(sbn)) listener.cancelNotification(sbn.key)
-                }
-            }
-        }
-
         fun dismissNotification(key: String) {
             try {
                 instance?.cancelNotification(key)
@@ -2181,7 +2172,8 @@ class NotificationListener : NotificationListenerService() {
 
     fun hubAlertsAsync(onResult: (List<ActiveNotificationAlert>) -> Unit) {
         runOffMain {
-            val alerts = safeActiveNotifications().orEmpty().mapNotNull { hubAlertOf(it, null) }.sortedByDescending { it.timestamp }
+            val active = safeActiveNotifications() ?: return@runOffMain
+            val alerts = active.mapNotNull { hubAlertOf(it, null) }.sortedByDescending { it.timestamp }
             alertHandler.post { onResult(alerts) }
         }
     }

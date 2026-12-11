@@ -49,7 +49,8 @@ internal const val CONVERSATION_MESSAGE_LIMIT = 12
 internal fun ActiveNotificationAlert.isSameConversation(other: ActiveNotificationAlert): Boolean =
     isConversation && other.isConversation && !ongoing && !other.ongoing &&
         packageName == other.packageName &&
-        (key == other.key || conversationId != null && conversationId == other.conversationId)
+        (if (conversationId != null && other.conversationId != null) conversationId == other.conversationId
+        else key == other.key)
 
 internal fun ActiveNotificationAlert.withConversationHistory(
     previous: ActiveNotificationAlert,
@@ -81,6 +82,7 @@ private fun ActiveNotificationAlert.messageHistory(): List<ConversationMessage> 
 
 internal fun ActiveNotificationAlert.hasNewPopupContentAfter(previous: ActiveNotificationAlert): Boolean {
     if (ongoing || packageName != previous.packageName) return false
+    if (isConversation && previous.isConversation && !isSameConversation(previous)) return key == previous.key
     if (isSameConversation(previous)) return isNewConversationMessageAfter(previous)
     return key == previous.key && hasDifferentText(previous)
 }
@@ -93,7 +95,7 @@ internal fun ActiveNotificationAlert.shouldReopenAfter(
     (previous.hubOnly || hasNewPopupContentAfter(previous)) &&
         (
             previous.hubOnly || key != previous.key || !wasShown || allowRepeat ||
-                isSameConversation(previous) && isNewConversationMessageAfter(previous)
+                isConversation && previous.isConversation
         )
 
 private fun ActiveNotificationAlert.hasDifferentText(previous: ActiveNotificationAlert): Boolean =

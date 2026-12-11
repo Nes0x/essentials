@@ -7,6 +7,9 @@ import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
+import com.sameerasw.essentials.island.plugins.notifications.nextUnseenIndex
+import com.sameerasw.essentials.island.plugins.notifications.evictionIndex
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -135,5 +138,32 @@ class ConversationNotificationTest {
             first.copy(text = "Message $number").withConversationHistory(previous, append = true)
         }
         assertEquals((4..15).map { "Message $it" }, grouped.conversationMessages.map { it.text })
+    }
+
+    @Test
+    fun reusedKeyCannotMergeDifferentThreads() {
+        val old = first.copy(conversationId = "A")
+        val incoming = first.copy(conversationId = "B")
+        assertFalse(incoming.isSameConversation(old))
+        assertTrue(incoming.shouldReopenAfter(old, wasShown = true, allowRepeat = false))
+        assertEquals(incoming, incoming.withConversationHistory(old, append = true))
+    }
+
+    @Test
+    fun pendingPopupSkipsArchivedAndSeenEntriesEvenAfterRemoval() {
+        val archived = first.copy(key = "archived", hubOnly = true)
+        val seen = setOf(first.key)
+        val queue = listOf(first.copy(key = "waiting"), first, archived)
+        assertEquals(0, queue.nextUnseenIndex(1, seen))
+        assertNull(queue.drop(1).nextUnseenIndex(0, seen))
+        assertNull(emptyList<ActiveNotificationAlert>().nextUnseenIndex(0, seen))
+    }
+
+    @Test
+    fun overflowKeepsCurrentAndNewlyAppendedAlert() {
+        val queue = listOf(first, first.copy(hubOnly = true), first.copy(key = "new"))
+        assertEquals(1, queue.evictionIndex(0, preserveNewest = true))
+        assertEquals(0, queue.evictionIndex(1, preserveNewest = true))
+        assertEquals(1, queue.evictionIndex(2, preserveNewest = false))
     }
 }
