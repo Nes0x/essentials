@@ -78,7 +78,10 @@ object RemoteItemMapper {
             accent = payload.accent?.let { Color(it) }?.let { if (handler.chip) chipSafe(it) else it },
             chip = handler.chip,
             dismissible = payload.dismissible,
+            expandedTimeoutMs = payload.expandedTimeoutMs,
+            onExpandedTimeout = payload.onExpandedTimeout?.let { action -> { handler.invoke(action, rawKey, siblings) } },
             onOpen = interactions.onOpen?.let { action -> { handler.invoke(action, rawKey, siblings) } },
+            onDismiss = interactions.onDismiss?.let { action -> { handler.invoke(action, rawKey, siblings) } },
             interactions = InteractionOverrides(
                 onTap = interactions.onTap?.let { action -> { handler.invoke(action, rawKey, siblings) } },
                 onLongPress = interactions.onLongPress?.let { action -> { handler.invoke(action, rawKey, siblings) } },

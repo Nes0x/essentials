@@ -13,6 +13,7 @@ import com.sameerasw.essentials.island.state.IslandController
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class IslandControllerTest {
@@ -28,7 +29,13 @@ class IslandControllerTest {
     private val scheduler = FakeScheduler()
     private val controller = IslandController(scheduler)
 
-    private fun item(key: String, priority: Int = 30, dismissed: () -> Unit = {}) = IslandItem(
+    private fun item(
+        key: String,
+        priority: Int = 30,
+        dismissed: () -> Unit = {},
+        timeoutMs: Long? = null,
+        timedOut: (() -> Unit)? = null,
+    ) = IslandItem(
         key = key,
         priority = priority,
         placement = CompactPlacement.Dynamic,
@@ -37,6 +44,8 @@ class IslandControllerTest {
         expanded = ExpandedContent { },
         dismissible = true,
         onDismiss = dismissed,
+        expandedTimeoutMs = timeoutMs,
+        onExpandedTimeout = timedOut,
     )
 
     private val stage get() = controller.state.value.stage
@@ -156,6 +165,40 @@ class IslandControllerTest {
         assertEquals(1, scheduler.pending.size)
         scheduler.runAll()
         assertEquals(IslandStage.Compact, stage)
+    }
+
+    @Test fun itemExpandedTimeoutOverridesGlobalAndRunsItsAction() {
+        var timedOut = false
+        controller.expandedTimeoutMs = 0L
+        controller.setItems("provider", listOf(item("provider", timeoutMs = 5_000L, timedOut = { timedOut = true })))
+        controller.expand("provider")
+
+        assertEquals(1, scheduler.pending.size)
+        scheduler.runAll()
+
+        assertTrue(timedOut)
+        assertEquals(IslandStage.Expanded, stage)
+    }
+
+    @Test fun itemCanDisableGlobalExpandedTimeout() {
+        controller.expandedTimeoutMs = 5_000L
+        controller.setItems("provider", listOf(item("provider", timeoutMs = 0L)))
+        controller.expand("provider")
+
+        assertTrue(scheduler.pending.isEmpty())
+        assertEquals(IslandStage.Expanded, stage)
+    }
+
+    @Test fun itemTimeoutActionCanUseGlobalExpandedTimeout() {
+        var timedOut = false
+        controller.expandedTimeoutMs = 5_000L
+        controller.setItems("provider", listOf(item("provider", timedOut = { timedOut = true })))
+        controller.expand("provider")
+
+        scheduler.runAll()
+
+        assertTrue(timedOut)
+        assertEquals(IslandStage.Expanded, stage)
     }
 
     @Test fun collapseWaitsForAnimator() {

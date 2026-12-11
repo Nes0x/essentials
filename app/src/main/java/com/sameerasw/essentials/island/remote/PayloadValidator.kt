@@ -26,6 +26,7 @@ object PayloadValidator {
     private const val MAX_LINE_TEXT = 120
     private const val MIN_HEIGHT_DP = 80
     private const val MAX_HEIGHT_DP = 640
+    private const val MAX_EXPANDED_TIMEOUT_MS = 86_400_000L
     private const val MIN_ATTACHMENT_DP = 40
     private const val MAX_ATTACHMENT_DP = 240
     private val ANCHORS = setOf(IslandAnchor.MEDIA)
@@ -78,11 +79,14 @@ object PayloadValidator {
             compact = item.compact.take(2).map(::cell),
             line = item.line?.let(::line),
             expanded = item.expanded?.let { IslandExpandedPayload(it.heightDp.coerceIn(MIN_HEIGHT_DP, MAX_HEIGHT_DP), it.scrollable) },
+            expandedTimeoutMs = item.expandedTimeoutMs?.coerceIn(0L, MAX_EXPANDED_TIMEOUT_MS),
+            onExpandedTimeout = item.onExpandedTimeout?.let(::action),
             interactions = IslandInteractionsPayload(
                 onTap = item.interactions.onTap?.let(::action),
                 onLongPress = item.interactions.onLongPress?.let(::action),
                 onExpandedTap = item.interactions.onExpandedTap?.let(::action),
                 onOpen = item.interactions.onOpen?.let(::action),
+                onDismiss = item.interactions.onDismiss?.let(::action),
             ),
         )
     }

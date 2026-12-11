@@ -47,6 +47,8 @@ data class IslandItemPayload(
     val expanded: IslandExpandedPayload? = null,
     val accent: Int? = null,
     val dismissible: Boolean = false,
+    val expandedTimeoutMs: Long? = null,
+    val onExpandedTimeout: IslandAction? = null,
     val interactions: IslandInteractionsPayload = IslandInteractionsPayload(),
 )
 
@@ -75,6 +77,7 @@ data class IslandInteractionsPayload(
     val onLongPress: IslandAction? = null,
     val onExpandedTap: IslandAction? = null,
     val onOpen: IslandAction? = null,
+    val onDismiss: IslandAction? = null,
 )
 
 data class IslandAction(

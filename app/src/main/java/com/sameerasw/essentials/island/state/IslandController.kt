@@ -366,10 +366,17 @@ class IslandController(
     private fun restartExpandedTimer() {
         expandedTimer?.cancel()
         expandedTimer = null
-        val timeout = expandedTimeoutMs
         val key = expandedKey ?: return
+        val item = allItems()[key] ?: return
+        val timeout = item.expandedTimeoutMs ?: expandedTimeoutMs
         if (timeout <= 0L || holdFocus || stickyFocus || userHold || keepExpanded(key)) return
-        expandedTimer = scheduler.schedule(timeout) { if (expandedKey == key) collapse() }
+        expandedTimer = scheduler.schedule(timeout) {
+            if (expandedKey == key) {
+                expandedTimer = null
+                val current = allItems()[key]
+                current?.onExpandedTimeout?.invoke() ?: collapse()
+            }
+        }
     }
 
     private fun cancelPeek() {
