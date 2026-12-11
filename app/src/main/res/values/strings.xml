@@ -3716,6 +3716,8 @@
     <string name="island_action_show">Show</string>
     <string name="island_notif_conversations_title">Group conversation messages</string>
     <string name="island_notif_conversations_desc">Append new messages to the same conversation card and restart its display timer.</string>
+    <string name="island_notif_skip_shown_title">Don\'t repeat shown notifications</string>
+    <string name="island_notif_skip_shown_desc">Don\'t show an active notification again after it has already appeared on the island.</string>
     <string name="island_notif_queue_title">Notification queue</string>
     <string name="island_notification_options_title">Notification options</string>
     <string name="feat_face_unlock_brightness_title">Face illumination</string>

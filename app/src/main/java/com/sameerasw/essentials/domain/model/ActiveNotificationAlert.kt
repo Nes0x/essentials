@@ -85,6 +85,17 @@ internal fun ActiveNotificationAlert.hasNewPopupContentAfter(previous: ActiveNot
     return key == previous.key && hasDifferentText(previous)
 }
 
+internal fun ActiveNotificationAlert.shouldReopenAfter(
+    previous: ActiveNotificationAlert,
+    wasShown: Boolean,
+    allowRepeat: Boolean,
+): Boolean =
+    (previous.hubOnly || hasNewPopupContentAfter(previous)) &&
+        (
+            previous.hubOnly || key != previous.key || !wasShown || allowRepeat ||
+                isSameConversation(previous) && isNewConversationMessageAfter(previous)
+        )
+
 private fun ActiveNotificationAlert.hasDifferentText(previous: ActiveNotificationAlert): Boolean =
     title != previous.title || text != previous.text ||
         senderName != previous.senderName || expandedText != previous.expandedText

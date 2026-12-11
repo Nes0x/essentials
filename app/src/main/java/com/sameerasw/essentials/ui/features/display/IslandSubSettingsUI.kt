@@ -1674,6 +1674,15 @@ fun IslandNotificationSettingsUI(
         }
 
         IslandSettingsSection(R.string.island_notif_section_in_island) {
+            IslandPrefToggle(
+                settingKey = SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
+                iconRes = R.drawable.rounded_notifications_unread_24,
+                title = stringResource(R.string.island_notif_skip_shown_title),
+                description = stringResource(R.string.island_notif_skip_shown_desc),
+                defaultValue = true,
+                modifier = Modifier.highlight("island_notif_skip_shown", highlightSetting),
+            )
+
             val notificationSettings = remember(context) { SettingsRepository(context) }
             var conversations by remember(notificationSettings) {
                 mutableStateOf(notificationSettings.isIslandNotifConversationsEnabled())

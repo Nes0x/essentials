@@ -22,6 +22,7 @@ import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
+import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
 import com.sameerasw.essentials.island.model.CompactCell
@@ -58,6 +59,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_THEMED_APP_ICONS,
         SettingsRepository.KEY_ISLAND_NOTIF_QUEUE,
         SettingsRepository.KEY_ISLAND_NOTIF_CONVERSATIONS,
+        SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
         SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SILENT,
         SettingsRepository.KEY_ISLAND_NOTIF_FOLLOW_DND,
         SettingsRepository.KEY_ISLAND_NOTIF_FILTER_APPS,
@@ -414,7 +416,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val previous = alerts.getOrNull(existing)
         // A hub snapshot may already contain the new text before its live alert arrives.
         val shouldReopen = previous != null &&
-            (previous.hubOnly || alert.hasNewPopupContentAfter(previous))
+            alert.shouldReopenAfter(
+                previous,
+                wasShown = previous.key in seen,
+                allowRepeat = !settings.isIslandNotifSkipShownEnabled(),
+            )
         if (previous != null && (!shouldReopen || copiedKey == alert.key)) {
             if (previous.key == alert.key) {
                 alerts[existing] = if (groupConversations) alert.withConversationHistory(previous, append = false) else alert

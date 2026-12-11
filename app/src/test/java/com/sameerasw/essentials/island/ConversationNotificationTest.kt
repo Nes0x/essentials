@@ -5,6 +5,7 @@ import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.isSameConversation
+import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -59,6 +60,32 @@ class ConversationNotificationTest {
         assertFalse(previous.copy(timestamp = previous.timestamp + 100L).hasNewPopupContentAfter(previous))
         assertFalse(previous.copy(key = "different", text = "Another alert").hasNewPopupContentAfter(previous))
         assertFalse(previous.copy(ongoing = true, text = "Another alert").hasNewPopupContentAfter(previous))
+    }
+
+    @Test
+    fun shownNotificationOnlyReopensWhenRepeatsAreAllowed() {
+        val previous = first.copy(isConversation = false)
+        val updated = previous.copy(text = "Another alert")
+
+        assertFalse(updated.shouldReopenAfter(previous, wasShown = true, allowRepeat = false))
+        assertTrue(updated.shouldReopenAfter(previous, wasShown = true, allowRepeat = true))
+        assertTrue(updated.shouldReopenAfter(previous, wasShown = false, allowRepeat = false))
+    }
+
+    @Test
+    fun newConversationNotificationCanReopenAfterEarlierMessageWasShown() {
+        val previous = first.copy(conversationId = "thread")
+        val next = previous.copy(key = "new-message", text = "New message", latestMessageTimestamp = 200L)
+
+        assertTrue(next.shouldReopenAfter(previous, wasShown = true, allowRepeat = false))
+    }
+
+    @Test
+    fun newMessageCanReopenWhenConversationReusesItsNotificationKey() {
+        val previous = first.copy(conversationId = "thread", latestMessageTimestamp = 100L)
+        val next = previous.copy(text = "New message", latestMessageTimestamp = 200L)
+
+        assertTrue(next.shouldReopenAfter(previous, wasShown = true, allowRepeat = false))
     }
 
     @Test
