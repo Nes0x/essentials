@@ -546,7 +546,6 @@ private fun ClearActions(
 @Composable
 fun IslandStackPill(
     icons: List<StackIcon>,
-    selectedKey: String?,
     iconSize: Dp,
     interactive: Boolean,
     modifier: Modifier = Modifier,
@@ -560,7 +559,9 @@ fun IslandStackPill(
 ) {
     val ring by animateColorAsState(accent ?: islandAccent(), label = "stackRing")
     var mode by remember { mutableStateOf(ClearMode.Off) }
-    val keysSignature = icons.joinToString("|") { it.key }
+    val selectedIndex = icons.indexOfFirst { it.current }
+    val selectedKey = icons.getOrNull(selectedIndex)?.key
+    val keysSignature = icons.map { it.key }
     LaunchedEffect(selectedKey, keysSignature, interactive) { mode = ClearMode.Off }
     var touching by remember { mutableStateOf(false) }
     var activity by remember { mutableIntStateOf(0) }
@@ -584,7 +585,6 @@ fun IslandStackPill(
     val liquid = rememberLiquidBody()
     val itemWidth = iconSize + 8.dp
     val spacing = 2.dp
-    val selectedIndex = icons.indexOfFirst { it.key == selectedKey }
     val carouselState = rememberCarouselState(initialItem = selectedIndex.coerceAtLeast(0)) { icons.size }
     val hapticContext = LocalContext.current
     val programmatic = remember { booleanArrayOf(false) }
@@ -690,7 +690,8 @@ fun IslandStackPill(
                 .height(itemWidth),
         ) { index ->
             val icon = icons[index]
-            val selected by animateFloatAsState(if (icon.key == selectedKey) 1f else 0f, IslandMotion.float(), label = "stackSelected")
+            // Carousel slots are reused. Never carry the previous occupant’s border into a new card.
+            val selected = if (icon.current) 1f else 0f
             val shape = RoundedCornerShape(14.dp)
             Box(
                 Modifier

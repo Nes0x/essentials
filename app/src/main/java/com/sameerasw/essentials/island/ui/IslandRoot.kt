@@ -1166,8 +1166,7 @@ private fun IslandRootContent(
                     bond = queueBond,
                 )
                 IslandStackPill(
-                    icons = lastFullStack,
-                    selectedKey = lastFullStack.firstOrNull { it.current }?.key,
+                    icons = if (queueShown) fullStack else lastFullStack,
                     iconSize = 30.dp,
                     interactive = stage == IslandStage.Expanded,
                     outlineColor = outlineFor(1f),

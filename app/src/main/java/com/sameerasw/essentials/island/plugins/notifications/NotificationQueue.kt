@@ -19,3 +19,31 @@ internal fun List<ActiveNotificationAlert>.evictionIndex(current: Int, preserveN
     val eligible = candidates.filter { it != current && (!preserveNewest || it != lastIndex) }
     return eligible.firstOrNull { this[it].hubOnly } ?: eligible.first()
 }
+
+/** Preserve icon positions while a card is open, but always use the latest alert objects. */
+internal class NotificationStrip {
+    private var positions = emptyMap<String, Int>()
+
+    fun update(
+        ranked: List<ActiveNotificationAlert>,
+        open: Boolean,
+        groupConversations: Boolean,
+    ): List<ActiveNotificationAlert> {
+        fun id(alert: ActiveNotificationAlert): String =
+            if (groupConversations && alert.isConversation && !alert.ongoing && alert.conversationId != null) {
+                "thread:" + alert.conversationId
+            } else {
+                "key:" + alert.key
+            }
+
+        val row = if (open && positions.isNotEmpty()) {
+            ranked.sortedBy { positions[id(it)] ?: Int.MAX_VALUE }
+        } else ranked
+        positions = row.indices.associateBy { id(row[it]) }
+        return row
+    }
+
+    fun clear() {
+        positions = emptyMap()
+    }
+}

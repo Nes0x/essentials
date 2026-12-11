@@ -7,6 +7,7 @@ import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
+import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
 import com.sameerasw.essentials.island.plugins.notifications.nextUnseenIndex
 import com.sameerasw.essentials.island.plugins.notifications.evictionIndex
 import org.junit.Assert.assertNull
@@ -165,5 +166,31 @@ class ConversationNotificationTest {
         assertEquals(1, queue.evictionIndex(0, preserveNewest = true))
         assertEquals(0, queue.evictionIndex(1, preserveNewest = true))
         assertEquals(1, queue.evictionIndex(2, preserveNewest = false))
+    }
+
+    @Test
+    fun incomingNotificationsDoNotDisplaceHeldCard() {
+        val strip = NotificationStrip()
+        val second = first.copy(key = "second")
+        val third = first.copy(key = "third")
+        strip.update(listOf(first), open = false, groupConversations = false)
+        val pair = strip.update(listOf(second, first), open = true, groupConversations = false)
+        assertEquals(listOf(first, second), pair)
+        val ranked = listOf(third, second, first)
+        assertEquals(listOf(first, second, third), strip.update(ranked, true, false))
+        assertEquals(listOf(first, third), strip.update(listOf(third, first), true, false))
+        strip.clear()
+        assertEquals(ranked, strip.update(ranked, true, false))
+    }
+
+    @Test
+    fun updatedThreadKeepsItsSlotAndUsesNewContent() {
+        val strip = NotificationStrip()
+        val chat = first.copy(conversationId = "thread")
+        val other = first.copy(key = "other")
+        strip.update(listOf(other, chat), true, true)
+        val fresh = chat.copy(key = "replacement", text = "New")
+        assertEquals(listOf(other, fresh), strip.update(listOf(fresh, other), true, true))
+        assertEquals(listOf(fresh, other), strip.update(listOf(fresh, other), false, true))
     }
 }

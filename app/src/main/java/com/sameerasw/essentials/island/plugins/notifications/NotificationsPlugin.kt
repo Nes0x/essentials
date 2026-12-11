@@ -84,6 +84,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     )
 
     private val alerts = ArrayDeque<ActiveNotificationAlert>()
+    private val strip = NotificationStrip()
     private val seen = HashSet<String>()
     private var currentIndex = 0
     
@@ -109,7 +110,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
             pendingPopUp = true
             render()
         }
-        if (left) autoExpanded = false
+        if (left) {
+            autoExpanded = false
+            strip.clear()
+        }
         if (left && !pendingPopUp && alerts.isNotEmpty() && currentAlert()?.hubOnly == false && settings.isIslandCatchUpEnabled()) {
             val c = ctx
             if (c != null) {
@@ -759,6 +763,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         postedWhileCopied = false
         autoExpanded = false
         cancelTimers()
+        strip.clear()
         alerts.clear()
         seen.clear()
         currentIndex = 0
@@ -807,7 +812,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             null
         }
         val entries = if (hub()) hubEntries() else emptyList()
-        val row = carouselOrder(entries)
+        val row = strip.update(carouselOrder(entries), showingHere() || touchPaused, conversationsEnabled())
         val stack = row.map { stackIconFor(it, current = it === alert) }
         val waitingAlerts = waitingInOrder(alert).filter { !it.hubOnly && it.key !in seen }
         val queued = if (hub()) {
