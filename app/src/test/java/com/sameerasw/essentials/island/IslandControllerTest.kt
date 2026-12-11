@@ -11,6 +11,7 @@ import com.sameerasw.essentials.island.state.Cancellable
 import com.sameerasw.essentials.island.state.DelayScheduler
 import com.sameerasw.essentials.island.state.IslandController
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -74,6 +75,21 @@ class IslandControllerTest {
         controller.peek("notif", 3000)
         assertEquals(IslandStage.Expanded, stage)
         assertEquals("media", controller.state.value.focusedKey)
+    }
+
+    @Test fun expandingTheFocusedNotificationRestartsItsTimer() {
+        controller.expandedTimeoutMs = 5_000
+        controller.setItems("notif", listOf(item("notif")))
+        controller.expand("notif")
+        val originalTimeout = scheduler.pending.single()
+
+        controller.expand("notif")
+
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals("notif", controller.state.value.focusedKey)
+        assertNotSame(originalTimeout, scheduler.pending.single())
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
     }
 
     @Test fun focusedItemRemovedFallsBack() {

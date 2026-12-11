@@ -19,6 +19,8 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.NotificationActionItem
+import com.sameerasw.essentials.domain.model.isSameConversation
+import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
 import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
@@ -55,6 +57,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_NOTIF_THEMED_BUBBLE,
         SettingsRepository.KEY_ISLAND_THEMED_APP_ICONS,
         SettingsRepository.KEY_ISLAND_NOTIF_QUEUE,
+        SettingsRepository.KEY_ISLAND_NOTIF_CONVERSATIONS,
         SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SILENT,
         SettingsRepository.KEY_ISLAND_NOTIF_FOLLOW_DND,
         SettingsRepository.KEY_ISLAND_NOTIF_FILTER_APPS,
@@ -254,14 +257,28 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun applyHub(allLive: List<ActiveNotificationAlert>) {
-        val live = allLive.filter { passesFilters(it, forHub = true) }
+        val filtered = allLive.filter { passesFilters(it, forHub = true) }
+        val grouped = conversationsEnabled()
+        val live = if (grouped) {
+            filtered.distinctBy { alert -> alert.conversationId?.takeIf { alert.isConversation && !alert.ongoing } ?: alert.key }
+        } else {
+            filtered
+        }
         val liveKeys = live.mapTo(HashSet()) { it.key }
-        val stale = alerts.filter { it.key !in liveKeys && !it.key.startsWith("simulated_") }
+        val liveConversations = if (grouped) live.filter { it.isConversation && !it.ongoing }.mapNotNullTo(HashSet()) { it.conversationId } else emptySet()
+        val stale = alerts.filter { stored ->
+            !stored.key.startsWith("simulated_") && stored.key !in liveKeys &&
+                !(stored.isConversation && !stored.ongoing && stored.conversationId in liveConversations)
+        }
         stale.forEach { removeQuietly(it.key) }
         live.forEach { alert ->
-            val index = alerts.indexOfFirst { it.key == alert.key }
+            val index = alerts.indexOfFirst { it.key == alert.key || grouped && it.isSameConversation(alert) }
             if (index >= 0) {
-                alerts[index] = alert.copy(hubOnly = alerts[index].hubOnly)
+                val previous = alerts[index]
+                // Leave fresh updates to the live event so it can also restart the timer.
+                if (!grouped || previous.hubOnly || previous.key == alert.key && !alert.isNewConversationMessageAfter(previous)) {
+                    alerts[index] = quietUpdate(alert, previous)
+                }
             } else {
                 insertSilently(alert)
             }
@@ -292,9 +309,22 @@ class NotificationsPlugin : BaseIslandPlugin() {
             render()
             return
         }
-        val index = alerts.indexOfFirst { it.key == alert.key }
-        if (index >= 0) alerts[index] = alert.copy(hubOnly = alerts[index].hubOnly) else insertSilently(alert)
+        val grouped = conversationsEnabled()
+        val index = alerts.indexOfFirst { it.key == alert.key || grouped && it.isSameConversation(alert) }
+        if (index >= 0) {
+            val previous = alerts[index]
+            if (previous.key == alert.key || previous.hubOnly) alerts[index] = quietUpdate(alert, previous)
+        } else {
+            insertSilently(alert)
+        }
         render()
+    }
+
+    private fun conversationsEnabled() = settings.isIslandNotifConversationsEnabled()
+
+    private fun quietUpdate(alert: ActiveNotificationAlert, previous: ActiveNotificationAlert): ActiveNotificationAlert {
+        val updated = alert.copy(hubOnly = previous.hubOnly)
+        return if (conversationsEnabled()) updated.withConversationHistory(previous, append = false) else updated
     }
 
     override fun onSuppressionChanged(suppressed: Boolean) {
@@ -360,7 +390,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_CONCEAL_LOCKED, false) &&
             (context.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager)?.isKeyguardLocked == true
 
-    private fun onPosted(alert: ActiveNotificationAlert) {
+    private fun onPosted(incoming: ActiveNotificationAlert) {
+        var alert = incoming
         val c = ctx ?: return
         if (alert.hubOnly) {
             if (hub()) addSilently(alert)
@@ -370,29 +401,47 @@ class NotificationsPlugin : BaseIslandPlugin() {
             if (hub()) addSilently(alert)
             return
         }
-        val existing = alerts.indexOfFirst { it.key == alert.key }
+        val groupConversations = conversationsEnabled()
+        val existing = alerts.indexOfFirst { it.key == alert.key || groupConversations && alert.isSameConversation(it) }
         val previous = alerts.getOrNull(existing)
         // A hub snapshot may already contain the new text before its live alert arrives.
         val shouldReopen = previous != null && alert.isConversation &&
             (previous.hubOnly || alert.isNewConversationMessageAfter(previous))
         if (previous != null && (!shouldReopen || copiedKey == alert.key)) {
-            alerts[existing] = alert
-            render()
+            if (previous.key == alert.key) {
+                alerts[existing] = if (groupConversations) alert.withConversationHistory(previous, append = false) else alert
+                render()
+            }
             return
         }
         val now = System.currentTimeMillis()
         replied.values.removeAll { now - it > REPLY_REPOST_WINDOW_MS }
         if (replied.containsKey(alert.key)) return
         if (previous != null) {
-            if (existing == currentIndex && (showingHere() || pendingPopUp)) {
+            if (groupConversations) alert = alert.withConversationHistory(previous, append = true)
+            val wasCurrent = existing == currentIndex
+            val keepQueuePosition = groupConversations && !previous.hubOnly
+            if ((showingHere() || pendingPopUp) && (wasCurrent || keepQueuePosition)) {
                 alerts[existing] = alert
-                if (!pendingPopUp) scheduleTimeout()
+                if (groupConversations) {
+                    seen.remove(previous.key)
+                    if (pinnedKey == previous.key) pinnedKey = alert.key
+                }
+                if (wasCurrent && !pendingPopUp) {
+                    markSeen()
+                    scheduleTimeout()
+                }
                 render()
-                if (c.currentStage() == IslandStage.Line && showingHere()) popUp()
+                if (wasCurrent && showingHere()) {
+                    when (c.currentStage()) {
+                        IslandStage.Line -> popUp()
+                        IslandStage.Expanded -> if (groupConversations) c.request(PluginRequest.Expand(ITEM_KEY))
+                        else -> Unit
+                    }
+                }
                 return
             }
-            // Promote the latest message through the normal notification flow without duplicating its key.
-            removeQuietly(alert.key)
+            removeQuietly(previous.key)
         }
         if (copiedKey != null) {
             alerts.addLast(alert)
@@ -794,6 +843,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val code = otpCodeOf(alert)
         if (code != null) return otpItemFor(alert, code)
         val (sender, message) = senderAndMessage(context, alert)
+        val conversation = conversationsEnabled() && alert.isConversation
+        val expandedMessage = if (conversation && alert.conversationMessages.isNotEmpty()) {
+            alert.conversationMessages.joinToString("\n") { it.text }
+        } else {
+            alert.expandedText ?: message
+        }
         val showGlow = settings.isIslandShowGlowEnabled()
         val icon = alert.chatIcon ?: alert.appIcon ?: alert.icon
         val accent = alert.appColor?.let { Color(soften(it)) }
@@ -822,7 +877,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 NotificationExpanded(
                     alert = alert,
                     sender = sender,
-                    message = alert.expandedText ?: message,
+                    message = expandedMessage,
+                    conversation = conversation,
                     showGlow = showGlow,
                     onAction = { runAction(alert, it) },
                     onReply = { action, text -> sendReply(alert, action, text) },
@@ -839,7 +895,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 openAlert(alert)
             },
             sourcePackage = alert.packageName,
-            contentId = alert.key,
+            contentId = alert.conversationId?.takeIf { conversation } ?: alert.key,
         )
     }
 

@@ -1674,6 +1674,23 @@ fun IslandNotificationSettingsUI(
         }
 
         IslandSettingsSection(R.string.island_notif_section_in_island) {
+            val notificationSettings = remember(context) { SettingsRepository(context) }
+            var conversations by remember(notificationSettings) {
+                mutableStateOf(notificationSettings.isIslandNotifConversationsEnabled())
+            }
+            IconToggleItem(
+                iconRes = R.drawable.rounded_notifications_unread_24,
+                title = stringResource(R.string.island_notif_conversations_title),
+                description = stringResource(R.string.island_notif_conversations_desc),
+                isChecked = conversations,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    notificationSettings.setIslandNotifConversationsEnabled(checked)
+                    conversations = checked
+                },
+                modifier = Modifier.highlight("island_notif_conversations", highlightSetting),
+            )
+
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.island_notif_queue_title),

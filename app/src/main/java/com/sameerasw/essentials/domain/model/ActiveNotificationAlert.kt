@@ -38,11 +38,49 @@ data class ActiveNotificationAlert(
     val image: Bitmap? = null,
     val expandedText: String? = null,
     val latestMessageTimestamp: Long? = null,
+    val conversationId: String? = null,
+    val conversationMessages: List<ConversationMessage> = emptyList(),
 )
 
+data class ConversationMessage(val text: String, val timestamp: Long? = null)
+
+internal const val CONVERSATION_MESSAGE_LIMIT = 12
+
+internal fun ActiveNotificationAlert.isSameConversation(other: ActiveNotificationAlert): Boolean =
+    isConversation && other.isConversation && !ongoing && !other.ongoing &&
+        packageName == other.packageName &&
+        (key == other.key || conversationId != null && conversationId == other.conversationId)
+
+internal fun ActiveNotificationAlert.withConversationHistory(
+    previous: ActiveNotificationAlert,
+    append: Boolean,
+): ActiveNotificationAlert {
+    if (!isSameConversation(previous)) return this
+    if (!append) return copy(conversationMessages = previous.conversationMessages.ifEmpty { conversationMessages })
+
+    val old = previous.messageHistory()
+    val incoming = messageHistory()
+    // MessagingStyle updates often repeat the previous window of messages.
+    val lastTime = old.lastOrNull()?.timestamp
+    if (lastTime != null && incoming.all { it.timestamp != null }) {
+        val fresh = incoming.filter { requireNotNull(it.timestamp) > lastTime }
+        return copy(conversationMessages = (old + fresh).takeLast(CONVERSATION_MESSAGE_LIMIT))
+    }
+    val overlap = (minOf(old.size, incoming.size) downTo 1).firstOrNull { count ->
+        old.takeLast(count).zip(incoming.take(count)).all { (a, b) ->
+            a.text == b.text && (a.timestamp == null || b.timestamp == null || a.timestamp == b.timestamp)
+        }
+    } ?: 0
+    return copy(conversationMessages = (old + incoming.drop(overlap)).takeLast(CONVERSATION_MESSAGE_LIMIT))
+}
+
+private fun ActiveNotificationAlert.messageHistory(): List<ConversationMessage> =
+    conversationMessages.ifEmpty {
+        text.takeIf { it.isNotBlank() }?.let { listOf(ConversationMessage(it, latestMessageTimestamp)) }.orEmpty()
+    }
 
 internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: ActiveNotificationAlert): Boolean {
-    if (!isConversation || ongoing || key != previous.key) return false
+    if (!isSameConversation(previous)) return false
     val currentTime = latestMessageTimestamp
     val previousTime = previous.latestMessageTimestamp
     if (currentTime != null && previousTime != null) return currentTime > previousTime

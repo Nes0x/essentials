@@ -2,6 +2,10 @@ package com.sameerasw.essentials.island
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
+import com.sameerasw.essentials.domain.model.ConversationMessage
+import com.sameerasw.essentials.domain.model.isSameConversation
+import com.sameerasw.essentials.domain.model.withConversationHistory
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -43,5 +47,54 @@ class ConversationNotificationTest {
     fun ongoingAndNonConversationUpdatesDoNotReopenTheIsland() {
         assertFalse(first.copy(ongoing = true, text = "Updated").isNewConversationMessageAfter(first))
         assertFalse(first.copy(isConversation = false, text = "Updated").isNewConversationMessageAfter(first))
+    }
+
+    @Test
+    fun appendingMessagesUsesNativeHistoryWithoutRepeatingEarlierMessages() {
+        val previous = first.copy(
+            latestMessageTimestamp = 200L,
+            conversationMessages = listOf(ConversationMessage("Hi", 200L)),
+        )
+        val newer = previous.copy(
+            text = "Hi",
+            latestMessageTimestamp = 300L,
+            conversationMessages = listOf(
+                ConversationMessage("Older message", 100L),
+                ConversationMessage("Hi", 200L),
+                ConversationMessage("Hi", 300L),
+            ),
+        )
+
+        val grouped = newer.withConversationHistory(previous, append = true)
+        assertEquals(listOf(ConversationMessage("Hi", 200L), ConversationMessage("Hi", 300L)), grouped.conversationMessages)
+    }
+
+    @Test
+    fun fallbackAppendsChangedTextButQuietUpdatesLeaveTheHistoryInPlace() {
+        val second = first.copy(text = "How are you?").withConversationHistory(first, append = true)
+        val quiet = second.copy(text = "System update").withConversationHistory(second, append = false)
+
+        assertEquals(listOf("Hi", "How are you?"), second.conversationMessages.map { it.text })
+        assertEquals(second.conversationMessages, quiet.conversationMessages)
+    }
+
+    @Test
+    fun explicitThreadIdCanMatchAcrossAndroidKeysButTitlesAloneCannot() {
+        val thread = first.copy(conversationId = "10:com.facebook.orca:conversation-1")
+        val newer = thread.copy(key = "replacement", text = "New")
+
+        assertTrue(newer.isSameConversation(thread))
+        assertTrue(newer.isNewConversationMessageAfter(thread))
+        assertFalse(newer.copy(conversationId = null).isSameConversation(thread))
+        assertFalse(newer.copy(conversationId = "11:com.facebook.orca:conversation-1").isSameConversation(thread))
+        assertEquals("replacement", newer.withConversationHistory(thread, append = true).key)
+    }
+
+    @Test
+    fun historyKeepsTheNewestTwelveMessages() {
+        val grouped = (1..15).fold(first) { previous, number ->
+            first.copy(text = "Message $number").withConversationHistory(previous, append = true)
+        }
+        assertEquals((4..15).map { "Message $it" }, grouped.conversationMessages.map { it.text })
     }
 }

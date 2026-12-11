@@ -920,6 +920,7 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_KEEP_PROGRESS = "island_notif_keep_progress"
         const val KEY_ISLAND_LIVE_UPDATES_COUNT = "island_live_updates_count"
         const val KEY_ISLAND_LIVE_UPDATES_EXPANDED = "island_live_updates_expanded"
+        const val KEY_ISLAND_NOTIF_CONVERSATIONS = "island_notif_conversations"
         const val KEY_ISLAND_NOTIF_QUEUE = "island_notif_queue"
         const val KEY_ISLAND_SECONDARY_BUBBLE_SIDE = "island_secondary_bubble_side"
         const val KEY_ISLAND_NOTIF_SKIP_SILENT = "island_notif_skip_silent"
@@ -5241,6 +5242,9 @@ class SettingsRepository(
 
     fun isIslandNotifHubEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB, false)
     fun setIslandNotifHubEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB, enabled)
+
+    fun isIslandNotifConversationsEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_CONVERSATIONS, false)
+    fun setIslandNotifConversationsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_CONVERSATIONS, enabled)
 
     fun isIslandNotifQueueEnabled(): Boolean = isIslandNotifHubEnabled() || getBoolean(KEY_ISLAND_NOTIF_QUEUE, true)
     fun setIslandNotifQueueEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_QUEUE, enabled)

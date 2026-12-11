@@ -15,6 +15,8 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.animation.core.animateFloatAsState
@@ -111,12 +113,13 @@ fun NotificationExpanded(
     alert: ActiveNotificationAlert,
     sender: String,
     message: String,
+    conversation: Boolean,
     showGlow: Boolean,
     onAction: (NotificationActionItem) -> Unit,
     onReply: (NotificationActionItem, String) -> Unit,
     scope: IslandExpandedScope,
 ) {
-    var replyAction by remember(alert.key) { mutableStateOf<NotificationActionItem?>(null) }
+    var replyAction by remember(alert.conversationId?.takeIf { conversation } ?: alert.key) { mutableStateOf<NotificationActionItem?>(null) }
     val spec = scope.spec
     val sidePadding = spec.expandedPadding + spec.expandedCorner * 0.35f
     val glowColor = alert.appColor?.let { Color(it) } ?: Color.White
@@ -164,9 +167,15 @@ fun NotificationExpanded(
                     Text(
                         text = message,
                         style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 15.sp, lineHeight = 20.sp).forContent(message),
-                        maxLines = 20,
+                        maxLines = if (conversation) Int.MAX_VALUE else 20,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.fillMaxWidth().padding(horizontal = sidePadding),
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .then(
+                                if (conversation) Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true)
+                                else Modifier,
+                            )
+                            .padding(horizontal = sidePadding),
                     )
                 }
                 alert.image?.let { picture ->

@@ -1198,6 +1198,11 @@ object FeatureRegistry {
                             "island_notif_peek_style",
                         ),
                         SearchSetting(
+                            R.string.island_notif_conversations_title,
+                            R.string.island_notif_conversations_desc,
+                            "island_notif_conversations",
+                        ),
+                        SearchSetting(
                             R.string.island_notif_queue_title,
                             R.string.island_notif_queue_desc,
                             "island_notif_queue",

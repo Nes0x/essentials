@@ -46,6 +46,8 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.HapticFeedbackType
 import com.sameerasw.essentials.domain.MapsState
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
+import com.sameerasw.essentials.domain.model.CONVERSATION_MESSAGE_LIMIT
+import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.DashConfig
 import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.domain.model.NotificationLightingColorMode
@@ -2313,12 +2315,7 @@ class NotificationListener : NotificationListenerService() {
             val lastMsg = messages.lastOrNull() as? Bundle
             if (lastMsg != null) {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
-                    val senderPerson = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-                        lastMsg.getParcelable("sender_person", Person::class.java)
-                    } else {
-                        @Suppress("DEPRECATION")
-                        lastMsg.getParcelable<Person>("sender_person")
-                    }
+                    val senderPerson = messageSenderPerson(lastMsg)
                     if (senderPerson != null) {
                         if (!senderPerson.name.isNullOrBlank()) {
                             val name = senderPerson.name.toString()
@@ -2481,6 +2478,26 @@ class NotificationListener : NotificationListenerService() {
             }
         }
 
+        val conversationMessages = messages.orEmpty().mapNotNull { entry ->
+            val message = entry as? Bundle ?: return@mapNotNull null
+            val body = message.getCharSequence("text")?.toString()?.trim()?.takeIf(String::isNotEmpty)
+                ?: return@mapNotNull null
+            val sender = if (groupName != null) {
+                val person = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                    messageSenderPerson(message)
+                } else {
+                    null
+                }
+                (person?.name ?: message.getCharSequence("sender"))?.toString()?.takeIf(String::isNotBlank)
+            } else {
+                null
+            }
+            ConversationMessage(
+                text = if (sender != null) "$sender: $body" else body,
+                timestamp = message.getLong("time").takeIf { it > 0 },
+            )
+        }.takeLast(CONVERSATION_MESSAGE_LIMIT)
+
         return ActiveNotificationAlert(
             key = sbn.key,
             packageName = sbn.packageName,
@@ -2500,8 +2517,20 @@ class NotificationListener : NotificationListenerService() {
             image = contentImage(notif),
             expandedText = expandedText,
             latestMessageTimestamp = NotificationRepostFilter.latestMessageTimestamp(notif),
+            // Shortcut IDs identify a thread within one app and user profile.
+            conversationId = notif.shortcutId?.takeIf(String::isNotBlank)?.let { "${sbn.uid}:${sbn.packageName}:$it" },
+            conversationMessages = conversationMessages,
         )
     }
+
+    @androidx.annotation.RequiresApi(Build.VERSION_CODES.P)
+    private fun messageSenderPerson(message: Bundle): Person? =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            message.getParcelable("sender_person", Person::class.java)
+        } else {
+            @Suppress("DEPRECATION")
+            message.getParcelable<Person>("sender_person")
+        }
 
     private fun contentImage(notif: Notification): Bitmap? {
         val extras = notif.extras ?: return null
