@@ -3564,6 +3564,9 @@
     <string name="island_calendar_permission_missing">Allow Essentials to read your calendar to show upcoming events.</string>
     <string name="island_calendar_no_matching_events">No events on Island. Check the selected calendars, time range and hidden events.</string>
     <string name="island_show_timers_title">Timers and stopwatches</string>
+    <string name="island_timer_diagnostic_title">Copy clock diagnostics</string>
+    <string name="island_timer_diagnostic_desc">Start a timer or stopwatch before copying. The report includes notification metadata and skips the notification text.</string>
+    <string name="island_timer_diagnostic_copied">Clock diagnostics copied</string>
     <string name="island_timer_options_title">Timer options</string>
     <string name="island_caffeinate_options_title">Caffeinate options</string>
     <string name="island_caffeinate_show_time_title">Show time</string>

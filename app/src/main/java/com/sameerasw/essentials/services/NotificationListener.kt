@@ -2021,6 +2021,9 @@ class NotificationListener : NotificationListenerService() {
             null
         }
 
+    internal fun clockNotificationsDiagnostic(): String? =
+        safeActiveNotifications()?.let(ChronometerRepository::describeClockNotifications)
+
     fun refreshProgressNow() = scheduleProgressRefresh()
 
     private fun isFakeLiveUpdate(sbn: StatusBarNotification): Boolean =

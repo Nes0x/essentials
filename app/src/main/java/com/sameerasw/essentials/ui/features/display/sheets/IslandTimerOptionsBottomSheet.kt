@@ -9,6 +9,10 @@
 
 package com.sameerasw.essentials.ui.features.display.sheets
 
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
+import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -26,6 +30,7 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.services.NotificationListener
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
@@ -95,6 +100,27 @@ fun IslandTimerOptionsBottomSheet(
                 )
             }
             IslandVisibilityOptions("timer")
+            RoundedCardContainer {
+                IconToggleItem(
+                    title = stringResource(R.string.island_timer_diagnostic_title),
+                    description = stringResource(R.string.island_timer_diagnostic_desc),
+                    showToggle = false,
+                    onClick = {
+                        val report = NotificationListener.instance?.clockNotificationsDiagnostic()
+                        if (report != null) {
+                            val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
+                            clipboard.setPrimaryClip(ClipData.newPlainText(context.getString(R.string.island_timer_diagnostic_title), report))
+                        }
+                        Toast.makeText(
+                            context,
+                            if (report == null) R.string.island_status_notification_access_missing
+                            else R.string.island_timer_diagnostic_copied,
+                            Toast.LENGTH_SHORT,
+                        ).show()
+                    },
+                )
+            }
+
         }
     }
 

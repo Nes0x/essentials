@@ -2,17 +2,39 @@ package com.sameerasw.essentials.utils.chronometer
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ClockNotificationTest {
     @Test
     fun recognizesClockChannelsButNotAlarmChannels() {
-        assertTrue(ClockNotification.isCounter("com.google.android.deskclock", "stopwatchNotification", false))
-        assertTrue(ClockNotification.isCounter("com.android.deskclock", "timerNotification", false))
-        assertFalse(ClockNotification.isCounter("com.android.deskclock", "alarmUpcomingNotification", false))
-        assertFalse(ClockNotification.isCounter("example.app", "timerNotification", false))
-        assertTrue(ClockNotification.isCounter("example.app", null, true))
+        assertEquals(ClockNotification.Kind.Stopwatch,
+            ClockNotification.kind("com.google.android.deskclock", "com.google.android.deskclock.stopwatch", false, emptyList()))
+        assertEquals(ClockNotification.Kind.Timer,
+            ClockNotification.kind("com.android.deskclock", "timerNotification", false, emptyList()))
+        assertNull(ClockNotification.kind("com.android.deskclock", "firingAlarmsAndTimersNotification", false, emptyList()))
+        assertNull(ClockNotification.kind("example.app", "timerNotification", false, emptyList()))
+        assertEquals(ClockNotification.Kind.Stopwatch,
+            ClockNotification.kind("example.app", null, true, emptyList()))
+    }
+
+    @Test
+    fun identifiesPolishStopwatchWithoutRecognizedChannel() {
+        val actions = listOf("Wstrzymaj", "Okrążenie")
+        assertEquals(ClockNotification.Kind.Stopwatch,
+            ClockNotification.kind("com.google.android.deskclock", "ongoing", false, actions))
+        assertTrue(ClockNotification.hasCounterAction(actions))
+    }
+
+    @Test
+    fun readsClockTextButRejectsUnrelatedAndInvalidValues() {
+        assertEquals(5000L, ClockNotification.durationMillis("00:05"))
+        assertEquals(6250L, ClockNotification.durationMillis("00:06,25"))
+        assertEquals(3_723_000L, ClockNotification.durationMillis("1:02:03"))
+        assertEquals(5000L, ClockNotification.durationMillis("٠٠:٠٥"))
+        assertNull(ClockNotification.durationMillis("Starts at 15:10"))
+        assertNull(ClockNotification.durationMillis("00:65"))
     }
 
     @Test

@@ -3422,6 +3422,9 @@ Aby ustawienie zadziałało, może być konieczne wielokrotne zastosowanie.</str
     <string name="island_calendar_permission_missing">Zezwól Essentials na odczyt kalendarza, aby wyświetlać nadchodzące wydarzenia.</string>
     <string name="island_calendar_no_matching_events">Brak wydarzeń na Wyspie. Sprawdź wybrane kalendarze, zakres czasu i ukryte wydarzenia.</string>
     <string name="island_show_timers_title">Minutniki i stopery</string>
+    <string name="island_timer_diagnostic_title">Kopiuj diagnostykę liczników</string>
+    <string name="island_timer_diagnostic_desc">Przed skopiowaniem uruchom minutnik lub stoper. Raport zawiera informacje techniczne o powiadomieniach Zegara i pomija ich treść.</string>
+    <string name="island_timer_diagnostic_copied">Skopiowano diagnostykę liczników</string>
     <string name="island_timer_options_title">Opcje timera</string>
     <string name="island_caffeinate_options_title">Ustawienia wstrzymania wygaszania</string>
     <string name="island_caffeinate_show_time_title">Pokazuj pozostały czas</string>

@@ -114,22 +114,62 @@ object ChronometerRepository {
     private fun isRecorderSession(sbn: StatusBarNotification): Boolean =
         sbn.packageName == RECORDER_PACKAGE && sbn.notification.channelId == RECORDER_CHANNEL && sbn.isOngoing
 
-    private fun hasCustomClock(sbn: StatusBarNotification): Boolean {
+    private fun customViews(n: Notification): Sequence<RemoteViews> =
+        sequenceOf(n.contentView, n.bigContentView, n.headsUpContentView).filterNotNull().distinct()
+
+    private fun hasCustomClock(sbn: StatusBarNotification, kind: ClockNotification.Kind?): Boolean {
         val n = sbn.notification
-        return (n.contentView != null || n.bigContentView != null) &&
-            ClockNotification.isCounter(sbn.packageName, n.channelId, n.category == Notification.CATEGORY_STOPWATCH)
+        return (kind != null ||
+            (ClockNotification.isKnownPackage(sbn.packageName) && !ClockNotification.isAlarmChannel(n.channelId))) &&
+            customViews(n).any()
     }
+
+    private fun clockKind(sbn: StatusBarNotification, labels: List<String>): ClockNotification.Kind? = ClockNotification.kind(
+        sbn.packageName, sbn.notification.channelId, sbn.notification.category == Notification.CATEGORY_STOPWATCH, labels,
+    )
 
     fun isCandidate(sbn: StatusBarNotification): Boolean {
         val n = sbn.notification
         if (isRecorderSession(sbn) || sbn.isScreenRecordingSession()) return true
         if (CallNotificationParser.isCall(sbn) || n.category == Notification.CATEGORY_TRANSPORT) return false
         if (n.extras.containsKey(Notification.EXTRA_MEDIA_SESSION)) return false
+        val labels = n.actions.orEmpty().map { it.title?.toString().orEmpty() }
+        val kind = clockKind(sbn, labels)
+        val activeClock = kind != null && ClockNotification.hasCounterAction(labels)
         val chronometer = n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER) ||
-            timeMetric(n.extras) != null || hasCustomClock(sbn)
-        
-        return (chronometer && sbn.isOngoing && !hasProgress(n.extras)) || synchronized(this) { tracked.containsKey(sbn.key) }
+            timeMetric(n.extras) != null || hasCustomClock(sbn, kind) || activeClock ||
+            (kind != null && displayedClockMillis(n.extras) != null)
+        return (chronometer && (sbn.isOngoing || activeClock) && (!hasProgress(n.extras) || kind != null)) ||
+            synchronized(this) { tracked.containsKey(sbn.key) }
     }
+
+    internal fun describeClockNotifications(active: Array<StatusBarNotification>): String = buildString {
+        appendLine("Android API ${Build.VERSION.SDK_INT}")
+        val recognized = entries.value.mapTo(hashSetOf()) { it.key }
+        val candidates = active.filter {
+            it.packageName.contains("clock", ignoreCase = true) || it.notification.category == Notification.CATEGORY_STOPWATCH
+        }
+        appendLine("Clock notifications: ${candidates.size}")
+        candidates.take(12).forEach { sbn ->
+            val summary = runCatching {
+                val n = sbn.notification
+                val labels = n.actions.orEmpty().map { it.title?.toString().orEmpty() }
+                val views = listOfNotNull(
+                    "compact".takeIf { n.contentView != null },
+                    "expanded".takeIf { n.bigContentView != null },
+                    "heads-up".takeIf { n.headsUpContentView != null },
+                )
+                buildString {
+                    append("${sbn.packageName}: channel=${n.channelId}; category=${n.category}; ongoing=${sbn.isOngoing}")
+                    append("; kind=${clockKind(sbn, labels)}; counterAction=${ClockNotification.hasCounterAction(labels)}")
+                    append("; chronometer=${n.extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)}")
+                    append("; metric=${timeMetric(n.extras) != null}; clockText=${displayedClockMillis(n.extras) != null}")
+                    append("; views=${views.joinToString().ifEmpty { "none" }}; tracked=${sbn.key in recognized}")
+                }
+            }.getOrElse { "${sbn.packageName}: unreadable notification data" }
+            appendLine(summary)
+        }
+    }.trimEnd()
 
     private fun hasProgress(extras: Bundle): Boolean =
         extras.getInt(Notification.EXTRA_PROGRESS_MAX, 0) > 0 ||
@@ -141,27 +181,31 @@ object ChronometerRepository {
         val extras = n.extras
         val previous = tracked[sbn.key]
         val screenRecording = sbn.isScreenRecordingSession()
-        if (!sbn.isOngoing || (hasProgress(extras) && !screenRecording)) {
+        val labels = n.actions.orEmpty().map { it.title?.toString().orEmpty() }
+        val clockKind = clockKind(sbn, labels)
+        val activeClock = clockKind != null && ClockNotification.hasCounterAction(labels)
+        if ((!sbn.isOngoing && !activeClock) || (hasProgress(extras) && !screenRecording && clockKind == null)) {
             remove(sbn.key)
             return
         }
         val metric = timeMetric(extras)
         val recorder = isRecorderSession(sbn)
-        val now = System.currentTimeMillis()
         val running: Boolean
         val countDown: Boolean
         val base: Long
         val frozen: Long
         val standardChronometer = extras.getBoolean(Notification.EXTRA_SHOW_CHRONOMETER)
-        val customClock = if (!recorder && metric == null && !standardChronometer && hasCustomClock(sbn)
-        ) {
-            sequenceOf(n.contentView, n.bigContentView).filterNotNull().distinct()
-                .mapNotNull { remote ->
-                    val view = inflateCustom(context, remote) ?: return@mapNotNull null
-                    findChronometer(view)?.let { view to it }
-                }.firstOrNull()
+        val clockViews = if (!recorder && metric == null && !standardChronometer && hasCustomClock(sbn, clockKind)) {
+            customViews(n).mapNotNull { inflateCustom(context, it) }.toList()
+        } else emptyList()
+        val customClock = clockViews.firstNotNullOfOrNull { view ->
+            findChronometer(view)?.let { view to it }
+        }
+        val clockText = if (clockKind != null && customClock == null && metric == null && !standardChronometer) {
+            displayedClockMillis(extras) ?: clockViews.firstNotNullOfOrNull(::findClockText)
         } else null
-        val custom = customClock?.first
+        val now = System.currentTimeMillis()
+        val custom = customClock?.first ?: clockViews.firstOrNull()
             ?: if (recorder || n.actions.isNullOrEmpty()) {
                 (n.bigContentView ?: n.contentView)?.let { inflateCustom(context, it) }
             } else null
@@ -189,13 +233,17 @@ object ChronometerRepository {
             frozen = metric.pausedMillis ?: 0L
         } else if (customClock != null) {
             val (view, timer) = customClock
-            val labels = n.actions.orEmpty().map { it.title?.toString().orEmpty() }
             running = chronometerStarted(timer) ?: (ClockNotification.isRunning(null, labels) && !hasResumeButton(view))
             countDown = timer.isCountDown
             base = ClockNotification.epochBase(timer.base, SystemClock.elapsedRealtime(), now)
             frozen = if (running) 0L else {
                 (if (countDown) base - now else now - base).coerceAtLeast(0L)
             }
+        } else if (clockText != null) {
+            running = ClockNotification.isRunning(null, labels) && (custom == null || !hasResumeButton(custom))
+            countDown = clockKind == ClockNotification.Kind.Timer
+            base = if (countDown) now + clockText else now - clockText
+            frozen = if (running) 0L else clockText
         } else if (screenRecording && !standardChronometer) {
             running = true
             countDown = false
@@ -263,8 +311,23 @@ object ChronometerRepository {
     }
 
     private fun findChronometer(v: View): Chronometer? {
+        if (v.visibility != View.VISIBLE) return null
         if (v is Chronometer) return v
         if (v is ViewGroup) for (i in 0 until v.childCount) findChronometer(v.getChildAt(i))?.let { return it }
+        return null
+    }
+
+    private fun displayedClockMillis(extras: Bundle): Long? =
+        sequenceOf(Notification.EXTRA_TITLE, Notification.EXTRA_TEXT, Notification.EXTRA_BIG_TEXT, Notification.EXTRA_TITLE_BIG)
+            .mapNotNull { extras.getCharSequence(it) }
+            .firstNotNullOfOrNull(ClockNotification::durationMillis)
+
+    private fun findClockText(view: View): Long? {
+        if (view.visibility != View.VISIBLE) return null
+        if (view is TextView) ClockNotification.durationMillis(view.text)?.let { return it }
+        if (view is ViewGroup) {
+            for (index in 0 until view.childCount) findClockText(view.getChildAt(index))?.let { return it }
+        }
         return null
     }
 
