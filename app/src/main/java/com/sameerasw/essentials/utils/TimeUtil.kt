@@ -61,7 +61,10 @@ object TimeUtil {
             days < 7L -> context.getString(R.string.time_days_ago, days.toInt())
             days < 30L -> context.getString(R.string.time_weeks_ago, (days / 7).toInt())
             days < 365L -> context.getString(R.string.time_months_ago, (days / 30).toInt())
-            else -> context.getString(R.string.time_year_ago, (days / 365).toInt())
+            else -> {
+                val years = (days / 365).toInt()
+                context.resources.getQuantityString(R.plurals.relative_years_ago, years, years)
+            }
         }
     }
 

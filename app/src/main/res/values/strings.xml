@@ -2242,6 +2242,9 @@
     <string name="time_month_ago">%1$dmo ago</string>
     <string name="time_months_ago">%1$d months ago</string>
     <string name="time_year_ago">%1$dy ago</string>
+    <plurals name="relative_years_ago">
+        <item quantity="other">@string/time_year_ago</item>
+    </plurals>
 
     <string name="action_retry">Retry</string>
     <string name="action_start_sign_in">Start Sign In</string>
