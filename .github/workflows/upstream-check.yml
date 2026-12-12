@@ -46,20 +46,14 @@ jobs:
           echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
           echo "Review branch: $branch" >> "$GITHUB_STEP_SUMMARY"
 
-  test:
+  validate-translations:
     needs: prepare
     if: needs.prepare.outputs.revision != ''
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.prepare.outputs.revision }}
           persist-credentials: false
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '21'
-      - uses: gradle/actions/wrapper-validation@v4
       - run: python3 scripts/validate_strings.py --strict
-      - run: bash gradlew --no-daemon testDebugUnitTest :app:assembleRelease

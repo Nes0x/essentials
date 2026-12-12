@@ -40,8 +40,11 @@ jobs:
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Run regression tests and build Release
-        run: bash ./gradlew --no-daemon :app:testDebugUnitTest --tests '*ConversationNotificationTest' --tests '*ClockNotificationTest' --tests '*ScreenRecordingNotificationTest' --tests '*IslandControllerTest' :app:assembleRelease
+      - name: Validate translations
+        run: python3 scripts/validate_strings.py --strict
+
+      - name: Run all debug unit tests and build Release
+        run: bash ./gradlew --no-daemon testDebugUnitTest :app:assembleRelease
 
       - name: Sign release APK
         id: apk
