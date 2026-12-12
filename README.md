@@ -1,5 +1,9 @@
 # Essentials
 
+**Nes0x fork** · [Utrzymanie i różnice](docs/FORK.md) · [Wydania forka](https://github.com/Nes0x/essentials/releases) · [Instrukcje dla agentów](AGENTS.md)
+
+The project overview below describes [upstream Essentials](https://github.com/sameerasw/essentials).
+
 Essential tools, mods and workarounds for Pixels and other Androids
 
 

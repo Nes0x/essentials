@@ -22,7 +22,8 @@ Closes #
 ## Checklist
 - [ ] For new features: the linked issue is labeled `approved` and assigned to me.
 - [ ] This PR covers a single feature or fix and is under ~1,000 changed lines (or the size was agreed in the issue).
-- [ ] The base branch is `develop`.
+- [ ] I checked the base repository and branch (`Nes0x/essentials:main` for this fork, `sameerasw/essentials:develop` for upstream).
+- [ ] I listed the checks performed and any untested scenarios. For fork-specific changes I reviewed [the regression checklist](https://github.com/Nes0x/essentials/blob/main/docs/FORK.md).
 - [ ] `./gradlew assembleDebug` and `./gradlew testDebugUnitTest` pass.
 - [ ] I tested the changes on a device or emulator (including Shizuku or Root if applicable).
 - [ ] I understand every line of this change and can explain it in review, including any AI-assisted code.

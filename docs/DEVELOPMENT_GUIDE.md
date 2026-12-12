@@ -1,5 +1,7 @@
 # Development Guide
 
+> For Nes0x/essentials, follow the [fork guide](FORK.md) for setup, target branch and release checks. The contribution instructions below target upstream.
+
 Architecture conventions, state management patterns, UI component reuse and service decoupling practices for Essentials. For how to propose and submit changes, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
 ---

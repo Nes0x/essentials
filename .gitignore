@@ -47,3 +47,7 @@ sentry.properties
 .claude/
 
 .DS_Store
+
+# Python validation scripts
+__pycache__/
+*.pyc
