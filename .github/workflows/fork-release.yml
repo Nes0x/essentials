@@ -2,6 +2,16 @@ name: Essentials Fork Release
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'island-sdk*/**'
+      - 'stub/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew'
 
 permissions:
   contents: read
@@ -104,3 +114,6 @@ jobs:
             gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
               --title "Essentials Fork · $tag" --notes "Signed release APK from commit $GITHUB_SHA."
           fi
+
+          gh release download "$tag" -p Essentials-release.apk -D verify
+          cmp "$apk" verify/Essentials-release.apk
