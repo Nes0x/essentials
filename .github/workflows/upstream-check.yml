@@ -56,4 +56,5 @@ jobs:
         with:
           ref: ${{ needs.prepare.outputs.revision }}
           persist-credentials: false
+      - run: python3 scripts/check_fork.py
       - run: python3 scripts/validate_strings.py --strict

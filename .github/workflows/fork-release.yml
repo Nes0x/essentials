@@ -33,6 +33,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
+          fetch-depth: 0
 
       - uses: actions/setup-java@v4
         with:
@@ -49,6 +50,9 @@ jobs:
           version=$(awk -F'"' '/^[[:space:]]*versionName = "/ {print $2}' app/build.gradle.kts)
           [[ "$version" =~ ^[0-9][0-9A-Za-z.-]*$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - name: Verify fork settings
+        run: python3 scripts/check_fork.py
 
       - name: Validate translations
         run: python3 scripts/validate_strings.py --strict
@@ -92,10 +96,15 @@ jobs:
           echo 'artifact=Essentials-release' >> "$GITHUB_OUTPUT"
           echo 'signed=true' >> "$GITHUB_OUTPUT"
 
+      - name: Collect changes since the previous fork build
+        run: python3 scripts/release_notes.py > dist/changes.md
+
       - uses: actions/upload-artifact@v4
         with:
           name: ${{ steps.apk.outputs.artifact }}
-          path: dist/*.apk
+          path: |
+            dist/*.apk
+            dist/changes.md
           retention-days: 7
           if-no-files-found: error
 
@@ -125,14 +134,16 @@ jobs:
           mv dist/Essentials-release.apk "dist/$file"
           digest=$(sha256sum "dist/$file" | cut -d' ' -f1)
           title="Essentials $VERSION · Nes0x · Build $GITHUB_RUN_NUMBER"
-          notes=$(printf 'Signed Android APK · Nes0x/essentials\n\nCommit: %s\n\nSHA-256: %s' "$GITHUB_SHA" "$digest")
+          printf 'Signed Android APK · Nes0x/essentials\n\nCommit: %s\n\nSHA-256: %s' "$GITHUB_SHA" "$digest" > notes.md
+          printf "\n\n" >> notes.md
+          cat dist/changes.md >> notes.md
           if assets=$(gh release view "$tag" --json assets --jq '.assets[].name'); then
             if ! grep -Fxq "$file" <<< "$assets"; then
               gh release upload "$tag" "dist/$file"
             fi
           else
             gh release create "$tag" "dist/$file" --target "$GITHUB_SHA" --prerelease \
-              --title "$title" --notes "$notes"
+              --title "$title" --notes-file notes.md
           fi
           gh release download "$tag" -p "$file" -D verify
           cmp "dist/$file" "verify/$file"
