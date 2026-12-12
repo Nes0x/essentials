@@ -1,4 +1,5 @@
-name: Essentials Fork Release
+name: Essentials · Release APK
+run-name: Release APK · build ${{ github.run_number }} · ${{ github.ref_name }}
 
 on:
   workflow_dispatch:
@@ -27,6 +28,7 @@ jobs:
     timeout-minutes: 30
     outputs:
       signed: ${{ steps.apk.outputs.signed }}
+      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -39,6 +41,14 @@ jobs:
 
       - uses: gradle/actions/wrapper-validation@v4
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Read app version
+        id: version
+        shell: bash
+        run: |
+          version=$(awk -F'"' '/^[[:space:]]*versionName = "/ {print $2}' app/build.gradle.kts)
+          [[ "$version" =~ ^[0-9][0-9A-Za-z.-]*$ ]]
+          echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Validate translations
         run: python3 scripts/validate_strings.py --strict
@@ -86,6 +96,7 @@ jobs:
         with:
           name: ${{ steps.apk.outputs.artifact }}
           path: dist/*.apk
+          retention-days: 7
           if-no-files-found: error
 
   publish:
@@ -106,17 +117,22 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
+          VERSION: ${{ needs.build.outputs.version }}
         run: |
-          apk=dist/Essentials-release.apk
-          tag="fork-${GITHUB_SHA:0:12}"
+          set -euo pipefail
+          tag="fork-v$VERSION-build.$GITHUB_RUN_NUMBER"
+          file="Essentials-$VERSION-build.$GITHUB_RUN_NUMBER.apk"
+          mv dist/Essentials-release.apk "dist/$file"
+          digest=$(sha256sum "dist/$file" | cut -d' ' -f1)
+          title="Essentials $VERSION · Nes0x · Build $GITHUB_RUN_NUMBER"
+          notes=$(printf 'Signed Android APK · Nes0x/essentials\n\nCommit: %s\n\nSHA-256: %s' "$GITHUB_SHA" "$digest")
           if assets=$(gh release view "$tag" --json assets --jq '.assets[].name'); then
-            if ! grep -Fxq 'Essentials-release.apk' <<< "$assets"; then
-              gh release upload "$tag" "$apk"
+            if ! grep -Fxq "$file" <<< "$assets"; then
+              gh release upload "$tag" "dist/$file"
             fi
           else
-            gh release create "$tag" "$apk" --target "$GITHUB_SHA" --prerelease \
-              --title "Essentials Fork · $tag" --notes "Signed release APK from commit $GITHUB_SHA."
+            gh release create "$tag" "dist/$file" --target "$GITHUB_SHA" --prerelease \
+              --title "$title" --notes "$notes"
           fi
-
-          gh release download "$tag" -p Essentials-release.apk -D verify
-          cmp "$apk" verify/Essentials-release.apk
+          gh release download "$tag" -p "$file" -D verify
+          cmp "dist/$file" "verify/$file"

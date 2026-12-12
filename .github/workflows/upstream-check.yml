@@ -1,4 +1,4 @@
-name: Check Essentials releases
+name: Essentials · Upstream releases
 on:
   schedule:
     - cron: '23 6 * * *'
