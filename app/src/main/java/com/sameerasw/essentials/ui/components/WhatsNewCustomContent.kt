@@ -53,71 +53,66 @@ import com.sameerasw.essentials.viewmodels.MainViewModel
 
 private data class ReleaseHighlight(
     val iconRes: Int,
-    val title: String,
-    val summary: String,
-    val body: String,
+    val titleRes: Int,
+    val summaryRes: Int,
+    val bodyRes: Int,
 )
 
 private val releaseHighlights =
     listOf(
         ReleaseHighlight(
             iconRes = R.drawable.rounded_cake_24,
-            title = "Essentials turns 1!",
-            summary = "A year of Essentials, thank you",
-            body =
-                "It has been exactly one year, and what a journey it has been.\n\n" +
-                    "Essentials started when I gave up on root but still wanted to get the most out of my phone without it. " +
-                    "I made a small tool for that, the community loved it, and it simply kept growing from there.\n\n" +
-                    "Today it has 4k+ stars and 750k+ downloads, and it has been featured by HowToMen, Sam Beckman, Android Authority and many more.\n\n" +
-                    "Thank you for all the love, the bugs, the support and the feedback. (っ◕‿◕)っ",
+            titleRes = R.string.whats_new_birthday_title,
+            summaryRes = R.string.whats_new_birthday_summary,
+            bodyRes = R.string.whats_new_birthday_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_photo_filter_24,
-            title = "Modes",
-            summary = "Android modes - supercharged",
-            body = "With more customizations and actions of Essentials and DIY automations",
+            titleRes = R.string.whats_new_modes_title,
+            summaryRes = R.string.whats_new_modes_summary,
+            bodyRes = R.string.whats_new_modes_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_share_24,
-            title = "Share island configs",
-            summary = "Export your island setup and share it",
-            body = "Happy with how your island looks and behaves? Share your configuration with others, or import one someone else made.",
+            titleRes = R.string.whats_new_share_island_title,
+            summaryRes = R.string.whats_new_share_island_summary,
+            bodyRes = R.string.whats_new_share_island_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_repartition_24,
-            title = "Island stays on order",
-            summary = "Persistent ordering for island items",
-            body = "Everyone asked why the items jump left and right, It was to maintain the best balance but now you can keep the ordering at a little cost of empty space.",
+            titleRes = R.string.whats_new_order_title,
+            summaryRes = R.string.whats_new_order_summary,
+            bodyRes = R.string.whats_new_order_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_apps_24,
-            title = "More island apps",
-            summary = "More things can live on your island",
-            body = "The island supports more apps than before, so more of what is happening on your phone is a glance away.",
+            titleRes = R.string.whats_new_island_apps_title,
+            summaryRes = R.string.whats_new_island_apps_summary,
+            bodyRes = R.string.whats_new_island_apps_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_wallpaper_24,
-            title = "Live wallpaper with dock and clock",
-            summary = "Daily wallpaper, custom or album art",
-            body = "A live wallpaper with a dock and a clock. Use the daily wallpaper or pick your own custom one, and let it follow your album art.",
+            titleRes = R.string.whats_new_wallpaper_title,
+            summaryRes = R.string.whats_new_wallpaper_summary,
+            bodyRes = R.string.whats_new_wallpaper_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_admin_panel_settings_24,
-            title = "App Ops",
-            summary = "Take control of apps",
-            body = "Browse app operations by app or by operation, and change what each app is allowed to do.",
+            titleRes = R.string.whats_new_ops_title,
+            summaryRes = R.string.whats_new_ops_summary,
+            bodyRes = R.string.whats_new_ops_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_palette_24,
-            title = "More app customizations",
-            summary = "Make Essentials look the way you like",
-            body = "Custom colors, system font, toolbar customizations, experimental app themes and more, so Essentials can look and feel like yours.",
+            titleRes = R.string.whats_new_appearance_title,
+            summaryRes = R.string.whats_new_appearance_summary,
+            bodyRes = R.string.whats_new_appearance_body,
         ),
         ReleaseHighlight(
             iconRes = R.drawable.rounded_celebration_24,
-            title = "What's new?",
-            summary = "New indications and an app tour",
-            body = "After an update, new features and settings are highlighted for a day so you can spot them easily, and an app tour walks you through everything. You can turn the highlights off any time.",
+            titleRes = R.string.whats_new_tour_title,
+            summaryRes = R.string.whats_new_tour_summary,
+            bodyRes = R.string.whats_new_tour_body,
         ),
     )
 
@@ -151,14 +146,14 @@ fun WhatsNewCustomContent(
     ) {
         releaseHighlights.forEachIndexed { index, item ->
             WhatsNewSectionCard(
-                title = item.title,
-                summary = item.summary,
+                title = stringResource(item.titleRes),
+                summary = stringResource(item.summaryRes),
                 expanded = expandedSection == index,
                 onToggle = { toggle(index) },
                 icon = { SectionIcon(item.iconRes) },
             ) {
                 Text(
-                    text = item.body,
+                    text = stringResource(item.bodyRes),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
@@ -173,22 +168,22 @@ fun WhatsNewCustomContent(
         )
 
         WhatsNewSectionCard(
-            title = "Overcast is now on Play Store",
-            summary = "Get the weather island provider from Google Play",
+            title = stringResource(R.string.whats_new_overcast_title),
+            summary = stringResource(R.string.whats_new_overcast_summary),
             expanded = expandedSection == previousUpdatesStart,
             onToggle = { toggle(previousUpdatesStart) },
             icon = { SectionIcon(R.drawable.overcast_logo, tinted = false) },
         ) {
             Text(
-                text = "Overcast brings live weather to your island as an external provider. It is now available on Google Play, so you can install it and keep it up to date like any other app.",
+                text = stringResource(R.string.whats_new_overcast_body),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
             StackedActionCard(
                 iconRes = R.drawable.rounded_cloud_24,
                 title = "Overcast",
-                description = if (overcastInstalled) "Installed and ready to use" else "Not installed yet",
-                actionLabel = if (overcastInstalled) "Open" else "Get it on Google Play",
+                description = if (overcastInstalled) stringResource(R.string.whats_new_installed) else stringResource(R.string.whats_new_not_installed),
+                actionLabel = if (overcastInstalled) stringResource(R.string.label_open_with) else stringResource(R.string.whats_new_get_play),
                 actionIconRes = if (overcastInstalled) R.drawable.rounded_open_in_new_24 else R.drawable.rounded_download_24,
                 isPrimaryAction = !overcastInstalled,
                 onAction = {
@@ -222,14 +217,14 @@ fun ShakeForHelpCard(
 ) {
     val context = LocalContext.current
     WhatsNewSectionCard(
-        title = "Shake to get help",
-        summary = "Shake your phone for instant help",
+        title = stringResource(R.string.whats_new_shake_title),
+        summary = stringResource(R.string.whats_new_shake_summary),
         expanded = expanded,
         onToggle = onToggle,
         icon = { SectionIcon(R.drawable.rounded_mobile_vibrate_24) },
     ) {
         Text(
-            text = "Shake your phone anywhere in Essentials to open help for the screen you are on. Inside a feature you get that feature's guide, and everywhere else you get the general Help and Guides.",
+            text = stringResource(R.string.whats_new_shake_body),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
@@ -244,7 +239,7 @@ fun ShakeForHelpCard(
         }
 
         Text(
-            text = "Give your phone a shake now to try it!",
+            text = stringResource(R.string.whats_new_shake_try),
             style = MaterialTheme.typography.bodyMedium.copy(fontWeight = FontWeight.Bold),
             color = MaterialTheme.colorScheme.primary,
         )

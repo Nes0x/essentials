@@ -873,7 +873,7 @@ fun WhatsNewStepContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = "Read more",
+                text = stringResource(R.string.whats_new_read_more),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
