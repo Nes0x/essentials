@@ -14,6 +14,17 @@ Jeden PR powinien mieć jeden cel. W opisie podaj zmianę widoczną dla użytkow
 zakres testów i ryzyko regresji. Otwarte prace prowadź w Issues. Historię odtwarzaj
 z commitów i PR. Instrukcje rozpoczynania sesji są w [AGENTS.md](../AGENTS.md).
 
+## Zgłoszenia i plan pracy
+
+[GitHub Issues](https://github.com/Nes0x/essentials/issues) jest wspólną listą prac.
+Użyj formularza [błędu](https://github.com/Nes0x/essentials/issues/new?template=bug_report.yml)
+lub [propozycji](https://github.com/Nes0x/essentials/issues/new?template=feature_request.yml).
+Jeśli moduł jest wyłączony, właściciel włącza go w Settings → General → Features → Issues.
+
+- [Błędy](https://github.com/Nes0x/essentials/issues?q=is%3Aissue+is%3Aopen+label%3Abug) powinny zawierać numer kompilacji, kroki, oczekiwany wynik i wersję Androida.
+- [Propozycje](https://github.com/Nes0x/essentials/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement) powinny określać problem i warunek ukończenia.
+- Przed utworzeniem wpisu sprawdź duplikaty. Powiąż PR przez `Closes #numer`, jeżeli rozwiązuje całe zgłoszenie.
+
 ## Mapa różnic i kontroli
 
 Nazwy klas można wyszukać poleceniem `git ls-files '*NazwaKlasy.kt'`.
@@ -30,7 +41,9 @@ Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/jav
 
 ### Ustawienia Island
 
-Źródłem kluczy jest `SettingsRepository.kt`. Zmiana nazwy lub typu wymaga sprawdzenia
+Klucze, tryby dymków, wartości domyślne i zakresy grupuje
+`ForkNotificationSettings.kt`. `SettingsRepository.kt` zachowuje dotychczasowe nazwy stałych.
+Przy dodawaniu klucza uzupełnij tabelę i `ForkNotificationSettingsTest`. Zmiana nazwy lub typu wymaga sprawdzenia
 migracji istniejących preferencji. Pełną kopię aplikacji i udostępnianie konfiguracji
 Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą zniknąć.
 
@@ -84,6 +97,7 @@ Z katalogu głównego, przy JDK 21 i Android SDK zgodnym z `app/build.gradle.kts
 
 ```bash
 git diff --check
+python3 scripts/check_fork.py
 python3 scripts/validate_strings.py --strict
 bash gradlew --no-daemon testDebugUnitTest :app:assembleDebug
 ```
@@ -95,7 +109,7 @@ nie potwierdza działania usług na urządzeniu.
 | Workflow | Kiedy go używać |
 |---|---|
 | [Android CI](../.github/workflows/ci.yml) | Testy i Debug APK na PR obejmującym kod, push na `develop` lub celowa diagnostyka ręczna |
-| [Validate Translations](../.github/workflows/validate-translations.yml) | Sprawdzenie tłumaczeń na PR, także przy etykiecie `translations` pomijającej Android CI |
+| [Fork checks](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR, także przy etykiecie `translations` pomijającej Android CI |
 | [Release APK](../.github/workflows/fork-release.yml) | Push na `main` pasujący do filtrów ścieżek albo ręczne wydanie z `main` |
 
 Release wykonuje walidację, testy jednostkowe debug i kompilację Release.
@@ -112,3 +126,15 @@ gh run list -R Nes0x/essentials --commit "$(git rev-parse HEAD)" --json workflow
 
 Ponów błędne zadanie istniejącego przebiegu, jeśli to wystarcza. Nowy ręczny
 przebieg Release ma kolejny numer i może utworzyć kolejne wydanie.
+
+
+### Automatyzacje forka
+
+Skrypt `scripts/release_notes.py` podaje do 12 ostatnich tematów commitów z pierwszej
+linii rodziców. Gdy istnieje poprzedni tag `fork-v…-build.…`, opis obejmuje zmiany
+od tego tagu i link do pełnego porównania. Dane APK i SHA-256 dodaje etap publikacji.
+
+Na GitHubie dla tego forka wyłączono Apply Community Translations, Contribution Gate,
+Issue Fields, Issue Type oraz Telegram Notify. Pliki pozostały dla zgodności z upstream.
+Po migracji sprawdź `gh workflow list --all -R Nes0x/essentials`, szczególnie gdy autor
+dodał lub przemianował workflow. Ustawienia aktywności nie przenoszą się z klonem.

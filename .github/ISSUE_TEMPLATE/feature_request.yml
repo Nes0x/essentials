@@ -1,16 +1,13 @@
 name: Feature Request
-description: Suggest a new feature for the Essentials Android app
+description: Suggest a new feature for the Nes0x fork of Essentials
 title: "[Feature]: "
-labels: ["enhancement", "needs-triage"]
-type: Feature
-assignees: ["sameerasw"]
+labels: ["enhancement"]
 body:
   - type: markdown
     attributes:
       value: |
         Thanks for your interest in improving Essentials! Please fill out the form below to suggest a new feature.
 
-        **Please don't start implementing this until the issue is labeled `approved` and assigned to you.** Pull requests for features without an approved issue will be closed. See [CONTRIBUTING.md](https://github.com/sameerasw/essentials/blob/develop/CONTRIBUTING.md).
   - type: textarea
     id: problem
     attributes:
@@ -54,7 +51,7 @@ body:
       label: Contribution
       description: Are you willing to contribute to this feature?
       options:
-        - label: I would be willing to implement this feature once it is approved and assigned to me
+        - label: I would be willing to implement this feature for the Nes0x fork
   - type: textarea
     id: additional
     attributes:

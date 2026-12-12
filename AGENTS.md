@@ -17,7 +17,7 @@ wysyłania zmian do oryginału znajdziesz w [Development Guide](docs/DEVELOPMENT
 - Oddziel migrację upstream od zmian funkcjonalnych i porządków. Ogranicz formatowanie
   do edytowanego fragmentu. Zachowuj historię scalania wydań.
 - Polskie teksty zapisuj w `values-pl`. Katalog `values-pl-rPL` dziedziczy po nim.
-- Uruchom odpowiednie kontrole z przewodnika oraz `git diff --check`. Przejrzyj
+- Uruchom `python3 scripts/check_fork.py`, odpowiednie kontrole z przewodnika oraz `git diff --check`. Przejrzyj
   także nowe pliki i zmiany w indeksie. W podsumowaniu oddziel wykonane testy
   od kontroli wymagających urządzenia lub runnera.
 - Push zmian aplikacji na `main` może opublikować podpisane APK. Sprawdź istniejące

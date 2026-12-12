@@ -1,9 +1,7 @@
 name: Bug Report
-description: Report a bug in the Essentials Android app
+description: Report a bug in the Nes0x fork of Essentials
 title: "[Bug]: "
 labels: ["bug"]
-type: Bug
-assignees: ["sameerasw"]
 body:
   - type: markdown
     attributes:
@@ -116,8 +114,8 @@ body:
     id: app-version
     attributes:
       label: App Version
-      description: What version of the Essentials app are you using?
-      placeholder: e.g., 1.0.0
+      description: Include the Nes0x release version and build number. Remove personal data from logs and screenshots.
+      placeholder: e.g., 22.1-beta.3, build 22
     validations:
       required: true
   - type: textarea
