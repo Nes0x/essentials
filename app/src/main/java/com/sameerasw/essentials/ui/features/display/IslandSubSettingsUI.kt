@@ -1063,6 +1063,19 @@ fun IslandVisualsSettingsUI(
                     onInfoClick = { showPreferStillInfo = true },
                     modifier = Modifier.highlight("island_prefer_still", highlightSetting),
                 )
+                if (preferStill) {
+                    var hideMediaIcon by remember { mutableStateOf(stillSettings.isIslandStillHideMediaIconEnabled()) }
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_music_note_24,
+                        title = stringResource(R.string.island_still_hide_media_icon_title),
+                        isChecked = hideMediaIcon,
+                        onCheckedChange = { checked ->
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            hideMediaIcon = checked
+                            stillSettings.setIslandStillHideMediaIconEnabled(checked)
+                        },
+                    )
+                }
             }
         }
     }
@@ -1685,6 +1698,25 @@ fun IslandNotificationSettingsUI(
 
             val notificationSettings = remember(context) { SettingsRepository(context) }
             NotificationTimingSettings(notificationSettings)
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                val modes = listOf("show", "open", "all")
+                var mode by remember(notificationSettings) {
+                    mutableStateOf(notificationSettings.getString(SettingsRepository.KEY_ISLAND_BUBBLES)
+                        ?.takeIf { it in modes } ?: "show")
+                }
+                val labels = listOf(stringResource(R.string.bubble_show), stringResource(R.string.bubble_open), stringResource(R.string.bubble_all))
+                SegmentedPicker(
+                    items = modes,
+                    selectedItem = mode,
+                    onItemSelected = {
+                        mode = it
+                        notificationSettings.putString(SettingsRepository.KEY_ISLAND_BUBBLES, it)
+                    },
+                    labelProvider = { labels[modes.indexOf(it)] },
+                    title = R.string.bubble_mode_title,
+                    description = R.string.bubble_mode_desc,
+                )
+            }
             var conversations by remember(notificationSettings) {
                 mutableStateOf(notificationSettings.isIslandNotifConversationsEnabled())
             }

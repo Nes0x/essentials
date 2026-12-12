@@ -15,6 +15,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.sameerasw.essentials.services.BubbleDisposition
+import com.sameerasw.essentials.services.bubblePolicy
 
 class ConversationNotificationTest {
     private val first = ActiveNotificationAlert(
@@ -192,5 +194,15 @@ class ConversationNotificationTest {
         val fresh = chat.copy(key = "replacement", text = "New")
         assertEquals(listOf(other, fresh), strip.update(listOf(fresh, other), true, true))
         assertEquals(listOf(fresh, other), strip.update(listOf(fresh, other), false, true))
+    }
+
+    @Test fun bubbleModesPreserveDefaultAlertsAndRespectLockState() {
+        assertEquals(BubbleDisposition.SHOW, bubblePolicy(null, true, true))
+        assertEquals(BubbleDisposition.SHOW, bubblePolicy("show", true, true))
+        assertEquals(BubbleDisposition.HIDE, bubblePolicy("open", true, true))
+        assertEquals(BubbleDisposition.SHOW, bubblePolicy("open", false, true))
+        assertEquals(BubbleDisposition.HUB_ONLY, bubblePolicy("all", false, true))
+        assertEquals(BubbleDisposition.SHOW, bubblePolicy("all", false, false))
+        assertEquals(BubbleDisposition.HIDE, bubblePolicy("all", true, true))
     }
 }

@@ -86,11 +86,13 @@ class NotificationListener : NotificationListenerService() {
     interface NotificationAlertListener {
         fun onNotificationAlertPosted(alert: ActiveNotificationAlert)
         fun onNotificationAlertRemoved(key: String)
+        fun onNotificationAlertsInvalidated() {}
     }
 
     companion object {
         private const val MAX_CONTENT_IMAGE_PX = 1080
         private const val PROGRESS_REFRESH_DEBOUNCE_MS = 250L
+        private const val DND_RERANK_DELAY_MS = 1000L
         const val FAKE_LIVE_UPDATE_TAG = "fake_live_update"
         private const val EXTRA_SHORT_CRITICAL_TEXT = "android.shortCriticalText"
         private val OTP_SKIPPED_CATEGORIES = setOf(
@@ -159,6 +161,11 @@ class NotificationListener : NotificationListenerService() {
         fun notifyAlertRemoved(key: String) {
             val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
             listenersCopy.forEach { it.onNotificationAlertRemoved(key) }
+        }
+
+        fun notifyAlertsInvalidated() {
+            val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
+            listenersCopy.forEach { it.onNotificationAlertsInvalidated() }
         }
 
         fun dismissNotification(key: String) {
@@ -1110,9 +1117,11 @@ class NotificationListener : NotificationListenerService() {
             scheduleProgressRefresh()
         }
 
-        if (isHandledAsProgress(sbn)) {
+        val bubble = bubbleDisposition(sbn)
+        if (isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
+            // Checked before the repost filter: opening a bubble only flips a flag, so the update looks like an unchanged repost
             notifyAlertRemoved(sbn.key)
-        } else if (!isRepost && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
+        } else if (!isRepost && bubble == BubbleDisposition.SHOW && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
             runOffMain {
                 val alert = extractNotificationAlert(sbn)?.copy(
                     isSilent = isSilentNotification(sbn, rankingMap),
@@ -1960,6 +1969,14 @@ class NotificationListener : NotificationListenerService() {
     @Volatile
     private var progressDestroyed = false
     private val alertHandler = Handler(Looper.getMainLooper())
+    private val dndRerankRunnable = Runnable { notifyAlertsInvalidated() }
+
+    // Rankings are recomputed shortly after the filter changes
+    override fun onInterruptionFilterChanged(interruptionFilter: Int) {
+        super.onInterruptionFilterChanged(interruptionFilter)
+        alertHandler.removeCallbacks(dndRerankRunnable)
+        alertHandler.postDelayed(dndRerankRunnable, DND_RERANK_DELAY_MS)
+    }
     private val alertExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
     private val progressHandler = Handler(Looper.getMainLooper())
     private val progressExecutor = java.util.concurrent.Executors.newSingleThreadExecutor()
@@ -2144,7 +2161,7 @@ class NotificationListener : NotificationListenerService() {
 
     private fun hubAlertOf(sbn: StatusBarNotification, rankingMap: RankingMap?): ActiveNotificationAlert? {
         if (sbn.packageName == packageName || !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
-        if (isHandledAsProgress(sbn) || isShownByDedicatedFeature(sbn)) return null
+        if (isHandledAsProgress(sbn) || isShownByDedicatedFeature(sbn) || bubbleDisposition(sbn) == BubbleDisposition.HIDE) return null
         if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 && !isStandaloneSummary(sbn)) return null
         val silent = isSilentNotification(sbn, rankingMap)
         return extractNotificationAlert(sbn)?.copy(
@@ -2155,6 +2172,20 @@ class NotificationListener : NotificationListenerService() {
             hubOnly = true,
             timestamp = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis(),
         )
+    }
+
+    private fun bubbleDisposition(sbn: StatusBarNotification): BubbleDisposition {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q ||
+            sbn.notification.flags and Notification.FLAG_BUBBLE == 0) return BubbleDisposition.SHOW
+        val mode = SettingsRepository(applicationContext).getString(SettingsRepository.KEY_ISLAND_BUBBLES)
+        return bubblePolicy(mode, sbn.notification.bubbleMetadata?.isNotificationSuppressed == true,
+            mode == "all" && isUnlockedAndInteractive())
+    }
+
+    private fun isUnlockedAndInteractive(): Boolean {
+        val pm = getSystemService(POWER_SERVICE) as? PowerManager ?: return false
+        val keyguard = getSystemService(KEYGUARD_SERVICE) as? android.app.KeyguardManager ?: return false
+        return pm.isInteractive && !keyguard.isKeyguardLocked
     }
 
     private fun isShownByDedicatedFeature(sbn: StatusBarNotification): Boolean {

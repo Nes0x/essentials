@@ -34,7 +34,7 @@ import kotlinx.coroutines.flow.asStateFlow
 internal enum class IslandNavigationStatus { Idle, Waiting, HiddenInAndroidAuto, Available }
 
 class NavigationPlugin : BaseIslandPlugin() {
-    override val id = "navigation"
+    override val id = ID
 
     override val settingKeys = setOf(
         SettingsRepository.KEY_ISLAND_SHOW_NAVIGATION,
@@ -210,6 +210,7 @@ class NavigationPlugin : BaseIslandPlugin() {
     }
 
     companion object {
+        const val ID = "navigation"
         const val ITEM_KEY = "navigation"
         private val status = MutableStateFlow(IslandNavigationStatus.Idle)
         internal val observation = status.asStateFlow()

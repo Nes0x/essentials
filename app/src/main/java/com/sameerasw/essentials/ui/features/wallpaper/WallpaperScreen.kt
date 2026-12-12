@@ -183,6 +183,7 @@ import com.sameerasw.essentials.ui.modifiers.scrollMotionBlur
 import com.sameerasw.essentials.ui.navigation.AppRoute
 import com.sameerasw.essentials.ui.navigation.BottomBarSpec
 import com.sameerasw.essentials.ui.navigation.ProvideBottomBar
+import com.sameerasw.essentials.utils.AnimatedWallpaper
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.utils.PermissionUtils
 import com.sameerasw.essentials.utils.WallpaperClockPlacement
@@ -316,19 +317,34 @@ fun WallpaperScreen(
         rememberLauncherForActivityResult(
             contract = ActivityResultContracts.PickVisualMedia(),
             onResult = { uri ->
-                uri?.let {
+                if (uri == null) return@rememberLauncherForActivityResult
+                coroutineScope.launch {
+                    if (withContext(Dispatchers.IO) { AnimatedWallpaper.isStill(context, uri) }) {
+                        val saved = withContext(Dispatchers.IO) { LiveWallpaperService.saveCustomImage(context, uri) }
+                        if (saved == null) {
+                            Toast.makeText(context, R.string.live_wallpaper_custom_image_failed, Toast.LENGTH_SHORT).show()
+                            return@launch
+                        }
+                        liveCustomImage = saved
+                        liveImageSource = SettingsRepository.LIVE_WALLPAPER_SOURCE_CUSTOM
+                        repository.setLiveWallpaperImageSource(SettingsRepository.LIVE_WALLPAPER_SOURCE_CUSTOM)
+                        repository.bumpLiveWallpaperCustomImageVersion()
+                        selectedVideo = SettingsRepository.LIVE_WALLPAPER_DAILY_IMAGE
+                        repository.saveLiveWallpaperSelectedVideo(SettingsRepository.LIVE_WALLPAPER_DAILY_IMAGE)
+                        return@launch
+                    }
                     try {
                         context.contentResolver.takePersistableUriPermission(
-                            it,
+                            uri,
                             Intent.FLAG_GRANT_READ_URI_PERMISSION,
                         )
                     } catch (e: Exception) {
                         e.printStackTrace()
                     }
-                    repository.addLiveWallpaperCustomVideo(it.toString())
+                    repository.addLiveWallpaperCustomVideo(uri.toString())
                     availableVideos = repository.getLiveWallpaperAvailableVideos()
-                    selectedVideo = it.toString()
-                    repository.saveLiveWallpaperSelectedVideo(it.toString())
+                    selectedVideo = uri.toString()
+                    repository.saveLiveWallpaperSelectedVideo(uri.toString())
                 }
             },
         )
@@ -669,7 +685,7 @@ fun WallpaperScreen(
                                 HapticUtil.performCustomHaptic(view, 0.5f)
                                 pickerLauncher.launch(
                                     PickVisualMediaRequest(
-                                        ActivityResultContracts.PickVisualMedia.VideoOnly,
+                                        ActivityResultContracts.PickVisualMedia.ImageAndVideo,
                                     ),
                                 )
                             })
@@ -1116,7 +1132,7 @@ fun WallpaperScreen(
                             WallpaperSliderRow(
                                 titleRes = R.string.live_wallpaper_dock_padding_x,
                                 value = dockPaddingX,
-                                valueRange = 0f..32f,
+                                valueRange = -32f..48f,
                                 defaultValue = SettingsRepository.LIVE_WALLPAPER_DOCK_PADDING_DEFAULT,
                                 onValueChange = {
                                     dockPaddingX = it
@@ -1129,7 +1145,7 @@ fun WallpaperScreen(
                             WallpaperSliderRow(
                                 titleRes = R.string.live_wallpaper_dock_padding_y,
                                 value = dockPaddingY,
-                                valueRange = 0f..32f,
+                                valueRange = -32f..80f,
                                 defaultValue = SettingsRepository.LIVE_WALLPAPER_DOCK_PADDING_DEFAULT,
                                 onValueChange = {
                                     dockPaddingY = it
@@ -1733,7 +1749,9 @@ fun ThumbnailItem(
         thumbnail =
             withContext(Dispatchers.IO) {
                 val resId = context.resources.getIdentifier(videoName, "raw", context.packageName)
-                if (resId != 0) {
+                if (AnimatedWallpaper.isImage(context, videoName)) {
+                    AnimatedWallpaper.thumbnail(context, videoName)
+                } else if (resId != 0) {
                     MediaMetadataRetriever().use { retriever ->
                         try {
                             val uri = Uri.parse("android.resource://${context.packageName}/$resId")
@@ -1979,6 +1997,7 @@ private fun PreviewDock(
             iconsRect.right + padXPx,
             iconsRect.bottom + padYPx,
         )
+    if (container.width <= 0f || container.height <= 0f) return
     val shape = RoundedCornerShape(with(density) { minOf(container.height / 2f, cornerRadiusDp.dp.toPx()).toDp() })
     val isNight = isSystemInDarkTheme()
     val tintColor =
@@ -2033,15 +2052,19 @@ private fun PreviewDock(
                 modifier =
                     Modifier
                         .matchParentSize()
-                        .padding(horizontal = paddingXDp.dp, vertical = paddingYDp.dp),
+                        .padding(
+                            horizontal = paddingXDp.coerceAtLeast(0f).dp,
+                            vertical = paddingYDp.coerceAtLeast(0f).dp,
+                        ),
                 horizontalArrangement = Arrangement.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                val previewIconPx = minOf(iconsRect.height * 0.8f, container.height * 0.8f).coerceAtLeast(8f)
                 repeat(iconCount) { index ->
                     Box(
                         modifier =
                             Modifier
-                                .size(with(density) { (iconsRect.height * 0.8f).toDp() })
+                                .size(with(density) { previewIconPx.toDp() })
                                 .background(iconColors[index % iconColors.size], CircleShape),
                     )
                 }
@@ -2140,7 +2163,7 @@ private fun WallpaperSliderRow(
                     },
         )
         Slider(
-            value = value,
+            value = value.coerceIn(valueRange.start, valueRange.endInclusive),
             onValueChange = onValueChange,
             onValueChangeFinished = onValueChangeFinished,
             valueRange = valueRange,

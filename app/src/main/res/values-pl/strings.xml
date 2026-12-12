@@ -4198,4 +4198,21 @@ Aby ustawienie zadziałało, może być konieczne wielokrotne zastosowanie.</str
     <string name="deep_link_unsupported">Ta wersja Essentials nie obsługuje tego linku</string>
     <string name="action_copy_link">Kopiuj odnośnik</string>
     <string name="action_set_value">Ustaw wartość</string>
+    <string name="bubble_mode_title">Powiadomienia z dymków</string>
+    <string name="bubble_mode_desc">Wybierz, które rozmowy w dymkach Androida mają nie wyświetlać podglądu na Wyspie po odblokowaniu telefonu.</string>
+    <string name="bubble_show">Pokazuj</string>
+    <string name="bubble_open">Pomiń otwarte</string>
+    <string name="bubble_all">Pomiń wszystkie</string>
+    <string name="face_unlock_button_position_title">Położenie przycisku</string>
+    <string name="duo_outline_color_title">Kolor obramowania</string>
+    <string name="duo_outline_color_auto">Automatyczny</string>
+    <string name="duo_outline_color_dark">Ciemny</string>
+    <string name="duo_outline_color_light">Jasny</string>
+    <string name="media_output_this_phone">Ten telefon</string>
+    <string name="media_output_wired">Słuchawki przewodowe</string>
+    <string name="settings_play_services_missing_title">Usługi Google Play są niedostępne</string>
+    <string name="settings_play_services_missing_list">Następujące funkcje mogą nie działać:\n• Synchronizacja z zegarkiem\n• Alarmy lokalizacyjne i kompas podróżny\n• Automatyzacje i warunki trybów zależne od lokalizacji\n• Skanowanie kodów QR kart eSIM\n• Efekty tapety wykorzystujące wykrywanie obiektów</string>
+    <string name="button_remap_idle_actions_title">Inne działania, gdy nic nie jest odtwarzane</string>
+    <string name="island_still_hide_media_icon_title">Ukryj ikonę odtwarzania multimediów</string>
+    <string name="island_navigation_hide_in_app_title">Ukrywaj podczas korzystania z aplikacji do nawigacji</string>
 </resources>

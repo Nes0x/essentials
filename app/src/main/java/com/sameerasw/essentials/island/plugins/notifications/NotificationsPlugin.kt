@@ -60,6 +60,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_THEMED_APP_ICONS,
         SettingsRepository.KEY_ISLAND_NOTIF_QUEUE,
         SettingsRepository.KEY_ISLAND_NOTIF_CONVERSATIONS,
+        SettingsRepository.KEY_ISLAND_BUBBLES,
         SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
         SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SILENT,
         SettingsRepository.KEY_ISLAND_NOTIF_FOLLOW_DND,
@@ -235,6 +236,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         override fun onNotificationAlertRemoved(key: String) {
             val session = ctx ?: return
             session.mainHandler.post { if (ctx === session) onRemoved(key) }
+        }
+
+        override fun onNotificationAlertsInvalidated() {
+            val session = ctx ?: return
+            session.mainHandler.post { if (ctx === session && hub()) syncHub() }
         }
     }
 
