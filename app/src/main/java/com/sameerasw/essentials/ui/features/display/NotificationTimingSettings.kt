@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.ui.features.display
 
+import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
@@ -34,7 +35,7 @@ internal fun NotificationTimingSettings(settings: SettingsRepository) {
         iconRes = R.drawable.rounded_timer_24,
         title = stringResource(R.string.island_touch_pause),
         description = stringResource(R.string.island_touch_pause_desc),
-        defaultValue = true,
+        defaultValue = ForkNotificationSettings.DEFAULT_TOUCH_PAUSE,
     )
     IconToggleItem(
         iconRes = R.drawable.rounded_apps_24,
@@ -52,8 +53,8 @@ internal fun NotificationTimingSettings(settings: SettingsRepository) {
             ConfigSliderItem(
                 title = label,
                 value = duration / 1000f,
-                onValueChange = { save(durations + (pkg to (it * 1000).toLong().coerceIn(2000L, 60000L))) },
-                valueRange = 2f..60f,
+                onValueChange = { save(durations + (pkg to (it * 1000).toLong().coerceIn(ForkNotificationSettings.durationMs))) },
+                valueRange = ForkNotificationSettings.durationSeconds,
                 increment = 0.5f,
                 iconRes = R.drawable.rounded_timer_24,
                 valueFormatter = { "%.1f s".format(it) },
@@ -70,7 +71,7 @@ internal fun NotificationTimingSettings(settings: SettingsRepository) {
             onDismissRequest = { picking = false },
             onAppSelected = { app ->
                 if (app.packageName !in durations) {
-                    save(durations + (app.packageName to settings.getIslandTimeoutMs().coerceIn(2000L, 60000L)))
+                    save(durations + (app.packageName to settings.getIslandTimeoutMs().coerceIn(ForkNotificationSettings.durationMs)))
                 }
             },
         )

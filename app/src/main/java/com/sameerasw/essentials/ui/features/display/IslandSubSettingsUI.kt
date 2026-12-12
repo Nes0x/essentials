@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.ui.features.display
 
+import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import android.content.Intent
 import android.os.Build
 import android.view.WindowManager
@@ -1699,10 +1700,9 @@ fun IslandNotificationSettingsUI(
             val notificationSettings = remember(context) { SettingsRepository(context) }
             NotificationTimingSettings(notificationSettings)
             if (android.os.Build.VERSION.SDK_INT >= 29) {
-                val modes = listOf("show", "open", "all")
+                val modes = ForkNotificationSettings.bubbleModes
                 var mode by remember(notificationSettings) {
-                    mutableStateOf(notificationSettings.getString(SettingsRepository.KEY_ISLAND_BUBBLES)
-                        ?.takeIf { it in modes } ?: "show")
+                    mutableStateOf(ForkNotificationSettings.bubbleMode(notificationSettings.getString(SettingsRepository.KEY_ISLAND_BUBBLES)))
                 }
                 val labels = listOf(stringResource(R.string.bubble_show), stringResource(R.string.bubble_open), stringResource(R.string.bubble_all))
                 SegmentedPicker(

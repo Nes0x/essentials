@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.island.service
 
+import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
 import android.content.BroadcastReceiver
@@ -233,7 +234,7 @@ class IslandCoordinator(
         val state = controller.state.value
         val pause = down && state.focusedKey == NotificationsPlugin.ITEM_KEY &&
             (state.stage == IslandStage.Line || state.stage == IslandStage.Expanded) &&
-            settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_TOUCH_PAUSE, true)
+            settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_TOUCH_PAUSE, ForkNotificationSettings.DEFAULT_TOUCH_PAUSE)
         if (pause == notifications.touchPaused) return
         notifications.setTouchPaused(pause)
         controller.setUserHold(pause)

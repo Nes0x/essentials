@@ -927,12 +927,12 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_KEEP_PROGRESS = "island_notif_keep_progress"
         const val KEY_ISLAND_LIVE_UPDATES_COUNT = "island_live_updates_count"
         const val KEY_ISLAND_LIVE_UPDATES_EXPANDED = "island_live_updates_expanded"
-        const val KEY_ISLAND_BUBBLES = "island_bubbles"
-        const val KEY_ISLAND_NOTIF_TOUCH_PAUSE = "island_notif_touch_pause"
-        private const val KEY_ISLAND_NOTIF_DURATIONS = "island_notif_durations"
-        const val KEY_ISLAND_NOTIF_CONVERSATIONS = "island_notif_conversations"
+        const val KEY_ISLAND_BUBBLES = ForkNotificationSettings.BUBBLES
+        const val KEY_ISLAND_NOTIF_TOUCH_PAUSE = ForkNotificationSettings.TOUCH_PAUSE
+        private const val KEY_ISLAND_NOTIF_DURATIONS = ForkNotificationSettings.DURATIONS
+        const val KEY_ISLAND_NOTIF_CONVERSATIONS = ForkNotificationSettings.CONVERSATIONS
         const val KEY_ISLAND_NOTIF_QUEUE = "island_notif_queue"
-        const val KEY_ISLAND_NOTIF_SKIP_SHOWN = "island_notif_skip_shown"
+        const val KEY_ISLAND_NOTIF_SKIP_SHOWN = ForkNotificationSettings.SKIP_SHOWN
         const val KEY_ISLAND_SECONDARY_BUBBLE_SIDE = "island_secondary_bubble_side"
         const val KEY_ISLAND_NOTIF_SKIP_SILENT = "island_notif_skip_silent"
         const val KEY_ISLAND_NOTIF_FOLLOW_DND = "island_notif_follow_dnd"
@@ -4706,8 +4706,7 @@ class SettingsRepository(
         val raw = getString(KEY_ISLAND_NOTIF_DURATIONS) ?: return emptyMap()
         return runCatching {
             val json = org.json.JSONObject(raw)
-            json.keys().asSequence().associateWith { json.optLong(it, 0L) }
-                .filterValues { it in 2_000L..60_000L }
+            ForkNotificationSettings.validDurations(json.keys().asSequence().associateWith { json.optLong(it, 0L) })
         }.getOrDefault(emptyMap())
     }
 
@@ -5274,10 +5273,10 @@ class SettingsRepository(
     fun isIslandNotifHubEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB, false)
     fun setIslandNotifHubEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB, enabled)
 
-    fun isIslandNotifConversationsEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_CONVERSATIONS, false)
+    fun isIslandNotifConversationsEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_CONVERSATIONS, ForkNotificationSettings.DEFAULT_CONVERSATIONS)
     fun setIslandNotifConversationsEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_CONVERSATIONS, enabled)
 
-    fun isIslandNotifSkipShownEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SKIP_SHOWN, true)
+    fun isIslandNotifSkipShownEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SKIP_SHOWN, ForkNotificationSettings.DEFAULT_SKIP_SHOWN)
     fun setIslandNotifSkipShownEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SKIP_SHOWN, enabled)
 
     fun isIslandNotifQueueEnabled(): Boolean = isIslandNotifHubEnabled() || getBoolean(KEY_ISLAND_NOTIF_QUEUE, true)
