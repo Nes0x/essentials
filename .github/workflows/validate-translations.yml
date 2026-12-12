@@ -4,6 +4,7 @@ on:
   pull_request:
     branches:
       - develop
+      - main
   workflow_dispatch:
 
 jobs:
@@ -22,4 +23,4 @@ jobs:
 
       - name: Run Translation Strings Validator
         run: |
-          python3 scripts/validate_strings.py
+          python3 scripts/validate_strings.py --strict
