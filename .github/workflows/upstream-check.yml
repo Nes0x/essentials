@@ -1,0 +1,65 @@
+name: Check Essentials releases
+on:
+  schedule:
+    - cron: '23 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency: upstream-release-check
+
+jobs:
+  prepare:
+    if: github.repository == 'Nes0x/essentials' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    outputs:
+      revision: ${{ steps.merge.outputs.revision }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: merge
+        name: Prepare review branch without changing main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tag=$(gh api repos/sameerasw/essentials/releases --jq '[.[] | select(.draft == false)] | max_by(.published_at).tag_name')
+          [[ "$tag" =~ ^v[0-9][0-9A-Za-z.-]*$ ]]
+          git fetch --no-tags https://github.com/sameerasw/essentials.git "refs/tags/$tag"
+          target=$(git rev-parse 'FETCH_HEAD^{commit}')
+          if git merge-base --is-ancestor "$target" HEAD; then exit 0; fi
+          branch="migration/$tag-${GITHUB_SHA:0:10}"
+          if git ls-remote --exit-code origin "refs/heads/$branch" >/dev/null; then exit 0; fi
+          git config user.name github-actions
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          if ! git merge --no-ff -m "Review upstream $tag" "$target"; then
+            git diff --name-only --diff-filter=U | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          # Changes to automation require manual review before pushing a branch.
+          git diff --quiet "$GITHUB_SHA" HEAD -- .github/workflows
+          git push origin "HEAD:refs/heads/$branch"
+          echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+          echo "Review branch: $branch" >> "$GITHUB_STEP_SUMMARY"
+
+  test:
+    needs: prepare
+    if: needs.prepare.outputs.revision != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.prepare.outputs.revision }}
+          persist-credentials: false
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: gradle/actions/wrapper-validation@v4
+      - run: python3 scripts/validate_strings.py --strict
+      - run: bash gradlew --no-daemon testDebugUnitTest :app:assembleRelease
