@@ -1,6 +1,6 @@
 # Essentials
 
-**Nes0x fork** · [Zgłoszenia i pomysły](https://github.com/Nes0x/essentials/issues) · [Utrzymanie i różnice](docs/FORK.md) · [Wydania forka](https://github.com/Nes0x/essentials/releases) · [Instrukcje dla agentów](AGENTS.md)
+**Nes0x fork** · [Project showcase (EN / PL)](https://nes0x.github.io/EssentialsProjects/#projects) · [Zgłoszenia i pomysły](https://github.com/Nes0x/essentials/issues) · [Utrzymanie i różnice](docs/FORK.md) · [Wydania forka](https://github.com/Nes0x/essentials/releases) · [Instrukcje dla agentów](AGENTS.md)
 
 The project overview below describes [upstream Essentials](https://github.com/sameerasw/essentials).
 
