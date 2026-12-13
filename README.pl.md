@@ -57,6 +57,14 @@ Poniższe obrazy przedstawiają oryginalne Essentials, a nie gwarantowany aktual
 
 Zacznij od [polskiego spisu dokumentacji](docs/README.pl.md) lub [angielskiego](docs/README.md). Instrukcje kompilacji: [przewodnik forka](docs/FORK.pl.md). Błędy forka zgłaszaj w [Issues](https://github.com/Nes0x/essentials/issues). Zasady udziału: [CONTRIBUTING.pl.md](CONTRIBUTING.pl.md).
 
+## O forku i tworzeniu z pomocą AI
+
+Początkowo rozwijałem ten fork na własny użytek. Zmiany w forku powstawały z pomocą agentów programistycznych AI, m.in. Codex i GitHub Copilot, ponieważ chciałem nauczyć się, jak działają tacy agenci, jak z nimi współpracować oraz jak przy ich pomocy rozwijać i ulepszać aplikacje na Androida. To, co zaczęło się jako prywatny projekt edukacyjny, uznałem za potencjalnie przydatne także dla innych, dlatego postanowiłem go udostępnić publicznie.
+
+W podobny sposób powstał mój drugi projekt, [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration). Zachęcam do przesyłania opinii, zgłoszeń błędów i propozycji przez [GitHub Issues](https://github.com/Nes0x/essentials/issues).
+
+Informacja ta dotyczy moich zmian w forku, a nie procesu tworzenia oryginalnej aplikacji Essentials.
+
 ## Autorzy i licencja
 
 Essentials stworzył [Sameera Sandakelum (sameerasw)](https://github.com/sameerasw) wraz ze [współtwórcami](https://github.com/sameerasw/essentials/graphs/contributors). Społeczność, materiały, aplikacja WearOS i podziękowania znajdują się w [oryginalnym repozytorium](https://github.com/sameerasw/essentials). Niezależny fork utrzymuje [Nes0x](https://github.com/Nes0x).
