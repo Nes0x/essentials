@@ -9,6 +9,7 @@ permissions:
 
 jobs:
   set-type:
+    if: github.repository == 'sameerasw/essentials'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/github-script@v7

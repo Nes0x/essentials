@@ -11,6 +11,7 @@ on:
 
 jobs:
   notify:
+    if: github.repository == 'sameerasw/essentials'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository

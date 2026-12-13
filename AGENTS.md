@@ -15,5 +15,5 @@ Read [Fork guide](docs/FORK.md) before changes; use [Development guide](docs/DEV
 - Separate upstream migration, feature changes and cleanup; limit formatting to edited areas and preserve merge ancestry.
 - Store Polish translations in values-pl; values-pl-rPL inherits them.
 - Run python3 scripts/check_fork.py, applicable checks in the guide and git diff --check. Review new and staged files; report actual tests separately from device/runner checks.
-- Source pushes to main may publish signed APKs. Check existing runs for the commit before manual Actions; avoid duplicate builds.
+- Use English Conventional Commits and release notes. Main pushes never publish under the new workflow. Use manual Release APK in build mode by default; never publish without explicit owner approval. Preserve signing keys, published tags and commit history. See docs/RELEASING.md.
 - Keep both language versions of fork docs in sync when changing behavior. Determine current SHA, issues and history from Git, Issues and Actions.

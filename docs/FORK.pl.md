@@ -121,15 +121,11 @@ nie potwierdza działania usług na urządzeniu.
 
 | Workflow | Kiedy go używać |
 |---|---|
-| [Android CI](../.github/workflows/ci.yml) | Testy i Debug APK na PR obejmującym kod, push na `develop` lub celowa diagnostyka ręczna |
-| [Fork checks](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR, także przy etykiecie `translations` pomijającej Android CI |
-| [Release APK](../.github/workflows/fork-release.yml) | Push na `main` pasujący do filtrów ścieżek albo ręczne wydanie z `main` |
+| [Android CI](../.github/workflows/ci.yml) | Testy i kompilacja release na PR z kodem, push na `main`/`develop`; Debug APK na żądanie |
+| [Documentation & Validation](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR i zmianach dokumentacji |
+| [Release APK](../.github/workflows/fork-release.yml) | Ręczny build, szkic lub jawnie zatwierdzona publikacja |
 
-Release wykonuje walidację, testy jednostkowe debug i kompilację Release.
-Po podpisaniu job `publish` pobiera istniejący artefakt i weryfikuje bajty APK po publikacji.
-Bez sekretów podpisu pozostaje tylko niepodpisany artefakt. Sprawdź oba zadania.
-Wydania forka są oznaczane jako prerelease. Numer przebiegu identyfikuje kompilację,
-a możliwość aktualizacji Androida zależy także od podpisu i `versionCode`.
+Release wykonuje walidację, testy jednostkowe i kompilację Release oraz test uruchomienia na emulatorze z tymczasowym Debug APK. Podpisywanie na main używa dotychczasowego klucza. Domyślny tryb build nie publikuje; jawny tryb wydania najpierw tworzy i weryfikuje szkic. Brak sekretów blokuje podpis i publikację. Zobacz [zasady wydawania](RELEASING.md). Numer przebiegu identyfikuje kompilację, a możliwość aktualizacji zależy od podpisu i `versionCode`.
 
 Przed ponowieniem sprawdź wszystkie typy zdarzeń dla commita:
 

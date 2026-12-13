@@ -3,16 +3,16 @@ run-name: Release APK · build ${{ github.run_number }} · ${{ github.ref_name }
 
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - 'app/**'
-      - 'island-sdk*/**'
-      - 'stub/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - 'gradlew'
+    inputs:
+      release_mode:
+        description: Build only, prepare a draft, or publish explicitly
+        type: choice
+        default: build
+        options:
+          - build
+          - draft
+          - prerelease
+          - stable
 
 permissions:
   contents: read
@@ -23,25 +23,24 @@ concurrency:
 
 jobs:
   build:
-    if: github.ref == 'refs/heads/main'
+    if: github.repository == 'Nes0x/essentials'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     outputs:
-      signed: ${{ steps.apk.outputs.signed }}
       version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
           fetch-depth: 0
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
         with:
-          distribution: corretto
+          distribution: temurin
           java-version: '21'
 
-      - uses: gradle/actions/wrapper-validation@v4
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/wrapper-validation@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - uses: gradle/actions/setup-gradle@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
 
       - name: Read app version
         id: version
@@ -58,8 +57,48 @@ jobs:
         run: python3 scripts/validate_strings.py --strict
 
       - name: Run all debug unit tests and build Release
-        run: bash ./gradlew --no-daemon testDebugUnitTest :app:assembleRelease
+        run: bash ./gradlew --no-daemon testDebugUnitTest :app:assembleRelease :app:assembleDebug
 
+      - name: Upload temporary emulator APK
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: essentials-emulator-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 1
+          if-no-files-found: error
+
+      - name: Stage unsigned APK and corresponding source
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Essentials-release-unsigned.apk
+          git archive --format=zip --prefix=Essentials/ HEAD > dist/Essentials-source.zip
+          unzip -tq dist/Essentials-source.zip
+          python3 scripts/release_notes.py > dist/changes.md
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: Essentials-release-unsigned
+          path: dist/*
+          retention-days: 7
+          if-no-files-found: error
+
+  sign:
+    needs: [build, emulator]
+    if: github.repository == 'Nes0x/essentials' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      signed: ${{ steps.apk.outputs.signed }}
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: Essentials-release-unsigned
+          path: dist
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: '21'
       - name: Sign release APK
         id: apk
         shell: bash
@@ -67,14 +106,13 @@ jobs:
           KS_BASE64: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_BASE64 }}
           KS_PASS: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_PASSWORD }}
         run: |
-          unsigned=app/build/outputs/apk/release/app-release-unsigned.apk
+          set -euo pipefail
+          unsigned=dist/Essentials-release-unsigned.apk
           test -s "$unsigned"
           mkdir -p dist
           if [[ -z "$KS_BASE64" && -z "$KS_PASS" ]]; then
-            cp "$unsigned" dist/Essentials-release-unsigned.apk
-            echo 'artifact=Essentials-release-unsigned' >> "$GITHUB_OUTPUT"
-            echo '::warning::Configure the Essentials signing secrets to publish an installable APK.'
-            exit 0
+            echo 'Configure the existing Essentials signing secrets.' >&2
+            exit 1
           fi
           if [[ -z "$KS_BASE64" || -z "$KS_PASS" ]]; then
             echo 'Configure both Essentials release signing secrets.' >&2
@@ -92,58 +130,115 @@ jobs:
           test -x "$apksigner"
           "$apksigner" sign --ks "$keystore" --ks-key-alias key --ks-pass env:KS_PASS \
             --out dist/Essentials-release.apk "$unsigned"
-          "$apksigner" verify dist/Essentials-release.apk
-          echo 'artifact=Essentials-release' >> "$GITHUB_OUTPUT"
+          "$apksigner" verify --verbose --print-certs dist/Essentials-release.apk
           echo 'signed=true' >> "$GITHUB_OUTPUT"
 
-      - name: Collect changes since the previous fork build
-        run: python3 scripts/release_notes.py > dist/changes.md
+      - name: Prepare checksums
+        run: |
+          cd dist
+          sha256sum Essentials-release.apk Essentials-source.zip > SHA256SUMS.txt
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: ${{ steps.apk.outputs.artifact }}
+          name: Essentials-release
           path: |
-            dist/*.apk
+            dist/Essentials-release.apk
+            dist/Essentials-source.zip
             dist/changes.md
+            dist/SHA256SUMS.txt
           retention-days: 7
           if-no-files-found: error
 
-  publish:
+  emulator:
     needs: build
-    if: needs.build.outputs.signed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
+        with:
+          name: essentials-emulator-apk
+          path: dist
+      - name: Smoke test installed Essentials on Android 14
+        timeout-minutes: 12
+        run: |
+          set -euo pipefail
+          sudo chown "$(id -un)" /dev/kvm
+          export PATH="$ANDROID_HOME/cmdline-tools/latest/bin:$ANDROID_HOME/platform-tools:$ANDROID_HOME/emulator:$PATH"
+          image='system-images;android-34;google_apis;x86_64'
+          sdkmanager 'emulator' "$image"
+          export ANDROID_AVD_HOME="$HOME/.android/avd"
+          mkdir -p "$ANDROID_AVD_HOME"
+          avdmanager create avd --force -n integration -k "$image" --device pixel_5 --path "$ANDROID_AVD_HOME/integration.avd"
+          sed -i "/^disk.dataPartition.size/d" "$ANDROID_AVD_HOME/integration.avd/config.ini"
+          echo "disk.dataPartition.size=2048M" >> "$ANDROID_AVD_HOME/integration.avd/config.ini"
+          emulator -list-avds | grep -Fx integration
+          emulator -avd integration -partition-size 2048 -no-window -no-snapshot -no-boot-anim -no-audio -gpu swiftshader_indirect > /tmp/emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'adb emu kill || true; tail -30 /tmp/emulator.log' EXIT
+          for attempt in {1..80}; do
+            kill -0 "$emulator_pid" || exit 1
+            if adb shell getprop sys.boot_completed 2>/dev/null | grep -q 1; then break; fi
+            sleep 3
+          done
+          adb shell getprop sys.boot_completed | grep -q 1
+          adb install dist/app-debug.apk
+          adb shell am start -W -n com.sameerasw.essentials/.MainActivity | tee /tmp/launch.txt
+          grep -q 'Status: ok' /tmp/launch.txt
+          sleep 5
+          adb shell pidof com.sameerasw.essentials
+          adb logcat -d -b crash > /tmp/essentials-crash.log
+          if grep -Fq 'Process: com.sameerasw.essentials,' /tmp/essentials-crash.log; then
+            cat /tmp/essentials-crash.log
+            exit 1
+          fi
+
+  publish:
+    needs: [build, sign]
+    if: github.repository == 'Nes0x/essentials' && github.ref == 'refs/heads/main' && inputs.release_mode != 'build' && needs.sign.outputs.signed == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           name: Essentials-release
           path: dist
-
-      - name: Publish APK in GitHub Releases
+      - name: Create and verify draft before publication
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.build.outputs.version }}
+          MODE: ${{ inputs.release_mode }}
         run: |
           set -euo pipefail
           tag="fork-v$VERSION-build.$GITHUB_RUN_NUMBER"
           file="Essentials-$VERSION-build.$GITHUB_RUN_NUMBER.apk"
-          mv dist/Essentials-release.apk "dist/$file"
-          digest=$(sha256sum "dist/$file" | cut -d' ' -f1)
+          source_file="${file%.apk}-source.zip"
           title="Essentials $VERSION · Nes0x · Build $GITHUB_RUN_NUMBER"
-          printf 'Signed Android APK · Nes0x/essentials\n\nCommit: %s\n\nSHA-256: %s' "$GITHUB_SHA" "$digest" > notes.md
-          printf "\n\n" >> notes.md
-          cat dist/changes.md >> notes.md
-          if assets=$(gh release view "$tag" --json assets --jq '.assets[].name'); then
-            if ! grep -Fxq "$file" <<< "$assets"; then
-              gh release upload "$tag" "dist/$file"
-            fi
-          else
-            gh release create "$tag" "dist/$file" --target "$GITHUB_SHA" --prerelease \
-              --title "$title" --notes-file notes.md
+          if [[ "$MODE" == stable && ! "$VERSION" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
+            echo 'A beta or RC version cannot be published as stable.' >&2
+            exit 1
           fi
-          gh release download "$tag" -p "$file" -D verify
-          cmp "dist/$file" "verify/$file"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo 'Release already exists; inspect it rather than replacing assets.' >&2
+            exit 1
+          fi
+          mv dist/Essentials-release.apk "dist/$file"
+          mv dist/Essentials-source.zip "dist/$source_file"
+          (cd dist && sha256sum "$file" "$source_file" > SHA256SUMS.txt)
+          digest=$(sha256sum "dist/$file" | cut -d' ' -f1)
+          printf 'Signed Android APK · Nes0x/essentials\n\nCommit: %s\n\nSHA-256: %s\n\n' "$GITHUB_SHA" "$digest" > notes.md
+          cat dist/changes.md >> notes.md
+          flags=()
+          if [[ "$MODE" != stable ]]; then flags+=(--prerelease); fi
+          gh release create "$tag" "dist/$file" "dist/$source_file" dist/SHA256SUMS.txt --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes.md "${flags[@]}"
+          mkdir -p verify
+          for asset in "$file" "$source_file" SHA256SUMS.txt; do
+            gh release download "$tag" -p "$asset" -D verify
+            cmp "dist/$asset" "verify/$asset"
+          done
+          if [[ "$MODE" != draft ]]; then
+            gh release edit "$tag" --draft=false
+          fi

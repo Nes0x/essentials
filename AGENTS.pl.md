@@ -22,7 +22,8 @@ wysyłania zmian do oryginału znajdziesz w [Development Guide](docs/DEVELOPMENT
 - Uruchom `python3 scripts/check_fork.py`, odpowiednie kontrole z przewodnika oraz `git diff --check`. Przejrzyj
   także nowe pliki i zmiany w indeksie. W podsumowaniu oddziel wykonane testy
   od kontroli wymagających urządzenia lub runnera.
-- Push zmian aplikacji na `main` może opublikować podpisane APK. Sprawdź istniejące
-  przebiegi dla SHA przed ręcznym uruchomieniem Actions. Nie duplikuj kompilacji.
+- Push na `main` nie publikuje APK. Sprawdź istniejące przebiegi dla SHA przed ręcznym uruchomieniem Actions. Nie duplikuj kompilacji.
 - Gdy zmieniasz zachowanie forka, zaktualizuj właściwy wiersz w przewodniku.
   Bieżące SHA, stan zadań i historię ustalaj z Git, Issues i Actions.
+
+- Nowe commity i opisy wydań po angielsku (Conventional Commits). Publikacja wyłącznie po zgodzie właściciela; domyślny tryb build nie publikuje APK. Zachowuj klucze podpisujące i historię Git. Zobacz docs/RELEASING.md.

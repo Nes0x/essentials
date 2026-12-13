@@ -1,11 +1,21 @@
-name: Essentials · Fork checks
+name: Essentials · Documentation & Validation
 
 on:
   pull_request:
     branches:
       - develop
       - main
+  push:
+    branches: [main]
+    paths:
+      - '**/*.md'
+      - 'app/src/main/res/**'
+      - 'scripts/**'
+      - '.github/workflows/validate-translations.yml'
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   validate-strings:
@@ -14,7 +24,10 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          fetch-depth: 0
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -25,3 +38,4 @@ jobs:
         run: |
           python3 scripts/check_fork.py
           python3 scripts/validate_strings.py --strict
+          python3 scripts/release_notes.py >> "$GITHUB_STEP_SUMMARY"
