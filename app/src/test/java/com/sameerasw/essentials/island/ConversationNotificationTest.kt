@@ -32,6 +32,33 @@ class ConversationNotificationTest {
         isConversation = true,
     )
 
+    @Test fun projectionResolvesEachAlertOnceAndKeepsTheSelectedStyle() {
+        val mail = first.copy(packageName = "mail", key = "mail")
+        val queue = listOf(first, mail, first.copy(key = "later"))
+        var evaluations = 0
+        val view = NotificationView.project(queue, 1) { packageName ->
+            evaluations++
+            if (packageName == "mail") Presentation.LINE else Presentation.COMPACT
+        }
+        assertEquals(queue.size, evaluations)
+        assertEquals(NotificationView(queue, Presentation.LINE, mail), view)
+        val missing = NotificationView.project(queue, queue.size) { Presentation.EXPANDED }
+        assertEquals(NotificationView(queue, Presentation.EXPANDED, first), missing)
+    }
+
+    @Test fun longestOverlapAllowsMissingTimesButKeepsDistinctTimedMessages() {
+        val previous = first.copy(conversationMessages = listOf(
+            ConversationMessage("Hi", 1L), ConversationMessage("Hi"),
+        ))
+        val incoming = first.copy(conversationMessages = listOf(
+            ConversationMessage("Hi", 1L), ConversationMessage("Hi"), ConversationMessage("Next"),
+        ))
+        assertEquals(incoming.conversationMessages, incoming.withConversationHistory(previous, true).conversationMessages)
+        val later = incoming.copy(conversationMessages = listOf(ConversationMessage("Hi", 2L), ConversationMessage("Hi")))
+        assertEquals(previous.conversationMessages + ConversationMessage("Hi"),
+            later.withConversationHistory(previous, true).conversationMessages)
+    }
+
     @Test fun hidingTheOwnerKeepsOtherAppsAndRestoresWithoutReposting() {
         val mail = first.copy(packageName = "mail", key = "mail", hubOnly = true)
         val chat = first.copy(key = "chat2")

@@ -15,9 +15,20 @@ internal data class NotificationView(
             current: Int,
             presentation: (String) -> Presentation,
         ): NotificationView {
-            val visible = queue.filter { presentation(it.packageName) != Presentation.HIDDEN }
-            val selected = queue.getOrNull(current)?.takeIf { it in visible } ?: visible.firstOrNull()
-            return NotificationView(visible, selected?.let { presentation(it.packageName) } ?: Presentation.NORMAL, selected)
+            val visible = mutableListOf<ActiveNotificationAlert>()
+            var selected: ActiveNotificationAlert? = null
+            var selectedPresentation = Presentation.NORMAL
+            queue.forEachIndexed { index, alert ->
+                val alertPresentation = presentation(alert.packageName)
+                if (alertPresentation == Presentation.HIDDEN) return@forEachIndexed
+
+                visible.add(alert)
+                if (selected == null || index == current) {
+                    selected = alert
+                    selectedPresentation = alertPresentation
+                }
+            }
+            return NotificationView(visible, selectedPresentation, selected)
         }
     }
 }
@@ -40,8 +51,13 @@ internal fun List<ActiveNotificationAlert>.nextUnseenIndex(
 // archived entry over dropping a waiting message or replacing the open card.
 internal fun List<ActiveNotificationAlert>.evictionIndex(current: Int, preserveNewest: Boolean): Int {
     val candidates = if (preserveNewest) indices else indices.reversed()
-    val eligible = candidates.filter { it != current && (!preserveNewest || it != lastIndex) }
-    return eligible.firstOrNull { this[it].hubOnly } ?: eligible.first()
+    var firstEligibleIndex: Int? = null
+    for (index in candidates) {
+        if (index == current || (preserveNewest && index == lastIndex)) continue
+        if (this[index].hubOnly) return index
+        if (firstEligibleIndex == null) firstEligibleIndex = index
+    }
+    return firstEligibleIndex ?: throw NoSuchElementException("List is empty.")
 }
 
 /** Preserve icon positions while a card is open, but always use the latest alert objects. */

@@ -13,6 +13,14 @@ class IslandDisplayPolicyTest {
         DisplayRule(RuleTarget(ScreenMode.BOTH, "notifications", "chat", "game"), Presentation.NORMAL),
     )
 
+    @Test fun hiddenAndOrdinaryRulesCannotKeepTheHostVisible() {
+        val target = RuleTarget(ScreenMode.ALWAYS)
+        val hidden = DisplayRule(target, Presentation.HIDDEN, overrideHiding = true)
+        val ordinary = DisplayRule(target.copy(source = "mail"), Presentation.LINE)
+        val policy = IslandDisplayPolicy(listOf(hidden, ordinary))
+        assertEquals(false, policy.canShowException(null, true, true))
+    }
+
     @Test fun sourceAndForegroundAreIndependentAndOrderDoesNotMatter() {
         val policy = IslandDisplayPolicy(rules.reversed())
         assertEquals(Presentation.EXPANDED, policy.resolve("notifications", "chat", "video", true, true))

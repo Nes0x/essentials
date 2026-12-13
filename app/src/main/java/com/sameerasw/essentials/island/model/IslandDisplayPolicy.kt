@@ -28,7 +28,7 @@ internal data class DisplayRule(
             val mode = ScreenMode.entries.find { it.name == fields[0] } ?: return@mapNotNull null
             val style = Presentation.entries.find { it.name == fields[4] } ?: return@mapNotNull null
             DisplayRule(RuleTarget(mode, fields[1], fields[2], fields[3]), style, overrideHiding)
-        }.toList().distinctBy { it.target }
+        }.distinctBy { it.target }.toList()
     }
 }
 
@@ -63,13 +63,14 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
             .thenByDescending { it.target.mode.ordinal },
     )
 
+    private val showingExceptions = ordered.filter { it.overrideHiding && it.presentation != Presentation.HIDDEN }
+
     // Sources are known only after plugins start. Keep the host alive for possible
     // exceptions, then filter every item (including each alert in a stack) below.
     fun canShowException(foreground: String?, landscape: Boolean, fullscreen: Boolean) =
-        ordered.any {
-            it.overrideHiding && it.presentation != Presentation.HIDDEN &&
-                (it.target.foreground.isEmpty() || it.target.foreground == foreground) &&
-                it.target.matchesScreen(landscape, fullscreen)
+        showingExceptions.any { rule ->
+            (rule.target.foreground.isEmpty() || rule.target.foreground == foreground) &&
+                rule.target.matchesScreen(landscape, fullscreen)
         }
 
     fun resolve(
@@ -81,11 +82,11 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         hiding: IslandHiding = IslandHiding(),
     ): Presentation {
         val match = ordered.firstOrNull {
-            val t = it.target
-            (t.source.isEmpty() || t.source == source) &&
-                (t.foreground.isEmpty() || t.foreground == foreground) &&
-                (t.group.isEmpty() || t.group == group) &&
-                t.matchesScreen(landscape, fullscreen)
+            val target = it.target
+            (target.source.isEmpty() || target.source == source) &&
+                (target.foreground.isEmpty() || target.foreground == foreground) &&
+                (target.group.isEmpty() || target.group == group) &&
+                target.matchesScreen(landscape, fullscreen)
         }
         if (match?.overrideHiding != true &&
             (hiding.hidesScreen(landscape, fullscreen) || hiding.hidesOwner(group, source, foreground))
