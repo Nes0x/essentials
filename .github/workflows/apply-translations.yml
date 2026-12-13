@@ -28,7 +28,7 @@ on:
 
 jobs:
   apply-translations:
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'discussion_comment' && github.event.discussion.number == 601)
+    if: github.repository == 'sameerasw/essentials' && (github.event_name == 'workflow_dispatch' || (github.event_name == 'discussion_comment' && github.event.discussion.number == 601))
     runs-on: ubuntu-latest
     permissions:
       contents: write

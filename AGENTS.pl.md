@@ -26,3 +26,5 @@ wysyłania zmian do oryginału znajdziesz w [Development Guide](docs/DEVELOPMENT
   przebiegi dla SHA przed ręcznym uruchomieniem Actions. Nie duplikuj kompilacji.
 - Gdy zmieniasz zachowanie forka, zaktualizuj właściwy wiersz w przewodniku.
   Bieżące SHA, stan zadań i historię ustalaj z Git, Issues i Actions.
+
+- Nowe commity i opisy wydań po angielsku (Conventional Commits). Publikacja wyłącznie po zgodzie właściciela; domyślny tryb build nie publikuje APK. Zachowuj klucze podpisujące i historię Git. Zobacz docs/RELEASING.md.
