@@ -35,6 +35,7 @@ Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/jav
 | Obszar | Gdzie zacząć | Co sprawdzić po zmianie |
 |---|---|---|
 | Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, porównanie „Sprawdź zachowanie” z obrotem, pełnym ekranem, zmianą aplikacji i stosem z dwóch źródeł |
+| Położenie wyspy | IslandRoot, CompactTemplate | CompactPositionTest, zwijanie z powiadomieniami i bez nich, przełączanie wyśrodkowania wizualnego, dymek po obu stronach |
 | Powiadomienia i dymki | `NotificationView`, `NotificationListener`, `NotificationsPlugin`, `BubblePolicy`, `NotificationRepostFilter` | `ConversationNotificationTest`, brak pulsowania i wygaszania ikon przy zmianie karty, przełączanie aplikacji przy kilku ikonach, powrót po ukryciu stosu, ponowne wysłanie, otwarty dymek, blokada ekranu i tryb Nie przeszkadzać |
 | Kolejka i czas wyświetlania | `IslandController`, `IslandCoordinator`, `NotificationTimingSettings` | `IslandControllerTest`, przytrzymanie, czas dla aplikacji i powrót do wartości globalnej |
 | Zegar i nagrywanie ekranu | `ChronometerRepository`, `ClockNotification`, `ScreenRecordingNotification` | `ClockNotificationTest`, `ScreenRecordingNotificationTest`, start, pauza i zakończenie |

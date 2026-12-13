@@ -702,13 +702,14 @@ private fun IslandRootContent(
             }
         }
     }
+    // Notification updates stay instant, but their geometry follows the same collapse as other bubbles.
     LaunchedEffect(stage, lastBubbleKey == NotificationsPlugin.ITEM_KEY) {
-        if (inspection || lastBubbleKey == NotificationsPlugin.ITEM_KEY || (stage != IslandStage.Line && stage != IslandStage.Expanded)) return@LaunchedEffect
+        if (inspection || !collapsingStage) return@LaunchedEffect
         var driven = false
-        snapshotFlow { collapse.value }.collect { c ->
-            if (c > 0.001f && currentState.sideBubble != null) {
+        snapshotFlow { collapse.value to (currentState.sideBubble != null) }.collect { (c, available) ->
+            if (c > 0.001f && available) {
                 driven = true
-                catchUpAnim.snapTo(((c - 0.2f) / 0.5f).coerceIn(0f, 1f))
+                catchUpAnim.snapTo(compactReveal(c))
             } else if (driven) {
                 driven = false
                 catchUpAnim.snapTo(0f)
@@ -739,7 +740,8 @@ private fun IslandRootContent(
     val feedbackTakeover = slideFeedback.let {
         it is SlideFeedback.Level || it is SlideFeedback.Sound || (it != null && state.arrangement.visibleItems.isEmpty())
     }
-    val slackTarget = if (feedbackTakeover && stage == IslandStage.Compact) 0 else compactSlack.intValue
+    val suppressShift = feedbackTakeover && stage == IslandStage.Compact
+    val slackTarget = if (suppressShift) 0 else compactSlack.intValue
     val compactBaseWidth = remember { mutableIntStateOf(0) }
     val compactNeedLeft = remember { mutableIntStateOf(-1) }
     val bubbleMaxIcons = lastCatchUp?.maxIcons?.let { chosen ->
@@ -787,7 +789,6 @@ private fun IslandRootContent(
         if (inspection || spec.growDirection != 0) bubbleSideAnim.snapTo(to) else bubbleSideAnim.animateTo(to, IslandMotion.expressiveSlowSpatial())
     }
     fun bubbleSide(): Float = bubbleSideAnim.value
-    fun balanceSign(): Float = if (spec.balanceCompact && spec.growDirection == 0) 1f - 2f * bubbleSide() else 1f
     val bubbleGapPx = with(density) { (spec.contentGap + 4.dp).roundToPx() }
     fun sideBubbleProgress(): Float =
         if (spec.growDirection == 0 && (hasCompactCells || stage == IslandStage.Hidden)) catchUpAnim.value.coerceIn(0f, 1f) else 0f
@@ -795,12 +796,26 @@ private fun IslandRootContent(
     LaunchedEffect(slackTarget) {
         if (inspection) slackAnim.snapTo(slackTarget.toFloat()) else slackAnim.animateTo(slackTarget.toFloat(), IslandMotion.smoothSpatial())
     }
-    val unbalancedShift by animateFloatAsState(
-        if (!spec.balanceCompact && spec.growDirection == 0 && hasCompactCells && stage == IslandStage.Compact) 1f else 0f,
+    val balance by animateFloatAsState(
+        if (spec.balanceCompact) 1f else 0f,
         motionSpring(Spring.DampingRatioNoBouncy, 300f),
-        label = "unbalancedShift",
+        label = "compactBalance",
     )
-    fun restingShiftPx(): Float = maxOf(sideBubbleProgress(), unbalancedShift) * slackAnim.value / 2f * balanceSign()
+    val compactVisible = hasCompactCells && stage == IslandStage.Compact
+    val compactPresence = remember { Animatable(if (compactVisible) 1f else 0f) }
+    LaunchedEffect(compactVisible) {
+        // Hold the preview position while collapse resets after the handoff.
+        if (compactVisible && collapse.value >= 0.7f) compactPresence.snapTo(1f)
+        else compactPresence.animateTo(if (compactVisible) 1f else 0f, motionSpring(Spring.DampingRatioNoBouncy, 300f))
+    }
+    fun restingShiftPx(): Float {
+        if (spec.growDirection != 0) return 0f
+        val preview = if (hasCompactCells && stage != IslandStage.Hidden) compactReveal(collapse.value) else 0f
+        return compactOffsetPx(
+            slackAnim.value, maxOf(preview, compactPresence.value),
+            if (suppressShift) 0f else (bubbleGapPx + sideWidthLive()).toFloat(), sideBubbleProgress(), bubbleSide(), balance,
+        )
+    }
     val lineShift = remember { Animatable(0f) }
     val shiftHold = remember { FloatArray(1) }
     fun widthProgress(): Float = ((squash.value - 0.2f) / 0.8f).coerceIn(0f, 1f)
@@ -957,14 +972,17 @@ private fun IslandRootContent(
 
     LaunchedEffect(
         target, windowWidth, stage, queueShown, pillSize, lineInsetActive, catchUpShown, hasCompactCells,
-        bubbleOnlyLayout, condensedLineActive, queueWidthPx, sideWidthPx, slackTarget, bubbleRight, spec.balanceCompact, attachmentShown, attachmentSize,
+        bubbleOnlyLayout, condensedLineActive, queueWidthPx, sideWidthPx, bubbleGapPx, suppressShift, slackTarget, bubbleRight, spec.balanceCompact, attachmentShown, attachmentSize,
     ) {
         if (target == IntSize.Zero || windowWidth == 0) return@LaunchedEffect
         val g = if (stage == IslandStage.Expanded) outsetPx.roundToInt() else 0
         val shift = when {
-            spec.growDirection != 0 || condensedLineActive -> 0
+            spec.growDirection != 0 || condensedLineActive || suppressShift -> 0
             lineInsetActive -> (queueWidthPx + bubbleGapPx) / 2
-            (catchUpShown || (!spec.balanceCompact && stage == IslandStage.Compact)) && hasCompactCells -> if (bubbleRight && spec.balanceCompact) -slackTarget / 2 else slackTarget / 2
+            (catchUpShown || (!spec.balanceCompact && stage == IslandStage.Compact)) && hasCompactCells -> {
+                val difference = if (spec.balanceCompact) bubbleGapPx + sideWidthPx else slackTarget
+                if (bubbleRight && spec.balanceCompact) -difference / 2 else difference / 2
+            }
             else -> 0
         }
         val left = windowWidth / 2 - target.width / 2 + surfaceShiftFor(target.width) + shift
