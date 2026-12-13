@@ -2,6 +2,7 @@ package com.sameerasw.essentials.data.repository
 
 /** Stable preferences shared by the Island UI, coordinator and notification listener. */
 internal object ForkNotificationSettings {
+    const val DISPLAY_RULES = "island_display_rules_v1"
     const val BUBBLES = "island_bubbles"
     const val TOUCH_PAUSE = "island_notif_touch_pause"
     const val DURATIONS = "island_notif_durations"

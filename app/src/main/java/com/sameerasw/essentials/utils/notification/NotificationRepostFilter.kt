@@ -21,6 +21,12 @@ object NotificationRepostFilter {
 
     enum class Update { NEW, REPOST, EDIT }
 
+    internal fun classifyMessage(time: Long, previous: Long, sameContent: Boolean): Update = when {
+        time > previous -> Update.NEW
+        time == previous && !sameContent -> Update.EDIT
+        else -> Update.REPOST
+    }
+
     @Synchronized
     fun classify(sbn: StatusBarNotification): Update {
         if (sbn.isOngoing) return Update.NEW
@@ -35,11 +41,7 @@ object NotificationRepostFilter {
         if (previous == null || messageTime > previous) lastMessageTime[sbn.key] = messageTime
         if (previous != null) {
             // A real message timestamp can distinguish consecutive messages with identical text.
-            if (actualMessageTime != null) return when {
-                messageTime > previous -> Update.NEW
-                messageTime == previous && !sameContent -> Update.EDIT
-                else -> Update.REPOST
-            }
+            if (actualMessageTime != null) return classifyMessage(messageTime, previous, sameContent)
             // Some apps keep Notification.when unchanged while replacing the conversation text.
             return if (messageTime < previous) Update.REPOST else fallback
         }

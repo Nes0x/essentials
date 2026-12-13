@@ -228,6 +228,10 @@ class IslandController(
             if (expandedKey == request.itemKey || peekKey == request.itemKey) collapse()
             return
         }
+        if (request is PluginRequest.Expand && request.manual) {
+            expand(request.itemKey, request.sticky)
+            return
+        }
         val key = when (request) {
             is PluginRequest.Peek -> request.itemKey
             is PluginRequest.Expand -> request.itemKey
@@ -244,6 +248,13 @@ class IslandController(
         when (style) {
             Presentation.HIDDEN, Presentation.COMPACT -> return
             Presentation.LINE -> {
+                if (expandedKey == key) {
+                    clearFocus()
+                    if (item.line == null) {
+                        recompute()
+                        return
+                    }
+                }
                 val duration = (request as? PluginRequest.Peek)?.durationMs
                     ?: expandedTimeoutMs.takeIf { it > 0 } ?: 3000L
                 peek(key, duration, force = true, sticky = sticky)

@@ -15,6 +15,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.sameerasw.essentials.utils.notification.NotificationRepostFilter
 import com.sameerasw.essentials.services.BubbleDisposition
 import com.sameerasw.essentials.services.bubblePolicy
 
@@ -28,6 +29,23 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun changedSnapshotAtSameTimeIsAnEditButAnOlderOneIsIgnored() {
+        val filter = NotificationRepostFilter
+        assertEquals(NotificationRepostFilter.Update.EDIT, filter.classifyMessage(20L, 20L, false))
+        assertEquals(NotificationRepostFilter.Update.REPOST, filter.classifyMessage(19L, 20L, false))
+        assertEquals(NotificationRepostFilter.Update.REPOST, filter.classifyMessage(20L, 20L, true))
+        assertEquals(NotificationRepostFilter.Update.NEW, filter.classifyMessage(21L, 20L, true))
+    }
+
+    @Test fun editsMatchTheSenderWhenTwoMessagesShareATime() {
+        val alice = ConversationMessage("Alice: Hi", 10L, "Alice")
+        val bob = ConversationMessage("Bob: Hi", 10L, "Bob")
+        val old = first.copy(conversationMessages = listOf(alice, bob))
+        val edited = bob.copy(text = "Bob: Hello")
+        val next = first.copy(conversationMessages = listOf(edited))
+        assertEquals(listOf(alice, edited), next.withConversationHistory(old, false).conversationMessages)
+    }
 
     @Test fun editingEarlierMessagePreservesNewerMessageAndDoesNotReopen() {
         val original = ConversationMessage("15", 10L, "Alice")

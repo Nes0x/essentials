@@ -196,7 +196,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         render()
         if (!here) {
             autoExpanded = false
-            c.request(PluginRequest.Expand(ITEM_KEY))
+            c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
         }
     }
     private var registered = false
@@ -538,6 +538,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val cap = if (queueEnabled()) maxQueue() else 1
         trimQueue(cap, preserveNewest = waiting)
         if (minimal()) {
+            if (showingHere()) {
+                autoExpanded = false
+                c.request(PluginRequest.Collapse(ITEM_KEY))
+            }
             pendingPopUp = false
             holdMinimal()
             render()
@@ -625,10 +629,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
             markSeen()
             scheduleTimeout()
             render()
-            when (c.currentStage()) {
-                IslandStage.Line -> popUp()
-                IslandStage.Expanded -> if (autoExpanded) c.request(PluginRequest.Expand(ITEM_KEY))
-                else -> Unit
+            if (minimal()) {
+                autoExpanded = false
+                c.request(PluginRequest.Collapse(ITEM_KEY))
+                holdMinimal()
+            } else {
+                popUp()
             }
             return
         }

@@ -1,7 +1,5 @@
 package com.sameerasw.essentials.island.model
 
-internal const val DISPLAY_RULES_KEY = "island_display_rules_v1"
-
 internal enum class Presentation { NORMAL, EXPANDED, LINE, COMPACT, HIDDEN }
 internal enum class ScreenMode { ALWAYS, LANDSCAPE, FULLSCREEN, BOTH }
 

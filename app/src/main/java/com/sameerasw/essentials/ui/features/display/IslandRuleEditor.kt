@@ -20,7 +20,7 @@ import kotlinx.coroutines.withContext
 
 @Composable
 internal fun IslandRuleEditor(settings: SettingsRepository) {
-    var rules by remember { mutableStateOf(DisplayRule.read(settings.getString(DISPLAY_RULES_KEY))) }
+    var rules by remember { mutableStateOf(DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))) }
     var editing by remember { mutableStateOf<DisplayRule?>(null) }
     var creating by remember { mutableStateOf(false) }
     val pm = LocalContext.current.packageManager
@@ -33,6 +33,8 @@ internal fun IslandRuleEditor(settings: SettingsRepository) {
     }
     val groups = mapOf(
         "" to stringResource(R.string.island_rule_whole),
+        "brief" to stringResource(R.string.island_brief_title),
+        "remote_providers" to stringResource(R.string.island_rule_remote),
         "calls" to stringResource(R.string.island_show_calls_title),
         "live_updates" to stringResource(R.string.island_progress_notifications_title),
         "notifications" to stringResource(R.string.island_section_notifications),
@@ -76,7 +78,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository) {
     fun save(rule: DisplayRule?) {
         val retained = rules.filterNot { it == editing || it.target == rule?.target }
         rules = retained + listOfNotNull(rule)
-        settings.putString(DISPLAY_RULES_KEY, rules.joinToString("\n") { it.encode() })
+        settings.putString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1, rules.joinToString("\n") { it.encode() })
         close()
     }
 

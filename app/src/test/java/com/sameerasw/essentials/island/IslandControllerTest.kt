@@ -63,7 +63,7 @@ class IslandControllerTest {
         controller.setItems("timer", listOf(item("timer")))
         controller.handle(PluginRequest.Expand("timer"))
         assertEquals(IslandStage.Compact, stage)
-        controller.expand("timer")
+        controller.handle(PluginRequest.Expand("timer", manual = true))
         assertEquals(IslandStage.Expanded, stage)
     }
 

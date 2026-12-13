@@ -8,6 +8,7 @@ import org.junit.Test
 
 class ForkNotificationSettingsTest {
     @Test fun persistedKeysRemainCompatibleWithBackups() {
+        assertEquals("island_display_rules_v1", Settings.DISPLAY_RULES)
         assertEquals("island_bubbles", Settings.BUBBLES)
         assertEquals("island_notif_touch_pause", Settings.TOUCH_PAUSE)
         assertEquals("island_notif_durations", Settings.DURATIONS)

@@ -43,7 +43,6 @@ import com.sameerasw.essentials.island.gestures.HiddenGestureDetector
 import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.ExpandedContent
-import com.sameerasw.essentials.island.model.DISPLAY_RULES_KEY
 import com.sameerasw.essentials.island.model.DisplayRule
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.island.model.Presentation
@@ -189,7 +188,7 @@ class IslandCoordinator(
     private var isShadeExpanded = false
     private var running = false
     private var foregroundPackage: String? = null
-    private var rules = DisplayRule.read(settings.getString(DISPLAY_RULES_KEY))
+    private var rules = DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))
     private var policy = IslandDisplayPolicy(rules)
 
     private fun presentation(group: String, source: String?): Presentation =
@@ -316,8 +315,14 @@ class IslandCoordinator(
     init {
         controller.presentation = { plugin, item ->
             val id = item.priorityGroup ?: plugin
-            val group = IslandPriorityEntries.all.firstOrNull { id in it.pluginIds }?.id ?: id
-            presentation(group, item.sourcePackage)
+            val provider = IslandPriorityEntries.isProvider(id)
+            val group = when {
+                provider -> "remote_providers"
+                id == "call" -> CALLS_ENTRY
+                else -> IslandPriorityEntries.all.firstOrNull { id in it.pluginIds }?.id ?: id
+            }
+            val source = item.sourcePackage ?: if (provider) IslandPriorityEntries.providerPackage(id) else null
+            presentation(group, source)
         }
         notifications.presentationFor = { presentation("notifications", it) }
         settings.registerOnSharedPreferenceChangeListener(this)
@@ -1193,8 +1198,8 @@ class IslandCoordinator(
         val baseKey = key.substringBefore('@')
         if (VISIBILITY_PREFIXES.any { baseKey.startsWith(it) }) applyVisibilityRules()
         when (baseKey) {
-            DISPLAY_RULES_KEY -> {
-                rules = DisplayRule.read(settings.getString(DISPLAY_RULES_KEY))
+            SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1 -> {
+                rules = DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))
                 policy = IslandDisplayPolicy(rules)
                 refreshRules(force = true)
             }

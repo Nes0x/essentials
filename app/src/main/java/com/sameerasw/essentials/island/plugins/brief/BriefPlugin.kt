@@ -207,8 +207,8 @@ class BriefPlugin : BaseIslandPlugin() {
                 expanded = ExpandedContent { scope ->
                     BriefExpanded(
                         scope, iconStyle, devicesIconStyle, statusIcon, alarmHours, calendarEnabled, calendarIds, showAllDay, eventCount, showGlow, twoLineHeader, showSeconds,
-                        onOpenLivePlayer = { ctx?.request?.invoke(PluginRequest.Expand(MediaPlugin.ITEM_KEY)) },
-                        onRequestExpand = { ctx?.request?.invoke(PluginRequest.Expand(it)) },
+                        onOpenLivePlayer = { ctx?.request?.invoke(PluginRequest.Expand(MediaPlugin.ITEM_KEY, manual = true)) },
+                        onRequestExpand = { ctx?.request?.invoke(PluginRequest.Expand(it, manual = true)) },
                     ) { open ->
                         pageOpen = open
                     }
