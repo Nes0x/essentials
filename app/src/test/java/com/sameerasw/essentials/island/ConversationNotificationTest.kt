@@ -103,6 +103,30 @@ class ConversationNotificationTest {
         assertEquals(NotificationRepostFilter.Update.NEW, filter.classifyMessage(21L, 20L, true))
     }
 
+    @Test fun sameTimeAppendPassesRepostFilterAndReopensOnlyOnce() {
+        val filter = NotificationRepostFilter
+        assertEquals(NotificationRepostFilter.Update.NEW, filter.classifyMessage(20L, 20L, true, 2, 1))
+        assertEquals(NotificationRepostFilter.Update.REPOST, filter.classifyMessage(20L, 20L, true, 2, 2))
+        val hi = ConversationMessage("Hi", 20L, "Alice")
+        val old = first.copy(latestMessageTimestamp = 20L, conversationMessages = listOf(hi))
+        for (message in listOf(hi, hi.copy(text = "Bye"), hi.copy(senderId = "Bob"))) {
+            val next = old.copy(conversationMessages = listOf(hi, message))
+            assertTrue(next.shouldReopenAfter(old, wasShown = true, allowRepeat = false))
+            val merged = next.withConversationHistory(old, append = true)
+            assertEquals(next.conversationMessages, merged.conversationMessages)
+            assertFalse(next.isNewConversationMessageAfter(merged))
+            assertEquals(merged.conversationMessages, next.withConversationHistory(merged, true).conversationMessages)
+        }
+    }
+
+    @Test fun slidingWindowKeepsTiedMessagesBeforeANewerOne() {
+        val hi = ConversationMessage("Hi", 20L)
+        val old = first.copy(conversationMessages = listOf(ConversationMessage("Earlier", 10L), hi))
+        val next = first.copy(conversationMessages = listOf(hi, hi, ConversationMessage("Later", 21L)))
+        assertEquals(old.conversationMessages + next.conversationMessages.drop(1),
+            next.withConversationHistory(old, true).conversationMessages)
+    }
+
     @Test fun editsMatchTheSenderWhenTwoMessagesShareATime() {
         val alice = ConversationMessage("Alice: Hi", 10L, "Alice")
         val bob = ConversationMessage("Bob: Hi", 10L, "Bob")

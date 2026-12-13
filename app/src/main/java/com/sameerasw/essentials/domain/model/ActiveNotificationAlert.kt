@@ -79,7 +79,12 @@ internal fun ActiveNotificationAlert.withConversationHistory(
     // MessagingStyle updates often repeat the previous window of messages.
     val lastTime = updatedHistory.lastOrNull()?.timestamp
     if (lastTime != null && incoming.all { it.timestamp != null }) {
-        val fresh = incoming.filter { requireNotNull(it.timestamp) > lastTime }
+        // MessagingStyle may append several messages within one clock tick.
+        var alreadyStored = updatedHistory.count { it.timestamp == lastTime }
+        val fresh = incoming.filter {
+            val time = requireNotNull(it.timestamp)
+            time > lastTime || (time == lastTime && alreadyStored-- <= 0)
+        }
         return copy(conversationMessages = (updatedHistory + fresh).takeLast(CONVERSATION_MESSAGE_LIMIT))
     }
     val overlap = updatedHistory.overlapWith(incoming)
@@ -143,6 +148,10 @@ internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: Act
     if (!isSameConversation(previous)) return false
     val currentTime = latestMessageTimestamp
     val previousTime = previous.latestMessageTimestamp
-    if (currentTime != null && previousTime != null) return currentTime > previousTime
+    if (currentTime != null && previousTime != null) {
+        if (currentTime != previousTime) return currentTime > previousTime
+        val stored = previous.conversationMessages.count { it.timestamp == previousTime }.coerceAtLeast(1)
+        return conversationMessages.count { it.timestamp == currentTime } > stored
+    }
     return !isWindowEdit(previous) && hasDifferentText(previous)
 }
