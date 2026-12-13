@@ -19,8 +19,10 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun IslandRuleEditor(settings: SettingsRepository) {
+internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding) {
     var rules by remember { mutableStateOf(DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))) }
+    val policy = remember(rules) { IslandDisplayPolicy(rules) }
+    var checking by remember { mutableStateOf(false) }
     var editing by remember { mutableStateOf<DisplayRule?>(null) }
     var creating by remember { mutableStateOf(false) }
     val pm = LocalContext.current.packageManager
@@ -86,10 +88,11 @@ internal fun IslandRuleEditor(settings: SettingsRepository) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.island_rule_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.island_rule_help), style = MaterialTheme.typography.bodySmall)
-            rules.forEach { rule ->
+            policy.ordered.forEach { rule ->
                 val t = rule.target
                 val summary = listOfNotNull(
                     groups[t.group] ?: t.group,
+                    if (rule.overrideHiding) stringResource(R.string.island_rule_override) else null,
                     t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel · ${apps[it] ?: it}" },
                     t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel · ${apps[it] ?: it}" },
                 )
@@ -100,13 +103,51 @@ internal fun IslandRuleEditor(settings: SettingsRepository) {
                 }
             }
             FilledTonalButton(onClick = { creating = true }) { Text(stringResource(R.string.island_rule_add)) }
+            TextButton(onClick = { checking = true }) { Text(stringResource(R.string.island_rule_check)) }
         }
     }
-    if (!creating && editing == null) return
-    var target by remember(editing) { mutableStateOf(editing?.target ?: RuleTarget(ScreenMode.BOTH)) }
-    var style by remember(editing) { mutableStateOf(editing?.presentation ?: Presentation.NORMAL) }
-    val allApps = stringResource(R.string.island_rule_all)
+    if (!creating && editing == null && !checking) return
+    val allApps = stringResource(if (checking) R.string.island_rule_unknown else R.string.island_rule_all)
     val choices = remember(apps, allApps) { mapOf("" to allApps) + apps }
+    if (checking) {
+        var group by remember { mutableStateOf("notifications") }
+        var source by remember { mutableStateOf("") }
+        var foreground by remember { mutableStateOf("") }
+        AlertDialog(
+            onDismissRequest = { checking = false },
+            title = { Text(stringResource(R.string.island_rule_check)) },
+            text = {
+                Column(Modifier.verticalScroll(rememberScrollState())) {
+                    RuleChoice(stringResource(R.string.island_rule_group), groups - "", group) { group = it }
+                    RuleChoice(sourceLabel, choices, source, true) { source = it }
+                    RuleChoice(foregroundLabel, choices, foreground, true) { foreground = it }
+                    HorizontalDivider()
+                    for (landscape in listOf(false, true)) {
+                        for (fullscreen in listOf(false, true)) {
+                            val label = when {
+                                landscape && fullscreen -> R.string.island_rule_both
+                                landscape -> R.string.island_rule_landscape
+                                fullscreen -> R.string.island_rule_full_portrait
+                                else -> R.string.island_rule_portrait
+                            }
+                            val result = policy.resolve(group, source, foreground, landscape, fullscreen, hiding)
+                            Text("${stringResource(label)} → ${styles[result]}", Modifier.padding(vertical = 6.dp))
+                        }
+                    }
+                    Text(stringResource(R.string.island_rule_scope), style = MaterialTheme.typography.bodySmall)
+                }
+            },
+            confirmButton = { TextButton(onClick = { checking = false }) { Text(stringResource(android.R.string.ok)) } },
+        )
+        return
+    }
+
+    var target by remember(editing) { mutableStateOf(editing?.target ?: RuleTarget(ScreenMode.ALWAYS)) }
+    var style by remember(editing) { mutableStateOf(editing?.presentation ?: Presentation.COMPACT) }
+    var overrideHiding by remember(editing) { mutableStateOf(editing?.overrideHiding ?: false) }
+    var filterApps by remember(editing) {
+        mutableStateOf(target.source.isNotEmpty() || target.foreground.isNotEmpty())
+    }
     AlertDialog(
         onDismissRequest = ::close,
         title = { Text(stringResource(R.string.island_rule_title)) },
@@ -114,9 +155,19 @@ internal fun IslandRuleEditor(settings: SettingsRepository) {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 RuleChoice(stringResource(R.string.island_rule_mode), modes, target.mode) { target = target.copy(mode = it) }
                 RuleChoice(stringResource(R.string.island_rule_group), groups, target.group) { target = target.copy(group = it) }
-                RuleChoice(sourceLabel, choices, target.source, true) { target = target.copy(source = it) }
-                RuleChoice(foregroundLabel, choices, target.foreground, true) { target = target.copy(foreground = it) }
                 RuleChoice(stringResource(R.string.island_rule_style), styles, style) { style = it }
+                if (style != Presentation.HIDDEN) {
+                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                        Checkbox(checked = overrideHiding, onCheckedChange = { overrideHiding = it })
+                        Text(stringResource(R.string.island_rule_override))
+                    }
+                }
+                if (filterApps) {
+                    RuleChoice(sourceLabel, choices, target.source, true) { target = target.copy(source = it) }
+                    RuleChoice(foregroundLabel, choices, target.foreground, true) { target = target.copy(foreground = it) }
+                } else {
+                    TextButton(onClick = { filterApps = true }) { Text(stringResource(R.string.island_rule_filter)) }
+                }
                 Text(stringResource(R.string.island_rule_hint), style = MaterialTheme.typography.bodySmall)
                 if (rules.any { it != editing && it.target == target }) {
                     Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
@@ -127,7 +178,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository) {
             }
         },
         confirmButton = {
-            TextButton(onClick = { save(DisplayRule(target, style)) }) { Text(stringResource(android.R.string.ok)) }
+            TextButton(onClick = { save(DisplayRule(target, style, overrideHiding && style != Presentation.HIDDEN)) }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = ::close) { Text(stringResource(android.R.string.cancel)) } },
     )

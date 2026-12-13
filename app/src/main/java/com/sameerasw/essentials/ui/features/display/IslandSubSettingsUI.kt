@@ -1220,7 +1220,6 @@ fun IslandBehaviorSettingsUI(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        IslandRuleEditor(previewSettings)
         RoundedCardContainer(
             spacing = 2.dp,
             cornerRadius = 24.dp,
@@ -1262,6 +1261,78 @@ fun IslandBehaviorSettingsUI(
             }
 
             IconToggleItem(
+                iconRes = R.drawable.rounded_pinch_24,
+                title = stringResource(R.string.island_hide_on_shade_title),
+                isChecked = viewModel.isIslandHideOnShade.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandHideOnShade(checked)
+                },
+                modifier = Modifier.highlight("island_hide_on_shade", highlightSetting),
+            )
+        }
+
+        val foldable = previewSettings.isFoldableDevice()
+        IslandSettingsSection(R.string.island_rule_defaults) {
+            if (!foldable) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_mobile_rotate_24,
+                    title = stringResource(R.string.island_rule_hide_landscape),
+                    isChecked = !viewModel.isIslandKeepOnLandscape.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandKeepOnLandscape(!checked)
+                    },
+                    modifier = Modifier.highlight("island_keep_on_landscape", highlightSetting),
+                )
+            }
+            IconToggleItem(
+                iconRes = R.drawable.rounded_fullscreen_portrait_24,
+                title = stringResource(R.string.island_hide_in_fullscreen_title),
+                isChecked = !viewModel.isIslandKeepInFullscreen.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandKeepInFullscreen(!checked)
+                },
+                modifier = Modifier.highlight("island_keep_in_fullscreen", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_visibility_off_24,
+                title = stringResource(R.string.island_hide_in_owner_app_title),
+                isChecked = viewModel.isIslandHideInOwnerApp.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandHideInOwnerApp(checked)
+                },
+                modifier = Modifier.highlight("island_hide_in_owner_app", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_music_note_24,
+                title = stringResource(R.string.island_hide_media_in_owner_app_title),
+                isChecked = viewModel.isIslandHideInOwnerApp.value || viewModel.isIslandHideMediaInOwnerApp.value,
+                enabled = !viewModel.isIslandHideInOwnerApp.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandHideMediaInOwnerApp(checked)
+                },
+                modifier = Modifier.highlight("island_hide_media_in_owner_app", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_visibility_off_24,
+                title = stringResource(R.string.island_rule_navigation),
+                isChecked = viewModel.isIslandHideInOwnerApp.value || viewModel.isIslandNavigationHideInApp.value,
+                enabled = !viewModel.isIslandHideInOwnerApp.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandNavigationHideInApp(checked)
+                },
+                modifier = Modifier.highlight("island_navigation_hide_in_app", highlightSetting),
+            )
+
+            IconToggleItem(
                 iconRes = R.drawable.rounded_motion_play_24,
                 title = stringResource(R.string.island_line_peek_title),
                 description = stringResource(R.string.island_line_peek_desc),
@@ -1273,6 +1344,17 @@ fun IslandBehaviorSettingsUI(
                 modifier = Modifier.highlight("island_line_stage_enabled", highlightSetting),
             )
         }
+
+        IslandRuleEditor(
+            previewSettings,
+            com.sameerasw.essentials.island.model.IslandHiding(
+                landscape = !foldable && !viewModel.isIslandKeepOnLandscape.value,
+                fullscreen = !viewModel.isIslandKeepInFullscreen.value,
+                owner = viewModel.isIslandHideInOwnerApp.value,
+                mediaOwner = viewModel.isIslandHideMediaInOwnerApp.value,
+                navigationOwner = viewModel.isIslandNavigationHideInApp.value,
+            ),
+        )
 
         IslandSettingsSection(R.string.island_secondary_bubble_title) {
             IconToggleItem(
@@ -1331,53 +1413,6 @@ fun IslandBehaviorSettingsUI(
                 modifier = Modifier.highlight("island_secondary_bubbles_count", highlightSetting),
             )
 
-        }
-
-        IslandSettingsSection(R.string.island_section_hiding) {
-            IconToggleItem(
-                iconRes = R.drawable.rounded_visibility_off_24,
-                title = stringResource(R.string.island_hide_in_owner_app_title),
-                isChecked = viewModel.isIslandHideInOwnerApp.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandHideInOwnerApp(checked)
-                },
-                modifier = Modifier.highlight("island_hide_in_owner_app", highlightSetting),
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_music_note_24,
-                title = stringResource(R.string.island_hide_media_in_owner_app_title),
-                isChecked = viewModel.isIslandHideInOwnerApp.value || viewModel.isIslandHideMediaInOwnerApp.value,
-                enabled = !viewModel.isIslandHideInOwnerApp.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandHideMediaInOwnerApp(checked)
-                },
-                modifier = Modifier.highlight("island_hide_media_in_owner_app", highlightSetting),
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_pinch_24,
-                title = stringResource(R.string.island_hide_on_shade_title),
-                isChecked = viewModel.isIslandHideOnShade.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandHideOnShade(checked)
-                },
-                modifier = Modifier.highlight("island_hide_on_shade", highlightSetting),
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_fullscreen_portrait_24,
-                title = stringResource(R.string.island_hide_in_fullscreen_title),
-                isChecked = !viewModel.isIslandKeepInFullscreen.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandKeepInFullscreen(!checked)
-                },
-                modifier = Modifier.highlight("island_keep_in_fullscreen", highlightSetting),
-            )
         }
 
         IslandSettingsSection(R.string.island_section_statusbar) {

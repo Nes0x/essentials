@@ -84,8 +84,6 @@ class IslandController(
     private var expandedTimer: Cancellable? = null
     private var stickyFocus = false
 
-    private var hiddenPackage: String? = null
-    private var hiddenSources: Set<String>? = null
     private var onLauncher = true
     private var landscape = false
     private var launcherModes: Map<String, String> = emptyMap()
@@ -136,13 +134,6 @@ class IslandController(
             }
             item.key
         }
-    }
-
-    fun setHiddenPackage(packageName: String?, onlySources: Set<String>? = null) {
-        if (hiddenPackage == packageName && hiddenSources == onlySources) return
-        hiddenPackage = packageName
-        hiddenSources = onlySources
-        recompute()
     }
 
     fun setVisibilityRules(
@@ -439,13 +430,11 @@ class IslandController(
     private fun allItems(): Map<String, IslandItem> =
         itemsBySource
             .flatMap { (source, items) ->
-                val visible = items
+                items
                     .filter { presentation(source, it) != Presentation.HIDDEN }
                     .filter { allowedByVisibilityRules(it.priorityGroup ?: source, it) }
                     .map { item -> chipOverrides[item.priorityGroup ?: source]?.takeIf { it != item.chip }?.let(item::withChip) ?: item }
                     .filter { !isUpdateOnly(source, it) || it.key in revealTimers }
-                val hideHere = hiddenPackage != null && hiddenSources?.contains(source) != false
-                if (hideHere) visible.filter { it.sourcePackage != hiddenPackage } else visible
             }
             .map(::inlineBubbleIfDisabled)
             .associateBy { it.key }

@@ -10,31 +10,67 @@ internal data class RuleTarget(
     val foreground: String = "",
 )
 
-internal data class DisplayRule(val target: RuleTarget, val presentation: Presentation) {
+internal data class DisplayRule(
+    val target: RuleTarget,
+    val presentation: Presentation,
+    val overrideHiding: Boolean = false,
+) {
     fun encode(): String = with(target) {
-        listOf(mode.name, group, source, foreground, presentation.name).joinToString("|")
+        listOf(mode.name, group, source, foreground, presentation.name).joinToString("|") +
+            if (overrideHiding) "|SHOW" else ""
     }
 
     companion object {
         fun read(value: String?): List<DisplayRule> = value.orEmpty().lineSequence().mapNotNull { line ->
             val fields = line.split('|')
-            if (fields.size != 5) return@mapNotNull null
+            val overrideHiding = fields.size == 6 && fields.last() == "SHOW"
+            if (fields.size != 5 && !overrideHiding) return@mapNotNull null
             val mode = ScreenMode.entries.find { it.name == fields[0] } ?: return@mapNotNull null
             val style = Presentation.entries.find { it.name == fields[4] } ?: return@mapNotNull null
-            DisplayRule(RuleTarget(mode, fields[1], fields[2], fields[3]), style)
+            DisplayRule(RuleTarget(mode, fields[1], fields[2], fields[3]), style, overrideHiding)
         }.toList().distinctBy { it.target }
     }
 }
 
-/** More specific app matches win. Within a scope BOTH > FULLSCREEN > LANDSCAPE > ALWAYS. */
+internal data class IslandHiding(
+    val landscape: Boolean = false,
+    val fullscreen: Boolean = false,
+    val owner: Boolean = false,
+    val mediaOwner: Boolean = false,
+    val navigationOwner: Boolean = false,
+) {
+    fun hidesScreen(inLandscape: Boolean, inFullscreen: Boolean) =
+        (landscape && inLandscape) || (fullscreen && inFullscreen)
+
+    fun hidesOwner(group: String, source: String?, foreground: String?) =
+        !source.isNullOrEmpty() && source == foreground &&
+            (owner || (mediaOwner && group == "media") || (navigationOwner && group == "navigation"))
+}
+
+private fun RuleTarget.matchesScreen(landscape: Boolean, fullscreen: Boolean) = when (mode) {
+    ScreenMode.ALWAYS -> true
+    ScreenMode.LANDSCAPE -> landscape
+    ScreenMode.FULLSCREEN -> fullscreen
+    ScreenMode.BOTH -> landscape && fullscreen
+}
+
 internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
-    private val ordered = rules.sortedByDescending {
-        with(it.target) {
-            (if (source.isEmpty()) 0 else 16) +
-                (if (foreground.isEmpty()) 0 else 8) +
-                (if (group.isEmpty()) 0 else 4) + mode.ordinal
+    // The editor displays this same order. First match wins, including NORMAL.
+    val ordered = rules.sortedWith(
+        compareByDescending<DisplayRule> { it.target.source.isNotEmpty() }
+            .thenByDescending { it.target.foreground.isNotEmpty() }
+            .thenByDescending { it.target.group.isNotEmpty() }
+            .thenByDescending { it.target.mode.ordinal },
+    )
+
+    // Sources are known only after plugins start. Keep the host alive for possible
+    // exceptions, then filter every item (including each alert in a stack) below.
+    fun canShowException(foreground: String?, landscape: Boolean, fullscreen: Boolean) =
+        ordered.any {
+            it.overrideHiding && it.presentation != Presentation.HIDDEN &&
+                (it.target.foreground.isEmpty() || it.target.foreground == foreground) &&
+                it.target.matchesScreen(landscape, fullscreen)
         }
-    }
 
     fun resolve(
         group: String,
@@ -42,20 +78,18 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         foreground: String?,
         landscape: Boolean,
         fullscreen: Boolean,
+        hiding: IslandHiding = IslandHiding(),
     ): Presentation {
-        for (rule in ordered) {
-            val t = rule.target
-            if (t.source.isNotEmpty() && t.source != source) continue
-            if (t.foreground.isNotEmpty() && t.foreground != foreground) continue
-            if (t.group.isNotEmpty() && t.group != group) continue
-            val applies = when (t.mode) {
-                ScreenMode.ALWAYS -> true
-                ScreenMode.LANDSCAPE -> landscape
-                ScreenMode.FULLSCREEN -> fullscreen
-                ScreenMode.BOTH -> landscape && fullscreen
-            }
-            if (applies) return rule.presentation
+        val match = ordered.firstOrNull {
+            val t = it.target
+            (t.source.isEmpty() || t.source == source) &&
+                (t.foreground.isEmpty() || t.foreground == foreground) &&
+                (t.group.isEmpty() || t.group == group) &&
+                t.matchesScreen(landscape, fullscreen)
         }
-        return Presentation.NORMAL
+        if (match?.overrideHiding != true &&
+            (hiding.hidesScreen(landscape, fullscreen) || hiding.hidesOwner(group, source, foreground))
+        ) return Presentation.HIDDEN
+        return match?.presentation ?: Presentation.NORMAL
     }
 }

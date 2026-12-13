@@ -44,6 +44,7 @@ import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.ExpandedContent
 import com.sameerasw.essentials.island.model.DisplayRule
+import com.sameerasw.essentials.island.model.IslandHiding
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.PluginRequest
@@ -189,25 +190,39 @@ class IslandCoordinator(
     private var isShadeExpanded = false
     private var running = false
     private var foregroundPackage: String? = null
-    private var rules = DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))
-    private var policy = IslandDisplayPolicy(rules)
+    private fun readPolicy() = IslandDisplayPolicy(DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1)))
+    private var policy = readPolicy()
 
-    private fun presentation(group: String, source: String?): Presentation =
-        policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp)
+    private fun readHiding() = IslandHiding(
+        landscape = !settings.isFoldableDevice() && !settings.isIslandKeepOnLandscapeEnabled(),
+        fullscreen = !settings.isIslandKeepInFullscreenEnabled(),
+        owner = settings.isIslandHideInOwnerAppEnabled(),
+        mediaOwner = settings.isIslandHideMediaInOwnerAppEnabled(),
+        navigationOwner = settings.isIslandNavigationHideInAppEnabled(),
+    )
 
-    private fun refreshRules(force: Boolean = false) {
-        if (!force && rules.isEmpty()) return
+    private var defaults = readHiding()
+    private var heldNotificationSource: String? = null
+
+    private fun presentation(group: String, source: String?): Presentation {
+        // A held message may outlast a fullscreen setting change. Other sources stay filtered.
+        val held = notifications.touchPaused && group == notifications.id && source != null && source == heldNotificationSource
+        val hiding = if (held && defaults.fullscreen) defaults.copy(fullscreen = false) else defaults
+        return policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp, hiding)
+    }
+
+    private fun refreshRules() {
         refreshNotificationView()
         controller.refreshPresentation()
     }
     private var textInputActive = false
 
-    private val isWindowSuppressed get() = hideInFullscreen(isFullscreenApp, settings.isIslandKeepInFullscreenEnabled(), notifications.touchPaused) ||
-        if (settings.isFoldableDevice()) {
-            settings.isIslandHiddenInCurrentOrientation()
-        } else {
-            isLandscape && !settings.isIslandKeepOnLandscapeEnabled()
-        }
+    private val isWindowSuppressed get() =
+        (settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation()) ||
+            (((defaults.landscape && isLandscape) ||
+                hideInFullscreen(isFullscreenApp, !defaults.fullscreen, notifications.touchPaused)) &&
+                !policy.canShowException(foregroundPackage, isLandscape, isFullscreenApp))
+
     private val isContentSuppressed: Boolean
         get() = isWindowSuppressed ||
             when (settings.getIslandShowWhen()) {
@@ -251,9 +266,13 @@ class IslandCoordinator(
             (state.stage == IslandStage.Line || state.stage == IslandStage.Expanded) &&
             settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_TOUCH_PAUSE, ForkNotificationSettings.DEFAULT_TOUCH_PAUSE)
         if (pause == notifications.touchPaused) return
+        heldNotificationSource = state.focused?.sourcePackage.takeIf { pause }
         notifications.setTouchPaused(pause)
         controller.setUserHold(pause)
-        if (!pause && running && isFullscreenApp) updateState()
+        if (!pause && running && isFullscreenApp) {
+            refreshRules()
+            updateState()
+        }
     }
 
     private val actions = object : IslandActions {
@@ -326,7 +345,7 @@ class IslandCoordinator(
             presentation(group, source)
         }
         notifications.presentationFor = { source ->
-            if (source == hiddenNotificationOwner) Presentation.HIDDEN else presentation(notifications.id, source)
+            presentation(notifications.id, source)
         }
         settings.registerOnSharedPreferenceChangeListener(this)
         isLandscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
@@ -463,9 +482,10 @@ class IslandCoordinator(
 
     fun onForegroundPackage(packageName: String) {
         if (isTransientPackage(packageName) || foregroundPackage == packageName) return
+        val wasSuppressed = isWindowSuppressed
         foregroundPackage = packageName
-        applyOwnerAppHiding()
-        if (rules.any { it.target.foreground.isNotEmpty() }) controller.refreshPresentation()
+        refreshRules()
+        if (wasSuppressed != isWindowSuppressed) updateState()
         onLauncher = packageName in launcherPackages
         applyVisibilityRules()
     }
@@ -527,8 +547,6 @@ class IslandCoordinator(
         controller.setUpdateOnly(emptySet(), ProviderTrustStore(settings).showOnUpdate(), settings.getIslandPeekDurationMs())
     }
 
-    private var hiddenNotificationOwner: String? = null
-
     private fun refreshNotificationView() {
         if (!running) return
         val focused = controller.state.value.focused
@@ -542,21 +560,6 @@ class IslandCoordinator(
         // The flow collector runs later. Publish the replacement before recalculating other sources.
         val items = notifications.items.value
         if (latestItems[notifications.id] !== items) publishItems(notifications.id, items)
-    }
-
-    private fun applyOwnerAppHiding() {
-        val hideOwner = settings.isIslandHideInOwnerAppEnabled()
-        hiddenNotificationOwner = foregroundPackage.takeIf { hideOwner }
-        refreshNotificationView()
-        if (hideOwner) {
-            controller.setHiddenPackage(foregroundPackage, plugins.mapTo(mutableSetOf()) { it.id } - notifications.id)
-            return
-        }
-        val sources = buildSet {
-            if (settings.isIslandHideMediaInOwnerAppEnabled()) add(MediaPlugin.ID)
-            if (settings.isIslandNavigationHideInAppEnabled()) add(NavigationPlugin.ID)
-        }
-        controller.setHiddenPackage(foregroundPackage.takeIf { sources.isNotEmpty() }, sources)
     }
 
     fun updateConsciousGateState() {
@@ -608,6 +611,7 @@ class IslandCoordinator(
 
     fun onConfigurationChanged() {
         colorRevision++
+        defaults = readHiding()
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape != isLandscape) {
             isLandscape = landscape
@@ -1185,7 +1189,7 @@ class IslandCoordinator(
         }
         controller.setSuppressed(contentSuppressed || revealing || hiding)
         windowHost.setInteractionsDisabled(
-            !notifications.touchPaused && isFullscreenApp && settings.isIslandKeepInFullscreenEnabled() && settings.isIslandDisableInteractionsInFullscreenEnabled(),
+            !notifications.touchPaused && isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled(),
         )
         syncGestureHitbox()
     }
@@ -1229,12 +1233,19 @@ class IslandCoordinator(
         if (VISIBILITY_PREFIXES.any { baseKey.startsWith(it) }) applyVisibilityRules()
         when (baseKey) {
             SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1 -> {
-                rules = DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))
-                policy = IslandDisplayPolicy(rules)
-                refreshRules(force = true)
+                policy = readPolicy()
+                refreshRules()
+                updateState()
             }
-            SettingsRepository.KEY_ISLAND_ENABLED, SettingsRepository.KEY_ISLAND_KEEP_ON_LANDSCAPE,
-            SettingsRepository.KEY_ISLAND_KEEP_IN_FULLSCREEN, SettingsRepository.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN -> updateState()
+            SettingsRepository.KEY_ISLAND_KEEP_ON_LANDSCAPE, SettingsRepository.KEY_ISLAND_KEEP_IN_FULLSCREEN,
+            SettingsRepository.KEY_ISLAND_HIDE_IN_OWNER_APP, SettingsRepository.KEY_ISLAND_HIDE_MEDIA_IN_OWNER_APP,
+            SettingsRepository.KEY_ISLAND_NAVIGATION_HIDE_IN_APP -> {
+                defaults = readHiding()
+                refreshRules()
+                updateState()
+            }
+            SettingsRepository.KEY_ISLAND_ENABLED,
+            SettingsRepository.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN -> updateState()
             SettingsRepository.KEY_ISLAND_HIDE_PORTRAIT,
             SettingsRepository.KEY_ISLAND_HIDE_LANDSCAPE -> updateState()
             SettingsRepository.KEY_ISLAND_ALWAYS_GESTURES, SettingsRepository.KEY_DUO_ENABLED,
@@ -1249,8 +1260,6 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_DYNAMIC_HIDE_STATUS_BAR, SettingsRepository.KEY_ISLAND_COMPACT_HIDE_STATUS_BAR,
             SettingsRepository.KEY_ISLAND_HIDE_ICONS_ENABLED, SettingsRepository.KEY_ISLAND_HIDE_ICONS -> syncStatusBar()
             SettingsRepository.KEY_ISLAND_HIDE_WHEN_SCREEN_OFF, SettingsRepository.KEY_ISLAND_SHOW_WHEN -> applySuppression()
-            SettingsRepository.KEY_ISLAND_HIDE_IN_OWNER_APP, SettingsRepository.KEY_ISLAND_HIDE_MEDIA_IN_OWNER_APP,
-            SettingsRepository.KEY_ISLAND_NAVIGATION_HIDE_IN_APP -> applyOwnerAppHiding()
             in LAUNCHER_ONLY_KEYS, SettingsRepository.KEY_ISLAND_PROVIDERS_LAUNCHER_ONLY -> applyVisibilityRules()
             SettingsRepository.KEY_ISLAND_PROVIDERS_ON_UPDATE, SettingsRepository.KEY_ISLAND_PEEK_DURATION_MS -> applyUpdateOnly()
             SettingsRepository.KEY_ISLAND_HIDE_ON_SHADE -> applySuppression()

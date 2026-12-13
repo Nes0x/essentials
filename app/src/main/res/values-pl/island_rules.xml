@@ -1,6 +1,16 @@
 <resources>
-    <string name="island_rule_title">Reguły wyświetlania wyspy</string>
-    <string name="island_rule_help">Najpierw włącz widoczność wyspy w poziomie i na pełnym ekranie. Pierwszeństwo ma źródło, potem aplikacja na ekranie, typ elementu i tryb ekranu. Pełny ekran ma pierwszeństwo przed orientacją poziomą. Dotknij reguły, aby ją edytować.</string>
+    <string name="island_rule_title">Reguły wyświetlania</string>
+    <string name="island_rule_help">Działa pierwsza pasująca reguła. Dotknij jej, aby ją zmienić. Domyślne ukrywanie obowiązuje, chyba że zaznaczysz wyjątek.</string>
+    <string name="island_rule_defaults">Domyślna widoczność</string>
+    <string name="island_rule_hide_landscape">Ukrywaj w poziomie</string>
+    <string name="island_rule_navigation">Ukrywaj nawigację w aplikacji, która ją prowadzi</string>
+    <string name="island_rule_override">Pokazuj mimo ukrywania w poziomie, na pełnym ekranie lub w aplikacji źródłowej</string>
+    <string name="island_rule_filter">Ogranicz do wybranych aplikacji</string>
+    <string name="island_rule_check">Sprawdź zachowanie</string>
+    <string name="island_rule_unknown">Nie określono</string>
+    <string name="island_rule_portrait">Pion</string>
+    <string name="island_rule_full_portrait">Pełny ekran w pionie</string>
+    <string name="island_rule_scope">Wyniki dotyczą włączonego elementu dostępnego na danym ekranie. Nadal obowiązują ograniczenia blokady ekranu, panelu powiadomień, składanego ekranu i samego elementu.</string>
     <string name="island_rule_add">Dodaj regułę</string>
     <string name="island_rule_remove">Usuń</string>
     <string name="island_rule_mode">Tryb ekranu</string>

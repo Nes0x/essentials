@@ -32,7 +32,7 @@ Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/jav
 
 | Obszar | Gdzie zacząć | Co sprawdzić po zmianie |
 |---|---|---|
-| Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, obrót podczas odtwarzania i wyjątki dla źródła oraz aplikacji na ekranie |
+| Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, porównanie „Sprawdź zachowanie” z obrotem, pełnym ekranem, zmianą aplikacji i stosem z dwóch źródeł |
 | Powiadomienia i dymki | `NotificationView`, `NotificationListener`, `NotificationsPlugin`, `BubblePolicy`, `NotificationRepostFilter` | `ConversationNotificationTest`, brak pulsowania i wygaszania ikon przy zmianie karty, przełączanie aplikacji przy kilku ikonach, powrót po ukryciu stosu, ponowne wysłanie, otwarty dymek, blokada ekranu i tryb Nie przeszkadzać |
 | Kolejka i czas wyświetlania | `IslandController`, `IslandCoordinator`, `NotificationTimingSettings` | `IslandControllerTest`, przytrzymanie, czas dla aplikacji i powrót do wartości globalnej |
 | Zegar i nagrywanie ekranu | `ChronometerRepository`, `ClockNotification`, `ScreenRecordingNotification` | `ClockNotificationTest`, `ScreenRecordingNotificationTest`, start, pauza i zakończenie |
@@ -50,12 +50,21 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 
 | Klucz | Typ i wartość domyślna |
 |---|---|
-| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. |
+| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalne szóste pole `SHOW` zezwala na wyjątek od domyślnego ukrywania. |
 | `island_bubbles` | Tekst, domyślnie `show`, pozostałe tryby `open` i `all` |
 | `island_notif_touch_pause` | Boolean, `true` |
 | `island_notif_conversations` | Boolean, `false` |
 | `island_notif_skip_shown` | Boolean, `true` |
 | `island_notif_durations` | Tekst JSON, domyślnie pusta mapa, pakiet → 2000–60000 ms |
+
+W ustawieniach zachowania pierwsza pasująca reguła na liście określa reakcję na
+automatyczne żądanie. Kolejność wynika ze źródła, aplikacji na ekranie, grupy
+i trybu (oba warunki, pełny ekran, poziom, dowolny). Bez `SHOW` obowiązuje
+ukrywanie w poziomie, na pełnym ekranie i w aplikacji źródłowej. Na przykład
+przy ukrywaniu na pełnym ekranie wybierz powiadomienia, jedną linię, źródło
+i zaznacz wyjątek, aby dopuścić tylko ten komunikator. Blokada ekranu, panel
+powiadomień, orientacja urządzeń składanych i ograniczenia poszczególnych
+elementów nadal obowiązują. Podgląd zakłada, że te warunki są spełnione.
 
 Nazwy pakietów mogą ujawnić zainstalowane aplikacje. W testach i publicznych
 przykładach stosuj fikcyjne dane. Po aktualizacji sprawdź eksport i odtworzenie
