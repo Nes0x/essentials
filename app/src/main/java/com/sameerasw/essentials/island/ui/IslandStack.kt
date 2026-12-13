@@ -10,6 +10,8 @@ import androidx.compose.ui.graphics.lerp
 import com.sameerasw.essentials.island.ui.components.LocalIslandIconColor
 import com.sameerasw.essentials.island.model.CompactCell
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
@@ -65,17 +67,16 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.island.model.StackIcon
+import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.model.QueueOverflow
 import kotlin.math.roundToInt
 
@@ -99,7 +100,7 @@ private fun rememberQueueEntries(icons: List<StackIcon>): List<QueueEntry> {
     val leaving = previous.mapNotNull { icon ->
         if (icon.key in currentKeys) return@mapNotNull null
         val state = transitions[icon.key] ?: return@mapNotNull null
-        if (state.isIdle && !state.currentState) {
+        if (!icon.animateVisibility || (state.isIdle && !state.currentState)) {
             transitions.remove(icon.key)
             return@mapNotNull null
         }
@@ -107,7 +108,7 @@ private fun rememberQueueEntries(icons: List<StackIcon>): List<QueueEntry> {
         QueueEntry(icon, state, leaving = true, onExited = { exits.intValue++ })
     }
     val current = icons.map { icon ->
-        val state = transitions.getOrPut(icon.key) { MutableTransitionState(!settled[0]) }
+        val state = transitions.getOrPut(icon.key) { MutableTransitionState(!icon.animateVisibility || !settled[0]) }
         state.targetState = true
         QueueEntry(icon, state, leaving = false)
     }
@@ -136,6 +137,7 @@ val LocalIslandCellSize = androidx.compose.runtime.compositionLocalOf { 24.dp }
 fun IslandQueueCount(
     count: Int,
     size: Dp,
+    animateCount: Boolean,
     modifier: Modifier = Modifier,
     outlineColor: Color? = null,
     outlineThickness: Dp = 1.dp,
@@ -151,17 +153,17 @@ fun IslandQueueCount(
             .islandOutline(outlineColor, outlineThickness, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
-        QueueOverflowCounter(count, size * 0.7f)
+        QueueOverflowCounter(count, size * 0.7f, animateCount)
     }
 }
 
 const val OVERLAP_MAX = 3
 
-private fun queueVisible(icons: List<StackIcon>, max: Int, overflow: QueueOverflow = QueueOverflow.Number): List<StackIcon> {
+internal fun queueVisible(icons: List<StackIcon>, max: Int, overflow: QueueOverflow = QueueOverflow.Number): List<StackIcon> {
     if (icons.size <= max) return icons
     if (overflow == QueueOverflow.None || max <= 1) return icons.take(max)
     val drawn = icons.take(max - 1)
-    return drawn + queueOverflowIcon(icons.size - drawn.size, overflow == QueueOverflow.Dot)
+    return drawn + queueOverflowIcon(icons.size - drawn.size, overflow == QueueOverflow.Dot, icons.all { it.animateVisibility })
 }
 
 private const val OVERFLOW_KEY = "queue_overflow"
@@ -169,8 +171,8 @@ private const val OVERFLOW_KEY = "queue_overflow"
 @Composable
 private fun overflowBackground(): Color = lerp(LocalIslandIconColor.current ?: Color.White, Color.Black, 0.65f)
 
-private fun queueOverflowIcon(count: Int, dot: Boolean) = StackIcon(OVERFLOW_KEY) { size ->
-    if (dot) QueueOverflowDot(size) else QueueOverflowCounter(count, size)
+private fun queueOverflowIcon(count: Int, dot: Boolean, animate: Boolean) = StackIcon(OVERFLOW_KEY, animateVisibility = animate) { size ->
+    if (dot) QueueOverflowDot(size) else QueueOverflowCounter(count, size, animate)
 }
 
 @Composable
@@ -179,7 +181,7 @@ private fun QueueOverflowDot(size: Dp) {
 }
 
 @Composable
-private fun QueueOverflowCounter(count: Int, size: Dp) {
+private fun QueueOverflowCounter(count: Int, size: Dp, animate: Boolean) {
     Box(
         Modifier
             .size(size)
@@ -190,6 +192,7 @@ private fun QueueOverflowCounter(count: Int, size: Dp) {
         AnimatedContent(
             targetState = count,
             transitionSpec = {
+                if (!animate) return@AnimatedContent (EnterTransition.None togetherWith ExitTransition.None)
                 val up = targetState > initialState
                 (slideInVertically(IslandMotion.expressiveFastSpatial()) { if (up) it else -it } + fadeIn(IslandMotion.expressiveFastEffects()))
                     .togetherWith(slideOutVertically(IslandMotion.expressiveFastEffects()) { if (up) -it else it } + fadeOut(IslandMotion.expressiveFastEffects()))
@@ -296,8 +299,8 @@ fun IslandStackOverlap(
                     val entryLiquid = rememberLiquidBody(LiquidSpec.Droplet, entryBond)
                     AnimatedVisibility(
                         visibleState = entry.visibility,
-                        enter = QueueEnter,
-                        exit = QueueExit,
+                        enter = if (entry.icon.animateVisibility) QueueEnter else EnterTransition.None,
+                        exit = if (entry.icon.animateVisibility) QueueExit else ExitTransition.None,
                         modifier = Modifier
                             .offset {
                                 val s = spread().coerceIn(0f, 1f)
@@ -324,8 +327,6 @@ fun IslandStackOverlap(
                             }
                             .liquid(entryLiquid) { dismissPull() <= 0f },
                     ) {
-                        val ringColor = islandAccent()
-                        val ringAlpha by animateFloatAsState(if (entry.icon.highlight) 1f else 0f, IslandMotion.expressiveDefaultEffects(), label = "overlapRing")
                         Box(
                             Modifier
                                 .size(boxWidth, boxSize)
@@ -338,20 +339,7 @@ fun IslandStackOverlap(
                                     } else {
                                         Modifier
                                     },
-                                )
-                                .drawWithContent {
-                                    drawContent()
-                                    if (ringAlpha > 0f) {
-                                        val stroke = 2.5.dp.toPx()
-                                        drawRoundRect(
-                                            ringColor.copy(alpha = ringAlpha),
-                                            topLeft = androidx.compose.ui.geometry.Offset(stroke / 2f, stroke / 2f),
-                                            size = androidx.compose.ui.geometry.Size(this.size.width - stroke, this.size.height - stroke),
-                                            cornerRadius = androidx.compose.ui.geometry.CornerRadius(this.size.height / 2f),
-                                            style = Stroke(stroke),
-                                        )
-                                    }
-                                },
+                                ),
                             contentAlignment = Alignment.Center,
                         ) {
                             val iconSize = if (entry.icon.fill) boxSize else boxSize * LocalBubbleIconFraction.current
@@ -749,6 +737,9 @@ fun IslandSideBubble(
         AnimatedContent(
             targetState = ownerKey,
             transitionSpec = {
+                if (initialState == NotificationsPlugin.ITEM_KEY || targetState == NotificationsPlugin.ITEM_KEY) {
+                    return@AnimatedContent (EnterTransition.None togetherWith ExitTransition.None)
+                }
                 (fadeIn(IslandMotion.expressiveDefaultEffects()) + scaleIn(IslandMotion.expressiveFastSpatial(), initialScale = 0.7f))
                     .togetherWith(fadeOut(IslandMotion.expressiveFastEffects()) + scaleOut(IslandMotion.expressiveFastEffects(), targetScale = 0.8f))
             },

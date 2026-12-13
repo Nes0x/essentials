@@ -124,41 +124,52 @@ fun IslandBitmap(
     fallbackRes: Int? = null,
     tint: Color? = null,
 ) {
+    AnimatedContent(
+        targetState = bitmap,
+        transitionSpec = { fadeIn(IslandMotion.contentIn()) togetherWith fadeOut(IslandMotion.contentOut()) },
+        label = "islandBitmap",
+        modifier = bitmapFrame(modifier, size, circle),
+    ) { bmp -> BitmapContent(bmp, fallbackRes, tint) }
+}
+
+// Android recreates bitmap objects even for unchanged notifications. Never crossfade those snapshots.
+@Composable
+internal fun NotificationBitmap(bitmap: Bitmap?, size: Dp, circle: Boolean = false, fallbackRes: Int? = null) {
+    Box(bitmapFrame(Modifier, size, circle)) { BitmapContent(bitmap, fallbackRes, null) }
+}
+
+@Composable
+private fun bitmapFrame(modifier: Modifier, size: Dp, circle: Boolean): Modifier {
     val shape = when {
         LocalIslandBitmapFlat.current -> RectangleShape
         circle -> CircleShape
         else -> RoundedCornerShape(percent = 28)
     }
-    AnimatedContent(
-        targetState = bitmap,
-        transitionSpec = { fadeIn(IslandMotion.contentIn()) togetherWith fadeOut(IslandMotion.contentOut()) },
-        label = "islandBitmap",
-        modifier = modifier
-            .sizeIn(maxWidth = size, maxHeight = size)
-            .aspectRatio(1f, matchHeightConstraintsFirst = true)
-            .clip(shape),
-    ) { bmp ->
-        when {
-            bmp != null -> {
-                val iconColor = LocalIslandIconColor.current ?: MaterialTheme.colorScheme.primary
-                val themedMode = remember(bmp) { AppIconUtil.themedMode(bmp) }
-                Image(
-                    bitmap = remember(bmp) { bmp.asImageBitmap() },
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    colorFilter = if (tint != null) ColorFilter.tint(tint, BlendMode.SrcIn) else when (themedMode) {
-                        AppIconUtil.ThemedMode.MONO -> ColorFilter.tint(iconColor, BlendMode.SrcIn)
-                        AppIconUtil.ThemedMode.DUO -> duotoneFilter(iconColor)
-                        null -> null
-                    },
-                    modifier = Modifier.fillMaxSize(),
-                )
-            }
-            fallbackRes != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                Icon(painterResource(fallbackRes), null, tint = LocalIslandChipInk.current ?: Color.White, modifier = Modifier.fillMaxSize(0.8f))
-            }
-            else -> Box(Modifier.fillMaxSize())
+    return modifier.sizeIn(maxWidth = size, maxHeight = size).aspectRatio(1f, matchHeightConstraintsFirst = true).clip(shape)
+}
+
+@Composable
+private fun BitmapContent(bmp: Bitmap?, fallbackRes: Int?, tint: Color?) {
+    when {
+        bmp != null -> {
+            val iconColor = LocalIslandIconColor.current ?: MaterialTheme.colorScheme.primary
+            val themedMode = remember(bmp) { AppIconUtil.themedMode(bmp) }
+            Image(
+                bitmap = remember(bmp) { bmp.asImageBitmap() },
+                contentDescription = null,
+                contentScale = ContentScale.Crop,
+                colorFilter = if (tint != null) ColorFilter.tint(tint, BlendMode.SrcIn) else when (themedMode) {
+                    AppIconUtil.ThemedMode.MONO -> ColorFilter.tint(iconColor, BlendMode.SrcIn)
+                    AppIconUtil.ThemedMode.DUO -> duotoneFilter(iconColor)
+                    null -> null
+                },
+                modifier = Modifier.fillMaxSize(),
+            )
         }
+        fallbackRes != null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            Icon(painterResource(fallbackRes), null, tint = LocalIslandChipInk.current ?: Color.White, modifier = Modifier.fillMaxSize(0.8f))
+        }
+        else -> Box(Modifier.fillMaxSize())
     }
 }
 

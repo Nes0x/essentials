@@ -37,7 +37,7 @@ fun IslandPulseShadowOptionsBottomSheet(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             TranslatableText(
-                stringResId = R.string.island_pulse_shadow_title,
+                stringResId = R.string.island_other_pulse_title,
                 style = MaterialTheme.typography.titleLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
