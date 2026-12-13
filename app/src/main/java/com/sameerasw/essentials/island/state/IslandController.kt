@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island.state
 
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandStage
@@ -104,7 +105,7 @@ class IslandController(
         itemsBySource[sourceId] = items
         val updated = trackUpdates(sourceId, previous, items)
         recompute()
-        updated.firstOrNull()?.let { peek(it, updateRevealMs) }
+        updated.firstOrNull()?.let { handle(PluginRequest.Peek(it, updateRevealMs)) }
     }
 
     fun setUpdateOnly(sources: Set<String>, providers: Set<String>, revealMs: Long) {
@@ -218,15 +219,44 @@ class IslandController(
         recompute()
     }
 
+    internal var presentation: (String, IslandItem) -> Presentation = { _, _ -> Presentation.NORMAL }
+
+    internal fun refreshPresentation() = recompute()
+
     fun handle(request: PluginRequest) {
-        when (request) {
-            is PluginRequest.Peek -> peek(request.itemKey, request.durationMs, sticky = request.sticky)
-            is PluginRequest.Expand -> {
-                expand(request.itemKey, request.sticky)
-                if (expandedKey == request.itemKey) onAutoExpand?.invoke()
-            }
-            is PluginRequest.Collapse -> if (expandedKey == request.itemKey || peekKey == request.itemKey) collapse()
+        if (request is PluginRequest.Collapse) {
+            if (expandedKey == request.itemKey || peekKey == request.itemKey) collapse()
+            return
         }
+        val key = when (request) {
+            is PluginRequest.Peek -> request.itemKey
+            is PluginRequest.Expand -> request.itemKey
+            else -> return
+        }
+        val item = allItems()[key] ?: return
+        val source = itemsBySource.entries.firstOrNull { (_, items) -> items.any { it.key == key } }?.key ?: return
+        val style = presentation(source, item)
+        val sticky = when (request) {
+            is PluginRequest.Peek -> request.sticky
+            is PluginRequest.Expand -> request.sticky
+            else -> false
+        }
+        when (style) {
+            Presentation.HIDDEN, Presentation.COMPACT -> return
+            Presentation.LINE -> {
+                val duration = (request as? PluginRequest.Peek)?.durationMs
+                    ?: expandedTimeoutMs.takeIf { it > 0 } ?: 3000L
+                peek(key, duration, force = true, sticky = sticky)
+                return
+            }
+            Presentation.NORMAL -> if (request is PluginRequest.Peek) {
+                peek(key, request.durationMs, sticky = sticky)
+                return
+            }
+            Presentation.EXPANDED -> Unit
+        }
+        expand(key, sticky)
+        if (expandedKey == key) onAutoExpand?.invoke()
     }
 
     var fallbackTapKey: (() -> String?)? = null
@@ -399,6 +429,7 @@ class IslandController(
         itemsBySource
             .flatMap { (source, items) ->
                 val visible = items
+                    .filter { presentation(source, it) != Presentation.HIDDEN }
                     .filter { allowedByVisibilityRules(it.priorityGroup ?: source, it) }
                     .map { item -> chipOverrides[item.priorityGroup ?: source]?.takeIf { it != item.chip }?.let(item::withChip) ?: item }
                     .filter { !isUpdateOnly(source, it) || it.key in revealTimers }

@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.island.plugins.notifications
 
+import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.QueueOverflow
 
 import com.sameerasw.essentials.island.model.QueueInfo
@@ -49,6 +50,9 @@ import com.sameerasw.essentials.utils.HapticUtil
 
 class NotificationsPlugin : BaseIslandPlugin() {
     override val id = "notifications"
+    internal var presentationFor: (String) -> Presentation = { Presentation.NORMAL }
+
+    private fun presentation() = currentAlert()?.let { presentationFor(it.packageName) } ?: Presentation.NORMAL
 
     override val settingKeys = setOf(
         SettingsRepository.KEY_ISLAND_CATCH_UP_ENABLED,
@@ -415,6 +419,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         forHub: Boolean = false,
         allowed: Set<String>? = allowedPackages(),
     ): Boolean {
+        if (presentationFor(alert.packageName) == Presentation.HIDDEN) return false
         if (alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
         if (alert.blockedByDnd && settings.isIslandNotifFollowDndEnabled()) return false
         if (isOtp(alert) && settings.isIslandOtpBypassFilterEnabled()) return true
@@ -454,6 +459,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
         var alert = incoming
         val c = ctx ?: return
         if (!settings.isIslandShowNotificationsEnabled()) return
+        if (alert.editOnly) {
+            val index = alerts.indexOfFirst { it.key == alert.key && it.isSameConversation(alert) }
+            if (index >= 0 && passesFilters(alert, forHub = hub())) {
+                alerts[index] = quietUpdate(alert.copy(editOnly = false), alerts[index])
+                render()
+            }
+            return
+        }
         if (alert.hubOnly) {
             if (hub()) addSilently(alert)
             return
@@ -552,13 +565,25 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val c = ctx ?: return
         if (minimal() || lockedOut() || c.isContentSuppressed()) return
         val otpNeedsExpand = currentAlert()?.let(::isOtp) == true && !settings.isIslandOtpTapToCopyEnabled()
-        val lineAvailable = settings.isIslandLineStageEnabled() && !otpNeedsExpand &&
+        val lineAvailable = presentation() == Presentation.LINE ||
+            settings.isIslandLineStageEnabled() && !otpNeedsExpand &&
             peekStyle() != SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED
-        markSeen()
+        val requested = currentAlert() ?: return
         c.request(
             if (lineAvailable) PluginRequest.Peek(ITEM_KEY, timeoutMs(), sticky = true)
             else PluginRequest.Expand(ITEM_KEY).also { autoExpanded = true },
         )
+        // Requests run on the next main-loop turn. Rotation can suppress the window in between.
+        c.mainHandler.post {
+            if (ctx !== c || currentAlert()?.key != requested.key) return@post
+            if (showingHere()) {
+                markSeen()
+            } else if (c.isRevealing() || c.isContentSuppressed() || busyElsewhere()) {
+                autoExpanded = false
+                pendingPopUp = true
+                cancelTimeout()
+            }
+        }
     }
 
     private fun onRemoved(key: String) {
@@ -909,12 +934,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
         render()
     }
 
-    private fun peekStyle(): String =
-        if (settings.isIslandLineStageEnabled()) {
+    private fun peekStyle(): String = when (presentation()) {
+        Presentation.COMPACT -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_MINIMAL
+        Presentation.EXPANDED -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED
+        Presentation.LINE -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_FULL
+        else -> if (settings.isIslandLineStageEnabled()) {
             settings.getIslandNotifPeekStyle()
         } else {
             SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_FULL
         }
+    }
 
     private fun condensedLine() = peekStyle() == SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_COMPACT
 

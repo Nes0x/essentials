@@ -1098,7 +1098,8 @@ class NotificationListener : NotificationListenerService() {
         if (!hasReadableExtras(sbn)) return
 
         LiveUpdateSnoozer.onPosted(this, sbn)
-        val isRepost = NotificationRepostFilter.isUnchangedRepost(sbn)
+        val update = NotificationRepostFilter.classify(sbn)
+        val isRepost = update != NotificationRepostFilter.Update.NEW
         if (CallNotificationParser.isCall(sbn)) CallStateRepository.onCallNotificationPosted(applicationContext, sbn)
         if (ChronometerRepository.isCandidate(sbn)) ChronometerRepository.onPosted(applicationContext, sbn)
         if (isOngoingScreenCaptureNotification(sbn)) {
@@ -1121,9 +1122,10 @@ class NotificationListener : NotificationListenerService() {
         if (isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
             // Checked before the repost filter: opening a bubble only flips a flag, so the update looks like an unchanged repost
             notifyAlertRemoved(sbn.key)
-        } else if (!isRepost && bubble == BubbleDisposition.SHOW && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
+        } else if (update != NotificationRepostFilter.Update.REPOST && bubble == BubbleDisposition.SHOW && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
             runOffMain {
                 val alert = extractNotificationAlert(sbn)?.copy(
+                    editOnly = update == NotificationRepostFilter.Update.EDIT,
                     isSilent = isSilentNotification(sbn, rankingMap),
                     blockedByDnd = isBlockedByDnd(sbn, rankingMap),
                     otpCode = otpCodeOf(sbn),
@@ -2513,6 +2515,7 @@ class NotificationListener : NotificationListenerService() {
             ConversationMessage(
                 text = if (sender != null) "$sender: $body" else body,
                 timestamp = message.getLong("time").takeIf { it > 0 },
+                senderId = sender ?: message.getCharSequence("sender")?.toString(),
             )
         }.takeLast(CONVERSATION_MESSAGE_LIMIT)
 

@@ -29,6 +29,29 @@ class ConversationNotificationTest {
         isConversation = true,
     )
 
+    @Test fun editingEarlierMessagePreservesNewerMessageAndDoesNotReopen() {
+        val original = ConversationMessage("15", 10L, "Alice")
+        val reply = ConversationMessage("OK", 11L, "Bob")
+        val old = first.copy(conversationMessages = listOf(original, reply), latestMessageTimestamp = 11L)
+        val edited = original.copy(text = "20")
+        val next = old.copy(conversationMessages = listOf(edited, reply))
+        assertFalse(next.isNewConversationMessageAfter(old))
+        assertEquals(listOf(edited, reply), next.withConversationHistory(old, false).conversationMessages)
+    }
+
+    @Test fun nativeWindowWithoutTimestampsCanReplaceLastMessage() {
+        val old = first.copy(conversationMessages = listOf(ConversationMessage("Hi"), ConversationMessage("15")))
+        val next = old.copy(text = "20", conversationMessages = listOf(ConversationMessage("Hi"), ConversationMessage("20")))
+        assertFalse(next.isNewConversationMessageAfter(old))
+        assertEquals(next.conversationMessages, next.withConversationHistory(old, true).conversationMessages)
+    }
+
+    @Test fun identicalMessagesAtDifferentTimesSurviveAnEditAndAppend() {
+        val old = first.copy(conversationMessages = listOf(ConversationMessage("typo", 1L)))
+        val next = first.copy(conversationMessages = listOf(ConversationMessage("Hi", 1L), ConversationMessage("Hi", 2L)))
+        assertEquals(next.conversationMessages, next.withConversationHistory(old, true).conversationMessages)
+    }
+
     @Test
     fun newMessageCanReuseThePreviousTextAndKey() {
         val previous = first.copy(latestMessageTimestamp = 100L)

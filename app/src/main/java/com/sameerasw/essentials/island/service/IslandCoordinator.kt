@@ -43,6 +43,10 @@ import com.sameerasw.essentials.island.gestures.HiddenGestureDetector
 import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.ExpandedContent
+import com.sameerasw.essentials.island.model.DISPLAY_RULES_KEY
+import com.sameerasw.essentials.island.model.DisplayRule
+import com.sameerasw.essentials.island.model.IslandDisplayPolicy
+import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandPlugin
 import com.sameerasw.essentials.island.model.IslandPluginContext
@@ -185,6 +189,17 @@ class IslandCoordinator(
     private var isShadeExpanded = false
     private var running = false
     private var foregroundPackage: String? = null
+    private var rules = DisplayRule.read(settings.getString(DISPLAY_RULES_KEY))
+    private var policy = IslandDisplayPolicy(rules)
+
+    private fun presentation(group: String, source: String?): Presentation =
+        policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp)
+
+    private fun refreshRules(force: Boolean = false) {
+        if (!force && rules.isEmpty()) return
+        controller.refreshPresentation()
+        if (running) notifications.refresh()
+    }
     private var textInputActive = false
 
     private val isWindowSuppressed get() = hideInFullscreen(isFullscreenApp, settings.isIslandKeepInFullscreenEnabled(), notifications.touchPaused) ||
@@ -299,6 +314,12 @@ class IslandCoordinator(
     }
 
     init {
+        controller.presentation = { plugin, item ->
+            val id = item.priorityGroup ?: plugin
+            val group = IslandPriorityEntries.all.firstOrNull { id in it.pluginIds }?.id ?: id
+            presentation(group, item.sourcePackage)
+        }
+        notifications.presentationFor = { presentation("notifications", it) }
         settings.registerOnSharedPreferenceChangeListener(this)
         isLandscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         service.registerReceiver(
@@ -432,6 +453,7 @@ class IslandCoordinator(
     fun onForegroundPackage(packageName: String) {
         if (isTransientPackage(packageName) || foregroundPackage == packageName) return
         foregroundPackage = packageName
+        refreshRules()
         applyOwnerAppHiding()
         onLauncher = packageName in launcherPackages
         applyVisibilityRules()
@@ -516,6 +538,7 @@ class IslandCoordinator(
         if (pendingFullscreen && windowHost.statusBarVisible() == true) pendingFullscreen = false
         if (isFullscreenApp == pendingFullscreen) return@Runnable
         isFullscreenApp = pendingFullscreen
+        refreshRules()
         updateState()
     }
 
@@ -557,6 +580,7 @@ class IslandCoordinator(
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape != isLandscape) {
             isLandscape = landscape
+            refreshRules()
             applyVisibilityRules()
             updateState()
         } else if (running) {
@@ -1169,6 +1193,11 @@ class IslandCoordinator(
         val baseKey = key.substringBefore('@')
         if (VISIBILITY_PREFIXES.any { baseKey.startsWith(it) }) applyVisibilityRules()
         when (baseKey) {
+            DISPLAY_RULES_KEY -> {
+                rules = DisplayRule.read(settings.getString(DISPLAY_RULES_KEY))
+                policy = IslandDisplayPolicy(rules)
+                refreshRules(force = true)
+            }
             SettingsRepository.KEY_ISLAND_ENABLED, SettingsRepository.KEY_ISLAND_KEEP_ON_LANDSCAPE,
             SettingsRepository.KEY_ISLAND_KEEP_IN_FULLSCREEN, SettingsRepository.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN -> updateState()
             SettingsRepository.KEY_ISLAND_HIDE_PORTRAIT,

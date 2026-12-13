@@ -32,6 +32,7 @@ Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/jav
 
 | Obszar | Gdzie zacząć | Co sprawdzić po zmianie |
 |---|---|---|
+| Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, obrót podczas odtwarzania i wyjątki dla źródła oraz aplikacji na ekranie |
 | Powiadomienia i dymki | `NotificationListener`, `NotificationsPlugin`, `BubblePolicy`, `NotificationRepostFilter` | `ConversationNotificationTest`, ponowne wysłanie, otwarty dymek, blokada ekranu i tryb Nie przeszkadzać |
 | Kolejka i czas wyświetlania | `IslandController`, `IslandCoordinator`, `NotificationTimingSettings` | `IslandControllerTest`, przytrzymanie, czas dla aplikacji i powrót do wartości globalnej |
 | Zegar i nagrywanie ekranu | `ChronometerRepository`, `ClockNotification`, `ScreenRecordingNotification` | `ClockNotificationTest`, `ScreenRecordingNotificationTest`, start, pauza i zakończenie |

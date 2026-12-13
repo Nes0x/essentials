@@ -1200,6 +1200,7 @@ fun IslandBehaviorSettingsUI(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
+        IslandRuleEditor(previewSettings)
         RoundedCardContainer(
             spacing = 2.dp,
             cornerRadius = 24.dp,
