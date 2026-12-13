@@ -101,7 +101,7 @@ class StackIcon(
     val key: String,
     val current: Boolean = false,
     val onSelect: (() -> Unit)? = null,
-    val highlight: Boolean = false,
+    val animateVisibility: Boolean = true,
     val fill: Boolean = false,
     val widthFactor: Float = 1f,
     val content: @Composable (size: Dp) -> Unit,

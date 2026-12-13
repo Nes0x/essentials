@@ -683,6 +683,7 @@ fun IslandVisualsSettingsUI(
     val context = LocalContext.current
     val view = LocalView.current
     var showBorderOutlineSheet by remember { mutableStateOf(false) }
+    var showPulseShadowSheet by remember { mutableStateOf(false) }
     var showGlowSheet by remember { mutableStateOf(false) }
     var showBackdropBlurInfo by remember { mutableStateOf(false) }
     var windowBlurEnabled by remember { mutableStateOf(IslandBackdropBlurSupport.windowBlurEnabled(context)) }
@@ -795,6 +796,18 @@ fun IslandVisualsSettingsUI(
                 },
                 onSettingsClick = { showGlowSheet = true },
                 modifier = Modifier.highlight("island_show_glow", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_blur_on_24,
+                title = stringResource(R.string.island_other_pulse_title),
+                isChecked = viewModel.isIslandPulseShadow.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandPulseShadow(checked)
+                },
+                onSettingsClick = { showPulseShadowSheet = true },
+                modifier = Modifier.highlight("island_pulse_shadow_on_notification", highlightSetting),
             )
         }
 
@@ -1079,6 +1092,13 @@ fun IslandVisualsSettingsUI(
                 }
             }
         }
+    }
+
+    if (showPulseShadowSheet) {
+        IslandPulseShadowOptionsBottomSheet(
+            viewModel = viewModel,
+            onDismissRequest = { showPulseShadowSheet = false },
+        )
     }
 
     if (showGlowSheet) {
@@ -1529,7 +1549,6 @@ fun IslandNotificationSettingsUI(
     val view = LocalView.current
     var showFilterAppsSheet by remember { mutableStateOf(false) }
     var showHubSheet by remember { mutableStateOf(false) }
-    var showPulseShadowSheet by remember { mutableStateOf(false) }
     var showOtpPermissions by remember { mutableStateOf(false) }
     var lockedDisabled by remember {
         mutableStateOf(
@@ -1788,17 +1807,6 @@ fun IslandNotificationSettingsUI(
                 )
             }
 
-            IconToggleItem(
-                iconRes = R.drawable.rounded_blur_on_24,
-                title = stringResource(R.string.island_pulse_shadow_title),
-                isChecked = viewModel.isIslandPulseShadow.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandPulseShadow(checked)
-                },
-                onSettingsClick = { showPulseShadowSheet = true },
-                modifier = Modifier.highlight("island_pulse_shadow_on_notification", highlightSetting),
-            )
         }
 
         if (showOtpPermissions) {
@@ -1915,13 +1923,6 @@ fun IslandNotificationSettingsUI(
             }
         }
         }
-    }
-
-    if (showPulseShadowSheet) {
-        IslandPulseShadowOptionsBottomSheet(
-            viewModel = viewModel,
-            onDismissRequest = { showPulseShadowSheet = false },
-        )
     }
 
     if (showHubSheet) {

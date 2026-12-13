@@ -64,6 +64,7 @@ import androidx.compose.ui.layout.Placeable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.unit.Constraints
 import com.sameerasw.essentials.island.model.CompactCell
+import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.state.IslandUiState
 
 @Composable
@@ -223,6 +224,8 @@ fun CompactTemplate(
                 val up = (to?.priority ?: 0) < (from?.priority ?: 0)
                 val morph = from != null && to != null && from.itemKey == to.itemKey
                 val spec2 = when {
+                    from?.itemKey == NotificationsPlugin.ITEM_KEY || to?.itemKey == NotificationsPlugin.ITEM_KEY ->
+                        EnterTransition.None togetherWith ExitTransition.None
                     morph -> fadeIn(motionTween(240, delayMillis = 40)) + scaleIn(IslandMotion.compactFloat(), initialScale = 0.9f) togetherWith
                         fadeOut(motionTween(180)) + scaleOut(IslandMotion.compactFloat(), targetScale = 0.9f)
                     swap -> (fadeIn(IslandMotion.contentIn()) + slideInVertically(IslandMotion.compactOffset) { if (up) it else -it })

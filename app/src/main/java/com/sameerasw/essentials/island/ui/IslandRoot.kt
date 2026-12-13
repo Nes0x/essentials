@@ -131,6 +131,7 @@ import androidx.compose.foundation.gestures.detectHorizontalDragGestures
 import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.model.IslandStage
+import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.state.IslandUiState
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -336,7 +337,7 @@ private fun IslandRootContent(
             quietContentChange = false
             return@LaunchedEffect
         }
-        if (state.focusedKey == null) return@LaunchedEffect
+        if (state.focusedKey == null || state.focusedKey == NotificationsPlugin.ITEM_KEY) return@LaunchedEffect
         if (spec.pulseShadow) {
             launch {
                 pulse.animateTo(1f, motionTween(250, easing = LinearEasing))
@@ -665,7 +666,15 @@ private fun IslandRootContent(
     var bubbleAbsorbing by remember { mutableStateOf(false) }
     val bubbleAnchorWidth = remember { IntArray(1) }
     if (stage == IslandStage.Line || stage == IslandStage.Expanded) bubbleTucking = true
-    LaunchedEffect(catchUpShown, stage) {
+    LaunchedEffect(catchUpShown, stage, lastBubbleKey == NotificationsPlugin.ITEM_KEY) {
+        if (lastBubbleKey == NotificationsPlugin.ITEM_KEY) {
+            catchUpAnim.snapTo(if (catchUpShown) 1f else 0f)
+            if (catchUpShown) {
+                bubbleTucking = false
+                bubbleAbsorbing = false
+            }
+            return@LaunchedEffect
+        }
         if (inspection) {
             catchUpAnim.snapTo(if (catchUpShown) 1f else 0f)
             return@LaunchedEffect
@@ -693,8 +702,8 @@ private fun IslandRootContent(
             }
         }
     }
-    LaunchedEffect(stage) {
-        if (inspection || (stage != IslandStage.Line && stage != IslandStage.Expanded)) return@LaunchedEffect
+    LaunchedEffect(stage, lastBubbleKey == NotificationsPlugin.ITEM_KEY) {
+        if (inspection || lastBubbleKey == NotificationsPlugin.ITEM_KEY || (stage != IslandStage.Line && stage != IslandStage.Expanded)) return@LaunchedEffect
         var driven = false
         snapshotFlow { collapse.value }.collect { c ->
             if (c > 0.001f && currentState.sideBubble != null) {
@@ -876,7 +885,7 @@ private fun IslandRootContent(
         null
     }
     val foreignStack = foreignStackOwner?.stack.orEmpty()
-    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, content = it.content) }
+    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, animateVisibility = it.animateVisibility, content = it.content) }
     val queuedIcons = when {
         stage == IslandStage.Expanded && focusedItem?.hideExpandedQueue == true -> emptyList()
         stage != IslandStage.Expanded && focusedItem?.expandedQueueOnly == true -> emptyList()
@@ -1161,6 +1170,7 @@ private fun IslandRootContent(
                     }
                 IslandQueueCount(
                     count = lastQueuedIcons.size,
+                    animateCount = lastQueuedIcons.all { it.animateVisibility },
                     size = spec.compactHeight,
                     outlineColor = outlineFor(1f),
                     outlineThickness = spec.outlineThickness,
@@ -1835,9 +1845,15 @@ private fun IslandRootContent(
                                     actions.onInteraction()
                                     try {
                                         coroutineScope {
-                                            launch {
+                                            // Keep the outgoing snapshot in place until the next card can draw.
+                                            if (focused.key == NotificationsPlugin.ITEM_KEY) {
                                                 awaitNextContent(focused)
                                                 carouselReady = true
+                                            } else {
+                                                launch {
+                                                    awaitNextContent(focused)
+                                                    carouselReady = true
+                                                }
                                             }
                                             val remaining = abs(dir * width - carouselStart).coerceAtLeast(1f)
                                             carouselProgress.animateTo(

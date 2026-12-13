@@ -33,7 +33,7 @@ import com.sameerasw.essentials.island.ui.components.CameraRow
 import com.sameerasw.essentials.island.ui.components.ConnectedButtonRow
 import com.sameerasw.essentials.island.ui.components.ConnectedItem
 import com.sameerasw.essentials.island.ui.components.ConnectedTextLabel
-import com.sameerasw.essentials.island.ui.components.IslandBitmap
+import com.sameerasw.essentials.island.ui.components.NotificationBitmap
 import com.sameerasw.essentials.island.ui.components.MarqueeText
 import com.sameerasw.essentials.island.ui.components.cameraClearance
 import com.sameerasw.essentials.translation.TranslatableText
@@ -71,7 +71,7 @@ fun OtpExpanded(
                 scope.CameraRow(
                     title = sender,
                     start = {
-                        IslandBitmap(alert.appIcon ?: alert.icon, spec.cellSize, fallbackRes = R.drawable.rounded_notifications_unread_24)
+                        NotificationBitmap(alert.appIcon ?: alert.icon, spec.cellSize, fallbackRes = R.drawable.rounded_notifications_unread_24)
                     },
                     end = {
                         TranslatableText(R.string.island_otp_label, style = IslandTextStyles.body, maxLines = 1)

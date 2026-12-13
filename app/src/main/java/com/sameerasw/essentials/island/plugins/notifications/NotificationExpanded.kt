@@ -105,7 +105,7 @@ import com.sameerasw.essentials.island.ui.IslandTextStyles
 import com.sameerasw.essentials.island.ui.islandTextColor
 import com.sameerasw.essentials.island.ui.components.CameraRow
 import com.sameerasw.essentials.island.ui.components.ConnectedTextLabel
-import com.sameerasw.essentials.island.ui.components.IslandBitmap
+import com.sameerasw.essentials.island.ui.components.NotificationBitmap
 import com.sameerasw.essentials.island.ui.components.forContent
 
 @Composable
@@ -152,12 +152,12 @@ fun NotificationExpanded(
                 scope.CameraRow(
                     title = sender,
                     start = {
-                        IslandBitmap(alert.chatIcon ?: alert.appIcon ?: alert.icon, spec.cellSize, fallbackRes = R.drawable.rounded_notifications_unread_24)
+                        NotificationBitmap(alert.chatIcon ?: alert.appIcon ?: alert.icon, spec.cellSize, fallbackRes = R.drawable.rounded_notifications_unread_24)
                     },
                     end = {
                         val appIcon = alert.appIcon
                         if (alert.chatIcon != null && appIcon != null) {
-                            IslandBitmap(appIcon, spec.cellSize, circle = true)
+                            NotificationBitmap(appIcon, spec.cellSize, circle = true)
                         }
                     },
                 )

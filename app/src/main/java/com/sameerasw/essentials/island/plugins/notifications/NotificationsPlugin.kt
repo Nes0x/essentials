@@ -42,7 +42,7 @@ import com.sameerasw.essentials.island.plugins.launchPackage
 import com.sameerasw.essentials.island.plugins.sendPendingIntent
 import com.sameerasw.essentials.island.plugins.soften
 import com.sameerasw.essentials.island.ui.IslandStackOverlap
-import com.sameerasw.essentials.island.ui.components.IslandBitmap
+import com.sameerasw.essentials.island.ui.components.NotificationBitmap
 import com.sameerasw.essentials.island.ui.components.NotificationGlyph
 import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.services.NotificationListener
@@ -697,7 +697,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         render()
     }
 
-    // The newest notification that just dropped into the catch-up bubble leads and gets a ring for the catch-up timeout
+    // The newest notification that just dropped into the catch-up bubble leads for the catch-up timeout
     private fun pinLatest() {
         val c = ctx ?: return
         if (!hub() || settings.getIslandNotifHubOrder() != SettingsRepository.ISLAND_NOTIF_HUB_ORDER_DYNAMIC) return
@@ -766,10 +766,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun hubIconFor(entry: HubEntry): StackIcon {
-        val highlight = pinnedKey?.let { key -> entry.alerts.any { it.key == key } } == true
-        if (!entry.grouped) return stackIconFor(entry.lead, current = false, highlight = highlight)
+        if (!entry.grouped) return stackIconFor(entry.lead, current = false)
         val icon = entry.lead.appIcon ?: entry.lead.icon
-        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, highlight = highlight) { size ->
+        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false) { size ->
             AlertIcon(entry.lead, icon, size, circle = true)
         }
     }
@@ -1007,7 +1006,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 )
                 val appIcon = alert.appIcon
                 if (!minimal() && !themedBubble() && alert.chatIcon != null && appIcon != null) {
-                    add(CompactCell("notif.app", soloOnly = true) { IslandBitmap(appIcon, 22.dp, circle = true) })
+                    add(CompactCell("notif.app", soloOnly = true) { NotificationBitmap(appIcon, 22.dp, circle = true) })
                 }
             },
             line = LineContent(
@@ -1066,7 +1065,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 )
                 val appIcon = alert.appIcon
                 if (!minimal() && !themedBubble() && !hideChat && alert.chatIcon != null && appIcon != null) {
-                    add(CompactCell("notif.app", soloOnly = true) { IslandBitmap(appIcon, 22.dp, circle = true) })
+                    add(CompactCell("notif.app", soloOnly = true) { NotificationBitmap(appIcon, 22.dp, circle = true) })
                 }
             },
             line = if (isOtp(alert)) {
@@ -1198,9 +1197,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         render()
     }
 
-    private fun stackIconFor(alert: ActiveNotificationAlert, current: Boolean, highlight: Boolean = false): StackIcon {
+    private fun stackIconFor(alert: ActiveNotificationAlert, current: Boolean): StackIcon {
         val icon = if ((concealed() && hidesChatPictures()) || (hub() && !settings.isIslandNotifHubPreferChatPictures())) alert.appIcon ?: alert.icon else alert.chatIcon ?: alert.appIcon ?: alert.icon
-        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, highlight = highlight) { size ->
+        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false) { size ->
             AlertIcon(alert, icon, size, circle = true)
         }
     }
@@ -1218,7 +1217,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (themedBubble()) {
             NotificationGlyph(alert.themedIcon, alert.smallIcon, alert.appColor?.let { Color(soften(it)) }, size, fallbackRes = fallbackRes)
         } else {
-            IslandBitmap(bitmap, size, circle = circle, fallbackRes = fallbackRes)
+            NotificationBitmap(bitmap, size, circle = circle, fallbackRes = fallbackRes)
         }
     }
 
