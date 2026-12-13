@@ -34,6 +34,7 @@ import android.view.inputmethod.InputMethodManager
 import android.widget.Toast
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateListOf
@@ -51,6 +52,7 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.island.service.CameraGeometryResolver
 import com.sameerasw.essentials.data.repository.CalendarRepository
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.data.repository.UpdateCheck
 import com.sameerasw.essentials.data.repository.UpdateRepository
 import com.sameerasw.essentials.utils.LogManager
 import com.sameerasw.essentials.domain.HapticFeedbackType
@@ -78,7 +80,6 @@ import com.sameerasw.essentials.domain.model.ScaleAnimationsProfile
 import com.sameerasw.essentials.domain.model.SearchableItem
 import com.sameerasw.essentials.domain.model.Snippet
 import com.sameerasw.essentials.domain.model.SystemShortcutsState
-import com.sameerasw.essentials.domain.model.UpdateInfo
 import com.sameerasw.essentials.domain.registry.SearchRegistry
 import com.sameerasw.essentials.services.AppUpdateWorker
 import com.sameerasw.essentials.services.CaffeinateWakeLockService
@@ -638,8 +639,9 @@ class MainViewModel : ViewModel() {
     private var searchJob: Job? = null
 
     // Update state
-    val updateInfo = mutableStateOf<UpdateInfo?>(null)
-    val isUpdateAvailable = mutableStateOf(false)
+    val updateInfo = derivedStateOf { lastUpdateCheck.value?.fork }
+    val upstreamVersion = derivedStateOf { lastUpdateCheck.value?.upstreamVersion }
+    val isUpdateAvailable = derivedStateOf { updateInfo.value?.isUpdateAvailable == true }
     val isCheckingUpdate = mutableStateOf(false)
     val isAutoUpdateEnabled = mutableStateOf(true)
     val isUpdateNotificationEnabled = mutableStateOf(true)
@@ -2050,10 +2052,6 @@ class MainViewModel : ViewModel() {
         isLocalNetworkGranted.value = PermissionUtils.hasLocalNetworkPermission(context)
         isShizukuAvailable.value = ShizukuUtils.isShizukuAvailable()
         isShizukuPermissionGranted.value = ShizukuUtils.hasPermission()
-        if (cachedIsUpdateAvailable) {
-            isUpdateAvailable.value = true
-            updateInfo.value = cachedUpdateInfo
-        }
         isAutoAccessibilityEnabled.value =
             settingsRepository.getBoolean(SettingsRepository.KEY_AUTO_ACCESSIBILITY_ENABLED)
         isHideGestureBarEnabled.value =
@@ -3897,35 +3895,16 @@ class MainViewModel : ViewModel() {
         if (!manual) {
             if (!isAutoUpdateEnabled.value) return
             val currentTime = System.currentTimeMillis()
-            if (currentTime - lastUpdateCheckTime < 900000) return
+            if (lastUpdateCheck.value != null && currentTime - lastUpdateCheckTime < 900000) return
         }
 
         isCheckingUpdate.value = true
-        updateInfo.value = null // Clear stale data before checking
         viewModelScope.launch {
             try {
-                val currentVersion =
-                    try {
-                        context.packageManager.getPackageInfo(context.packageName, 0).versionName
-                    } catch (e: Exception) {
-                        "0.0"
-                    } ?: "0.0"
-
-                val updateInfoResult =
-                    updateRepository.checkForUpdates(
-                        context,
-                        isPreReleaseCheckEnabled.value,
-                        currentVersion,
-                    )
-
+                val result = updateRepository.checkForUpdates(isPreReleaseCheckEnabled.value)
+                lastUpdateCheck.value = result
+                val updateInfoResult = result.fork
                 if (updateInfoResult != null) {
-                    updateInfo.value = updateInfoResult
-                    isUpdateAvailable.value = updateInfoResult.isUpdateAvailable
-                    if (updateInfoResult.isUpdateAvailable) {
-                        cachedIsUpdateAvailable = true
-                        cachedUpdateInfo = updateInfoResult
-                    }
-
                     if (updateInfoResult.isUpdateAvailable && updateInfoResult.downloadUrl.isNotEmpty()) {
                         if (isUpdateNotificationEnabled.value) {
                             UpdateNotificationHelper.showUpdateNotification(
@@ -11310,8 +11289,7 @@ class MainViewModel : ViewModel() {
     }
 
     companion object {
-        var cachedIsUpdateAvailable: Boolean = false
-        var cachedUpdateInfo: UpdateInfo? = null
+        internal val lastUpdateCheck = mutableStateOf<UpdateCheck?>(null)
     }
 
     val isLockdownModeEnabled = mutableStateOf(false)

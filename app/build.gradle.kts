@@ -118,6 +118,9 @@ android {
         versionCode = 78
         versionName = "22.1"
 
+        val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
+        buildConfigField("int", "FORK_BUILD", forkBuild.toString())
+
         val whatsNewCounter = 10
         buildConfigField("int", "WHATS_NEW_COUNTER", whatsNewCounter.toString())
         buildConfigField("int", "REQUIRED_WEAR_VERSION_CODE", "9")

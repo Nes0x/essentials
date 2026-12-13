@@ -547,7 +547,7 @@ fun SettingsContent(
             )
         }
 
-        // Updates 
+        // Updates
         TranslatableText(
             stringResId = R.string.label_updates,
             style = MaterialTheme.typography.titleMedium,
@@ -555,6 +555,20 @@ fun SettingsContent(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
 
+        LaunchedEffect(isAutoUpdateEnabled) {
+            if (isAutoUpdateEnabled && updateInfo == null) viewModel.checkForUpdates(context)
+        }
+        val installedVersion =
+            if (BuildConfig.FORK_BUILD > 0) {
+                "${BuildConfig.VERSION_NAME}-build.${BuildConfig.FORK_BUILD}"
+            } else {
+                stringResource(R.string.fork_local_build, BuildConfig.VERSION_NAME)
+            }
+        Text(
+            text = stringResource(R.string.fork_versions, installedVersion, viewModel.upstreamVersion.value ?: "—"),
+            style = MaterialTheme.typography.bodyMedium,
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+        )
         RoundedCardContainer {
             IconToggleItem(
                 iconRes = R.drawable.rounded_mobile_check_24,

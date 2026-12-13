@@ -57,7 +57,7 @@ jobs:
         run: python3 scripts/validate_strings.py --strict
 
       - name: Build unsigned Release APK
-        run: bash ./gradlew --no-daemon :app:assembleRelease
+        run: bash ./gradlew --no-daemon :app:assembleRelease -PforkBuild="$GITHUB_RUN_NUMBER"
 
       - name: Stage unsigned APK and corresponding source
         run: |

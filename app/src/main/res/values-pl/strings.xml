@@ -90,6 +90,9 @@
     <string name="screen_off_widget_label">Widżet wyłączania ekranu</string>
     <string name="app_freezing_tile_label">Zamrażanie aplikacji</string>
     <string name="flashlight_pulse_tile_label">Pulsowanie latarki</string>
+    <string name="fork_versions">Zainstalowany fork (Nes0x) · %1$s\nNajnowszy oryginał Essentials · %2$s</string>
+    <string name="fork_local_build">%1$s (kompilacja lokalna)</string>
+    <string name="fork_check_failed">Nie udało się sprawdzić aktualizacji forka. Spróbuj ponownie później.</string>
     <string name="check_pre_releases_label">Sprawdzaj dostępność wersji testowych</string>
     <string name="check_pre_releases_desc">Mogą być niestabilne</string>
     <string name="pre_release_enable_sheet_title">Włączyć aktualizacje do wersji testowych?</string>
