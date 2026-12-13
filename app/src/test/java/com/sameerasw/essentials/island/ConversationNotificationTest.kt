@@ -7,6 +7,8 @@ import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
+import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
 import com.sameerasw.essentials.island.plugins.notifications.nextUnseenIndex
 import com.sameerasw.essentials.island.plugins.notifications.evictionIndex
@@ -29,6 +31,42 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun hidingTheOwnerKeepsOtherAppsAndRestoresWithoutReposting() {
+        val mail = first.copy(packageName = "mail", key = "mail", hubOnly = true)
+        val chat = first.copy(key = "chat2")
+        val queue = listOf(first, mail, chat)
+        val hidden = NotificationView.project(queue, 0) {
+            if (it == first.packageName) Presentation.HIDDEN else Presentation.NORMAL
+        }
+        assertEquals(listOf(mail), hidden.visible)
+        assertEquals(mail, hidden.selected)
+        val restored = NotificationView.project(queue, 1) { Presentation.NORMAL }
+        assertEquals(listOf(first, mail, chat), restored.visible)
+        assertEquals(mail, restored.selected)
+    }
+
+    @Test fun unchangedForegroundRulesKeepTheSameViewAndHiddenEntriesCannotAdvance() {
+        val mail = first.copy(packageName = "mail", key = "mail")
+        val queue = listOf(first, mail)
+        fun view(owner: String) = NotificationView.project(queue, 0) {
+            if (it == owner) Presentation.HIDDEN else Presentation.COMPACT
+        }
+        assertEquals(view("video"), view("game"))
+        assertEquals(1, queue.nextUnseenIndex(0, emptySet()) { it.packageName != first.packageName })
+        assertNull(queue.nextUnseenIndex(0, setOf("mail")) { it.packageName != first.packageName })
+    }
+
+    @Test fun fullyHiddenStackReturnsWithoutResurrectingRemovedAlerts() {
+        val queue = mutableListOf(first, first.copy(key = "other"))
+        val hidden = NotificationView.project(queue, 0) { Presentation.HIDDEN }
+        assertNull(hidden.selected)
+        assertTrue(hidden.visible.isEmpty())
+        queue.removeAt(0)
+        val restored = NotificationView.project(queue, 0) { Presentation.NORMAL }
+        assertEquals("other", restored.selected?.key)
+        assertEquals(1, restored.visible.size)
+    }
 
     @Test fun changedSnapshotAtSameTimeIsAnEditButAnOlderOneIsIgnored() {
         val filter = NotificationRepostFilter
