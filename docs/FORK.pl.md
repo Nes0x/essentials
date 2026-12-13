@@ -125,7 +125,7 @@ nie potwierdza działania usług na urządzeniu.
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR i zmianach dokumentacji |
 | [Release APK](../.github/workflows/fork-release.yml) | Ręczny build, szkic lub jawnie zatwierdzona publikacja |
 
-Release wykonuje walidację, testy jednostkowe i kompilację Release oraz test uruchomienia na emulatorze z tymczasowym Debug APK. Podpisywanie na main używa dotychczasowego klucza. Domyślny tryb build nie publikuje; jawny tryb wydania najpierw tworzy i weryfikuje szkic. Brak sekretów blokuje podpis i publikację. Zobacz [zasady wydawania](RELEASING.md). Numer przebiegu identyfikuje kompilację, a możliwość aktualizacji zależy od podpisu i `versionCode`.
+Release buduje niepodpisany APK i sprawdza ustawienia oraz tłumaczenia. Równolegle osobne zadanie uruchamia testy jednostkowe i buduje wariant Debug. Po jego sukcesie rusza test na emulatorze Androida 14. Podpisanie wymaga powodzenia zarówno zadania Release, jak i testu na emulatorze. Podpisywanie na main używa dotychczasowego klucza. Domyślny tryb build nie publikuje; jawny tryb wydania najpierw tworzy i weryfikuje szkic. Brak sekretów blokuje podpis i publikację. Zobacz [zasady wydawania](RELEASING.md). Numer przebiegu identyfikuje kompilację, a możliwość aktualizacji zależy od podpisu i `versionCode`.
 
 Przed ponowieniem sprawdź wszystkie typy zdarzeń dla commita:
 

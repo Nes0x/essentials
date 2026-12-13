@@ -96,7 +96,7 @@ For docs-only changes, check links, diff and the fork validator. For translation
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
 | [Release APK](../.github/workflows/fork-release.yml) | Manual build, draft or explicit publication only |
 
-Release validates preferences and translations, runs unit tests, compiles Release and uses a temporary Debug APK for an emulator launch check. Signing on main uses the existing key; default build mode never publishes. Explicit release modes create and verify a draft before publication. Missing signing credentials fail without publication. See [release policy](RELEASING.md). Tags use fork-vVERSION-build.RUN_NUMBER; Android upgrade compatibility depends on signing and versionCode, not the run number.
+Release builds the unsigned APK and validates preferences and translations in parallel with a separate job that runs unit tests and builds Debug. The Android 14 emulator starts as soon as the Debug job succeeds. Signing requires both the Release job and the emulator check to pass. Signing on main uses the existing key; default build mode never publishes. Explicit release modes create and verify a draft before publication. Missing signing credentials fail without publication. See [release policy](RELEASING.md). Tags use fork-vVERSION-build.RUN_NUMBER; Android upgrade compatibility depends on signing and versionCode, not the run number.
 
 Before retrying, inspect existing runs for the commit:
 
