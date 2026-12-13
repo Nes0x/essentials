@@ -92,11 +92,11 @@ For docs-only changes, check links, diff and the fork validator. For translation
 
 | Workflow | Purpose |
 | --- | --- |
-| [Android CI](../.github/workflows/ci.yml) | Code PRs, develop pushes or intentional manual diagnostics |
-| [Fork checks](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
-| [Release APK](../.github/workflows/fork-release.yml) | Matching source changes pushed to main or manual run from main |
+| [Android CI](../.github/workflows/ci.yml) | Code PRs, main/develop pushes or intentional manual diagnostics; debug artifact only on request |
+| [Documentation & Validation](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
+| [Release APK](../.github/workflows/fork-release.yml) | Manual build, draft or explicit publication only |
 
-Release validates preferences and translations, runs debug unit tests and builds Release. With signing secrets configured, it signs, verifies, publishes a prerelease and checks published APK bytes. Without both secrets, an unsigned artifact is produced only when neither secret is set; a partial configuration fails. Check build and publish jobs separately. Tags use fork-vVERSION-build.RUN_NUMBER; Android upgrade compatibility depends on signing and versionCode, not the run number.
+Release validates preferences and translations, runs unit tests, compiles Release and uses a temporary Debug APK for an emulator launch check. Signing on main uses the existing key; default build mode never publishes. Explicit release modes create and verify a draft before publication. Missing signing credentials fail without publication. See [release policy](RELEASING.md). Tags use fork-vVERSION-build.RUN_NUMBER; Android upgrade compatibility depends on signing and versionCode, not the run number.
 
 Before retrying, inspect existing runs for the commit:
 

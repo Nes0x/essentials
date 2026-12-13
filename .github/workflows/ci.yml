@@ -14,7 +14,7 @@ on:
       - 'gradle.properties'
       - 'gradlew'
       - 'gradlew.bat'
-      - '.github/workflows/ci.yml'
+      - '.github/workflows/**'
       - 'scripts/check_fork.py'
       - 'scripts/validate_strings.py'
   push:
@@ -30,7 +30,7 @@ on:
       - 'gradle.properties'
       - 'gradlew'
       - 'gradlew.bat'
-      - '.github/workflows/ci.yml'
+      - '.github/workflows/**'
       - 'scripts/check_fork.py'
       - 'scripts/validate_strings.py'
   workflow_dispatch:
@@ -48,6 +48,7 @@ jobs:
   build:
     name: Build and Test
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
 
