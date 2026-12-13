@@ -927,6 +927,7 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_KEEP_PROGRESS = "island_notif_keep_progress"
         const val KEY_ISLAND_LIVE_UPDATES_COUNT = "island_live_updates_count"
         const val KEY_ISLAND_LIVE_UPDATES_EXPANDED = "island_live_updates_expanded"
+        const val KEY_ISLAND_DISPLAY_RULES_V1 = ForkNotificationSettings.DISPLAY_RULES
         const val KEY_ISLAND_BUBBLES = ForkNotificationSettings.BUBBLES
         const val KEY_ISLAND_NOTIF_TOUCH_PAUSE = ForkNotificationSettings.TOUCH_PAUSE
         private const val KEY_ISLAND_NOTIF_DURATIONS = ForkNotificationSettings.DURATIONS

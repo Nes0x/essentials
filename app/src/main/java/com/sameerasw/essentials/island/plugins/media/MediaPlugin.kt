@@ -319,7 +319,7 @@ class MediaPlugin : BaseIslandPlugin() {
     private fun mediaBubble(t: Track, playing: Boolean, artAccent: Color?): SideBubble {
         val art = t.artwork?.asImageBitmap()
         val progress = { active?.let(MediaSessionSource::position) ?: 0f }
-        val open = { ctx?.request?.invoke(PluginRequest.Expand(ITEM_KEY)); Unit }
+        val open = { ctx?.request?.invoke(PluginRequest.Expand(ITEM_KEY, manual = true)); Unit }
         val fillArt = settings.isIslandMediaBubbleFillArtEnabled()
         val round = StackIcon("media.bubble", onSelect = open, fill = true) { size ->
             MediaBubbleRing(art, playing, progress, mediaAccent(artAccent), size)

@@ -19,6 +19,8 @@ import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.model.PluginRequest
 
 class IslandControllerTest {
     private class FakeScheduler : DelayScheduler {
@@ -55,6 +57,40 @@ class IslandControllerTest {
     )
 
     private val stage get() = controller.state.value.stage
+
+    @Test fun compactRuleOnlyBlocksAutomaticRequests() {
+        controller.presentation = { _, _ -> Presentation.COMPACT }
+        controller.setItems("timer", listOf(item("timer")))
+        controller.handle(PluginRequest.Expand("timer"))
+        assertEquals(IslandStage.Compact, stage)
+        controller.handle(PluginRequest.Expand("timer", manual = true))
+        assertEquals(IslandStage.Expanded, stage)
+    }
+
+    @Test fun appSpecificRuleCanPromotePeekAndHideOnContextChange() {
+        controller.presentation = { _, item ->
+            if (item.sourcePackage == "chat") Presentation.EXPANDED else Presentation.COMPACT
+        }
+        controller.setItems("notifications", listOf(item("message", sourcePackage = "chat")))
+        controller.handle(PluginRequest.Peek("message", 500L))
+        assertEquals(IslandStage.Expanded, stage)
+        controller.presentation = { _, _ -> Presentation.HIDDEN }
+        controller.refreshPresentation()
+        assertEquals(IslandStage.Hidden, stage)
+        controller.presentation = { _, _ -> Presentation.NORMAL }
+        controller.refreshPresentation()
+        assertEquals(IslandStage.Compact, stage)
+    }
+
+    @Test fun oneLineRuleOverridesGlobalLineSetting() {
+        controller.presentation = { _, _ -> Presentation.LINE }
+        controller.lineStageEnabled = false
+        controller.setItems("timer", listOf(item("timer")))
+        controller.handle(PluginRequest.Expand("timer"))
+        assertEquals(IslandStage.Line, stage)
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
+    }
 
     @Test fun messageCanExpandOverAnotherAppButStaysHiddenInItsOwner() {
         val message = item("notification", sourcePackage = "com.facebook.orca")

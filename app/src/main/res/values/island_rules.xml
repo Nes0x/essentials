@@ -1,0 +1,26 @@
+<resources>
+    <string name="island_rule_title">Island display rules</string>
+    <string name="island_rule_help">Enable the Island in landscape and full screen first. Source takes priority over the app on screen, then the item type and screen mode. Full screen wins over landscape. Tap an existing rule to edit it.</string>
+    <string name="island_rule_add">Add rule</string>
+    <string name="island_rule_remove">Delete</string>
+    <string name="island_rule_mode">Screen mode</string>
+    <string name="island_rule_group">Island item</string>
+    <string name="island_rule_source">Source app</string>
+    <string name="island_rule_foreground">App on screen</string>
+    <string name="island_rule_style">Automatic display</string>
+    <string name="island_rule_all">All apps</string>
+    <string name="island_rule_whole">Entire Island</string>
+    <string name="island_rule_search">Search apps</string>
+    <string name="island_rule_always">Any mode</string>
+    <string name="island_rule_landscape">Landscape</string>
+    <string name="island_rule_fullscreen">Full screen</string>
+    <string name="island_rule_both">Full screen in landscape</string>
+    <string name="island_rule_normal">Use standard settings</string>
+    <string name="island_rule_expanded">Expand</string>
+    <string name="island_rule_line">One line</string>
+    <string name="island_rule_compact">Icons only</string>
+    <string name="island_rule_hidden">Hide</string>
+    <string name="island_rule_replace">Saving will replace the existing rule for this selection.</string>
+    <string name="island_rule_hint">Icons can still be opened manually. Items without the requested view stay compact.</string>
+    <string name="island_rule_remote">External integrations</string>
+</resources>

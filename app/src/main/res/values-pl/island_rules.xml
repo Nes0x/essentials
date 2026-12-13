@@ -1,0 +1,26 @@
+<resources>
+    <string name="island_rule_title">Reguły wyświetlania wyspy</string>
+    <string name="island_rule_help">Najpierw włącz widoczność wyspy w poziomie i na pełnym ekranie. Pierwszeństwo ma źródło, potem aplikacja na ekranie, typ elementu i tryb ekranu. Pełny ekran ma pierwszeństwo przed orientacją poziomą. Dotknij reguły, aby ją edytować.</string>
+    <string name="island_rule_add">Dodaj regułę</string>
+    <string name="island_rule_remove">Usuń</string>
+    <string name="island_rule_mode">Tryb ekranu</string>
+    <string name="island_rule_group">Element wyspy</string>
+    <string name="island_rule_source">Aplikacja źródłowa</string>
+    <string name="island_rule_foreground">Aplikacja na ekranie</string>
+    <string name="island_rule_style">Automatyczne wyświetlanie</string>
+    <string name="island_rule_all">Wszystkie aplikacje</string>
+    <string name="island_rule_whole">Cała wyspa</string>
+    <string name="island_rule_search">Szukaj aplikacji</string>
+    <string name="island_rule_always">Dowolny tryb</string>
+    <string name="island_rule_landscape">Orientacja pozioma</string>
+    <string name="island_rule_fullscreen">Pełny ekran</string>
+    <string name="island_rule_both">Pełny ekran w poziomie</string>
+    <string name="island_rule_normal">Użyj standardowych ustawień</string>
+    <string name="island_rule_expanded">Rozwiń</string>
+    <string name="island_rule_line">Jedna linia</string>
+    <string name="island_rule_compact">Tylko ikony</string>
+    <string name="island_rule_hidden">Ukryj</string>
+    <string name="island_rule_replace">Zapis zastąpi istniejącą regułę dla tego wyboru.</string>
+    <string name="island_rule_hint">Ikony nadal można rozwinąć ręcznie. Elementy bez wybranego widoku pozostaną zwinięte.</string>
+    <string name="island_rule_remote">Integracje zewnętrzne</string>
+</resources>

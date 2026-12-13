@@ -17,25 +17,36 @@ object NotificationRepostFilter {
         override fun removeEldestEntry(eldest: MutableMap.MutableEntry<String, Long>?) = size > MAX_TRACKED
     }
 
+    fun isUnchangedRepost(sbn: StatusBarNotification): Boolean = classify(sbn) != Update.NEW
+
+    enum class Update { NEW, REPOST, EDIT }
+
+    internal fun classifyMessage(time: Long, previous: Long, sameContent: Boolean): Update = when {
+        time > previous -> Update.NEW
+        time == previous && !sameContent -> Update.EDIT
+        else -> Update.REPOST
+    }
+
     @Synchronized
-    fun isUnchangedRepost(sbn: StatusBarNotification): Boolean {
-        if (sbn.isOngoing) return false
+    fun classify(sbn: StatusBarNotification): Update {
+        if (sbn.isOngoing) return Update.NEW
         val content = contentOf(sbn.notification)
         val sameContent = lastContent.put(sbn.key, content) == content
+        val fallback = if (sameContent) Update.REPOST else Update.NEW
         val actualMessageTime = latestMessageTimestamp(sbn.notification)
         val messageTime = actualMessageTime ?: sbn.notification
             .takeIf { it.category == Notification.CATEGORY_MESSAGE }
-            ?.`when`?.takeIf { it > 0 } ?: return sameContent
+            ?.`when`?.takeIf { it > 0 } ?: return fallback
         val previous = lastMessageTime[sbn.key]
         if (previous == null || messageTime > previous) lastMessageTime[sbn.key] = messageTime
         if (previous != null) {
             // A real message timestamp can distinguish consecutive messages with identical text.
-            if (actualMessageTime != null) return messageTime <= previous
+            if (actualMessageTime != null) return classifyMessage(messageTime, previous, sameContent)
             // Some apps keep Notification.when unchanged while replacing the conversation text.
-            return sameContent || messageTime < previous
+            return if (messageTime < previous) Update.REPOST else fallback
         }
         // The system can deliver a new notification long after the sender’s timestamp.
-        return sameContent
+        return fallback
     }
 
     @Synchronized
@@ -54,7 +65,9 @@ object NotificationRepostFilter {
     private fun contentOf(n: Notification): String {
         val extras = n.extras
         val lastMessage = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N) {
-            extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.lastOrNull()?.let { (it as? Bundle)?.getCharSequence("text") }
+            extras.getParcelableArray(Notification.EXTRA_MESSAGES)?.takeLast(12)?.joinToString(SEPARATOR) {
+                (it as? Bundle)?.getCharSequence("text")?.toString().orEmpty()
+            }
         } else {
             null
         }
