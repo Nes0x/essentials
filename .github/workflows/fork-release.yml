@@ -200,16 +200,34 @@ jobs:
             sleep 3
           done
           adb shell getprop sys.boot_completed | grep -q 1
+          adb shell input keyevent KEYCODE_WAKEUP
+          adb shell wm dismiss-keyguard
           adb install dist/app-debug.apk
-          adb shell am start -W -n com.sameerasw.essentials/.MainActivity | tee /tmp/launch.txt
-          grep -q 'Status: ok' /tmp/launch.txt
-          sleep 5
-          adb shell pidof com.sameerasw.essentials
-          adb logcat -d -b crash > /tmp/essentials-crash.log
-          if grep -Fq 'Process: com.sameerasw.essentials,' /tmp/essentials-crash.log; then
-            cat /tmp/essentials-crash.log
+          adb logcat -c
+          adb shell am start -n com.sameerasw.essentials/.MainActivity
+          # am start -W can time out before the first frame on a cold emulator.
+          displayed=false
+          for attempt in {1..30}; do
+            adb logcat -d -b system -b main -b crash -b events > /tmp/launch.log
+            if grep -Eq 'Process: com[.]sameerasw[.]essentials,|ANR in com[.]sameerasw[.]essentials' /tmp/launch.log; then
+              break
+            fi
+            if grep -E '(Displayed |wm_activity_launch_time: .*[,])com[.]sameerasw[.]essentials/.MainActivity' /tmp/launch.log; then
+              displayed=true
+              break
+            fi
+            sleep 2
+          done
+          if [[ "$displayed" != true ]]; then
+            grep -E 'ActivityTaskManager|AndroidRuntime|ActivityManager|MainActivity' /tmp/launch.log | tail -100
             exit 1
           fi
+          sleep 5
+          adb logcat -d -b system -b main -b crash -b events > /tmp/launch.log
+          if grep -E -A 30 'Process: com[.]sameerasw[.]essentials,|ANR in com[.]sameerasw[.]essentials' /tmp/launch.log; then
+            exit 1
+          fi
+          adb shell pidof com.sameerasw.essentials
 
   publish:
     needs: [build, sign]
