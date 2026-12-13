@@ -5,3 +5,7 @@ Use the Actions tab. Android CI validates code on pull requests and main without
 Run Release APK on main with release_mode = build (default, signed artifact only), draft (verified draft), prerelease or stable. Stable requires a non-beta version. Inspect the signed APK, source archive, SHA256SUMS.txt and commit before publishing. Retain the existing signing key and package ID. Do not overwrite or delete published releases. Preserve upstream versionName and tag ancestry; check versionCode against previously distributed APKs before release. Never publish without explicit owner approval.
 
 Use English Conventional Commits and release notes; keep historical SHAs intact. Update English and Polish documentation together. Test SDK compatibility with TaskerIslandIntegration before SDK changes are released.
+
+## Historical descriptions
+
+Run `python3 scripts/translate_release_notes.py` with authenticated GitHub CLI to preview the exact English-only changes to existing releases. After reviewing the diff, `python3 scripts/translate_release_notes.py --apply` changes only release bodies; it refuses to overwrite a body changed since the plan was recorded. No tag or APK is replaced. Historical commit SHAs remain unchanged.
