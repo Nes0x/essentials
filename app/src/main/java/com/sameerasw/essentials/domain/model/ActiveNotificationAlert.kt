@@ -65,7 +65,7 @@ internal fun ActiveNotificationAlert.withConversationHistory(
     val history = previous.messageHistory()
     val incoming = messageHistory()
     // Never use the notification key alone as a message identifier.
-    val old = history.map { message ->
+    val updatedHistory = history.map { message ->
         if (message.timestamp == null) return@map message
         fun matches(other: ConversationMessage) =
             message.timestamp == other.timestamp && message.senderId == other.senderId
@@ -73,22 +73,33 @@ internal fun ActiveNotificationAlert.withConversationHistory(
     }
     // A native, timestamp-free snapshot can correct one slot if its neighbours still match.
     if (isWindowEdit(previous)) {
-        return copy(conversationMessages = old.dropLast(incoming.size) + incoming)
+        return copy(conversationMessages = updatedHistory.dropLast(incoming.size) + incoming)
     }
-    if (!append) return copy(conversationMessages = old.ifEmpty { conversationMessages })
+    if (!append) return copy(conversationMessages = updatedHistory.ifEmpty { conversationMessages })
     // MessagingStyle updates often repeat the previous window of messages.
-    val lastTime = old.lastOrNull()?.timestamp
+    val lastTime = updatedHistory.lastOrNull()?.timestamp
     if (lastTime != null && incoming.all { it.timestamp != null }) {
         val fresh = incoming.filter { requireNotNull(it.timestamp) > lastTime }
-        return copy(conversationMessages = (old + fresh).takeLast(CONVERSATION_MESSAGE_LIMIT))
+        return copy(conversationMessages = (updatedHistory + fresh).takeLast(CONVERSATION_MESSAGE_LIMIT))
     }
-    val overlap = (minOf(old.size, incoming.size) downTo 1).firstOrNull { count ->
-        old.takeLast(count).zip(incoming.take(count)).all { (a, b) ->
-            a.text == b.text && (a.timestamp == null || b.timestamp == null || a.timestamp == b.timestamp)
-        }
-    } ?: 0
-    return copy(conversationMessages = (old + incoming.drop(overlap)).takeLast(CONVERSATION_MESSAGE_LIMIT))
+    val overlap = updatedHistory.overlapWith(incoming)
+    return copy(conversationMessages = (updatedHistory + incoming.drop(overlap)).takeLast(CONVERSATION_MESSAGE_LIMIT))
 }
+
+// Match the longest repeated suffix without copying either message window.
+private fun List<ConversationMessage>.overlapWith(incoming: List<ConversationMessage>): Int {
+    for (length in minOf(size, incoming.size) downTo 1) {
+        val start = size - length
+        val matches = (0 until length).all { offset ->
+            this[start + offset].matchesHistoryEntry(incoming[offset])
+        }
+        if (matches) return length
+    }
+    return 0
+}
+
+private fun ConversationMessage.matchesHistoryEntry(other: ConversationMessage): Boolean =
+    text == other.text && (timestamp == null || other.timestamp == null || timestamp == other.timestamp)
 
 private fun ActiveNotificationAlert.messageHistory(): List<ConversationMessage> =
     conversationMessages.ifEmpty {
