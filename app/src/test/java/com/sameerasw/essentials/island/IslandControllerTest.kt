@@ -66,7 +66,7 @@ class IslandControllerTest {
             key = key,
             priority = priority,
             placement = CompactPlacement.Dynamic,
-            compact = emptyList(),
+            compact = listOf(CompactCell("$key.icon") {}),
             compactVisible = false,
             sideBubble = SideBubble(priority, {}, listOf(StackIcon(key) {})),
         )
