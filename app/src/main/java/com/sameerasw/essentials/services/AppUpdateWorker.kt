@@ -16,6 +16,7 @@ import androidx.work.WorkerParameters
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.data.repository.UpdateRepository
 import com.sameerasw.essentials.utils.UpdateNotificationHelper
+import com.sameerasw.essentials.viewmodels.MainViewModel
 
 class AppUpdateWorker(
     appContext: Context,
@@ -37,40 +38,23 @@ class AppUpdateWorker(
                 return Result.success()
             }
 
-            val currentVersion =
-                try {
-                    context.packageManager.getPackageInfo(context.packageName, 0).versionName
-                } catch (e: Exception) {
-                    "0.0"
-                } ?: "0.0"
-
             val isPreReleaseEnabled =
                 settingsRepository.getBoolean(
                     SettingsRepository.KEY_CHECK_PRE_RELEASES_ENABLED,
                     false,
                 )
 
-            val updateInfo =
-                updateRepository.checkForUpdates(context, isPreReleaseEnabled, currentVersion)
-
-            if (updateInfo != null && updateInfo.isUpdateAvailable) {
-                com.sameerasw.essentials.viewmodels.MainViewModel.cachedIsUpdateAvailable = true
-                com.sameerasw.essentials.viewmodels.MainViewModel.cachedUpdateInfo = updateInfo
-
-                if (updateInfo.downloadUrl.isNotEmpty()) {
-                    val isNotifEnabled =
-                        settingsRepository.getBoolean(
-                            SettingsRepository.KEY_UPDATE_NOTIFICATION_ENABLED,
-                            true,
-                        )
-                    if (isNotifEnabled) {
-                        UpdateNotificationHelper.showUpdateNotification(
-                            context,
-                            updateInfo.versionName,
-                            updateInfo.downloadUrl,
-                        )
-                    }
-                }
+            val result = updateRepository.checkForUpdates(isPreReleaseEnabled)
+            MainViewModel.lastUpdateCheck.value = result
+            val updateInfo = result.fork ?: return Result.retry()
+            if (updateInfo.isUpdateAvailable &&
+                settingsRepository.getBoolean(SettingsRepository.KEY_UPDATE_NOTIFICATION_ENABLED, true)
+            ) {
+                UpdateNotificationHelper.showUpdateNotification(
+                    context,
+                    updateInfo.versionName,
+                    updateInfo.downloadUrl,
+                )
             }
 
             settingsRepository.putLong(

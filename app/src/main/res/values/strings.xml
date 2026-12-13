@@ -39,6 +39,9 @@
     <string name="screen_off_widget_label">Empty screen off widget</string>
     <string name="app_freezing_tile_label">App Freezing</string>
     <string name="flashlight_pulse_tile_label">Flashlight Pulse</string>
+    <string name="fork_versions">Installed fork (Nes0x) · %1$s\nLatest original Essentials · %2$s</string>
+    <string name="fork_local_build">%1$s (local build)</string>
+    <string name="fork_check_failed">Could not check for fork updates. Try again later.</string>
     <string name="check_pre_releases_label">Check for pre-releases</string>
     <string name="check_pre_releases_desc">Might be unstable</string>
     <string name="pre_release_enable_sheet_title">Enable pre-releases?</string>

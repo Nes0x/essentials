@@ -117,7 +117,11 @@ fun UpdateBottomSheet(
                             .height(240.dp),
                     contentAlignment = Alignment.Center,
                 ) {
-                    LoadingIndicator()
+                    if (isChecking) {
+                        LoadingIndicator()
+                    } else {
+                        Text(stringResource(R.string.fork_check_failed), modifier = Modifier.padding(16.dp))
+                    }
                 }
             } else {
                 Column(
