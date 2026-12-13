@@ -22,7 +22,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | --- | --- | --- |
 | Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
-| Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
+| Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; messages sharing a timestamp, stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
 | Queue/timing | NotificationQueue, PopupCountdown, IslandController, NotificationTimingSettings | IslandControllerTest; hold, per-app time, global fallback |
 | Clock/recording | ChronometerRepository, ClockNotification, ScreenRecordingNotification | ClockNotificationTest, ScreenRecordingNotificationTest; start, pause and stop on device |
 | Island plugins | CalendarPlugin, FlashlightPlugin, TimerPlugin, NavigationPlugin | On-device availability, update and disappearance |
