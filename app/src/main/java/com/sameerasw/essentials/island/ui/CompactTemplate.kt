@@ -383,7 +383,7 @@ fun CompactTemplate(
             if (outer != null && outer !in chipPlaceables && (outer.width > squareCell || itemOf[outer] in multiPart)) opticalInset else 0
         if (cameraSlot == 0) {
             val cells = left + right
-            onSlack(if (spec.balanceCompact) bubbleExtent().coerceAtLeast(0) else 0)
+            onSlack(0)
             if (cells.isEmpty()) return@Layout layout(0, height) {}
             val pad = ((height - squareCell) / 2).coerceAtLeast(0)
             val startInset = edgeInset(cells.first())
@@ -429,7 +429,7 @@ fun CompactTemplate(
         val rightNear = maxOf(needRight, needLeft - extent)
         val balancedLeft = if (spec.balanceCompact) leftNear + (rightNear + extent - leftNear) * side else needLeft.toFloat()
         val balancedRight = if (spec.balanceCompact) leftNear + extent + (rightNear - leftNear - extent) * side else needRight.toFloat()
-        onSlack(if (spec.balanceCompact) extent else needRight - needLeft)
+        onSlack(needRight - needLeft)
         val leftSide = (mirrored + (balancedLeft - mirrored) * t).roundToInt().coerceAtMost(bodyLimitLeft)
         val rightSide = (mirrored + (balancedRight - mirrored) * t).roundToInt().coerceAtMost(bodyLimitRight)
         onBaseWidth(minOf(mirrored, bodyLimitLeft, bodyLimitRight) * 2 + cameraSlot)
