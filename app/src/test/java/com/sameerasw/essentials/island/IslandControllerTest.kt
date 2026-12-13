@@ -1,5 +1,7 @@
 package com.sameerasw.essentials.island
 
+import com.sameerasw.essentials.island.model.IslandDisplayPolicy
+import com.sameerasw.essentials.island.model.IslandHiding
 import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.ExpandedContent
@@ -116,12 +118,17 @@ class IslandControllerTest {
 
     @Test fun messageCanExpandOverAnotherAppButStaysHiddenInItsOwner() {
         val message = item("notification", sourcePackage = "com.facebook.orca")
-        controller.setHiddenPackage("com.facebook.orca")
+        var foreground = "com.facebook.orca"
+        val policy = IslandDisplayPolicy(emptyList())
+        controller.presentation = { group, entry ->
+            policy.resolve(group, entry.sourcePackage, foreground, false, false, IslandHiding(owner = true))
+        }
         controller.setItems("notifications", listOf(message))
         controller.expand(message.key)
         assertEquals(IslandStage.Hidden, stage)
 
-        controller.setHiddenPackage("com.twitter.android")
+        foreground = "com.twitter.android"
+        controller.refreshPresentation()
         controller.expand(message.key)
         assertEquals(IslandStage.Expanded, stage)
         assertEquals(message.key, controller.state.value.focusedKey)
