@@ -46,6 +46,7 @@ import com.sameerasw.essentials.island.model.ExpandedContent
 import com.sameerasw.essentials.island.model.DisplayRule
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.model.PluginRequest
 import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandPlugin
 import com.sameerasw.essentials.island.model.IslandPluginContext
@@ -196,8 +197,8 @@ class IslandCoordinator(
 
     private fun refreshRules(force: Boolean = false) {
         if (!force && rules.isEmpty()) return
+        refreshNotificationView()
         controller.refreshPresentation()
-        if (running) notifications.refresh()
     }
     private var textInputActive = false
 
@@ -324,7 +325,9 @@ class IslandCoordinator(
             val source = item.sourcePackage ?: if (provider) IslandPriorityEntries.providerPackage(id) else null
             presentation(group, source)
         }
-        notifications.presentationFor = { presentation("notifications", it) }
+        notifications.presentationFor = { source ->
+            if (source == hiddenNotificationOwner) Presentation.HIDDEN else presentation(notifications.id, source)
+        }
         settings.registerOnSharedPreferenceChangeListener(this)
         isLandscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         service.registerReceiver(
@@ -434,7 +437,10 @@ class IslandCoordinator(
     }
 
     private fun setStill(still: Boolean) {
-        if (IslandStillness.set(still) && running) plugins.forEach { it.refresh() }
+        if (IslandStillness.set(still) && running) {
+            // Notification icons do not depend on stillness. Avoid another Android snapshot.
+            plugins.forEach { if (it !== notifications) it.refresh() }
+        }
     }
 
     private val holdTick: Runnable = object : Runnable {
@@ -458,8 +464,8 @@ class IslandCoordinator(
     fun onForegroundPackage(packageName: String) {
         if (isTransientPackage(packageName) || foregroundPackage == packageName) return
         foregroundPackage = packageName
-        refreshRules()
         applyOwnerAppHiding()
+        if (rules.any { it.target.foreground.isNotEmpty() }) controller.refreshPresentation()
         onLauncher = packageName in launcherPackages
         applyVisibilityRules()
     }
@@ -521,9 +527,29 @@ class IslandCoordinator(
         controller.setUpdateOnly(emptySet(), ProviderTrustStore(settings).showOnUpdate(), settings.getIslandPeekDurationMs())
     }
 
+    private var hiddenNotificationOwner: String? = null
+
+    private fun refreshNotificationView() {
+        if (!running) return
+        val focused = controller.state.value.focused
+        val source = focused?.sourcePackage
+        if (focused?.key == NotificationsPlugin.ITEM_KEY && source != null &&
+            notifications.presentationFor(source) == Presentation.HIDDEN
+        ) {
+            controller.collapseImmediately()
+        }
+        notifications.onDisplayContextChanged()
+        // The flow collector runs later. Publish the replacement before recalculating other sources.
+        val items = notifications.items.value
+        if (latestItems[notifications.id] !== items) publishItems(notifications.id, items)
+    }
+
     private fun applyOwnerAppHiding() {
-        if (settings.isIslandHideInOwnerAppEnabled()) {
-            controller.setHiddenPackage(foregroundPackage)
+        val hideOwner = settings.isIslandHideInOwnerAppEnabled()
+        hiddenNotificationOwner = foregroundPackage.takeIf { hideOwner }
+        refreshNotificationView()
+        if (hideOwner) {
+            controller.setHiddenPackage(foregroundPackage, plugins.mapTo(mutableSetOf()) { it.id } - notifications.id)
             return
         }
         val sources = buildSet {
@@ -704,7 +730,11 @@ class IslandCoordinator(
                 scope = newScope,
                 mainHandler = mainHandler,
                 request = { request ->
+                    val notificationSource = if (plugin === notifications) plugin.items.value.firstOrNull()?.sourcePackage else null
                     mainHandler.post {
+                        if (notificationSource != null && request !is PluginRequest.Collapse &&
+                            plugin.items.value.firstOrNull()?.sourcePackage != notificationSource
+                        ) return@post
                         if (scope !== newScope || !running) return@post
                         // A request can arrive before the item flow collector has run.
                         syncItems(plugin.items.value)

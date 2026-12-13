@@ -539,7 +539,13 @@ class IslandController(
         val previous = _state.value.stage
         val shownArrangement = if (isDismissed) CompactArrangement.Empty else arrangement
         val bubble = (merged ?: bubbleOwner?.sideBubble).takeUnless { isDismissed }
-        val bubbleKey = (if (merged != null) MERGED_BUBBLE_KEY else bubbleOwner?.key).takeUnless { isDismissed }
+        // Adding/removing media must not animate the entire notification stack out and back in.
+        val bubbleKey = when {
+            isDismissed -> null
+            bubbleOwner?.sideBubble?.priority == SideBubblePriority.NOTIFICATION -> bubbleOwner.key
+            merged != null -> MERGED_BUBBLE_KEY
+            else -> bubbleOwner?.key
+        }
         _state.value = IslandUiState(stage, items, shownArrangement, focusedKey, bubble, bubbleKey)
         val shownKeys = if (isDismissed) {
             listOfNotNull(focusedKey).toSet()

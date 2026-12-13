@@ -1,13 +1,37 @@
 package com.sameerasw.essentials.island.plugins.notifications
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
+import com.sameerasw.essentials.island.model.Presentation
+
+/** Keep visibility separate from notification lifetime. Only visible changes require new icons. */
+internal data class NotificationView(
+    val visible: List<ActiveNotificationAlert>,
+    val style: Presentation,
+    val selected: ActiveNotificationAlert?,
+) {
+    companion object {
+        fun project(
+            queue: List<ActiveNotificationAlert>,
+            current: Int,
+            presentation: (String) -> Presentation,
+        ): NotificationView {
+            val visible = queue.filter { presentation(it.packageName) != Presentation.HIDDEN }
+            val selected = queue.getOrNull(current)?.takeIf { it in visible } ?: visible.firstOrNull()
+            return NotificationView(visible, selected?.let { presentation(it.packageName) } ?: Presentation.NORMAL, selected)
+        }
+    }
+}
 
 /** Search once, wrapping around after the last entry. Hub snapshots are never live alerts. */
-internal fun List<ActiveNotificationAlert>.nextUnseenIndex(start: Int, seen: Set<String>): Int? {
+internal fun List<ActiveNotificationAlert>.nextUnseenIndex(
+    start: Int,
+    seen: Set<String>,
+    visible: (ActiveNotificationAlert) -> Boolean = { true },
+): Int? {
     for (offset in indices) {
         val index = (start + offset) % size
         val alert = this[index]
-        if (!alert.hubOnly && alert.key !in seen) return index
+        if (!alert.hubOnly && alert.key !in seen && visible(alert)) return index
     }
     return null
 }

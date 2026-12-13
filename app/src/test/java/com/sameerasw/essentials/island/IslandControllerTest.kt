@@ -7,6 +7,9 @@ import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandStage
 import com.sameerasw.essentials.island.model.LineContent
 import com.sameerasw.essentials.island.model.QueueInfo
+import com.sameerasw.essentials.island.model.SideBubble
+import com.sameerasw.essentials.island.model.SideBubblePriority
+import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.state.Cancellable
 import com.sameerasw.essentials.island.state.DelayScheduler
 import com.sameerasw.essentials.island.state.IslandController
@@ -57,6 +60,25 @@ class IslandControllerTest {
     )
 
     private val stage get() = controller.state.value.stage
+
+    @Test fun mediaJoiningAndLeavingDoesNotReplaceNotificationBubble() {
+        fun bubble(key: String, priority: Int) = IslandItem(
+            key = key,
+            priority = priority,
+            placement = CompactPlacement.Dynamic,
+            compact = listOf(CompactCell("$key.icon") {}),
+            compactVisible = false,
+            sideBubble = SideBubble(priority, {}, listOf(StackIcon(key) {})),
+        )
+        controller.setItems("notifications", listOf(bubble("chat", SideBubblePriority.NOTIFICATION)))
+        assertEquals("chat", controller.state.value.sideBubbleKey)
+        controller.setItems("media", listOf(bubble("player", SideBubblePriority.MEDIA)))
+        assertEquals("chat", controller.state.value.sideBubbleKey)
+        assertEquals(listOf("player", "chat"), controller.state.value.sideBubble?.icons?.map { it.key })
+        controller.setItems("media", emptyList())
+        assertEquals("chat", controller.state.value.sideBubbleKey)
+        assertEquals(IslandStage.Compact, stage)
+    }
 
     @Test fun compactRuleOnlyBlocksAutomaticRequests() {
         controller.presentation = { _, _ -> Presentation.COMPACT }

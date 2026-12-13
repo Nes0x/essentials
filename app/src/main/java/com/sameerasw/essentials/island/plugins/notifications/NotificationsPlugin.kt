@@ -52,6 +52,24 @@ class NotificationsPlugin : BaseIslandPlugin() {
     override val id = "notifications"
     internal var presentationFor: (String) -> Presentation = { Presentation.NORMAL }
 
+    private var renderedView: NotificationView? = null
+
+    private fun isVisible(alert: ActiveNotificationAlert) = presentationFor(alert.packageName) != Presentation.HIDDEN
+
+    internal fun onDisplayContextChanged() {
+        if (ctx == null || alerts.isEmpty()) return
+        val view = NotificationView.project(alerts, currentIndex, presentationFor)
+        if (view == renderedView) return
+        if (currentAlert()?.let(::isVisible) == false) {
+            // Do not open a different conversation under the same shared Island item key.
+            autoExpanded = false
+            manualPick = false
+            pendingPopUp = false
+        }
+        alerts.filterNot(::isVisible).forEach { seen.add(it.key) }
+        render()
+    }
+
     private fun presentation() = currentAlert()?.let { presentationFor(it.packageName) } ?: Presentation.NORMAL
 
     override val settingKeys = setOf(
@@ -139,7 +157,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (c.currentStage() == IslandStage.Line || c.currentStage() == IslandStage.Expanded) return
         pendingPopUp = false
         // A removed alert must never promote an older hub entry to a live popup.
-        val next = alerts.nextUnseenIndex(currentIndex, seen) ?: return
+        val next = alerts.nextUnseenIndex(currentIndex, seen, ::isVisible) ?: return
         currentIndex = next
         render()
         scheduleTimeout()
@@ -148,7 +166,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun currentAlert(): ActiveNotificationAlert? = alerts.getOrNull(currentIndex.coerceIn(0, (alerts.size - 1).coerceAtLeast(0)))
 
-    private fun waitingInOrder(current: ActiveNotificationAlert): List<ActiveNotificationAlert> {
+    private fun waitingInOrder(current: ActiveNotificationAlert, alerts: List<ActiveNotificationAlert>): List<ActiveNotificationAlert> {
         val index = alerts.indexOf(current)
         if (index < 0) return alerts.filter { it !== current }
         return alerts.drop(index + 1) + alerts.take(index).asReversed()
@@ -166,7 +184,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val from = alerts[start]
         for (offset in 1 until alerts.size) {
             val index = (start + offset) % alerts.size
-            if (cycles(from, alerts[index])) {
+            if (isVisible(alerts[index]) && cycles(from, alerts[index])) {
                 currentIndex = index
                 markSeen()
                 return
@@ -175,7 +193,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun advanceToUnseen(): Boolean {
-        val next = alerts.nextUnseenIndex(currentIndex + 1, seen) ?: return false
+        val next = alerts.nextUnseenIndex(currentIndex + 1, seen, ::isVisible) ?: return false
         if (next == currentIndex) return false
         currentIndex = next
         return true
@@ -184,7 +202,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun select(key: String) {
         val c = ctx ?: return
         val index = alerts.indexOfFirst { it.key == key }
-        if (index < 0) return
+        if (index < 0 || !isVisible(alerts[index])) return
         catchingUp = false
         val here = showingHere()
         if (here && index == currentIndex) return
@@ -419,7 +437,6 @@ class NotificationsPlugin : BaseIslandPlugin() {
         forHub: Boolean = false,
         allowed: Set<String>? = allowedPackages(),
     ): Boolean {
-        if (presentationFor(alert.packageName) == Presentation.HIDDEN) return false
         if (alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
         if (alert.blockedByDnd && settings.isIslandNotifFollowDndEnabled()) return false
         if (isOtp(alert) && settings.isIslandOtpBypassFilterEnabled()) return true
@@ -471,7 +488,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             if (hub()) addSilently(alert)
             return
         }
-        if (c.isContentSuppressed() || lockedOut() || !passesFilters(alert)) {
+        if (!isVisible(alert) || c.isContentSuppressed() || lockedOut() || !passesFilters(alert)) {
             if (hub()) addSilently(alert.copy(hubOnly = true))
             return
         }
@@ -567,7 +584,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun popUp() {
         val c = ctx ?: return
-        if (minimal() || lockedOut() || c.isContentSuppressed()) return
+        if (minimal() || presentation() == Presentation.HIDDEN || lockedOut() || c.isContentSuppressed()) return
         val otpNeedsExpand = currentAlert()?.let(::isOtp) == true && !settings.isIslandOtpTapToCopyEnabled()
         val lineAvailable = presentation() == Presentation.LINE ||
             settings.isIslandLineStageEnabled() && !otpNeedsExpand &&
@@ -600,7 +617,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         if (wasCurrent && copiedKey == null) {
-            val next = alerts.nextUnseenIndex(currentIndex, seen)
+            val next = alerts.nextUnseenIndex(currentIndex, seen, ::isVisible)
             if (next != null) {
                 currentIndex = next
                 if (!pendingPopUp && showingHere()) {
@@ -718,8 +735,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     // Live updates and conversations always stand alone, everything else can fold into one entry per app
-    private fun hubEntries(): List<HubEntry> {
-        val shown = alerts
+    private fun hubEntries(visible: List<ActiveNotificationAlert>): List<HubEntry> {
+        val shown = visible
             .filter { !it.isSilent || it.ongoing || !settings.isIslandNotifSkipSilentEnabled() || settings.isIslandNotifHubIncludeSilent() }
             .sortedByDescending { it.timestamp }
         val entries = if (settings.isIslandNotifHubGroupByApps()) {
@@ -742,10 +759,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         return if (pinned != null) listOf(pinned) + byPriority.filter { it !== pinned } else byPriority
     }
 
-    private fun carouselOrder(entries: List<HubEntry>): List<ActiveNotificationAlert> {
-        if (!hub()) return alerts
+    private fun carouselOrder(entries: List<HubEntry>, visible: List<ActiveNotificationAlert>): List<ActiveNotificationAlert> {
+        if (!hub()) return visible
         val ordered = entries.flatMap { it.alerts }
-        return ordered + alerts.filter { a -> ordered.none { it === a } }
+        return ordered + visible.filter { a -> ordered.none { it === a } }
     }
 
     private fun hubIconFor(entry: HubEntry): StackIcon {
@@ -801,6 +818,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         autoExpanded = false
         cancelTimers()
         strip.clear()
+        renderedView = null
         alerts.clear()
         seen.clear()
         currentIndex = 0
@@ -829,44 +847,53 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun render() {
+        val view = NotificationView.project(alerts, currentIndex, presentationFor)
+        renderedView = view
+        val visible = view.visible
         if (lockedOut()) {
             publish(null)
             return
         }
-        if (copiedKey != null) {
+        if (copiedKey != null && visible.any { it.key == copiedKey }) {
             publish(copiedItem())
             return
         }
-        val alert = currentAlert()
+        val alert = view.selected
         if (alert == null) {
             publish(null)
             return
         }
-        val index = alerts.indexOf(alert)
+        currentIndex = alerts.indexOf(alert)
+        val index = visible.indexOf(alert)
         val next = if (queueEnabled()) {
-            alerts.drop(index + 1).firstOrNull { cycles(alert, it) } ?: alerts.take(index).lastOrNull { cycles(alert, it) }
+            visible.drop(index + 1).firstOrNull { cycles(alert, it) } ?: visible.take(index).lastOrNull { cycles(alert, it) }
         } else {
             null
         }
-        val entries = if (hub()) hubEntries() else emptyList()
-        val row = strip.update(carouselOrder(entries), showingHere() || touchPaused, conversationsEnabled())
+        val entries = if (hub()) hubEntries(visible) else emptyList()
+        val row = strip.update(carouselOrder(entries, visible), showingHere() || touchPaused, conversationsEnabled())
         val stack = row.map { stackIconFor(it, current = it === alert) }
-        val waitingAlerts = waitingInOrder(alert).filter { !it.hubOnly && it.key !in seen }
+        val waitingAlerts = waitingInOrder(alert, visible).filter { !it.hubOnly && it.key !in seen }
         val queued = if (hub()) {
             entries.filter { entry -> entry.alerts.none { it === alert } }.map { hubIconFor(it) }
         } else {
             waitingAlerts.map { stackIconFor(it, current = false) }
         }
         val minimal = minimal()
-        val waitingRow = alerts.filter { a -> waitingAlerts.any { it === a } }.asReversed()
-        val waiting = if (minimal) waitingRow.map { stackIconFor(it, current = false) } else emptyList()
+        val waitingRow = visible.filter { a -> waitingAlerts.any { it === a } }.asReversed()
+        // Archived hub entries still own icons even though they never trigger a popup.
+        val waiting = when {
+            !minimal -> emptyList()
+            hub() -> queued
+            else -> waitingRow.map { stackIconFor(it, current = false) }
+        }
         val inlineQueue = minimal && waiting.isNotEmpty() && !settings.isIslandSecondaryBubbleEnabled()
         val bubble = when {
             minimal && waiting.isNotEmpty() && !inlineQueue -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,
                 icons = waiting,
-                onOpen = { select(waitingAlerts.first().key) },
-                onDismiss = { clearWaiting() },
+                onOpen = { waiting.first().onSelect?.invoke() },
+                onDismiss = if (hub()) null else ({ clearWaiting() }),
             )
             minimal -> null
             hub() && entries.isEmpty() -> null
@@ -875,7 +902,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 icons = if (hub()) {
                     entries.map { hubIconFor(it) }
                 } else {
-                    alerts.asReversed().map { stackIconFor(it, current = false) }
+                    visible.asReversed().map { stackIconFor(it, current = false) }
                 },
                 onOpen = { select(alert.key) },
                 onDismiss = if (hub()) null else ({ clearAll() }),
@@ -913,8 +940,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun dismissEverything() {
-        val keys = alerts.map { it.key }
-        clearAll()
+        val keys = alerts.filter(::isVisible).map { it.key }
+        keys.forEach(::removeQuietly)
+        if (alerts.isEmpty()) clearAll() else render()
         keys.forEach { NotificationListener.dismissNotification(it) }
         ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
     }
@@ -934,9 +962,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun clearWaiting() {
         val current = currentAlert() ?: return
-        alerts.removeAll { it !== current }
-        seen.retainAll { it == current.key }
-        currentIndex = 0
+        alerts.filter { it !== current && isVisible(it) }.forEach { removeQuietly(it.key) }
         render()
     }
 

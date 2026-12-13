@@ -640,7 +640,8 @@ private fun IslandRootContent(
         edgeShift.floatValue - if (layerStage == IslandStage.Expanded) outsetPx else 0f
     val sideBubble = state.sideBubble
     val catchUpShown = sideBubble != null && stage == IslandStage.Compact
-    val knownBubbles = remember { HashMap<String, SideBubble>() }
+    // AnimatedContent keeps its child when the owner stays the same. Observe icon changes too.
+    val knownBubbles = remember { mutableStateMapOf<String, SideBubble>() }
     var lastBubbleKey by remember { mutableStateOf<String?>(null) }
     if (sideBubble != null && state.sideBubbleKey != null) {
         knownBubbles[state.sideBubbleKey] = sideBubble
