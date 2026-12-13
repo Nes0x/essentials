@@ -1,5 +1,7 @@
 # Architecture & Data Flow Overview
 
+> Fork-specific Island pipeline: `IslandDisplayPolicy` evaluates rules, `IslandCoordinator` connects configuration and plugins, `IslandController` applies automatic presentation and visibility, and `NotificationView`/`PopupCountdown` separate queue visibility and timing. See [Island fork guide](ISLAND_FORK.md) and [PL overview](TECHNICAL.pl.md).
+
 This document details the architectural layout, decoupled ViewModels layer, data flow pipelines, and persistent storage mechanics of the **Essentials** Android application.
 
 ---

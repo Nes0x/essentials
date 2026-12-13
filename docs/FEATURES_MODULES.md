@@ -1,6 +1,6 @@
 # Feature Modules & UI Composable Guide
 
-This document describes all 17 feature modules in `ui/features/` and their respective UI composables, bottom sheets, and pickers.
+This document describes selected feature modules in `ui/features/`. The current package directories are apps, audio, automation, battery, consciousgate, display, freeze, hardware, lighting, liveupdates, location, modes, network, permissions, power, security, system, tiles, wallpaper, watch, watermark and widgets. See [Polish technical overview](TECHNICAL.pl.md).
 
 ---
 
@@ -34,3 +34,8 @@ This document describes all 17 feature modules in `ui/features/` and their respe
 - **Composables**: `StatusBarIconSettingsUI.kt`, `NavigationSettingsUI.kt`, `OtherCustomizationsSettingsUI.kt`, `TextAnimationsSettingsUI.kt`, `LockScreenClockSettingsUI.kt`, `CalendarSyncSettingsUI.kt`, `KeyboardSettingsUI.kt`, `LiveWallpaperSettingsUI.kt`
 - **Sheets**: `SometimesEssentialsSettingsSheet.kt`
 - **Purpose**: System status bar icon hiding, animation duration scales, lock screen typography, and IME keyboard settings.
+
+## Island and Live Updates (fork)
+
+- `ui/features/display/`: IslandSettingsUI, IslandSubSettingsUI, IslandInteractionsSettingsUI, IslandRuleEditor, NotificationTimingSettings and option sheets. See [Island fork guide](ISLAND_FORK.md).
+- `ui/features/liveupdates/`: LiveUpdatesSettingsUI; notification-related settings and filters. Search registration is handled by FeatureRegistry.

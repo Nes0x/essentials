@@ -1,0 +1,153 @@
+# Utrzymanie Nes0x/essentials
+
+[English](FORK.md) · [Polski](FORK.pl.md) · [Reguły i powiadomienia](ISLAND_FORK.pl.md)
+
+[Repozytorium](https://github.com/Nes0x/essentials) · [Actions](https://github.com/Nes0x/essentials/actions) · [APK](https://github.com/Nes0x/essentials/releases) · [Wydania oryginału](https://github.com/sameerasw/essentials/releases)
+
+## Gdzie trafia zmiana
+
+| Rodzaj pracy | Gałąź robocza | Cel |
+|---|---|---|
+| Poprawka lub funkcja forka | `fix/<temat>` lub `feat/<temat>` | PR do `Nes0x/essentials:main` |
+| Aktualizacja wydania | `migration/<tag>-<sha>` | Przegląd i merge do `main` z historią upstream |
+| Wkład do oryginału | Osobna gałąź na bazie upstream | [zasady upstreamu](https://github.com/sameerasw/essentials/blob/main/CONTRIBUTING.md) i `sameerasw/essentials:develop` |
+
+Jeden PR powinien mieć jeden cel. W opisie podaj zmianę widoczną dla użytkownika,
+zakres testów i ryzyko regresji. Otwarte prace prowadź w Issues. Historię odtwarzaj
+z commitów i PR. Instrukcje rozpoczynania sesji są w [AGENTS.md](../AGENTS.md).
+
+## Zgłoszenia i plan pracy
+
+[GitHub Issues](https://github.com/Nes0x/essentials/issues) jest wspólną listą prac.
+Użyj formularza [błędu](https://github.com/Nes0x/essentials/issues/new?template=bug_report.yml)
+lub [propozycji](https://github.com/Nes0x/essentials/issues/new?template=feature_request.yml).
+Jeśli moduł jest wyłączony, właściciel włącza go w Settings → General → Features → Issues.
+
+- [Błędy](https://github.com/Nes0x/essentials/issues?q=is%3Aissue+is%3Aopen+label%3Abug) powinny zawierać numer kompilacji, kroki, oczekiwany wynik i wersję Androida.
+- [Propozycje](https://github.com/Nes0x/essentials/issues?q=is%3Aissue+is%3Aopen+label%3Aenhancement) powinny określać problem i warunek ukończenia.
+- Przed utworzeniem wpisu sprawdź duplikaty. Powiąż PR przez `Closes #numer`, jeżeli rozwiązuje całe zgłoszenie.
+
+## Mapa różnic i kontroli
+
+Nazwy klas można wyszukać poleceniem `git ls-files '*NazwaKlasy.kt'`.
+Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/java/com/sameerasw/essentials).
+
+| Obszar | Gdzie zacząć | Co sprawdzić po zmianie |
+|---|---|---|
+| Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, porównanie „Sprawdź zachowanie” z obrotem, pełnym ekranem, zmianą aplikacji i stosem z dwóch źródeł |
+| Powiadomienia i dymki | `NotificationView`, `NotificationListener`, `NotificationsPlugin`, `BubblePolicy`, `NotificationRepostFilter` | `ConversationNotificationTest`, brak pulsowania i wygaszania ikon przy zmianie karty, przełączanie aplikacji przy kilku ikonach, powrót po ukryciu stosu, ponowne wysłanie, otwarty dymek, blokada ekranu i tryb Nie przeszkadzać |
+| Kolejka i czas wyświetlania | `IslandController`, `IslandCoordinator`, `NotificationTimingSettings` | `IslandControllerTest`, przytrzymanie, czas dla aplikacji i powrót do wartości globalnej |
+| Zegar i nagrywanie ekranu | `ChronometerRepository`, `ClockNotification`, `ScreenRecordingNotification` | `ClockNotificationTest`, `ScreenRecordingNotificationTest`, start, pauza i zakończenie |
+| Wtyczki Island | `CalendarPlugin`, `FlashlightPlugin`, `TimerPlugin`, `NavigationPlugin` | Na urządzeniu sprawdź wyświetlenie, aktualizację i zniknięcie wpisu |
+| SDK i TaskerIsland | `IslandPayload`, `PayloadValidator`, `RemoteItemMapper` | Starszy payload bez rozszerzeń oraz `expandedTimeoutMs`, `onExpandedTimeout` i `onDismiss` |
+| Teksty i wyszukiwanie | `values/strings.xml`, `values-pl/strings.xml`, `FeatureRegistry` | Walidator, `DeepLinksTest`, wyszukiwanie opcji i odmiana liczebników po polsku |
+
+### Ustawienia Island
+
+Klucze, tryby dymków, wartości domyślne i zakresy grupuje
+`ForkNotificationSettings.kt`. `SettingsRepository.kt` zachowuje dotychczasowe nazwy stałych.
+Przy dodawaniu klucza uzupełnij tabelę i `ForkNotificationSettingsTest`. Zmiana nazwy lub typu wymaga sprawdzenia
+migracji istniejących preferencji. Pełną kopię aplikacji i udostępnianie konfiguracji
+Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą zniknąć.
+
+| Klucz | Typ i wartość domyślna |
+|---|---|
+| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalne szóste pole `SHOW` zezwala na wyjątek od domyślnego ukrywania. |
+| `island_bubbles` | Tekst, domyślnie `show`, pozostałe tryby `open` i `all` |
+| `island_notif_touch_pause` | Boolean, `true` |
+| `island_notif_conversations` | Boolean, `false` |
+| `island_notif_skip_shown` | Boolean, `true` |
+| `island_notif_durations` | Tekst JSON, domyślnie pusta mapa, pakiet → 2000–60000 ms |
+
+W ustawieniach zachowania pierwsza pasująca reguła na liście określa reakcję na
+automatyczne żądanie. Kolejność wynika ze źródła, aplikacji na ekranie, grupy
+i trybu (oba warunki, pełny ekran, poziom, dowolny). Bez `SHOW` obowiązuje
+ukrywanie w poziomie, na pełnym ekranie i w aplikacji źródłowej. Na przykład
+przy ukrywaniu na pełnym ekranie wybierz powiadomienia, jedną linię, źródło
+i zaznacz wyjątek, aby dopuścić tylko ten komunikator. Blokada ekranu, panel
+powiadomień, orientacja urządzeń składanych i ograniczenia poszczególnych
+elementów nadal obowiązują. Podgląd zakłada, że te warunki są spełnione.
+
+Nazwy pakietów mogą ujawnić zainstalowane aplikacje. W testach i publicznych
+przykładach stosuj fikcyjne dane. Po aktualizacji sprawdź eksport i odtworzenie
+wszystkich sześciu opcji oraz import konfiguracji z oryginału.
+
+## Aktualizacja z oryginału
+
+1. [Kontrola upstream](../.github/workflows/upstream-check.yml) codziennie sprawdza
+   opublikowane wydania, w tym bety. Sam commit na `main` lub `develop` autora
+   nie jest podstawą migracji.
+2. Odczytaj podsumowanie przebiegu. Jeśli jest nowa gałąź `migration/`, sprawdź
+   wynik walidacji tłumaczeń i otwórz PR do `main`. Konflikt lub zmiana workflow
+   zatrzymuje automatyczne wypchnięcie gałęzi i wymaga ręcznego przeglądu.
+3. Porównaj zmiany z mapą powyżej. Zachowaj polskie teksty w `values-pl`.
+   Plik `values-pl-rPL/strings.xml` ma pusty element `resources`, aby Android
+   dziedziczył polskie tłumaczenia. Przenieś nowe wpisy do bazowego pliku polskiego.
+4. Po testach użyj merge z zachowaniem rodziców. Squash migracji utraci informację
+   o przodku wykorzystywaną przez `git merge-base --is-ancestor`.
+
+Aby sprawdzić bazę bez zmiany gałęzi, uruchom z katalogu repozytorium
+(wymagane Git i zalogowany GitHub CLI):
+
+```bash
+(
+  set -eu
+  tag=$(gh api repos/sameerasw/essentials/releases --jq '[.[] | select(.draft == false)] | max_by(.published_at).tag_name')
+  git fetch --no-tags https://github.com/sameerasw/essentials.git "refs/tags/$tag"
+  release=$(git rev-parse 'FETCH_HEAD^{commit}')
+  echo "$tag $release"
+  git log --oneline "HEAD..$release"
+  git diff --stat "$release...HEAD"
+)
+```
+
+Log pokazuje brakujące commity wydania. Statystyka pokazuje zmiany po stronie
+forka od wspólnego przodka. Przy płytkim klonie najpierw uzupełnij historię.
+
+## Kontrole i wydania
+
+Z katalogu głównego, przy JDK 21 i Android SDK zgodnym z `app/build.gradle.kts`:
+
+```bash
+git diff --check
+python3 scripts/check_fork.py
+python3 scripts/validate_strings.py --strict
+bash gradlew --no-daemon testDebugUnitTest :app:assembleDebug
+```
+
+Dla zmian tylko w dokumentacji sprawdź odnośniki i diff. Dla zmian tłumaczeń
+uruchom walidację, a dla SDK sprawdź starszego klienta. Wynik testów jednostkowych
+nie potwierdza działania usług na urządzeniu.
+
+| Workflow | Kiedy go używać |
+|---|---|
+| [Android CI](../.github/workflows/ci.yml) | Testy i Debug APK na PR obejmującym kod, push na `develop` lub celowa diagnostyka ręczna |
+| [Fork checks](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR, także przy etykiecie `translations` pomijającej Android CI |
+| [Release APK](../.github/workflows/fork-release.yml) | Push na `main` pasujący do filtrów ścieżek albo ręczne wydanie z `main` |
+
+Release wykonuje walidację, testy jednostkowe debug i kompilację Release.
+Po podpisaniu job `publish` pobiera istniejący artefakt i weryfikuje bajty APK po publikacji.
+Bez sekretów podpisu pozostaje tylko niepodpisany artefakt. Sprawdź oba zadania.
+Wydania forka są oznaczane jako prerelease. Numer przebiegu identyfikuje kompilację,
+a możliwość aktualizacji Androida zależy także od podpisu i `versionCode`.
+
+Przed ponowieniem sprawdź wszystkie typy zdarzeń dla commita:
+
+```bash
+gh run list -R Nes0x/essentials --commit "$(git rev-parse HEAD)" --json workflowName,event,status,conclusion,url
+```
+
+Ponów błędne zadanie istniejącego przebiegu, jeśli to wystarcza. Nowy ręczny
+przebieg Release ma kolejny numer i może utworzyć kolejne wydanie.
+
+
+### Automatyzacje forka
+
+Skrypt `scripts/release_notes.py` podaje do 12 ostatnich tematów commitów z pierwszej
+linii rodziców. Gdy istnieje poprzedni tag `fork-v…-build.…`, opis obejmuje zmiany
+od tego tagu i link do pełnego porównania. Dane APK i SHA-256 dodaje etap publikacji.
+
+Na GitHubie dla tego forka wyłączono Apply Community Translations, Contribution Gate,
+Issue Fields, Issue Type oraz Telegram Notify. Pliki pozostały dla zgodności z upstream.
+Po migracji sprawdź `gh workflow list --all -R Nes0x/essentials`, szczególnie gdy autor
+dodał lub przemianował workflow. Ustawienia aktywności nie przenoszą się z klonem.

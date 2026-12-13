@@ -1,6 +1,6 @@
 # Development Guide
 
-> For Nes0x/essentials, follow the [fork guide](FORK.md) for setup, target branch and release checks. The contribution instructions below target upstream.
+> For Nes0x/essentials, follow the [fork guide](FORK.md) ([PL](FORK.pl.md)) for JDK 21, SDK 37 minor 1, target branch main and release checks. The contribution instructions below target upstream.
 
 Architecture conventions, state management patterns, UI component reuse and service decoupling practices for Essentials. For how to propose and submit changes, see [CONTRIBUTING.md](../CONTRIBUTING.md).
 
@@ -9,12 +9,12 @@ Architecture conventions, state management patterns, UI component reuse and serv
 ## Environment Setup
 
 1. **Android Studio**: Use the latest stable release of [Android Studio](https://developer.android.com/studio).
-2. **JDK**: Use JDK 17 or higher.
+2. **JDK**: Use JDK 21 for this fork, matching CI.
 3. **Clone Repository**:
    ```bash
    git clone https://github.com/sameerasw/essentials.git
    ```
-4. **Target Branch**: Ensure all branches and pull requests are based on and targeted to merge back into **`develop`**.
+4. **Target Branch**: Fork changes target **`main`** in Nes0x/essentials; upstream contributions target **`develop`** in the original repository.
 5. **Shizuku / Root**: Many privileged features require [Shizuku](https://shizuku.rikka.app/) or Root for testing on your device or emulator.
 
 ---

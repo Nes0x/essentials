@@ -1,0 +1,42 @@
+# Island in the Nes0x fork
+
+[English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
+
+## Display rules
+
+In Island settings, open **Display rules**. Select screen mode (any, landscape, fullscreen, both), Island group (or entire Island), source app and app on screen (optional). Choose standard, expand, one line, icons only or hide. Saving the same target replaces its rule.
+
+The policy sorts by source specificity first, then foreground app, group and screen mode (both > fullscreen > landscape > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
+
+Rules affect automatic requests; icons can still be opened manually when visible. Missing line/expanded content cannot be fabricated. Hidden entries are filtered individually, including mixed notification stacks.
+
+Examples:
+- In fullscreen, choose Notifications + a specific messenger + One line; enable the exception to show that messenger despite default fullscreen hiding.
+- Choose a foreground video app and Entire Island + Icons only to reduce automatic popups while watching.
+- Select a source app and Hide to filter it from Island without cancelling its Android notification.
+
+## Notifications
+
+Open the Island notification settings. The fork separates queue lifetime from visibility. Hidden entries may reappear when conditions change; stable strip ordering is preserved while a card is open. The queue prefers evicting archived hub entries over waiting live messages or the open card.
+
+- **Group conversation messages** (off by default): append messages in a conversation to one card and restart its display timer; detection depends on notification metadata.
+- **Don't repeat shown notifications** (on): avoid replaying active notifications already displayed.
+- Touch pause (on): holding a notification pauses the monotonic countdown, resuming remaining time on release. A replacement during a hold receives its full duration afterward.
+- App duration: choose 2–60 seconds; removing the override restores the global duration. OTP timing takes precedence when present.
+- Bubble mode: show (default), open (hide suppressed/open bubbles), all (also keep other bubble notifications hub-only while unlocked). Suppressed bubbles are hidden in open/all modes. Locked-device behavior and other filters still apply.
+
+These controls do not replace Android's notification permissions, DND or app-level settings.
+
+## Built-in sources
+
+Timer/stopwatch detection handles supported clock notification formats and custom views; timer options can include screen recording. Calendar reports missing permissions/no matching events, flashlight reports unsupported/unavailable/observation problems, and navigation distinguishes waiting and Android Auto suppression. Availability varies by device and notification implementation. Force flashlight controls only if you understand the risk of camera conflicts.
+
+## Providers and automation
+
+Install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately and approve its Island provider in the host. The fork's SDK adds optional expandedTimeoutMs and onExpandedTimeout on IslandItemPayload and onDismiss in IslandInteractionsPayload. See [provider contract](ISLAND_PROVIDERS.md#fork-provider-extensions). General external controls are a different interface ([External Control](EXTERNAL_CONTROL.md)).
+
+## Troubleshooting
+
+If Island is missing, verify accessibility service, source permission, enabled source, screen state and display rule preview. For notifications check notification listener access, app filters, bubbles and conversation settings. For Tasker verify provider approval, that the provider publishes an item and that rules do not hide external integrations. Report Android version, device, fork build, reproduction and relevant settings; redact personal notification data.
+
+Source: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCountdown.kt, ForkNotificationSettings.kt, BubblePolicy.kt, ChronometerRepository.kt, IslandPayload.kt. Regression tests are listed in [FORK.md](FORK.md).

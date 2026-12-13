@@ -1,0 +1,42 @@
+# Island w forku Nes0x
+
+[English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Architektura (EN)](ISLAND.md) · [Utrzymanie](FORK.pl.md)
+
+## Reguły wyświetlania
+
+W ustawieniach Island otwórz **Reguły wyświetlania**. Wybierz tryb ekranu (dowolny, poziom, pełny ekran, oba), grupę elementów (lub całą wyspę), opcjonalnie aplikację źródłową i aplikację na ekranie. Wybierz standard, rozwinięcie, jedną linię, same ikony lub ukrycie. Zapis tego samego zestawu warunków zastępuje regułę.
+
+Kolejność dopasowania: konkretne źródło, aplikacja na ekranie, grupa, tryb (oba > pełny ekran > poziom > dowolny). Pierwsza pasująca reguła wygrywa, także standardowa. Domyślne ukrycie ekranu/aplikacji nadal obowiązuje, o ile dopasowana reguła nie zezwala na wyjątek. Podgląd sprawdza regułę, nie dostępność usługi, blokadę, panel powiadomień, ograniczenia urządzenia składanego czy samego elementu.
+
+Reguły dotyczą żądań automatycznych. Widoczne ikony można nadal otwierać ręcznie. Brakujący widok nie jest generowany sztucznie. Ukrywanie dotyczy poszczególnych elementów, także mieszanego stosu powiadomień.
+
+Przykłady:
+- Pełny ekran + Powiadomienia + wybrany komunikator + Jedna linia + wyjątek pozwala na komunikator mimo domyślnego ukrycia.
+- Aplikacja wideo na ekranie + Cała wyspa + Same ikony ogranicza automatyczne rozwijanie.
+- Aplikacja źródłowa + Ukryj pomija ją w wyspie, bez usuwania powiadomienia Androida.
+
+## Powiadomienia
+
+W ustawieniach powiadomień wyspy można zmienić poniższe opcje. Fork rozdziela czas życia kolejki od widoczności. Ukryte wpisy mogą wrócić po zmianie warunków. Kolejność ikon pozostaje stabilna przy otwartej karcie; kolejka preferuje usuwanie zarchiwizowanych wpisów zamiast oczekujących wiadomości lub otwartej karty.
+
+- Grupowanie rozmów (domyślnie wyłączone): dopisuje wiadomości do tej samej karty i wznawia pełny czas. Rozpoznanie zależy od metadanych powiadomienia.
+- Nie powtarzaj pokazanych powiadomień (domyślnie włączone): nie odtwarza ponownie aktywnych powiadomień, które już się pojawiły.
+- Pauza przy dotyku (włączona): przytrzymanie wstrzymuje monotoniczne odliczanie, zwolnienie wznawia pozostały czas. Nowa wiadomość podczas przytrzymania otrzymuje pełny czas po zwolnieniu.
+- Czas dla aplikacji: 2–60 sekund. Usunięcie wyjątku przywraca czas globalny. Osobny czas OTP ma pierwszeństwo, jeśli występuje.
+- Dymki: show (domyślnie, pokazuj), open (ukryj otwarte/ukryte przez system dymki), all (dodatkowo pozostaw pozostałe powiadomienia dymkowe jedynie w centrum wyspy po odblokowaniu). W trybach open i all ukrywane są powiadomienia oznaczone jako suppressed. Pozostałe filtry i stan blokady nadal obowiązują.
+
+Opcje te nie zastępują uprawnień systemowych, trybu Nie przeszkadzać ani ustawień aplikacji.
+
+## Wbudowane źródła
+
+Rozpoznawanie minutników i stoperów obejmuje obsługiwane formaty powiadomień zegara i widoki niestandardowe. Opcje minutników uwzględniają nagrywanie ekranu. Kalendarz raportuje brak uprawnień lub wydarzeń, latarka brak obsługi/dostępności/odczytu, a nawigacja rozróżnia oczekiwanie i ukrywanie w Android Auto. Dostępność zależy od urządzenia i implementacji powiadomień. Wymuszenie sterowania latarką może kolidować z aparatem.
+
+## Dostawcy i automatyzacja
+
+Zainstaluj osobno [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) i zatwierdź dostawcę w Island. SDK forka dodaje opcjonalne expandedTimeoutMs i onExpandedTimeout w IslandItemPayload oraz onDismiss w IslandInteractionsPayload. [Kontrakt dostawcy (EN)](ISLAND_PROVIDERS.md#fork-provider-extensions). Ogólne sterowanie Essentials to odrębny interfejs ([opis](EXTERNAL_CONTROL.md)).
+
+## Rozwiązywanie problemów
+
+Gdy nie ma wyspy, sprawdź usługę dostępności, uprawnienie źródła, jego włączenie, stan ekranu oraz podgląd reguł. Przy powiadomieniach sprawdź dostęp do powiadomień, filtry aplikacji, dymki i grupowanie. Przy Taskerze sprawdź zatwierdzenie dostawcy, publikację elementu i reguły integracji zewnętrznych. Zgłaszając błąd, podaj wersję Androida, urządzenie, kompilację i kroki; usuń prywatną treść powiadomień.
+
+Kod: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCountdown.kt, ForkNotificationSettings.kt, BubblePolicy.kt, ChronometerRepository.kt, IslandPayload.kt. Testy: [przewodnik forka](FORK.pl.md).

@@ -1,26 +1,19 @@
 # Nes0x/essentials
 
-Przed zmianami przeczytaj [przewodnik forka](docs/FORK.md). Opis architektury i reguły
-wysyłania zmian do oryginału znajdziesz w [Development Guide](docs/DEVELOPMENT_GUIDE.md).
+[English](AGENTS.md) · [Polski](AGENTS.pl.md)
 
-## Początek sesji
+Read [Fork guide](docs/FORK.md) before changes; use [Development guide](docs/DEVELOPMENT_GUIDE.md) for architecture and upstream conventions.
 
-1. Sprawdź `git status -sb`, `git remote -v` i `git log -3 --oneline`. Lokalna gałąź
-   robocza może nazywać się `work`. Zachowaj zastane zmiany użytkownika.
-2. Ustal, czy zadanie dotyczy forka, czy wkładu do upstream. Dla forka celem jest
-   `Nes0x/essentials:main`. Aktualizacje bierz z opublikowanych wydań, także beta.
-3. Znajdź odpowiedni wiersz w mapie zmian i przeczytaj wskazane testy. Przy zmianie
-   kontraktu SDK sprawdź też zgodność ze starszym klientem i TaskerIsland.
+## Session start
 
-## Praca i weryfikacja
+1. Check git status -sb, git remote -v and git log -3 --oneline. Local working branch may be work; preserve user's existing changes.
+2. Decide whether work targets fork main or upstream. Migrate from published releases, including beta.
+3. Find the regression-map row and read the indicated tests. SDK changes must consider older clients and Tasker Island Integration.
 
-- Oddziel migrację upstream od zmian funkcjonalnych i porządków. Ogranicz formatowanie
-  do edytowanego fragmentu. Zachowuj historię scalania wydań.
-- Polskie teksty zapisuj w `values-pl`. Katalog `values-pl-rPL` dziedziczy po nim.
-- Uruchom `python3 scripts/check_fork.py`, odpowiednie kontrole z przewodnika oraz `git diff --check`. Przejrzyj
-  także nowe pliki i zmiany w indeksie. W podsumowaniu oddziel wykonane testy
-  od kontroli wymagających urządzenia lub runnera.
-- Push zmian aplikacji na `main` może opublikować podpisane APK. Sprawdź istniejące
-  przebiegi dla SHA przed ręcznym uruchomieniem Actions. Nie duplikuj kompilacji.
-- Gdy zmieniasz zachowanie forka, zaktualizuj właściwy wiersz w przewodniku.
-  Bieżące SHA, stan zadań i historię ustalaj z Git, Issues i Actions.
+## Work and verification
+
+- Separate upstream migration, feature changes and cleanup; limit formatting to edited areas and preserve merge ancestry.
+- Store Polish translations in values-pl; values-pl-rPL inherits them.
+- Run python3 scripts/check_fork.py, applicable checks in the guide and git diff --check. Review new and staged files; report actual tests separately from device/runner checks.
+- Source pushes to main may publish signed APKs. Check existing runs for the commit before manual Actions; avoid duplicate builds.
+- Keep both language versions of fork docs in sync when changing behavior. Determine current SHA, issues and history from Git, Issues and Actions.

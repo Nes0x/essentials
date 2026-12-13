@@ -1,5 +1,7 @@
 # Island providers
 
+> **Nes0x fork:** [Provider extensions](#fork-provider-extensions) add optional timeout and dismissal actions. [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) is a separate provider. [Polish technical overview](TECHNICAL.pl.md).
+
 Any app can put content on the Essentials island without shipping any code into Essentials. Essentials is the **host**: it owns the window, the animations, the gestures, the priority order and every piece of permission UI. A **provider** app only describes what to show and, optionally, draws its own expanded view. Overcast is the reference provider; AirSync is a second one that shows the connected Mac.
 
 For how the island itself works, see [ISLAND.md](ISLAND.md).
@@ -287,3 +289,19 @@ To be listed, open a [Feature Request](https://github.com/sameerasw/essentials/i
 - Confirmation that the app only publishes what the user can see in its own UI and keeps its signing key stable.
 
 Once the issue is `approved` and assigned, add one `KnownProvider` entry (package, name string, icon drawable, install URL) to `island/remote/KnownProviders.kt` and send a PR.
+
+
+## Fork provider extensions
+
+The Nes0x fork extends IslandItemPayload with nullable expandedTimeoutMs (milliseconds) and onExpandedTimeout (IslandAction), and IslandInteractionsPayload with nullable onDismiss (IslandAction). PayloadValidator clamps expandedTimeoutMs to 0–86,400,000 ms and sanitizes action targets. RemoteItemMapper routes actions through the existing provider action handler. An omitted timeout uses the host default; zero disables auto-collapse. On timeout, the supplied callback runs instead of the default collapse. The controller does not schedule an expanded timer for held/sticky focus, user hold, items managing their own timeout or keep-expanded items. Dismiss actions run on the controller's dismissal path, not every collapse. Existing payloads that omit these fields retain normal host behavior. Test against the intended host version; upstream hosts may not implement the extensions.
+
+```kotlin
+// Fields on an otherwise valid IslandItemPayload
+expandedTimeoutMs = 5000L,
+onExpandedTimeout = IslandAction(IslandActionType.COLLAPSE),
+interactions = IslandInteractionsPayload(
+    onDismiss = IslandAction(IslandActionType.OPEN_APP),
+),
+```
+
+These are optional additions to the existing approved provider channel, not a new unprotected broadcast API. See [Fork maintenance](FORK.md) for regression checks.
