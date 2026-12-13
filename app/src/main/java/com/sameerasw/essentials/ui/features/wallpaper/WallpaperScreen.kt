@@ -180,6 +180,8 @@ import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.modifiers.BlurDirection
 import com.sameerasw.essentials.ui.modifiers.progressiveBlur
 import com.sameerasw.essentials.ui.modifiers.scrollMotionBlur
+import com.sameerasw.essentials.ui.modifiers.whatsNewFeature
+import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.ui.navigation.AppRoute
 import com.sameerasw.essentials.ui.navigation.BottomBarSpec
 import com.sameerasw.essentials.ui.navigation.ProvideBottomBar
@@ -487,7 +489,10 @@ fun WallpaperScreen(
                             tabs.lastIndex -> ButtonGroupDefaults.connectedTrailingButtonShapes()
                             else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
                         },
-                    modifier = Modifier.size(width = 72.dp, height = 48.dp),
+                    modifier =
+                        Modifier
+                            .size(width = 72.dp, height = 48.dp)
+                            .then(if (page == 1) Modifier.whatsNewFeature("LiveWallpaper") else Modifier),
                 ) {
                     Icon(
                         painter =
@@ -1114,6 +1119,7 @@ fun WallpaperScreen(
                         }
                         LiveSettingExpandableSection(
                             titleRes = R.string.live_wallpaper_dock,
+                            headerModifier = Modifier.whatsNewSetting("live_wallpaper_dock", "LiveWallpaper"),
                             checked = dockEnabled && isAccessibilityGranted,
                             onCheckedChange = { checked ->
                                 HapticUtil.performUIHaptic(view)
@@ -1208,6 +1214,7 @@ fun WallpaperScreen(
                         }
                         LiveSettingExpandableSection(
                             titleRes = R.string.live_wallpaper_clock,
+                            headerModifier = Modifier.whatsNewSetting("live_wallpaper_clock", "LiveWallpaper"),
                             checked = clockEnabled,
                             onCheckedChange = { checked ->
                                 HapticUtil.performUIHaptic(view)
@@ -2335,6 +2342,7 @@ private fun LiveSettingExpandableSection(
     expanded: Boolean,
     onExpandedChange: (Boolean) -> Unit,
     shape: RoundedCornerShape,
+    headerModifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val view = LocalView.current
@@ -2349,8 +2357,9 @@ private fun LiveSettingExpandableSection(
     ) {
         Row(
             modifier =
-                Modifier
+                headerModifier
                     .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceBright)
                     .clickable {
                         HapticUtil.performUIHaptic(view)
                         onExpandedChange(!expanded)
