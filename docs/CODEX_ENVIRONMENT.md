@@ -1,0 +1,49 @@
+# Codex Cloud / Środowisko Codex
+
+## English
+
+Select the PR branch until merged. Use a private Linux x86_64 environment with Bash, Python 3, Git, curl, unzip, tar and sha256sum. Review the [Android SDK terms](https://developer.android.com/studio/terms) before installation. Keep the standard package domains enabled, including Google Maven, Gradle and Maven Central. Allow HTTPS to `corretto.aws`, `api.foojay.io` and `jitpack.io`. Paste this install script into Codex settings.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/essentials
+bash scripts/codex-install.sh
+```
+
+The installer checks archive digests, installs Amazon Corretto 21 (required by the Gradle daemon) and Android command-line tools under `/workspace`, runs `bash scripts/setup.sh` and repeats full verification offline. The installer limits Gradle to two workers and runs Kotlin in the Gradle process to avoid a second JVM heap. For manual builds on these machines append `--max-workers=2 -Pkotlin.compiler.execution.strategy=in-process` to the verification command. Preserve `/workspace/.gradle` between runs. For direct Gradle commands first run `source scripts/codex-env.sh`. With tools already installed, run `bash scripts/setup.sh` to refresh dependencies.
+
+This installs missing Android SDK packages (compile platform is read from the build file; Build Tools default to 36.0.0), runs the documented checks and warms Gradle caches using real unit tests and a debug APK. Use the Gradle wrapper; do not clean caches or install a separate Gradle version unnecessarily.
+
+```bash
+bash scripts/verify.sh static
+bash scripts/verify.sh tests
+bash scripts/verify.sh full
+bash scripts/verify.sh full --offline
+```
+
+Use the static mode for documentation-only work only when allowed by AGENTS.md; retain all mandatory checks. Use tests for code changes and full for build verification; offline is a cache diagnostic, not a guarantee of build success. Existing Gradle caching settings remain unchanged. Report real results separately from device and CI checks. No signing secrets or releases are needed. Publish the tested environment in Codex Cloud and republish after changes to required tools or dependencies. The repository alone cannot publish the environment.
+
+## Polski
+
+Do czasu scalenia wybierz gałąź PR. Użyj prywatnego środowiska Linux x86_64 z Bash, Pythonem 3, Git, curl, unzip, tar i sha256sum. Przed instalacją przeczytaj [warunki Android SDK](https://developer.android.com/studio/terms). Zachowaj standardowe domeny pakietów, w tym Google Maven, Gradle i Maven Central. Zezwól na HTTPS do `corretto.aws`, `api.foojay.io` i `jitpack.io`. W ustawieniach Codex wklej poniższy skrypt instalacyjny.
+
+```bash
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/essentials
+bash scripts/codex-install.sh
+```
+
+Instalator sprawdza sumy kontrolne, instaluje Amazon Corretto 21 (wymagany przez proces Gradle) i narzędzia Android w `/workspace`, uruchamia `bash scripts/setup.sh` i powtarza pełną weryfikację offline. Instalator ogranicza Gradle do dwóch wątków roboczych i uruchamia Kotlin w procesie Gradle, aby uniknąć drugiej sterty JVM. Na maszynach z 8 GiB RAM przy ręcznej kompilacji dodaj `--max-workers=2 -Pkotlin.compiler.execution.strategy=in-process` do polecenia weryfikacji. Zachowaj `/workspace/.gradle` między uruchomieniami. Przed bezpośrednim użyciem Gradle wykonaj `source scripts/codex-env.sh`. Po instalacji narzędzi odświeżaj zależności poleceniem `bash scripts/setup.sh`.
+
+Skrypt instaluje brakujące pakiety SDK (platforma z konfiguracji kompilacji, domyślne Build Tools 36.0.0), uruchamia kontrole, testy i buduje APK debug, przygotowując cache Gradle. Używaj Gradle Wrapper, nie czyść cache bez potrzeby.
+
+```bash
+bash scripts/verify.sh static
+bash scripts/verify.sh tests
+bash scripts/verify.sh full
+bash scripts/verify.sh full --offline
+```
+
+Tryb static stosuj do dokumentacji tylko, gdy pozwala na to AGENTS.md; zachowaj obowiązkowe kontrole. Tryb tests uruchamia testy, full także buduje APK debug. Offline służy do sprawdzania cache i nie gwarantuje sukcesu. Istniejąca konfiguracja cache Gradle pozostaje bez zmian. Raportuj rzeczywiste wyniki oddzielnie od CI i testów urządzenia. Nie dodawaj kluczy podpisujących ani nie publikuj aplikacji. Opublikuj przetestowane środowisko w Codex Cloud i aktualizuj je po zmianach narzędzi lub zależności. Repozytorium nie może samodzielnie opublikować środowiska.

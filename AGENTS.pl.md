@@ -27,3 +27,5 @@ wysyłania zmian do oryginału znajdziesz w [Development Guide](docs/DEVELOPMENT
   Bieżące SHA, stan zadań i historię ustalaj z Git, Issues i Actions.
 
 - Nowe commity i opisy wydań po angielsku (Conventional Commits). Publikacja wyłącznie po zgodzie właściciela; domyślny tryb build nie publikuje APK. Zachowuj klucze podpisujące i historię Git. Zobacz docs/RELEASING.md.
+
+- Przy nowym lub nieaktualnym środowisku Codex skorzystaj z [instrukcji środowiska](docs/CODEX_ENVIRONMENT.md). Używaj `bash scripts/verify.sh` z właściwym trybem, zachowując obowiązkowe kontrole. Wykorzystuj przygotowane zależności; nie czyść cache Gradle bez powodu.
