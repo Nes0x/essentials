@@ -42,6 +42,7 @@ data class ActiveNotificationAlert(
     val conversationMessages: List<ConversationMessage> = emptyList(),
     val clearable: Boolean = true,
     val editOnly: Boolean = false,
+    val sourcePostTime: Long? = null,
 )
 
 data class ConversationMessage(
@@ -160,3 +161,8 @@ internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: Act
     }
     return hasDifferentText(previous)
 }
+
+
+/** A delayed OTP action must target the exact Android post and code. */
+internal fun ActiveNotificationAlert.matchesCopiedOtp(postTime: Long, code: String?): Boolean =
+    sourcePostTime != null && sourcePostTime == postTime && otpCode != null && otpCode == code

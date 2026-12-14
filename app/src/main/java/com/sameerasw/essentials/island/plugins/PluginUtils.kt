@@ -46,11 +46,16 @@ fun sendPendingIntent(context: Context, intent: PendingIntent?): Boolean {
 }
 
 fun launchPackage(context: Context, packageName: String) {
-    try {
-        context.packageManager.getLaunchIntentForPackage(packageName)?.let {
-            it.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-            context.startActivity(it)
-        }
+    tryLaunchPackage(context, packageName)
+}
+
+fun tryLaunchPackage(context: Context, packageName: String): Boolean {
+    return try {
+        val intent = context.packageManager.getLaunchIntentForPackage(packageName) ?: return false
+        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        context.startActivity(intent)
+        true
     } catch (_: Exception) {
+        false
     }
 }

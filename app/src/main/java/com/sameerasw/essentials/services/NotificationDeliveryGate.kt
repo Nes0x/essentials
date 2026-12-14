@@ -6,6 +6,8 @@ internal class NotificationDeliveryGate {
 
     fun begin(key: String): Any = Any().also { pending.getOrPut(key) { mutableSetOf() }.add(it) }
 
+    fun clear() = pending.clear()
+
     fun invalidate(key: String) {
         pending.remove(key)
     }

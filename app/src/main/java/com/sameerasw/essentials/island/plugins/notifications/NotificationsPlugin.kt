@@ -26,6 +26,7 @@ import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
+import com.sameerasw.essentials.domain.model.matchesCopiedOtp
 import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
 import com.sameerasw.essentials.island.model.CompactCell
@@ -39,7 +40,7 @@ import com.sameerasw.essentials.island.state.MarqueeProgress
 import com.sameerasw.essentials.island.model.LineContent
 import com.sameerasw.essentials.island.model.PluginRequest
 import com.sameerasw.essentials.island.plugins.BaseIslandPlugin
-import com.sameerasw.essentials.island.plugins.launchPackage
+import com.sameerasw.essentials.island.plugins.tryLaunchPackage
 import com.sameerasw.essentials.island.plugins.sendPendingIntent
 import com.sameerasw.essentials.island.plugins.soften
 import com.sameerasw.essentials.island.ui.IslandStackOverlap
@@ -275,14 +276,20 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private var catchUpPaused = false
-    private var copiedKey: String? = null
+    private var copiedAlert: ActiveNotificationAlert? = null
+    private val copiedKey get() = copiedAlert?.key
     private var postedWhileCopied = false
     private val copiedRunnable = Runnable { finishCopy() }
 
     private val listener = object : NotificationListener.NotificationAlertListener {
         override fun onNotificationAlertPosted(alert: ActiveNotificationAlert) {
             val session = ctx ?: return
-            session.mainHandler.post { if (ctx === session) onPosted(alert) }
+            session.mainHandler.post {
+                if (ctx !== session) return@post
+                val resync = snapshotPending
+                onPosted(alert)
+                if (resync) syncNotifications()
+            }
         }
 
         override fun onNotificationAlertRemoved(key: String) {
@@ -292,13 +299,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 onRemoved(key)
                 // A snapshot captured before removal may still be in flight, even
                 // when the key was not yet present in the queue.
-                if (hub()) syncHub()
+                if (hub() || snapshotPending) syncNotifications()
             }
         }
 
         override fun onNotificationAlertsInvalidated() {
             val session = ctx ?: return
-            session.mainHandler.post { if (ctx === session && hub()) syncHub() }
+            session.mainHandler.post { if (ctx === session) syncNotifications() }
         }
     }
 
@@ -332,7 +339,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         alerts.filter { (!useHub && (it.hubOnly || it.ongoing)) || !passesFilters(it, useHub, allowed) }
             .forEach { removeQuietly(it.key) }
         if (alerts.isEmpty()) clearAll() else render()
-        if (useHub) syncHub() else hubSyncGeneration++
+        if (useHub) syncNotifications() else invalidateSnapshot()
     }
 
     private fun hub() = settings.isIslandNotifHubEnabled() && settings.isIslandShowNotificationsEnabled()
@@ -340,15 +347,33 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun maxQueue() = if (hub()) HUB_MAX_QUEUE else MAX_QUEUE
 
     private var hubSyncGeneration = 0
+    private var snapshotPending = false
 
-    private fun syncHub() {
-        val generation = ++hubSyncGeneration
-        val listener = NotificationListener.instance
-        if (listener == null) {
-            return
-        }
-        listener.hubAlertsAsync { live ->
-            if (generation == hubSyncGeneration && ctx != null && hub()) applyHub(live)
+    private fun invalidateSnapshot() {
+        hubSyncGeneration++
+        snapshotPending = false
+    }
+
+    private fun syncNotifications() {
+        invalidateSnapshot()
+        val generation = hubSyncGeneration
+        val session = ctx ?: return
+        val listener = NotificationListener.instance ?: return
+        if (!settings.isIslandShowNotificationsEnabled()) return
+        snapshotPending = true
+        if (hub()) {
+            listener.hubAlertsAsync { live ->
+                if (generation != hubSyncGeneration || ctx !== session) return@hubAlertsAsync
+                snapshotPending = false
+                if (hub() && live != null) applyHub(live)
+            }
+        } else {
+            // Recover missed removals after a reconnect without replaying old notifications.
+            listener.activeAlertKeysAsync { active ->
+                if (generation != hubSyncGeneration || ctx !== session) return@activeAlertKeysAsync
+                snapshotPending = false
+                if (!hub()) alerts.missingAndroidKeys(active).forEach(::onRemoved)
+            }
         }
     }
 
@@ -375,7 +400,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 val previous = alerts[index]
                 // Leave fresh updates to the live event so it can also restart the timer.
                 if (previous.hubOnly || (previous.key == alert.key && !alert.hasNewPopupContentAfter(previous))) {
-                    alerts[index] = quietUpdate(alert, previous)
+                    replaceQuietly(index, quietUpdate(alert, previous))
                 }
             } else {
                 insertSilently(alert)
@@ -384,18 +409,25 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (alerts.isEmpty()) clearAll() else render()
     }
 
+    private fun replaceQuietly(index: Int, updated: ActiveNotificationAlert) {
+        val previous = alerts[index]
+        alerts[index] = updated
+        seen.transferSeenKey(previous.key, updated.key)
+        if (pinnedKey == previous.key) pinnedKey = updated.key
+    }
+
     private fun removeQuietly(key: String) {
         val index = alerts.indexOfFirst { it.key == key }
         if (index < 0) return
         currentIndex = alerts.removeKeepingCurrent(index, currentIndex)
         seen.remove(key)
+        if (pinnedKey == key) pinnedKey = null
     }
 
     private fun trimQueue(limit: Int, preserveNewest: Boolean = false) {
         while (alerts.size > limit) {
             val index = alerts.evictionIndex(currentIndex, preserveNewest)
-            seen.remove(alerts[index].key)
-            currentIndex = alerts.removeKeepingCurrent(index, currentIndex)
+            removeQuietly(alerts[index].key)
         }
     }
 
@@ -417,7 +449,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val index = alerts.indexOfFirst { it.key == alert.key || grouped && it.isSameConversation(alert) }
         if (index >= 0) {
             val previous = alerts[index]
-            if (previous.key == alert.key || previous.hubOnly) alerts[index] = quietUpdate(alert, previous)
+            if (previous.key == alert.key || previous.hubOnly) replaceQuietly(index, quietUpdate(alert, previous))
         } else {
             insertSilently(alert)
         }
@@ -460,7 +492,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (hub()) {
             // Apply lock-screen redaction before waiting for Android.
             render()
-            syncHub()
+            syncNotifications()
             return
         }
         if (ctx?.isContentSuppressed?.invoke() == true) clearAll() else render()
@@ -518,7 +550,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (alert.editOnly) {
             val index = alerts.indexOfFirst { it.key == alert.key && it.isSameConversation(alert) }
             if (index >= 0 && passesFilters(alert, forHub = hub())) {
-                alerts[index] = quietUpdate(alert.copy(editOnly = false), alerts[index])
+                replaceQuietly(index, quietUpdate(alert.copy(editOnly = false), alerts[index]))
                 render()
             }
             return
@@ -541,6 +573,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 wasShown = previous.key in seen,
                 allowRepeat = !settings.isIslandNotifSkipShownEnabled(),
             )
+        if (copiedKey == alert.key && copiedAlert?.matchesCopiedOtp(alert.sourcePostTime ?: -1L, alert.otpCode) != true) {
+            c.mainHandler.removeCallbacks(copiedRunnable)
+            copiedAlert = null
+            postedWhileCopied = false
+        }
         if (previous != null && (!shouldReopen || copiedKey == alert.key)) {
             if (previous.key == alert.key) {
                 alerts[existing] = if (groupConversations) alert.withConversationHistory(previous, append = false) else alert
@@ -591,8 +628,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (waiting) alerts.addLast(alert) else alerts.addFirst(alert)
         if (!waiting) currentIndex = 0
         manualPick = false
-        val cap = if (queueEnabled()) maxQueue() else 1
-        trimQueue(cap, preserveNewest = waiting)
+        if (!queueEnabled() && hub() && !waiting) archiveOtherAlerts()
+        trimQueue(notificationQueueLimit(hub(), queueEnabled(), MAX_QUEUE, HUB_MAX_QUEUE), preserveNewest = waiting)
         if (minimal()) {
             if (showingHere()) {
                 autoExpanded = false
@@ -872,12 +909,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun clearAll() {
-        hubSyncGeneration++
+        invalidateSnapshot()
         ctx?.mainHandler?.removeCallbacks(unpinRunnable)
         pinnedKey = null
         catchingUp = false
         catchUpPaused = false
-        copiedKey = null
+        copiedAlert = null
         postedWhileCopied = false
         autoExpanded = false
         cancelTimers()
@@ -1013,7 +1050,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         publish(
             current.withStack(
-                onClearAll = { dismissEverything() },
+                onClearAll = { dismissEverything(visible) },
                 onSnoozeAll = if (snoozeAvailable()) ({ minutes: Int -> snoozeCurrent(minutes) }) else null,
                 sideBubble = bubble,
                 compactVisible = showCurrentOnIsland,
@@ -1030,18 +1067,32 @@ class NotificationsPlugin : BaseIslandPlugin() {
         )
     }
 
+    private fun archiveOtherAlerts() {
+        for (index in alerts.indices) {
+            if (index == currentIndex) continue
+            val alert = alerts[index]
+            if (!alert.hubOnly) alerts[index] = alert.copy(hubOnly = true)
+            seen.add(alert.key)
+        }
+    }
+
     private fun queueEnabled() = settings.isIslandNotifQueueEnabled()
 
     private fun queueCell(icons: List<StackIcon>): CompactCell = CompactCell("notif.queue") {
         IslandStackOverlap(icons, 22.dp)
     }
 
-    private fun dismissEverything() {
-        val keys = alerts.filter(::isVisible).map { it.key }
-        keys.forEach(::removeQuietly)
-        if (alerts.isEmpty()) clearAll() else render()
-        keys.forEach { NotificationListener.dismissNotification(it) }
+    private fun dismissEverything(requested: List<ActiveNotificationAlert>) {
+        val keys = requested.panelClearKeys(alerts.filter(::isVisible))
+        for (key in keys) {
+            if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
+        }
         ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+    }
+
+    private fun dismissAlert(alert: ActiveNotificationAlert) {
+        if (listOf(alert).panelClearKeys(alerts.filter(::isVisible)).isEmpty()) return
+        if (alert.key.startsWith("simulated_")) onRemoved(alert.key) else NotificationListener.dismissNotification(alert.key)
     }
 
     private fun snoozeAvailable(): Boolean =
@@ -1052,9 +1103,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val key = currentAlert()?.key ?: return
         val listener = NotificationListener.instance ?: return
         if (runCatching { listener.snoozeNotification(key, minutes * 60_000L) }.isFailure) return
-        val remaining = alerts.any { it.key != key }
-        onRemoved(key)
-        if (!remaining) ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+        // Android's removal callback confirms the snooze.
     }
 
     private fun clearWaiting() {
@@ -1126,11 +1175,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 )
             },
             accent = accent,
-            dismissible = true,
-            onDismiss = {
-                NotificationListener.dismissNotification(alert.key)
-                popCurrent(reExpand = false)
-            },
+            dismissible = alert.panelClearable,
+            onDismiss = { dismissAlert(alert) },
             onOpen = {
                 openAlert(alert)
             },
@@ -1140,9 +1186,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun openAlert(alert: ActiveNotificationAlert) {
-        if (!sendPendingIntent(context, alert.contentIntent)) launchPackage(context, alert.packageName)
-        if (!alert.ongoing && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) NotificationListener.dismissNotification(alert.key)
-        popCurrent(reExpand = false)
+        if (alerts.none { it === alert } || !isVisible(alert)) return
+        val openedContent = sendPendingIntent(context, alert.contentIntent)
+        if (!openedContent && !tryLaunchPackage(context, alert.packageName)) return
+        // Opening the app as a fallback does not prove that the conversation was opened.
+        if (openedContent && alert.panelClearable && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) {
+            dismissAlert(alert)
+        }
+        if (currentAlert() === alert) popCurrent(reExpand = false)
     }
 
     private fun hidesChatPictures() = settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_CONCEAL_CHAT_PICTURES, false)
@@ -1182,11 +1233,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 )
             },
             accent = alert.appColor?.let { Color(soften(it)) },
-            dismissible = true,
-            onDismiss = {
-                NotificationListener.dismissNotification(alert.key)
-                popCurrent(reExpand = false)
-            },
+            dismissible = alert.panelClearable,
+            onDismiss = { dismissAlert(alert) },
             onOpen = open,
             interactions = InteractionOverrides(onTap = { open(); true }),
             sourcePackage = alert.packageName,
@@ -1199,10 +1247,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val showGlow = settings.isIslandShowGlowEnabled()
         val icon = alert.appIcon ?: alert.icon
         val copy = { copyCode(alert, code) }
-        val dismiss = {
-            NotificationListener.dismissNotification(alert.key)
-            popCurrent(reExpand = false)
-        }
+        val dismiss = { dismissAlert(alert) }
         return IslandItem(
             key = ITEM_KEY,
             priority = IslandPriority.NOTIFICATION,
@@ -1231,7 +1276,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 )
             },
             accent = alert.appColor?.let { Color(soften(it)) },
-            dismissible = true,
+            dismissible = alert.panelClearable,
             onDismiss = dismiss,
             onOpen = {
                 openAlert(alert)
@@ -1265,7 +1310,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (!OtpClipboard.copy(context, code)) return
         HapticUtil.performStrongTickHaptic(context)
         cancelTimers()
-        copiedKey = alert.key
+        copiedAlert = alert
         render()
         c.request(PluginRequest.Collapse(ITEM_KEY))
         c.request(PluginRequest.Peek(ITEM_KEY, COPIED_MS))
@@ -1273,10 +1318,21 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun finishCopy() {
-        val key = copiedKey ?: return
-        copiedKey = null
-        if (settings.isIslandOtpDismissAfterCopyEnabled()) NotificationListener.dismissNotification(key)
-        removeQuietly(key)
+        val copied = copiedAlert ?: return
+        copiedAlert = null
+        val index = alerts.indexOfFirst { it.key == copied.key }
+        val current = alerts.getOrNull(index)
+        // Quiet snapshots may recreate the same alert; a different post/code must survive.
+        if (current != null && (current === copied || copied.matchesCopiedOtp(current.sourcePostTime ?: -1L, current.otpCode))) {
+            if (settings.isIslandOtpDismissAfterCopyEnabled()) {
+                NotificationListener.instance?.dismissCopiedOtp(copied)
+            } else if (!hub()) {
+                removeQuietly(copied.key)
+            } else {
+                alerts[index] = current.copy(hubOnly = true)
+                seen.add(current.key)
+            }
+        }
         if (alerts.isEmpty()) {
             clearAll()
             return
@@ -1284,7 +1340,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (postedWhileCopied) {
             postedWhileCopied = false
             currentIndex = alerts.lastIndex
-            if (!queueEnabled()) trimQueue(1)
+            if (!queueEnabled() && hub()) archiveOtherAlerts()
+            trimQueue(notificationQueueLimit(hub(), queueEnabled(), MAX_QUEUE, HUB_MAX_QUEUE))
             manualPick = false
             scheduleTimeout()
             render()
@@ -1377,8 +1434,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
             context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
             return
         }
-        if (action.pendingIntent != null) NotificationListener.instance?.performNotificationAction(action)
-        if (currentAlert()?.key == alert.key) popCurrent(reExpand = true)
+        if (alerts.none { it === alert } || !isVisible(alert)) return
+        if (action.pendingIntent != null && NotificationListener.instance?.performNotificationAction(action) == true && currentAlert() === alert) popCurrent(reExpand = true)
     }
 
     companion object {
