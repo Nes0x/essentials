@@ -122,7 +122,7 @@ fun MediaSurface(
         val rect = geometry?.invoke()?.bounds
         val top = ((rect?.top ?: 0f) / viewportHeight).coerceIn(0f, 1f)
         val bottom = ((rect?.bottom ?: viewportHeight.toFloat()) / viewportHeight).coerceIn(top, 1f)
-        radius = BlurRadiusSpec.verticalGradient(
+        blurRadiusSpec = BlurRadiusSpec.verticalGradient(
             listOf(0f to 2f, top to 2f, bottom to 16f, 1f to 16f)
                 .distinctBy { it.first }
                 .map { (position, value) -> BlurStop(position, value.dp * p) },

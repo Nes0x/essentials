@@ -57,7 +57,7 @@ fun Modifier.progressiveBlur(
                     val sizeHeightPx = size.height.toPx()
                     if (sizeHeightPx > 0f && height > 0f) {
                         val fraction = (height / sizeHeightPx).coerceIn(0f, 1f)
-                        radius =
+                        blurRadiusSpec =
                             when (direction) {
                                 BlurDirection.TOP ->
                                     BlurRadiusSpec.verticalGradient(
@@ -77,7 +77,7 @@ fun Modifier.progressiveBlur(
                                     )
                             }
                     } else {
-                        radius =
+                        blurRadiusSpec =
                             when (direction) {
                                 BlurDirection.TOP ->
                                     BlurRadiusSpec.verticalGradient(
@@ -141,7 +141,7 @@ fun Modifier.progressiveBlur(
             if (maxRadius > 0.dp && !isPowerSave) {
                 Modifier.blur {
                     this.edgeTreatment = edgeTreatment
-                    radius =
+                    blurRadiusSpec =
                         when (direction) {
                             BlurDirection.TOP ->
                                 BlurRadiusSpec.verticalGradient(
