@@ -38,6 +38,29 @@ class IslandDisplayPolicyTest {
         assertEquals(false, IslandDisplayPolicy(listOf(expanded)).defersOwnerNotification("chat", "chat", false, false, defaults))
     }
 
+    @Test fun pausedRulesRoundTripWithoutTakingEffect() {
+        val old = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.EXPANDED, true)
+        val paused = old.copy(enabled = false)
+        assertEquals(listOf(paused), DisplayRule.read(paused.encode()))
+        val policy = IslandDisplayPolicy(listOf(paused))
+        assertEquals(false, policy.canShowException(null, false, false))
+        assertEquals(Presentation.NORMAL, policy.resolve("notifications", "chat", null, false, false))
+        assertEquals(Presentation.EXPANDED, IslandDisplayPolicy(listOf(old)).resolve("notifications", "chat", null, false, false))
+    }
+
+    @Test fun exactScreenConditionsAreMoreSpecificWithoutChangingLegacyPriority() {
+        val general = DisplayRule(RuleTarget(ScreenMode.PORTRAIT), Presentation.LINE)
+        val fullscreen = DisplayRule(RuleTarget(ScreenMode.FULLSCREEN), Presentation.COMPACT)
+        val exact = DisplayRule(RuleTarget(ScreenMode.FULL_PORTRAIT), Presentation.EXPANDED)
+        val windowed = DisplayRule(RuleTarget(ScreenMode.WINDOWED_LANDSCAPE), Presentation.HIDDEN)
+        val policy = IslandDisplayPolicy(listOf(general, fullscreen, exact, windowed))
+        assertEquals(Presentation.LINE, policy.resolve("notifications", "chat", null, false, false))
+        assertEquals(Presentation.EXPANDED, policy.resolve("notifications", "chat", null, false, true))
+        assertEquals(Presentation.COMPACT, policy.resolve("notifications", "chat", null, true, true))
+        assertEquals(Presentation.HIDDEN, policy.resolve("notifications", "chat", null, true, false))
+        assertEquals(listOf(general, fullscreen, exact, windowed), DisplayRule.read(listOf(general, fullscreen, exact, windowed).joinToString("\n") { it.encode() }))
+    }
+
     @Test fun hiddenAndOrdinaryRulesCannotKeepTheHostVisible() {
         val target = RuleTarget(ScreenMode.ALWAYS)
         val hidden = DisplayRule(target, Presentation.HIDDEN, overrideHiding = true)

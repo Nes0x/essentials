@@ -37,7 +37,7 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 
 | Key | Type/default |
 | --- | --- |
-| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; optional sixth SHOW field allows an exception. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. |
+| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; optional SHOW flag allows an exception and OFF pauses a rule. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. |
 | `island_bubbles` | String, show; alternatives open and all. |
 | `island_notif_touch_pause` | Boolean, true. |
 | `island_notif_conversations` | Boolean, false. |
@@ -46,7 +46,7 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 | `island_notif_keep_reading` | Boolean, false; manually expanded notifications stay open. |
 | `island_notif_durations` | JSON string, empty map; package → 2000–60000 ms. |
 
-The first matching rule wins; specificity is source, foreground app, group, then mode (both, fullscreen, landscape, any). Without SHOW the default landscape/fullscreen/source hiding still applies. Screen lock, shade, foldable orientation and item constraints remain independent. Preview assumes those conditions are met. See [Island fork guide](ISLAND_FORK.md).
+The first active matching rule wins; specificity is source, foreground app, group, then mode (exact combination, fullscreen state, orientation, any). Without SHOW the default landscape/fullscreen/source hiding still applies. Screen lock, shade, foldable orientation and item constraints remain independent. Preview assumes those conditions are met. See [Island fork guide](ISLAND_FORK.md).
 
 Test full app backup separately from Island configuration sharing, including all eight keys and importing from upstream. Full replacement can remove missing keys. Package names may reveal installed apps; use fictional examples.
 

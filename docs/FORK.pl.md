@@ -55,7 +55,7 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 
 | Klucz | Typ i wartość domyślna |
 |---|---|
-| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalne szóste pole `SHOW` zezwala na wyjątek od domyślnego ukrywania. `COMPACT_INLINE` pozostawia ikony powiadomień na wyspie mimo włączonego dodatkowego dymka; dotychczasowe reguły `COMPACT` zachowują działanie. |
+| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalne szóste pole `SHOW` zezwala na wyjątek od domyślnego ukrywania. `COMPACT_INLINE` pozostawia ikony powiadomień na wyspie mimo włączonego dodatkowego dymka; dotychczasowe reguły `COMPACT` zachowują działanie. Flaga OFF wstrzymuje regułę. |
 | `island_bubbles` | Tekst, domyślnie `show`, pozostałe tryby `open` i `all` |
 | `island_notif_touch_pause` | Boolean, `true` |
 | `island_notif_conversations` | Boolean, `false` |

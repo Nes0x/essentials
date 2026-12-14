@@ -1,6 +1,6 @@
 <resources>
     <string name="island_rule_title">Reguły wyświetlania</string>
-    <string name="island_rule_help">Działa pierwsza pasująca reguła. Dotknij jej, aby ją zmienić. Domyślne ukrywanie obowiązuje, chyba że zaznaczysz wyjątek.</string>
+    <string name="island_rule_help">Twórz reguły dla wybranych elementów, aplikacji lub trybów ekranu. Pierwszeństwo mają bardziej szczegółowe aktywne reguły.</string>
     <string name="island_rule_defaults">Domyślna widoczność</string>
     <string name="island_rule_hide_landscape">Ukrywaj w poziomie</string>
     <string name="island_rule_navigation">Ukrywaj nawigację w aplikacji, która ją prowadzi</string>
@@ -15,8 +15,8 @@
     <string name="island_rule_remove">Usuń</string>
     <string name="island_rule_mode">Tryb ekranu</string>
     <string name="island_rule_group">Element wyspy</string>
-    <string name="island_rule_source">Aplikacja źródłowa</string>
-    <string name="island_rule_foreground">Aplikacja na ekranie</string>
+    <string name="island_rule_source">Aplikacja dostarczająca element</string>
+    <string name="island_rule_foreground">Aktualnie używana aplikacja</string>
     <string name="island_rule_style">Automatyczne wyświetlanie</string>
     <string name="island_rule_all">Wszystkie aplikacje</string>
     <string name="island_rule_whole">Cała wyspa</string>
@@ -39,4 +39,28 @@
     <string name="island_rule_inline">Zawsze na wyspie</string>
     <string name="island_notif_section_messages">Konwersacje i powtórzenia</string>
     <string name="island_notif_section_queue">Kolejka i czas wyświetlania</string>
+    <string name="island_rule_empty">Nie masz jeszcze własnych reguł. Obowiązują ustawienia ogólne.</string>
+    <string name="island_rule_exception_short">Zezwól na wyjątek</string>
+    <string name="island_rule_enabled">Włącz regułę</string>
+    <string name="island_rule_paused">Wstrzymana</string>
+    <string name="island_rule_edit">Edytuj regułę</string>
+    <string name="island_rule_step_content">Co</string>
+    <string name="island_rule_step_when">Kiedy</string>
+    <string name="island_rule_step_how">Jak</string>
+    <string name="island_rule_content_help">Wybierz, czego ma dotyczyć reguła.</string>
+    <string name="island_rule_source_help">Aplikacja, która wysyła powiadomienie lub dostarcza element. Wybierz Wszystkie aplikacje, aby uwzględnić każde źródło.</string>
+    <string name="island_rule_when_help">Wybierz, w jakiej sytuacji ma działać reguła.</string>
+    <string name="island_rule_foreground_help">Aplikacja, której w tej chwili używasz. Wybierz Wszystkie aplikacje, jeśli nie ma to znaczenia.</string>
+    <string name="island_rule_how_help">Wybierz, jak wyspa ma pokazywać pasujący element.</string>
+    <string name="island_rule_normal_desc">Zachowaj zwykłe zachowanie wyspy.</string>
+    <string name="island_rule_expanded_desc">Automatycznie pokazuj pełną kartę.</string>
+    <string name="island_rule_line_desc">Pokazuj krótki podgląd tekstu.</string>
+    <string name="island_rule_compact_desc">Pokazuj ikony bez otwierania podglądu.</string>
+    <string name="island_rule_hidden_desc">Nie pokazuj pasującego elementu.</string>
+    <string name="island_rule_windowed">Poza pełnym ekranem</string>
+    <string name="island_rule_windowed_portrait">Pion, poza pełnym ekranem</string>
+    <string name="island_rule_windowed_landscape">Poziom, poza pełnym ekranem</string>
+    <string name="island_rule_next">Dalej</string>
+    <string name="island_rule_back">Wstecz</string>
+    <string name="island_rule_save">Zapisz regułę</string>
 </resources>

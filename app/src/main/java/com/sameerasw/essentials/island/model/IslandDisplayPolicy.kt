@@ -3,7 +3,10 @@ package com.sameerasw.essentials.island.model
 internal enum class Presentation { NORMAL, EXPANDED, LINE, COMPACT, COMPACT_INLINE, HIDDEN }
 
 internal fun Presentation.useNotificationBubble(enabled: Boolean) = enabled && this == Presentation.COMPACT
-internal enum class ScreenMode { ALWAYS, LANDSCAPE, FULLSCREEN, BOTH }
+internal enum class ScreenMode(val specificity: Int) {
+    ALWAYS(0), PORTRAIT(1), LANDSCAPE(1), WINDOWED(2), FULLSCREEN(2),
+    BOTH(3), FULL_PORTRAIT(3), WINDOWED_PORTRAIT(3), WINDOWED_LANDSCAPE(3),
+}
 
 internal data class RuleTarget(
     val mode: ScreenMode,
@@ -16,20 +19,23 @@ internal data class DisplayRule(
     val target: RuleTarget,
     val presentation: Presentation,
     val overrideHiding: Boolean = false,
+    val enabled: Boolean = true,
 ) {
     fun encode(): String = with(target) {
         listOf(mode.name, group, source, foreground, presentation.name).joinToString("|") +
-            if (overrideHiding) "|SHOW" else ""
+            (if (overrideHiding) "|SHOW" else "") + (if (!enabled) "|OFF" else "")
     }
 
     companion object {
         fun read(value: String?): List<DisplayRule> = value.orEmpty().lineSequence().mapNotNull { line ->
             val fields = line.split('|')
-            val overrideHiding = fields.size == 6 && fields.last() == "SHOW"
-            if (fields.size != 5 && !overrideHiding) return@mapNotNull null
+            if (fields.size < 5) return@mapNotNull null
+            val flags = fields.drop(5)
+            if (flags.any { it != "SHOW" && it != "OFF" } || flags.distinct().size != flags.size) return@mapNotNull null
+            val overrideHiding = "SHOW" in flags
             val mode = ScreenMode.entries.find { it.name == fields[0] } ?: return@mapNotNull null
             val style = Presentation.entries.find { it.name == fields[4] } ?: return@mapNotNull null
-            DisplayRule(RuleTarget(mode, fields[1], fields[2], fields[3]), style, overrideHiding)
+            DisplayRule(RuleTarget(mode, fields[1], fields[2], fields[3]), style, overrideHiding, enabled = "OFF" !in flags)
         }.distinctBy { it.target }.toList()
     }
 }
@@ -55,9 +61,14 @@ internal data class IslandHiding(
 
 private fun RuleTarget.matchesScreen(landscape: Boolean, fullscreen: Boolean) = when (mode) {
     ScreenMode.ALWAYS -> true
+    ScreenMode.PORTRAIT -> !landscape
     ScreenMode.LANDSCAPE -> landscape
+    ScreenMode.WINDOWED -> !fullscreen
     ScreenMode.FULLSCREEN -> fullscreen
     ScreenMode.BOTH -> landscape && fullscreen
+    ScreenMode.FULL_PORTRAIT -> !landscape && fullscreen
+    ScreenMode.WINDOWED_PORTRAIT -> !landscape && !fullscreen
+    ScreenMode.WINDOWED_LANDSCAPE -> landscape && !fullscreen
 }
 
 internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
@@ -66,10 +77,10 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         compareByDescending<DisplayRule> { it.target.source.isNotEmpty() }
             .thenByDescending { it.target.foreground.isNotEmpty() }
             .thenByDescending { it.target.group.isNotEmpty() }
-            .thenByDescending { it.target.mode.ordinal },
+            .thenByDescending { it.target.mode.specificity },
     )
 
-    private val showingExceptions = ordered.filter { it.overrideHiding && it.presentation != Presentation.HIDDEN }
+    private val showingExceptions = ordered.filter { it.enabled && it.overrideHiding && it.presentation != Presentation.HIDDEN }
 
     // Sources are known only after plugins start. Keep the host alive for possible
     // exceptions, then filter every item (including each alert in a stack) below.
@@ -96,7 +107,7 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
     ): Presentation {
         val match = ordered.firstOrNull {
             val target = it.target
-            (target.source.isEmpty() || target.source == source) &&
+            it.enabled && (target.source.isEmpty() || target.source == source) &&
                 (target.foreground.isEmpty() || target.foreground == foreground) &&
                 (target.group.isEmpty() || target.group == group) &&
                 target.matchesScreen(landscape, fullscreen)

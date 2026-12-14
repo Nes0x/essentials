@@ -4,9 +4,9 @@
 
 ## Display rules
 
-In Island settings, open **Display rules**. Select screen mode (any, landscape, fullscreen, both), Island group (or entire Island), source app and app on screen (optional). Choose standard, expand, one line, icons only or hide. Saving the same target replaces its rule.
+In Island settings, open **Display rules**. The three steps are What (item and source app), When (screen mode and app you are using), and How (standard, expanded, line, icons only, or hidden). Choose any screen, orientation, full-screen state, or an exact combination. Pause a rule with its switch without deleting it. Saving the same target replaces its rule.
 
-The policy sorts by source specificity first, then foreground app, group and screen mode (both > fullscreen > landscape > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
+The policy sorts by source specificity first, then foreground app, group and screen mode (exact combination > full-screen state > orientation > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
 
 For **Icons only** rules covering notifications or the whole Island, choose **Notification icon placement**. Existing rules use the secondary bubble when enabled and fall back to the Island when disabled. Choose **Always on the island** to keep notification icons on the Island even when other items use the bubble. The selected notification determines placement for the stack.
 
