@@ -32,6 +32,9 @@ internal data class DisplayRule(
     }
 }
 
+// The published application ID spells "integration" as "intergration".
+private const val TASKER_ISLAND_PACKAGE = "pl.nes0x.taskerislandintergration"
+
 internal data class IslandHiding(
     val landscape: Boolean = false,
     val fullscreen: Boolean = false,
@@ -44,6 +47,7 @@ internal data class IslandHiding(
 
     fun hidesOwner(group: String, source: String?, foreground: String?) =
         !source.isNullOrEmpty() && source == foreground &&
+            !(group == "remote_providers" && source == TASKER_ISLAND_PACKAGE) &&
             (owner || (mediaOwner && group == "media") || (navigationOwner && group == "navigation"))
 }
 

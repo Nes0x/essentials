@@ -17,11 +17,14 @@ Przykłady:
 
 ## Powiadomienia
 
+W opcjach centrum powiadomień włącz **Panel powiadomień** (domyślnie wyłączony). Przytrzymaj ikonę powiadomienia na wyspie. Przewijaj listę, dotknij tytułu, by zobaczyć szczegóły, lub strzałki, by zwinąć panel. Krzyżyk usuwa powiadomienie także z Androida. „Wyczyść wszystko” obejmuje tylko usuwalne wpisy z listy, również poza ekranem. Panel jest niedostępny przy ukrytej treści na blokadzie.
+
 W ustawieniach powiadomień wyspy można zmienić poniższe opcje. Fork rozdziela czas życia kolejki od widoczności. Ukryte wpisy mogą wrócić po zmianie warunków. Kolejność ikon pozostaje stabilna przy otwartej karcie; kolejka preferuje usuwanie zarchiwizowanych wpisów zamiast oczekujących wiadomości lub otwartej karty.
 
 - Grupowanie rozmów (domyślnie wyłączone): dopisuje wiadomości do tej samej karty i wznawia pełny czas. Rozpoznanie zależy od metadanych powiadomienia.
 - Nie powtarzaj pokazanych powiadomień (domyślnie włączone): nie odtwarza ponownie aktywnych powiadomień, które już się pojawiły.
 - Pauza przy dotyku (włączona): przytrzymanie wstrzymuje monotoniczne odliczanie, zwolnienie wznawia pozostały czas. Nowa wiadomość podczas przytrzymania otrzymuje pełny czas po zwolnieniu.
+- Podczas pisania szybkiej odpowiedzi wyspa nie zwija się automatycznie, nawet przy wyłączonej pauzie przy dotyku. Po wysłaniu lub anulowaniu odpowiedzi odliczanie zaczyna się od nowa. Karta może zniknąć, jeśli aplikacja usunie powiadomienie.
 - Czas dla aplikacji: 2–60 sekund. Usunięcie wyjątku przywraca czas globalny. Osobny czas OTP ma pierwszeństwo, jeśli występuje.
 - Dymki: show (domyślnie, pokazuj), open (ukryj otwarte/ukryte przez system dymki), all (dodatkowo pozostaw pozostałe powiadomienia dymkowe jedynie w centrum wyspy po odblokowaniu). W trybach open i all ukrywane są powiadomienia oznaczone jako suppressed. Pozostałe filtry i stan blokady nadal obowiązują.
 
@@ -34,6 +37,8 @@ Rozpoznawanie minutników i stoperów obejmuje obsługiwane formaty powiadomień
 ## Dostawcy i automatyzacja
 
 Zainstaluj osobno [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) i zatwierdź dostawcę w Island. SDK forka dodaje opcjonalne expandedTimeoutMs i onExpandedTimeout w IslandItemPayload oraz onDismiss w IslandInteractionsPayload. [Kontrakt dostawcy (EN)](ISLAND_PROVIDERS.md#fork-provider-extensions). Ogólne sterowanie Essentials to odrębny interfejs ([opis](EXTERNAL_CONTROL.md)).
+
+Elementy wysłane przez Tasker Island Integration pozostają widoczne po otwarciu tej aplikacji, nawet gdy wyspa ukrywa treści z aktywnej aplikacji. Nadal obowiązują ustawienia ekranu i własne reguły wyświetlania.
 
 ## Rozwiązywanie problemów
 

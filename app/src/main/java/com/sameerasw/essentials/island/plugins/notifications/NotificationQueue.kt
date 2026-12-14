@@ -87,3 +87,12 @@ internal class NotificationStrip {
         positions = emptyMap()
     }
 }
+
+internal val ActiveNotificationAlert.panelClearable: Boolean
+    get() = clearable && !ongoing
+
+/** A gesture must never clear a hidden entry or a newer alert that reused its Android key. */
+internal fun List<ActiveNotificationAlert>.panelClearKeys(current: List<ActiveNotificationAlert>): List<String> {
+    val live = current.associateBy { it.key }
+    return filter { it.panelClearable && live[it.key] === it }.map { it.key }
+}

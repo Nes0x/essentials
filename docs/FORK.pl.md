@@ -58,6 +58,7 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 | `island_bubbles` | Tekst, domyślnie `show`, pozostałe tryby `open` i `all` |
 | `island_notif_touch_pause` | Boolean, `true` |
 | `island_notif_conversations` | Boolean, `false` |
+| `island_notif_hub_panel` | Boolean, false |
 | `island_notif_skip_shown` | Boolean, `true` |
 | `island_notif_durations` | Tekst JSON, domyślnie pusta mapa, pakiet → 2000–60000 ms |
 
@@ -72,7 +73,7 @@ elementów nadal obowiązują. Podgląd zakłada, że te warunki są spełnione.
 
 Nazwy pakietów mogą ujawnić zainstalowane aplikacje. W testach i publicznych
 przykładach stosuj fikcyjne dane. Po aktualizacji sprawdź eksport i odtworzenie
-wszystkich sześciu opcji oraz import konfiguracji z oryginału.
+wszystkich siedmiu opcji oraz import konfiguracji z oryginału.
 
 ## Aktualizacja z oryginału
 

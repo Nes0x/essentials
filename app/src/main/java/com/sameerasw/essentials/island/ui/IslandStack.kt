@@ -65,6 +65,7 @@ import kotlinx.coroutines.delay
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.width
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.input.pointer.pointerInput
@@ -259,6 +260,7 @@ fun IslandStackOverlap(
 ) {
     val slots = overlapSlots(icons, maxIcons)
     val overflow = overlapOverflow(maxIcons, overflow)
+    val context = LocalContext.current
     val shown = queueVisible(icons, slots, overflow)
     val width by animateDpAsState(
         stackOverlapWidth(icons.size, size, slots, overflow) + overlapExtraWidth(icons, size, maxIcons, overflow),
@@ -277,6 +279,7 @@ fun IslandStackOverlap(
             rememberQueueEntries(order).forEach { entry ->
                 key(entry.icon.key) {
                     QueueExitWatcher(entry)
+                    val liveIcon by rememberUpdatedState(entry.icon)
                     val held = remember { arrayOf(0.dp) }
                     val index = order.indexOfFirst { it.key == entry.icon.key }
                     val present = index >= 0
@@ -335,7 +338,14 @@ fun IslandStackOverlap(
                                 .islandOutline(outlineColor, outlineThickness, CircleShape)
                                 .then(
                                     if (entry.icon.onSelect != null && !entry.leaving) {
-                                        Modifier.pointerInput(entry.icon.key) { detectTapGestures { entry.icon.onSelect.invoke() } }
+                                        Modifier.pointerInput(entry.icon.key, entry.icon.onLongPress != null) {
+                                            detectTapGestures(
+                                                onLongPress = liveIcon.onLongPress?.let {
+                                                    { _ -> IslandHaptics.longPress(context); liveIcon.onLongPress?.invoke() }
+                                                },
+                                                onTap = { liveIcon.onSelect?.invoke() },
+                                            )
+                                        }
                                     } else {
                                         Modifier
                                     },
@@ -605,11 +615,14 @@ fun IslandStackPill(
             }
         }
     }
-    val startClear: (() -> Unit)? = if (interactive && onClearAll != null) {
+    val showPanel = icons.firstNotNullOfOrNull { it.onLongPress }
+    val startHold by rememberUpdatedState<(() -> Unit)?>(if (showPanel != null) {
+        { IslandHaptics.longPress(hapticContext); showPanel() }
+    } else if (interactive && onClearAll != null) {
         { IslandHaptics.button(hapticContext); onInteraction(); mode = ClearMode.Actions }
     } else {
         null
-    }
+    })
     val visibleSlots = icons.size.coerceAtMost(PILL_MAX_ICONS)
     val carouselWidth by animateDpAsState(itemWidth * visibleSlots + spacing * (visibleSlots - 1).coerceAtLeast(0) + 12.dp, IslandMotion.expressiveDefaultSpatial(), label = "pillWidth")
     Box(
@@ -618,7 +631,7 @@ fun IslandStackPill(
             .background(container.copy(alpha = container.alpha * pillAlpha), CircleShape)
             .islandOutline(outlineColor?.let { it.copy(alpha = it.alpha * pillAlpha) }, outlineThickness, CircleShape)
             .then(
-                if (startClear != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { startClear() }) } else Modifier,
+                if (startHold != null) Modifier.pointerInput(Unit) { detectTapGestures(onLongPress = { startHold?.invoke() }) } else Modifier,
             )
             .animateContentSize(IslandMotion.compactSize),
     ) {
@@ -689,9 +702,9 @@ fun IslandStackPill(
                     .background(Color.White.copy(alpha = 0.08f))
                     .then(
                         if (interactive && icon.onSelect != null) {
-                            Modifier.pointerInput(icon.key) {
+                            Modifier.pointerInput(icon.key, startHold != null) {
                                 detectTapGestures(
-                                    onLongPress = startClear?.let { start -> { _ -> start() } },
+                                    onLongPress = startHold?.let { { _ -> startHold?.invoke() } },
                                     onTap = { IslandHaptics.button(hapticContext); onInteraction(); icon.onSelect.invoke() },
                                 )
                             }

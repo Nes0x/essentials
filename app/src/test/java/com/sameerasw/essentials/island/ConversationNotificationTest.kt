@@ -8,6 +8,7 @@ import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
 import com.sameerasw.essentials.island.plugins.notifications.nextUnseenIndex
@@ -31,6 +32,18 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun panelClearsOnlyRequestedDismissibleNotificationsStillVisible() {
+        val other = first.copy(key = "other")
+        val protected = first.copy(key = "protected", clearable = false)
+        val ongoing = first.copy(key = "ongoing", ongoing = true)
+        val hidden = first.copy(key = "hidden")
+        val requested = listOf(first, protected, ongoing, hidden, other)
+        val visible = listOf(first, protected, ongoing, other, first.copy(key = "new"))
+        assertEquals(listOf("chat", "other"), requested.panelClearKeys(visible))
+        assertEquals(listOf("other"), listOf(other).panelClearKeys(visible))
+        assertTrue(listOf(first).panelClearKeys(listOf(first.copy(title = "Updated"))).isEmpty())
+    }
 
     @Test fun projectionResolvesEachAlertOnceAndKeepsTheSelectedStyle() {
         val mail = first.copy(packageName = "mail", key = "mail")

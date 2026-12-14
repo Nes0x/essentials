@@ -40,6 +40,7 @@ data class ActiveNotificationAlert(
     val latestMessageTimestamp: Long? = null,
     val conversationId: String? = null,
     val conversationMessages: List<ConversationMessage> = emptyList(),
+    val clearable: Boolean = true,
     val editOnly: Boolean = false,
 )
 

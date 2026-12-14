@@ -353,6 +353,7 @@ class MainViewModel : ViewModel() {
     val isIslandNotifHub = mutableStateOf(false)
     val islandNotifHubIcons = mutableIntStateOf(0)
     val isIslandNotifHubIncludeSilent = mutableStateOf(false)
+    val isIslandNotifHubPanel = mutableStateOf(false)
     val isIslandNotifHubGroupByApps = mutableStateOf(false)
     val isIslandNotifForceDismissOnOpen = mutableStateOf(false)
     val isIslandNotifHubPreferChatPictures = mutableStateOf(true)
@@ -1106,6 +1107,9 @@ class MainViewModel : ViewModel() {
 
                     SettingsRepository.KEY_ISLAND_NOTIF_HUB_SILENT ->
                         isIslandNotifHubIncludeSilent.value = settingsRepository.isIslandNotifHubIncludeSilent()
+
+                    SettingsRepository.KEY_ISLAND_NOTIF_HUB_PANEL ->
+                        isIslandNotifHubPanel.value = settingsRepository.isIslandNotifHubPanelEnabled()
 
                     SettingsRepository.KEY_ISLAND_NOTIF_HUB_GROUP ->
                         isIslandNotifHubGroupByApps.value = settingsRepository.isIslandNotifHubGroupByApps()
@@ -2785,6 +2789,7 @@ class MainViewModel : ViewModel() {
         islandNotifHubIcons.intValue = settingsRepository.getIslandNotifHubIcons()
         islandNotifHubOrder.value = settingsRepository.getIslandNotifHubOrder()
         isIslandNotifHubIncludeSilent.value = settingsRepository.isIslandNotifHubIncludeSilent()
+        isIslandNotifHubPanel.value = settingsRepository.isIslandNotifHubPanelEnabled()
         isIslandNotifHubGroupByApps.value = settingsRepository.isIslandNotifHubGroupByApps()
         isIslandNotifForceDismissOnOpen.value = settingsRepository.isIslandNotifForceDismissOnOpen()
         isIslandNotifHubPreferChatPictures.value = settingsRepository.isIslandNotifHubPreferChatPictures()
@@ -6628,6 +6633,11 @@ class MainViewModel : ViewModel() {
     fun setIslandNotifHubPreferChatPictures(enabled: Boolean) {
         isIslandNotifHubPreferChatPictures.value = enabled
         settingsRepository.setIslandNotifHubPreferChatPictures(enabled)
+    }
+
+    fun setIslandNotifHubPanel(enabled: Boolean) {
+        isIslandNotifHubPanel.value = enabled
+        settingsRepository.setIslandNotifHubPanelEnabled(enabled)
     }
 
     fun setIslandNotifHubGroupByApps(enabled: Boolean) {

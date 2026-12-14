@@ -3655,6 +3655,9 @@
     <string name="island_notif_hub_icons_auto">Automatycznie</string>
     <string name="island_notif_hub_order_title">Kolejność powiadomień</string>
     <string name="island_notif_hub_include_silent">Uwzględniaj ciche powiadomienia</string>
+    <string name="island_notif_hub_panel">Panel powiadomień</string>
+    <string name="island_notif_hub_panel_desc">Przytrzymaj ikonę powiadomienia na wyspie, aby przeglądać i usuwać powiadomienia.</string>
+    <string name="island_notif_hub_panel_clear">Usuń powiadomienie „%1$s”</string>
     <string name="island_notif_hub_group_apps">Grupuj według aplikacji</string>
     <string name="island_notif_force_dismiss_on_open">Usuwaj powiadomienie po otwarciu</string>
     <string name="island_notif_hub_order_dynamic">Dynamiczna</string>

@@ -15,6 +15,7 @@ import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.state.Cancellable
 import com.sameerasw.essentials.island.state.DelayScheduler
 import com.sameerasw.essentials.island.state.IslandController
+import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.plugins.notifications.PopupCountdown
 import com.sameerasw.essentials.island.plugins.notifications.hideInFullscreen
 import com.sameerasw.essentials.island.plugins.notifications.popupDuration
@@ -80,6 +81,29 @@ class IslandControllerTest {
         controller.setItems("media", emptyList())
         assertEquals("chat", controller.state.value.sideBubbleKey)
         assertEquals(IslandStage.Compact, stage)
+    }
+
+    @Test fun mergedBubbleKeepsPanelGestureSeparateFromTapAndMedia() {
+        var taps = 0
+        var holds = 0
+        fun bubble(key: String, priority: Int, icon: StackIcon) = IslandItem(
+            key = key,
+            priority = priority,
+            placement = CompactPlacement.Dynamic,
+            compact = listOf(CompactCell("$key.icon") {}),
+            compactVisible = false,
+            sideBubble = SideBubble(priority, {}, listOf(icon)),
+        )
+        val chat = StackIcon("chat", onSelect = { taps++ }, onLongPress = { holds++ }) {}
+        controller.setItems("notifications", listOf(bubble("chat", SideBubblePriority.NOTIFICATION, chat)))
+        controller.setItems("media", listOf(bubble("player", SideBubblePriority.MEDIA, StackIcon("player") {})))
+        val icons = requireNotNull(controller.state.value.sideBubble).icons
+        assertNull(icons.first().onLongPress)
+        icons.last().onLongPress?.invoke()
+        assertEquals(1, holds)
+        assertEquals(0, taps)
+        icons.last().onSelect?.invoke()
+        assertEquals(1, taps)
     }
 
     @Test fun compactRuleOnlyBlocksAutomaticRequests() {
@@ -356,6 +380,30 @@ class IslandControllerTest {
         assertEquals(4500L, popupDuration(4500, 60001, null))
         assertEquals(12000L, popupDuration(4500, 12000, null))
         assertEquals(60000L, popupDuration(4500, 12000, 60000))
+    }
+
+    @Test fun quickReplyBlocksExpandedTimeoutEvenAfterFingerLifts() {
+        val notifications = NotificationsPlugin()
+        val key = NotificationsPlugin.ITEM_KEY
+        controller.expandedTimeoutMs = 1000
+        controller.managesOwnTimeout = { it == key && notifications.ownsExpandedTimeout }
+        controller.setItems(key, listOf(item(key)))
+        controller.expand(key)
+        assertEquals(1, scheduler.pending.size)
+
+        notifications.setReplyActive(true)
+        controller.onUserInteraction()
+        assertTrue(scheduler.pending.isEmpty())
+        controller.setUserHold(true)
+        controller.setUserHold(false)
+        scheduler.runAll()
+        assertEquals(IslandStage.Expanded, stage)
+
+        notifications.setReplyActive(false)
+        controller.onUserInteraction()
+        assertEquals(1, scheduler.pending.size)
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
     }
 
     @Test fun globalTimeoutCannotShortenManagedNotification() {

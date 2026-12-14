@@ -17,11 +17,14 @@ Examples:
 
 ## Notifications
 
+Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Scroll the list, tap a title for details or tap the arrow to collapse. The cross also removes the notification from Android. Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
+
 Open the Island notification settings. The fork separates queue lifetime from visibility. Hidden entries may reappear when conditions change; stable strip ordering is preserved while a card is open. The queue prefers evicting archived hub entries over waiting live messages or the open card.
 
 - **Group conversation messages** (off by default): append messages in a conversation to one card and restart its display timer; detection depends on notification metadata.
 - **Don't repeat shown notifications** (on): avoid replaying active notifications already displayed.
 - Touch pause (on): holding a notification pauses the monotonic countdown, resuming remaining time on release. A replacement during a hold receives its full duration afterward.
+- Quick reply pauses automatic collapse while you write, even with touch pause disabled. Sending or cancelling restarts the timer. The card can still disappear if the app removes the notification.
 - App duration: choose 2–60 seconds; removing the override restores the global duration. OTP timing takes precedence when present.
 - Bubble mode: show (default), open (hide suppressed/open bubbles), all (also keep other bubble notifications hub-only while unlocked). Suppressed bubbles are hidden in open/all modes. Locked-device behavior and other filters still apply.
 
@@ -34,6 +37,8 @@ Timer/stopwatch detection handles supported clock notification formats and custo
 ## Providers and automation
 
 Install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately and approve its Island provider in the host. The fork's SDK adds optional expandedTimeoutMs and onExpandedTimeout on IslandItemPayload and onDismiss in IslandInteractionsPayload. See [provider contract](ISLAND_PROVIDERS.md#fork-provider-extensions). General external controls are a different interface ([External Control](EXTERNAL_CONTROL.md)).
+
+Items published by Tasker Island Integration stay visible while the app is open, even when Island hides content from the foreground app. Screen settings and explicit display rules still apply.
 
 ## Troubleshooting
 
