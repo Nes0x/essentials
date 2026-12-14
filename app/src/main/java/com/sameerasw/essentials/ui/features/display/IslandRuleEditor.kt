@@ -105,8 +105,11 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     }
     fun save(rule: DisplayRule?) {
         haptic()
-        val retained = rules.filterNot { it == editing || it.target == rule?.target }
-        persist(retained + listOfNotNull(rule))
+        // Editing in place must not change the tie-breaking order of other rules.
+        val existingIndex = rules.indexOfFirst { it == editing || it.target == rule?.target }
+        val retained = rules.filterNot { it == editing || it.target == rule?.target }.toMutableList()
+        if (rule != null) retained.add(if (existingIndex < 0) retained.size else existingIndex.coerceAtMost(retained.size), rule)
+        persist(retained)
         close()
     }
 
@@ -235,7 +238,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                     stepTitles.forEachIndexed { index, label ->
                         if (step == index) {
-                            FilledTonalButton(onClick = { }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                            FilledTonalButton(onClick = { haptic() }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
                                 Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
                             }
                         } else {

@@ -63,28 +63,43 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun resumeDeferred() {
         val session = ctx ?: return
         if (checkingDeferred || session.isContentSuppressed() || lockedOut()) return
-        deferred.discardUnless { passesFilters(it) && (isVisible(it) || deferFor(it.packageName)) }
+        deferred.discardUnless { passesFilters(it) }
         val candidates = deferred.ready(::isVisible)
         if (candidates.isEmpty()) return
         val listener = NotificationListener.instance ?: return
         checkingDeferred = true
         listener.activeAlertKeysAsync { active ->
             if (ctx !== session) return@activeAlertKeysAsync
-            checkingDeferred = false
-            if (active == null) return@activeAlertKeysAsync
+            if (active == null) {
+                checkingDeferred = false
+                return@activeAlertKeysAsync
+            }
             val valid = candidates.filter { candidate ->
                 if (candidate.key !in active) {
                     deferred.take(candidate)
                     false
                 } else deferred.contains(candidate)
             }
-            if (session.isContentSuppressed() || lockedOut()) return@activeAlertKeysAsync
+            if (session.isContentSuppressed() || lockedOut()) {
+                checkingDeferred = false
+                return@activeAlertKeysAsync
+            }
             val ready = valid.filter { isVisible(it) && passesFilters(it) }
             val delivery = if (queueEnabled()) ready else ready.takeLast(1)
             if (!queueEnabled()) ready.dropLast(1).forEach { deferred.take(it) }
             fun deliver(index: Int) {
-                if (ctx !== session || session.isContentSuppressed() || lockedOut()) return
-                val alert = delivery.getOrNull(index) ?: return
+                if (ctx !== session) return
+                if (session.isContentSuppressed() || lockedOut()) {
+                    checkingDeferred = false
+                    return
+                }
+                val alert = delivery.getOrNull(index)
+                if (alert == null) {
+                    checkingDeferred = false
+                    // A newer post/edit may have replaced a candidate during the snapshot.
+                    resumeDeferred()
+                    return
+                }
                 if (isVisible(alert) && passesFilters(alert) && deferred.take(alert)) onPosted(alert)
                 // Let the preceding popup request reach the controller before enqueueing the next.
                 session.mainHandler.post { deliver(index + 1) }
@@ -584,9 +599,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
             // Apply lock-screen redaction before waiting for Android.
             render()
             syncNotifications()
+            resumeDeferred()
             return
         }
-        if (ctx?.isContentSuppressed?.invoke() == true) clearAll() else render()
+        if (ctx?.isContentSuppressed?.invoke() == true) clearAll() else {
+            render()
+            resumeDeferred()
+        }
     }
 
     private fun allowedPackages(): Set<String>? =
@@ -640,6 +659,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (!settings.isIslandShowNotificationsEnabled()) return
         if (alert.editOnly) {
             deferred.updateEdit(alert) { previous -> quietUpdate(alert, previous).copy(editOnly = false) }
+            resumeDeferred()
             val index = alerts.indexOfFirst { it.key == alert.key && it.isSameConversation(alert) }
             if (index >= 0 && passesFilters(alert, forHub = hub())) {
                 replaceQuietly(index, quietUpdate(alert, alerts[index]).copy(editOnly = false))
@@ -655,11 +675,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
             if (!c.isContentSuppressed() && !lockedOut() && passesFilters(alert) && deferFor(alert.packageName)) {
                 val previous = deferred.find(alert, conversationsEnabled())
                     ?: alerts.firstOrNull { it.key == alert.key || conversationsEnabled() && alert.isSameConversation(it) }
-                if (previous == null || alert.shouldReopenAfter(previous, previous.key in seen, !settings.isIslandNotifSkipShownEnabled())) {
+                if (previous == null || alert.shouldReopenAfter(previous, !deferred.contains(previous) && previous.key in seen, !settings.isIslandNotifSkipShownEnabled())) {
                     val updated = if (previous != null && conversationsEnabled()) alert.withConversationHistory(previous, append = true) else alert
                     deferred.put(updated, conversationsEnabled())
                 } else if (deferred.contains(previous) && previous.key == alert.key) {
-                    deferred.put(quietUpdate(alert, previous), conversationsEnabled())
+                    deferred.put(quietUpdate(alert, previous), conversationsEnabled(), moveToEnd = false)
                 }
                 // Do not turn a waiting live notification into a seen hub entry.
                 if (hub() && alerts.none { it.key == alert.key || conversationsEnabled() && alert.isSameConversation(it) }) {

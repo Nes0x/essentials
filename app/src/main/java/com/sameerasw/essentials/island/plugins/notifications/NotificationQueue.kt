@@ -142,9 +142,9 @@ internal class DeferredNotificationQueue(private val limit: Int) {
     fun find(alert: ActiveNotificationAlert, grouped: Boolean): ActiveNotificationAlert? =
         entries[alert.key] ?: if (grouped) entries.values.firstOrNull { it.isSameConversation(alert) } else null
 
-    fun put(alert: ActiveNotificationAlert, grouped: Boolean) {
+    fun put(alert: ActiveNotificationAlert, grouped: Boolean, moveToEnd: Boolean = true) {
         val previous = find(alert, grouped)
-        if (previous != null && previous.key != alert.key) entries.remove(previous.key)
+        if (previous != null && (previous.key != alert.key || moveToEnd)) entries.remove(previous.key)
         entries[alert.key] = alert
         while (entries.size > limit) entries.remove(entries.keys.first())
     }

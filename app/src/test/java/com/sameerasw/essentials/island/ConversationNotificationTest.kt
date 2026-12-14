@@ -66,6 +66,19 @@ class ConversationNotificationTest {
         assertFalse(deferred.take(edited))
     }
 
+    @Test fun newDeferredMessageMovesToNewestButEditsKeepTheirPosition() {
+        val deferred = DeferredNotificationQueue(20)
+        val other = first.copy(key = "other", isConversation = false)
+        val next = first.copy(text = "New message")
+        deferred.put(first, false)
+        deferred.put(other, false)
+        deferred.put(next, false)
+        assertEquals(listOf(other, next), deferred.ready { true })
+        val edited = other.copy(text = "Edit")
+        deferred.put(edited, false, moveToEnd = false)
+        assertEquals(listOf(edited, next), deferred.ready { true })
+    }
+
     @Test fun deferredQueueIsBoundedAndCoalescesGroupedConversations() {
         val deferred = DeferredNotificationQueue(2)
         val firstThread = first.copy(conversationId = "thread")
