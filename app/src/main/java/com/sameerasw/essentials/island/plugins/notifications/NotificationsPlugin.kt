@@ -221,10 +221,30 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private var autoExpanded = false
 
     private val countdown = PopupCountdown()
-    val touchPaused get() = countdown.held
-    val ownsExpandedTimeout get() = autoExpanded || manualPick
+    var touchPaused = false
+        private set
+    var replying = false
+        private set
+    val ownsExpandedTimeout get() = autoExpanded || manualPick || replying
 
-    fun setTouchPaused(paused: Boolean) {
+    fun onTouchPauseChanged(paused: Boolean) {
+        touchPaused = paused
+        updateCountdownPause()
+    }
+
+    fun setReplyActive(active: Boolean) {
+        if (replying == active) return
+        replying = active
+        updateCountdownPause()
+        if (active && alerts.isNotEmpty()) {
+            ctx?.mainHandler?.removeCallbacks(catchUpRunnable)
+            // While held, start stores a full interval for send or cancel.
+            scheduleTimeout()
+        }
+    }
+
+    private fun updateCountdownPause() {
+        val paused = touchPaused || replying
         if (countdown.held == paused) return
         val handler = ctx?.mainHandler ?: return
         val now = SystemClock.uptimeMillis()
@@ -279,6 +299,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
             registered = false
         }
         clearAll()
+        touchPaused = false
+        replying = false
         countdown.resume(SystemClock.uptimeMillis())
         wasHere = false
     }
@@ -411,7 +433,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     override fun onUserInteraction(focusedKey: String?) {
-        if (alerts.isEmpty() || pendingPopUp || touchPaused) return
+        if (alerts.isEmpty() || pendingPopUp || countdown.held) return
         if (focusedKey == ITEM_KEY) autoExpanded = false
         ctx?.mainHandler?.removeCallbacks(catchUpRunnable)
         scheduleTimeout()
@@ -541,7 +563,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         c.mainHandler.removeCallbacks(catchUpRunnable)
         catchingUp = false
-        if (queueEnabled() && alerts.isNotEmpty() && showingHere()) {
+        if ((queueEnabled() || replying) && alerts.isNotEmpty() && showingHere()) {
             alerts.addLast(alert)
             trimQueue(maxQueue(), preserveNewest = true)
             render()
@@ -1023,7 +1045,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     conversation = conversation,
                     showGlow = showGlow,
                     onAction = { runAction(alert, it) },
-                    onReply = { action, text -> sendReply(alert, action, text) },
+                    onReply = ::sendReply,
                     scope = scope,
                 )
             },
@@ -1253,23 +1275,15 @@ class NotificationsPlugin : BaseIslandPlugin() {
         sideBubble = sideBubble,
     )
 
-    private fun sendReply(alert: ActiveNotificationAlert, action: NotificationActionItem, text: String) {
+    private fun sendReply(action: NotificationActionItem, text: String) {
         if (lockedOut() || concealed()) return
         val canCarryText = !action.remoteInputs.isNullOrEmpty()
         val sent = canCarryText && NotificationListener.instance?.performNotificationAction(action, text) == true
         if (sent) {
             Toast.makeText(context, R.string.island_reply_sent, Toast.LENGTH_SHORT).show()
-            dismissAfterReply(alert)
         } else {
             context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
         }
-    }
-
-    private fun dismissAfterReply(alert: ActiveNotificationAlert) {
-        val c = ctx ?: return
-        val wasFocused = c.focusedKey() == ITEM_KEY
-        onRemoved(alert.key)
-        if (wasFocused && (alerts.isEmpty() || manualPick)) c.request(PluginRequest.Collapse(ITEM_KEY))
     }
 
     private fun runAction(alert: ActiveNotificationAlert, action: NotificationActionItem) {

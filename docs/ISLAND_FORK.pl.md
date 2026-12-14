@@ -22,6 +22,7 @@ W ustawieniach powiadomień wyspy można zmienić poniższe opcje. Fork rozdziel
 - Grupowanie rozmów (domyślnie wyłączone): dopisuje wiadomości do tej samej karty i wznawia pełny czas. Rozpoznanie zależy od metadanych powiadomienia.
 - Nie powtarzaj pokazanych powiadomień (domyślnie włączone): nie odtwarza ponownie aktywnych powiadomień, które już się pojawiły.
 - Pauza przy dotyku (włączona): przytrzymanie wstrzymuje monotoniczne odliczanie, zwolnienie wznawia pozostały czas. Nowa wiadomość podczas przytrzymania otrzymuje pełny czas po zwolnieniu.
+- Podczas pisania szybkiej odpowiedzi wyspa nie zwija się automatycznie, nawet przy wyłączonej pauzie przy dotyku. Po wysłaniu lub anulowaniu odpowiedzi odliczanie zaczyna się od nowa. Karta może zniknąć, jeśli aplikacja usunie powiadomienie.
 - Czas dla aplikacji: 2–60 sekund. Usunięcie wyjątku przywraca czas globalny. Osobny czas OTP ma pierwszeństwo, jeśli występuje.
 - Dymki: show (domyślnie, pokazuj), open (ukryj otwarte/ukryte przez system dymki), all (dodatkowo pozostaw pozostałe powiadomienia dymkowe jedynie w centrum wyspy po odblokowaniu). W trybach open i all ukrywane są powiadomienia oznaczone jako suppressed. Pozostałe filtry i stan blokady nadal obowiązują.
 
