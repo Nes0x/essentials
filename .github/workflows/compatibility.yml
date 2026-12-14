@@ -14,6 +14,8 @@ on:
       - 'island-sdk*/**'
       - 'gradle/**'
       - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew*'
       - '.github/workflows/compatibility.yml'
 permissions:
   contents: read
@@ -77,4 +79,19 @@ jobs:
         working-directory: TaskerIslandIntegration
         env:
           JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
-        run: bash ./gradlew --no-daemon -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease
+        shell: bash
+        run: |
+          set -euo pipefail
+          log=$(mktemp)
+          trap 'rm -f "$log"' EXIT
+          args=(--no-daemon --build-cache -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease)
+          if bash ./gradlew "${args[@]}" 2>&1 | tee "$log"; then
+            exit 0
+          fi
+          # Retry a transient Maven Central rate limit once, never mark a failed build successful.
+          if ! grep -E 'repo\.maven\.apache\.org.*(429|Too Many Requests)' "$log" >/dev/null; then
+            exit 1
+          fi
+          echo '::warning::Maven Central rate limited dependency resolution; retrying once.'
+          sleep 20
+          bash ./gradlew "${args[@]}"
