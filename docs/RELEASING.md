@@ -1,6 +1,6 @@
 # Build and release policy
 
-Use the Actions tab. Android CI validates code on pull requests and main without signing or publishing. Debug APK artifacts are opt-in via manual CI. Documentation & Validation checks translations and fork settings. Upstream Sync prepares review branches; never merge an upstream release without review.
+Use the Actions tab. Android CI validates code on code pull requests and develop pushes without signing or publishing. A direct main push does not start Android CI; run manual Release APK in build mode if the commit will not be published. Debug APK artifacts are opt-in via manual CI. Documentation & Validation checks translations and fork settings. Upstream Sync prepares review branches; never merge an upstream release without review.
 
 Run Release APK on main with release_mode = build (default, signed artifact only), draft (verified draft), prerelease or stable. Stable requires a non-beta version. Inspect the signed APK, source archive, SHA256SUMS.txt and commit before publishing. Retain the existing signing key and package ID. Do not overwrite or delete published releases. Preserve upstream versionName and tag ancestry; check versionCode against previously distributed APKs before release. Never publish without explicit owner approval.
 
