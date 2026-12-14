@@ -12,8 +12,7 @@ git diff --cached --check
 python3 scripts/check_fork.py
 python3 scripts/validate_strings.py --strict
 [[ "$mode" != "static" ]] || exit 0
-export ANDROID_HOME="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
-export ANDROID_SDK_ROOT="$ANDROID_HOME"
+source scripts/codex-env.sh
 tasks=(testDebugUnitTest)
 [[ "$mode" != "full" ]] || tasks+=(:app:assembleDebug)
 bash gradlew --no-daemon "${tasks[@]}" "$@"

@@ -2,11 +2,16 @@
 
 ## English
 
-Create a private reusable Codex Cloud environment for this repository. Provide JDK 21, Python 3, Git and Android command-line tools; set JAVA_HOME, PATH and ANDROID_HOME consistently. Review required Android SDK licenses before accepting them. Run the install script from the repository root:
+Select the PR branch until merged. Use a private Linux x86_64 environment with Bash, Python 3, Git, curl, unzip, tar and sha256sum. Review the [Android SDK terms](https://developer.android.com/studio/terms) before installation. Keep the standard package domains enabled, including Google Maven, Gradle and Maven Central. Allow HTTPS to `corretto.aws`, `api.foojay.io` and `jitpack.io`. Paste this install script into Codex settings.
 
 ```bash
-bash scripts/setup.sh
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/essentials
+bash scripts/codex-install.sh
 ```
+
+The installer checks archive digests, installs Amazon Corretto 21 (required by the Gradle daemon) and Android command-line tools under `/workspace`, runs `bash scripts/setup.sh` and repeats full verification offline. Preserve `/workspace/.gradle` between runs. For direct Gradle commands first run `source scripts/codex-env.sh`. With tools already installed, run `bash scripts/setup.sh` to refresh dependencies.
 
 This installs missing Android SDK packages (compile platform is read from the build file; Build Tools default to 36.0.0), runs the documented checks and warms Gradle caches using real unit tests and a debug APK. Use the Gradle wrapper; do not clean caches or install a separate Gradle version unnecessarily.
 
@@ -21,11 +26,16 @@ Use the static mode for documentation-only work only when allowed by AGENTS.md; 
 
 ## Polski
 
-Utwórz prywatne środowisko Codex Cloud dla tego repozytorium. Zapewnij JDK 21, Python 3, Git i narzędzia wiersza poleceń Android SDK; ustaw JAVA_HOME, PATH oraz ANDROID_HOME. Przejrzyj wymagane licencje SDK przed ich akceptacją. W katalogu głównym uruchom:
+Do czasu scalenia wybierz gałąź PR. Użyj prywatnego środowiska Linux x86_64 z Bash, Pythonem 3, Git, curl, unzip, tar i sha256sum. Przed instalacją przeczytaj [warunki Android SDK](https://developer.android.com/studio/terms). Zachowaj standardowe domeny pakietów, w tym Google Maven, Gradle i Maven Central. Zezwól na HTTPS do `corretto.aws`, `api.foojay.io` i `jitpack.io`. W ustawieniach Codex wklej poniższy skrypt instalacyjny.
 
 ```bash
-bash scripts/setup.sh
+#!/usr/bin/env bash
+set -euo pipefail
+cd /workspace/essentials
+bash scripts/codex-install.sh
 ```
+
+Instalator sprawdza sumy kontrolne, instaluje Amazon Corretto 21 (wymagany przez proces Gradle) i narzędzia Android w `/workspace`, uruchamia `bash scripts/setup.sh` i powtarza pełną weryfikację offline. Zachowaj `/workspace/.gradle` między uruchomieniami. Przed bezpośrednim użyciem Gradle wykonaj `source scripts/codex-env.sh`. Po instalacji narzędzi odświeżaj zależności poleceniem `bash scripts/setup.sh`.
 
 Skrypt instaluje brakujące pakiety SDK (platforma z konfiguracji kompilacji, domyślne Build Tools 36.0.0), uruchamia kontrole, testy i buduje APK debug, przygotowując cache Gradle. Używaj Gradle Wrapper, nie czyść cache bez potrzeby.
 
