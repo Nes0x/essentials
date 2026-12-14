@@ -24,6 +24,10 @@ bash scripts/verify.sh full --offline
 
 Follow AGENTS.md: static checks are the local baseline, focused local Gradle tests or compilation are optional when useful, and GitHub Actions performs final verification of the PR. The tests/full modes are available for deliberate local diagnostics, not mandatory on every change. Offline verification is only for cache/environment diagnostics. Existing Gradle caching settings remain unchanged. Report real results separately from device and CI checks. No signing secrets or releases are needed. Publish the tested environment in Codex Cloud and republish after changes to required tools or dependencies. The repository alone cannot publish the environment.
 
+### GitHub Copilot cloud agent
+
+The default branch includes [Copilot Setup Steps](../.github/workflows/copilot-setup-steps.yml). It prepares Temurin JDK 21, validates the Gradle wrapper, verifies the Android command-line tools archive and runs the shared `scripts/setup.sh` with two Gradle workers, in-process Kotlin and build caching. This is separate from the Codex installer. Use the existing setup workflow to diagnose provisioning; do not expose signing credentials to the agent.
+
 ## Polski
 
 Do czasu scalenia wybierz gałąź PR. Użyj prywatnego środowiska Linux x86_64 z Bash, Pythonem 3, Git, curl, unzip, tar i sha256sum. Przed instalacją przeczytaj [warunki Android SDK](https://developer.android.com/studio/terms). Zachowaj standardowe domeny pakietów, w tym Google Maven, Gradle i Maven Central. Zezwól na HTTPS do `corretto.aws`, `api.foojay.io` i `jitpack.io`. W ustawieniach Codex wklej poniższy skrypt instalacyjny.
@@ -47,3 +51,7 @@ bash scripts/verify.sh full --offline
 ```
 
 Stosuj AGENTS.md: lekkie kontrole są lokalną podstawą, ukierunkowane testy Gradle lub kompilacja lokalna są opcjonalne, gdy pomagają, a GitHub Actions wykonuje końcową weryfikację PR. Tryby tests/full służą świadomej diagnostyce lokalnej, nie są obowiązkowe przy każdej zmianie. Offline służy tylko diagnostyce cache/środowiska. Istniejąca konfiguracja cache Gradle pozostaje bez zmian. Raportuj rzeczywiste wyniki oddzielnie od CI i testów urządzenia. Nie dodawaj kluczy podpisujących ani nie publikuj aplikacji. Opublikuj przetestowane środowisko w Codex Cloud i aktualizuj je po zmianach narzędzi lub zależności. Repozytorium nie może samodzielnie opublikować środowiska.
+
+### Agent GitHub Copilot w chmurze
+
+Główna gałąź zawiera [Copilot Setup Steps](../.github/workflows/copilot-setup-steps.yml). Workflow przygotowuje Temurin JDK 21, sprawdza Gradle Wrapper i sumę kontrolną archiwum narzędzi Android, a następnie uruchamia wspólny `scripts/setup.sh` z dwoma workerami Gradle, Kotlinem w procesie Gradle i cache kompilacji. Jest niezależny od instalatora Codex. Problemy z przygotowaniem środowiska diagnozuj w istniejącym workflow; nie udostępniaj agentowi danych podpisujących.

@@ -304,4 +304,8 @@ interactions = IslandInteractionsPayload(
 ),
 ```
 
-These are optional additions to the existing approved provider channel, not a new unprotected broadcast API. See [Fork maintenance](FORK.md) for regression checks.
+These are optional additions to the existing approved provider channel, not a new unprotected broadcast API.
+
+### Remote surface lifecycle
+
+The host tracks each expanded surface request generation and rejects late responses after replacement, retry, provider disconnect or release. A session bounds both unanswered requests and readiness retries; a new request or provider-ready event starts a new generation. Providers should still release their resources promptly and avoid relying on indefinite host retries. See `RemoteSurfaceSession`, `RemoteSurfaceLifetime` and `RemoteSurfaceLifetimeTest`. This hardening does not add fields to the provider payload. See [Fork maintenance](FORK.md) for regression checks.

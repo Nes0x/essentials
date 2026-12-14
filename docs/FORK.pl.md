@@ -35,13 +35,14 @@ Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/jav
 | Obszar | Gdzie zacząć | Co sprawdzić po zmianie |
 |---|---|---|
 | Aktualizacje | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, kanał stabilny i testowy, awarie obu źródeł osobno. Pobieranie wymaga wyższego numeru kompilacji forka i zgodnego APK. Wersja oryginału jest wyłącznie informacyjna. |
-| Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, porównanie „Sprawdź zachowanie” z obrotem, pełnym ekranem, zmianą aplikacji i stosem z dwóch źródeł |
+| Reguły wyspy | `IslandDisplayPolicy`, `IslandRuleEditor`, `IslandCoordinator`, `IslandController` | `IslandDisplayPolicyTest`, `IslandControllerTest`, porównanie „Sprawdź zachowanie” z obrotem, pełnym ekranem, zmianą aplikacji i stosem z dwóch źródeł; COMPACT oraz COMPACT_INLINE przy włączonym i wyłączonym dodatkowym dymku |
 | Położenie wyspy | IslandRoot, CompactTemplate | CompactPositionTest, zwijanie z powiadomieniami i bez nich, przełączanie wyśrodkowania wizualnego, dymek po obu stronach |
-| Powiadomienia i dymki | `NotificationView`, `NotificationListener`, `NotificationsPlugin`, `BubblePolicy`, `NotificationRepostFilter` | `ConversationNotificationTest`, wiadomości z tym samym czasem, brak pulsowania i wygaszania ikon przy zmianie karty, przełączanie aplikacji przy kilku ikonach, powrót po ukryciu stosu, ponowne wysłanie, otwarty dymek, blokada ekranu i tryb Nie przeszkadzać |
+| Powiadomienia i dymki | `NotificationView`, `NotificationListener`, `NotificationsPlugin`, `BubblePolicy`, `NotificationRepostFilter` | `ConversationNotificationTest`, wiadomości z tym samym czasem, edycje ze zmienionym czasem i kolejne odpowiedzi, brak pulsowania i wygaszania ikon przy zmianie karty, przełączanie aplikacji przy kilku ikonach, powrót po ukryciu stosu, ponowne wysłanie, otwarty dymek, blokada ekranu i tryb Nie przeszkadzać |
 | Kolejka i czas wyświetlania | `IslandController`, `IslandCoordinator`, `NotificationTimingSettings` | `IslandControllerTest`, przytrzymanie, czas dla aplikacji i powrót do wartości globalnej |
 | Zegar i nagrywanie ekranu | `ChronometerRepository`, `ClockNotification`, `ScreenRecordingNotification` | `ClockNotificationTest`, `ScreenRecordingNotificationTest`, start, pauza i zakończenie |
 | Wtyczki Island | `CalendarPlugin`, `FlashlightPlugin`, `TimerPlugin`, `NavigationPlugin` | Na urządzeniu sprawdź wyświetlenie, aktualizację i zniknięcie wpisu |
 | SDK i TaskerIsland | `IslandPayload`, `PayloadValidator`, `RemoteItemMapper` | Starszy payload bez rozszerzeń oraz `expandedTimeoutMs`, `onExpandedTimeout` i `onDismiss` |
+| Widoki dostawców | `RemoteSurfaceSession`, `RemoteSurfaceLifetime` | `RemoteSurfaceLifetimeTest`; rozłączenie i ponowne połączenie, spóźnione odpowiedzi, ograniczone ponowienia, zmiana rozmiaru i zwolnienie widoku |
 | Teksty i wyszukiwanie | `values/strings.xml`, `values-pl/strings.xml`, `FeatureRegistry` | Walidator, `DeepLinksTest`, wyszukiwanie opcji i odmiana liczebników po polsku |
 
 ### Ustawienia Island
@@ -54,7 +55,7 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 
 | Klucz | Typ i wartość domyślna |
 |---|---|
-| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalne szóste pole `SHOW` zezwala na wyjątek od domyślnego ukrywania. |
+| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalne szóste pole `SHOW` zezwala na wyjątek od domyślnego ukrywania. `COMPACT_INLINE` pozostawia ikony powiadomień na wyspie mimo włączonego dodatkowego dymka; dotychczasowe reguły `COMPACT` zachowują działanie. |
 | `island_bubbles` | Tekst, domyślnie `show`, pozostałe tryby `open` i `all` |
 | `island_notif_touch_pause` | Boolean, `true` |
 | `island_notif_conversations` | Boolean, `false` |
@@ -124,11 +125,11 @@ nie potwierdza działania usług na urządzeniu.
 
 | Workflow | Kiedy go używać |
 |---|---|
-| [Android CI](../.github/workflows/ci.yml) | Testy i kompilacja release na PR z kodem, push na `develop` (nie na `main`); Debug APK na żądanie |
+| [Android CI & Release APK](../.github/workflows/fork-release.yml) | PR z kodem do main lub ręczna kompilacja, szkic i jawna publikacja; PR tylko z dokumentacją nie uruchamia kompilacji Androida |
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR i zmianach dokumentacji |
-| [Release APK](../.github/workflows/fork-release.yml) | Ręczny build, szkic lub jawnie zatwierdzona publikacja |
+| [Copilot Setup Steps](../.github/workflows/copilot-setup-steps.yml) | Przygotowanie środowiska agenta Copilot i cache zależności; [instrukcja środowiska](CODEX_ENVIRONMENT.md) |
 
-Scalaj zmiany kodu przez commit scalający. CI przechowuje niepodpisany APK przez siedem dni. Ręczne uruchomienie na main sprawdza drugiego rodzica commitu. Wykorzystuje APK z PR w tym samym repozytorium tylko przy zgodności drzewa Git i ustawień wersji, dostępności pliku oraz po udanych testach jednostkowych i teście emulatora Androida 14. Wydanie zachowuje numer pierwotnej kompilacji. Brak pliku, jego wygaśnięcie lub bezpośrednia zmiana na main wymagają nowej kompilacji i testów. Niezgodność sumy kontrolnej zatrzymuje podpisywanie. Źródła i opis wydania zawsze pochodzą z main. PR dotyczący tylko konfiguracji procesu wydawania przechodzi kontrole konfiguracji bez kompilacji Androida.
+Scalaj zmiany kodu przez commit scalający. CI przechowuje niepodpisany APK przez siedem dni. Ręczne uruchomienie na main sprawdza drugiego rodzica commitu. Wykorzystuje APK z PR w tym samym repozytorium tylko przy zgodności drzewa Git i ustawień wersji, dostępności pliku oraz po udanych testach jednostkowych i teście emulatora Androida 14. Wydanie zachowuje numer pierwotnej kompilacji. Brak pliku, jego wygaśnięcie lub bezpośrednia zmiana na main wymagają nowej kompilacji i testów. Niezgodność sumy kontrolnej zatrzymuje podpisywanie. Źródła i opis wydania zawsze pochodzą z main. PR dotyczący wyłącznie dokumentacji przechodzi Documentation & Validation bez kompilacji Androida.
 
 Przy kolejnej kompilacji tej samej wersji bazowej zachowaj versionName i versionCode. Aktualizator porównuje FORK_BUILD. Numer kompilacji musi być wyższy od opublikowanego. Nie obniżaj versionCode. Zmiany wersji bazowej sprawdź w tym samym PR co aktualizację.
 

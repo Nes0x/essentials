@@ -16,6 +16,8 @@ Aplikacja dostawcy deklaruje IslandProviderService lub ComposeIslandProviderServ
 
 Rozszerzenia forka: expandedTimeoutMs (opcjonalne, 0–86 400 000 ms po sanitizacji; 0 wyłącza automatyczny timeout), onExpandedTimeout (akcja po czasie zamiast zwykłego zwinięcia), interactions.onDismiss (akcja odrzucenia). Brak nowych pól zachowuje domyślne zachowanie hosta. Podczas przytrzymania i innych blokad kontroler nie uruchamia zwykłego odliczania. [Przykłady i bezpieczeństwo](ISLAND_PROVIDERS.md).
 
+Host odrzuca spóźnione odpowiedzi dotyczące zastąpionych lub zwolnionych powierzchni oraz ogranicza ponowienia przy braku gotowości lub odpowiedzi dostawcy. Nowe żądanie lub ponowna gotowość dostawcy rozpoczyna nową generację. Dostawca nadal powinien zwalniać własne zasoby. Zmiana nie dodaje pól do payloadu; test regresji: `RemoteSurfaceLifetimeTest`.
+
 ## Ogólne sterowanie zewnętrzne
 
 Nie należy mylić z SDK dostawców. ExternalActionReceiver i ExternalControlProvider wymagają uprawnienia com.sameerasw.essentials.permission.EXTERNAL_CONTROL; ExternalTokenActionReceiver wymaga tokenu użytkownika i jawnego komponentu. Token ustawiany jest w ustawieniach uprawnień, nie jest eksportowany do kopii. Pięć błędnych prób powoduje blokadę na 60 sekund. Ścieżki obejmują settings, caffeinate, location_alarm, tile i modes. Handler settings ogranicza dostępne typy i nie udostępnia tokenu. [Kontrakt, parametry i przykłady](EXTERNAL_CONTROL.md).
@@ -32,4 +34,4 @@ Profile pozycji aparatu dla Duo, Island i Status Glance korzystają z rozdzielcz
 
 ## Praca nad kodem
 
-JDK 21, Android SDK 37 z minor 1, wrapper Gradle. Korzystaj z komponentów UI i rejestrów zamiast tworzenia równoległych mechanizmów; polskie tłumaczenia zapisuj w values-pl. Rozdziel zmiany forka od upstreamu, uruchom walidatory i testy, a funkcje usług sprawdź na urządzeniu. [Utrzymanie i polecenia](FORK.pl.md), [pełne konwencje](DEVELOPMENT_GUIDE.md).
+JDK 21, Android SDK 37 z minor 1, wrapper Gradle. Korzystaj z komponentów UI i rejestrów zamiast tworzenia równoległych mechanizmów; polskie tłumaczenia zapisuj w values-pl. Rozdziel zmiany forka od upstreamu, uruchom kontrole statyczne, a testy Gradle lokalnie tylko w razie potrzeby. Końcową weryfikację PR zapewnia CI; funkcje usług sprawdzaj również na urządzeniu. [Utrzymanie i polecenia](FORK.pl.md), [pełne konwencje](DEVELOPMENT_GUIDE.md).

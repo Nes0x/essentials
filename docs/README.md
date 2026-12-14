@@ -8,6 +8,10 @@
 - [Fork maintenance](FORK.md) — branches, settings keys, tests, builds and upstream migration.
 - [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) · [Agent instructions](../AGENTS.md).
 
+- [Release policy](RELEASING.md) — signing, CI and publication.
+- [Cloud development environments](CODEX_ENVIRONMENT.md) — Codex and GitHub Copilot.
+- [Ecosystem standards](ECOSYSTEM_STANDARDS.md) — shared rules for Essentials and Tasker Island Integration.
+
 ## Technical reference
 
 Original Essentials developer references are retained with fork-specific notes where relevant. These are not an exhaustive audit of every upstream feature.

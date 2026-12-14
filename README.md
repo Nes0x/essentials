@@ -12,13 +12,14 @@ It retains the original app's features; the differences below describe changes i
 
 | Area | Changes |
 | --- | --- |
-| Island display rules | Control automatic presentation by screen mode, item group, source application and foreground application. Choose standard behavior, expanded, one line, icons only or hidden. Explicit exceptions can override default landscape, fullscreen and source-app hiding. Includes a behavior preview. |
-| Notifications | Optional conversation grouping, stable notification icons, an improved queue, avoiding repeated display of already shown active notifications, and improved handling of notification reposts. |
-| Timing | Pause notification countdown while touching, set an individual popup duration per app (2–60 seconds), fall back to the global duration and preserve special OTP timing. |
+| Island display rules | Control automatic presentation by screen mode, item group, source application and foreground application. Choose standard behavior, expanded, one line, icons only or hidden. Explicit exceptions can override default landscape, fullscreen and source-app hiding. Includes a behavior preview and a choice to keep notification icons on the Island or use the secondary bubble. |
+| Notifications | Optional conversation grouping, stable notification icons, an improved queue, avoiding repeated display of already shown active notifications, improved handling of notification reposts and message edits, plus an optional notification panel opened by long-pressing an icon. |
+| Timing | Pause notification countdown while touching, set an individual popup duration per app (2–60 seconds), fall back to the global duration and preserve special OTP timing. The Island stays expanded while writing a quick reply. |
 | Android bubbles | Choose whether to show bubble notifications, hide those currently open/suppressed, or keep other bubble notifications in the hub while unlocked. |
 | Clock and screen recording | Improved timer/stopwatch recognition, including supported custom clock notifications; detect screen recording sessions and optionally include them in Island timers. |
 | Built-in Island sources | More reliable flashlight observation and status feedback; calendar and navigation state handling; refinements to media, timers, compact/expanded presentation, Live Updates and search. |
-| External providers | Optional per-item expanded timeout, timeout action and dismiss action in the Island SDK; useful for the separate Tasker integration. |
+| External providers | Optional per-item expanded timeout, timeout action and dismiss action in the Island SDK; useful for the separate Tasker integration. Improved reliability of provider-drawn expanded views. |
+| Updates | In-app updates offer newer compatible fork builds; the latest original Essentials version is shown separately for information. |
 | Polish | Extensive Polish string updates, plural/formatting and search refinements; one canonical Polish resource directory. |
 | Maintenance | Fork-specific signed APK workflow, upstream release review branches, translation and preference checks, unit tests and fork-specific issue routing. |
 
@@ -26,17 +27,21 @@ For setup examples and exact behavior, read [Island guide](docs/ISLAND_FORK.md).
 
 ## Installation
 
-- Download a signed APK from **[this fork's releases](https://github.com/Nes0x/essentials/releases)**. Releases are marked as prereleases; the GitHub “Latest” stable release link is not the recommended entry point.
-- Android 8.0 (API 26) is the application's minimum SDK. Individual features require newer Android versions, compatible hardware or additional permissions. The current source version is 22.1-beta.3 (versionCode 76); the published fork builds have their own build numbers.
+- Download a signed APK from **[this fork's releases](https://github.com/Nes0x/essentials/releases)**. The list includes prereleases; enable prerelease checks in the app if you want to receive those builds.
+- Android 8.0 (API 26) is the application's minimum SDK. Individual features require newer Android versions, compatible hardware or additional permissions. The current source version is 22.1 (versionCode 79); the published fork builds have their own build numbers.
 - The package is still `com.sameerasw.essentials`. Android requires a matching signing certificate and an acceptable version code for in-place updates. If switching from upstream or another build with a different signature, export your settings first, then uninstall the old app and install the fork if necessary. Uninstalling can erase app data. Restore and check permissions/settings afterward.
 - Install only an APK you trust. Compare its SHA-256 with the value in its release notes. Android may restrict sideloaded apps' Accessibility or Notification Listener access. Review the system warnings and grant only the permissions needed. Do not disable protections indiscriminately.
 - Enable Island in Essentials and grant the requested accessibility access; notification, calendar or privileged functions require their respective permissions. Use the app's permission screen for setup.
 
+### Updating the fork
+
+Settings shows the installed fork build and the latest original Essentials version separately. The in-app updater offers a newer published fork build with its matching APK; the original version is informational, not an offer to install upstream. Locally compiled builds without a fork build number are not offered automatic updates. Both checks respect the prerelease preference.
+
 ## Using Island and Tasker
 
-Open **Island** in Essentials. Configure the sources to display, then use **Display rules** and the **Check behavior** preview for exceptions. Open the notification settings for timing, conversation grouping and bubble behavior.
+Open **Island** in Essentials. Configure the sources to display, then use **Display rules** and the **Check behavior** preview for exceptions. Open the notification settings for timing, conversation grouping and bubble behavior. Enable the optional Notification panel in Notification Hub options to browse notifications by long-pressing an icon. For icons-only rules, choose **Always on the island** if you prefer the small Island instead of the secondary bubble.
 
-[Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) is a separate companion project that can publish custom Island content from automations. Install it separately, approve its provider in Island apps and follow its own README. It is not bundled with Essentials and it is distinct from Essentials' general external-control API.
+[Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) is a separate companion project that can publish custom Island content from automations. Install it separately, approve its provider in Island apps and follow its own README. It is not bundled with Essentials and it is distinct from Essentials' general external-control API. Tasker provider items can remain visible while the companion app is open; screen settings and explicit rules still apply.
 
 ## Original Essentials features
 
