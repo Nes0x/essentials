@@ -49,3 +49,7 @@ Items published by Tasker Island Integration stay visible while the app is open,
 If Island is missing, verify accessibility service, source permission, enabled source, screen state and display rule preview. For notifications check notification listener access, app filters, bubbles and conversation settings. For Tasker verify provider approval, that the provider publishes an item and that rules do not hide external integrations. Report Android version, device, fork build, reproduction and relevant settings; redact personal notification data.
 
 Source: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCountdown.kt, ForkNotificationSettings.kt, BubblePolicy.kt, ChronometerRepository.kt, IslandPayload.kt. Regression tests are listed in [FORK.md](FORK.md).
+
+### Finding Island settings
+
+The main Island screen groups sources by purpose. Open Notifications directly from the configuration categories, or use the source's settings action. Grouping does not change display priority. Edit priorities to reorder sources or restore hidden ones; saving applies the order and hidden entries. Cancel order changes leaves the saved order unchanged; source switches still apply immediately.

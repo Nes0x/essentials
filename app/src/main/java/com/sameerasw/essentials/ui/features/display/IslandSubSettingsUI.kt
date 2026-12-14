@@ -114,6 +114,7 @@ internal val ISLAND_SUB_PAGES = listOf(
     Triple(ISLAND_DURATION_FEATURE_ID, R.string.island_section_duration, R.drawable.rounded_timer_24),
     Triple(ISLAND_BEHAVIOR_FEATURE_ID, R.string.island_section_behavior, R.drawable.rounded_settings_motion_mode_24),
     Triple(ISLAND_INTERACTIONS_FEATURE_ID, R.string.island_section_interactions, R.drawable.rounded_touch_app_24),
+    Triple(ISLAND_NOTIFICATIONS_FEATURE_ID, R.string.island_section_notifications, R.drawable.rounded_notifications_unread_24),
 )
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)

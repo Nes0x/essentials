@@ -49,3 +49,7 @@ Elementy wysłane przez Tasker Island Integration pozostają widoczne po otwarci
 Gdy nie ma wyspy, sprawdź usługę dostępności, uprawnienie źródła, jego włączenie, stan ekranu oraz podgląd reguł. Przy powiadomieniach sprawdź dostęp do powiadomień, filtry aplikacji, dymki i grupowanie. Przy Taskerze sprawdź zatwierdzenie dostawcy, publikację elementu i reguły integracji zewnętrznych. Zgłaszając błąd, podaj wersję Androida, urządzenie, kompilację i kroki; usuń prywatną treść powiadomień.
 
 Kod: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCountdown.kt, ForkNotificationSettings.kt, BubblePolicy.kt, ChronometerRepository.kt, IslandPayload.kt. Testy: [przewodnik forka](FORK.pl.md).
+
+### Gdzie znaleźć ustawienia wyspy
+
+Na głównym ekranie wyspy źródła są pogrupowane według zastosowania. Powiadomienia można otworzyć bezpośrednio z kategorii konfiguracji lub z ustawień źródła. Grupowanie nie zmienia priorytetu wyświetlania. W edycji priorytetów można zmienić kolejność źródeł lub przywrócić ukryte elementy; zapis zatwierdza kolejność i ukrycie. Anulowanie zmian kolejności zachowuje zapisany układ, a zmiany przełączników nadal działają natychmiast.
