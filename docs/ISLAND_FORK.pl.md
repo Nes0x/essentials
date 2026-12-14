@@ -36,6 +36,8 @@ Rozpoznawanie minutników i stoperów obejmuje obsługiwane formaty powiadomień
 
 Zainstaluj osobno [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) i zatwierdź dostawcę w Island. SDK forka dodaje opcjonalne expandedTimeoutMs i onExpandedTimeout w IslandItemPayload oraz onDismiss w IslandInteractionsPayload. [Kontrakt dostawcy (EN)](ISLAND_PROVIDERS.md#fork-provider-extensions). Ogólne sterowanie Essentials to odrębny interfejs ([opis](EXTERNAL_CONTROL.md)).
 
+Elementy wysłane przez Tasker Island Integration pozostają widoczne po otwarciu tej aplikacji, nawet gdy wyspa ukrywa treści z aktywnej aplikacji. Nadal obowiązują ustawienia ekranu i własne reguły wyświetlania.
+
 ## Rozwiązywanie problemów
 
 Gdy nie ma wyspy, sprawdź usługę dostępności, uprawnienie źródła, jego włączenie, stan ekranu oraz podgląd reguł. Przy powiadomieniach sprawdź dostęp do powiadomień, filtry aplikacji, dymki i grupowanie. Przy Taskerze sprawdź zatwierdzenie dostawcy, publikację elementu i reguły integracji zewnętrznych. Zgłaszając błąd, podaj wersję Androida, urządzenie, kompilację i kroki; usuń prywatną treść powiadomień.

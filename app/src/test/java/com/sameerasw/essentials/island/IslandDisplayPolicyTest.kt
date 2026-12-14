@@ -75,6 +75,26 @@ class IslandDisplayPolicyTest {
         assertEquals(Presentation.NORMAL, policy.resolve("notifications", "mail", "game", false, true, defaults))
     }
 
+    @Test fun taskerProviderSkipsOnlyOwnerHiding() {
+        val tasker = "pl.nes0x.taskerislandintergration"
+        val defaults = IslandHiding(owner = true, fullscreen = true, landscape = true)
+        val policy = IslandDisplayPolicy(emptyList())
+        fun resolve(group: String, source: String) =
+            policy.resolve(group, source, source, false, false, defaults)
+
+        assertEquals(Presentation.NORMAL, resolve("remote_providers", tasker))
+        assertEquals(Presentation.HIDDEN, resolve("notifications", tasker))
+        assertEquals(Presentation.HIDDEN, resolve("remote_providers", "other.provider"))
+        assertEquals(Presentation.HIDDEN, policy.resolve("remote_providers", tasker, tasker, false, true, defaults))
+        assertEquals(Presentation.HIDDEN, policy.resolve("remote_providers", tasker, tasker, true, false, defaults))
+
+        val target = RuleTarget(ScreenMode.ALWAYS, "remote_providers", tasker, tasker)
+        for (style in listOf(Presentation.HIDDEN, Presentation.COMPACT)) {
+            val custom = IslandDisplayPolicy(listOf(DisplayRule(target, style)))
+            assertEquals(style, custom.resolve("remote_providers", tasker, tasker, false, false, defaults))
+        }
+    }
+
     @Test fun mediaAndNavigationHidingOnlyAffectTheirOwnItems() {
         val defaults = IslandHiding(mediaOwner = true, navigationOwner = true)
         val policy = IslandDisplayPolicy(emptyList())

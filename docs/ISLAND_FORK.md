@@ -36,6 +36,8 @@ Timer/stopwatch detection handles supported clock notification formats and custo
 
 Install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately and approve its Island provider in the host. The fork's SDK adds optional expandedTimeoutMs and onExpandedTimeout on IslandItemPayload and onDismiss in IslandInteractionsPayload. See [provider contract](ISLAND_PROVIDERS.md#fork-provider-extensions). General external controls are a different interface ([External Control](EXTERNAL_CONTROL.md)).
 
+Items published by Tasker Island Integration stay visible while the app is open, even when Island hides content from the foreground app. Screen settings and explicit display rules still apply.
+
 ## Troubleshooting
 
 If Island is missing, verify accessibility service, source permission, enabled source, screen state and display rule preview. For notifications check notification listener access, app filters, bubbles and conversation settings. For Tasker verify provider approval, that the provider publishes an item and that rules do not hide external integrations. Report Android version, device, fork build, reproduction and relevant settings; redact personal notification data.
