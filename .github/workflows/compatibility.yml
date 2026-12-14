@@ -28,6 +28,7 @@ jobs:
     timeout-minutes: 30
     strategy:
       fail-fast: false
+      max-parallel: 1
       matrix:
         tasker_ref:
           - ${{ inputs.tasker_ref || 'main' }}
@@ -57,6 +58,11 @@ jobs:
 
       - name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-cleanup: never
+          # Same-repository PR caches are scoped to their merge ref; forks remain read-only.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
+
 
       - name: Install Android SDK Platform 37.1
         shell: bash
@@ -76,23 +82,26 @@ jobs:
         run: |
           echo "Essentials: $(git -C essentials rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
           echo "TaskerIslandIntegration: $(git -C TaskerIslandIntegration rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+      - name: Restore Robolectric Android runtime cache
+        id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/robolectric-maven/org/robolectric
+          key: robolectric-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('TaskerIslandIntegration/gradle/libs.versions.toml', 'TaskerIslandIntegration/app/build.gradle.kts', 'TaskerIslandIntegration/app/src/test/**') }}
+          restore-keys: |
+            robolectric-v1-${{ runner.os }}-${{ runner.arch }}-
+
       - name: Test companion against this Essentials revision
         working-directory: TaskerIslandIntegration
         env:
-          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 -Dmaven.repo.local=${{ runner.temp }}/robolectric-maven
         shell: bash
         run: |
-          set -euo pipefail
-          log=$(mktemp)
-          trap 'rm -f "$log"' EXIT
-          args=(--no-daemon --build-cache -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease)
-          if bash ./gradlew "${args[@]}" 2>&1 | tee "$log"; then
-            exit 0
-          fi
-          # Retry a transient Maven Central rate limit once, never mark a failed build successful.
-          if ! grep -E 'repo\.maven\.apache\.org.*(429|Too Many Requests)' "$log" >/dev/null; then
-            exit 1
-          fi
-          echo '::warning::Maven Central rate limited dependency resolution; retrying once.'
-          sleep 20
-          bash ./gradlew "${args[@]}"
+          python3 ../essentials/scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease
+
+      - name: Save Robolectric Android runtime cache
+        if: success() && github.ref == 'refs/heads/main' && steps.robolectric-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/robolectric-maven/org/robolectric
+          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
