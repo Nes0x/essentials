@@ -15,6 +15,7 @@ import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.state.Cancellable
 import com.sameerasw.essentials.island.state.DelayScheduler
 import com.sameerasw.essentials.island.state.IslandController
+import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.plugins.notifications.PopupCountdown
 import com.sameerasw.essentials.island.plugins.notifications.hideInFullscreen
 import com.sameerasw.essentials.island.plugins.notifications.popupDuration
@@ -356,6 +357,30 @@ class IslandControllerTest {
         assertEquals(4500L, popupDuration(4500, 60001, null))
         assertEquals(12000L, popupDuration(4500, 12000, null))
         assertEquals(60000L, popupDuration(4500, 12000, 60000))
+    }
+
+    @Test fun quickReplyBlocksExpandedTimeoutEvenAfterFingerLifts() {
+        val notifications = NotificationsPlugin()
+        val key = NotificationsPlugin.ITEM_KEY
+        controller.expandedTimeoutMs = 1000
+        controller.managesOwnTimeout = { it == key && notifications.ownsExpandedTimeout }
+        controller.setItems(key, listOf(item(key)))
+        controller.expand(key)
+        assertEquals(1, scheduler.pending.size)
+
+        notifications.setReplyActive(true)
+        controller.onUserInteraction()
+        assertTrue(scheduler.pending.isEmpty())
+        controller.setUserHold(true)
+        controller.setUserHold(false)
+        scheduler.runAll()
+        assertEquals(IslandStage.Expanded, stage)
+
+        notifications.setReplyActive(false)
+        controller.onUserInteraction()
+        assertEquals(1, scheduler.pending.size)
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
     }
 
     @Test fun globalTimeoutCannotShortenManagedNotification() {

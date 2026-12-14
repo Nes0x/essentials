@@ -267,7 +267,7 @@ class IslandCoordinator(
             settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_TOUCH_PAUSE, ForkNotificationSettings.DEFAULT_TOUCH_PAUSE)
         if (pause == notifications.touchPaused) return
         heldNotificationSource = state.focused?.sourcePackage.takeIf { pause }
-        notifications.setTouchPaused(pause)
+        notifications.onTouchPauseChanged(pause)
         controller.setUserHold(pause)
         if (!pause && running && isFullscreenApp) {
             refreshRules()
@@ -301,6 +301,13 @@ class IslandCoordinator(
         override fun onTextInputChanged(active: Boolean) {
             textInputActive = active
             windowHost.setTextInput(active)
+            val state = controller.state.value
+            val replying = active && state.stage == IslandStage.Expanded &&
+                state.focusedKey == NotificationsPlugin.ITEM_KEY
+            if (notifications.replying != replying) {
+                notifications.setReplyActive(replying)
+                if (state.focusedKey == NotificationsPlugin.ITEM_KEY) controller.onUserInteraction()
+            }
         }
 
         override fun onAdvance(): Boolean = controller.advanceFocused()
@@ -361,7 +368,7 @@ class IslandCoordinator(
         controller.fallbackTapKey = { BriefPlugin.ITEM_KEY.takeIf { settings.isIslandBriefEnabled() } }
         controller.opensOnExpandedTap = { it.key != BriefPlugin.ITEM_KEY && settings.isIslandTapToOpenExpandedEnabled() }
         controller.onStageChanged = { stage ->
-            if (stage != IslandStage.Expanded) windowHost.setTextInput(false)
+            if (stage != IslandStage.Expanded && textInputActive) actions.onTextInputChanged(false)
             windowHost.onStageChanged(stage)
             syncStatusBar()
             reportVisibility(stage != IslandStage.Hidden)

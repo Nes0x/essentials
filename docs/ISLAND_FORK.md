@@ -22,6 +22,7 @@ Open the Island notification settings. The fork separates queue lifetime from vi
 - **Group conversation messages** (off by default): append messages in a conversation to one card and restart its display timer; detection depends on notification metadata.
 - **Don't repeat shown notifications** (on): avoid replaying active notifications already displayed.
 - Touch pause (on): holding a notification pauses the monotonic countdown, resuming remaining time on release. A replacement during a hold receives its full duration afterward.
+- Quick reply pauses automatic collapse while you write, even with touch pause disabled. Sending or cancelling restarts the timer. The card can still disappear if the app removes the notification.
 - App duration: choose 2–60 seconds; removing the override restores the global duration. OTP timing takes precedence when present.
 - Bubble mode: show (default), open (hide suppressed/open bubbles), all (also keep other bubble notifications hub-only while unlocked). Suppressed bubbles are hidden in open/all modes. Locked-device behavior and other filters still apply.
 
