@@ -19,6 +19,10 @@ jobs:
   current-essentials:
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        tasker_ref: [main, '758f3050c21147284cee8c52e91e198529a2b576']
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -28,7 +32,7 @@ jobs:
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           repository: Nes0x/TaskerIslandIntegration
-          ref: 758f3050c21147284cee8c52e91e198529a2b576
+          ref: ${{ matrix.tasker_ref }}
           path: TaskerIslandIntegration
           persist-credentials: false
 
