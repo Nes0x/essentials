@@ -1075,6 +1075,11 @@ object FeatureRegistry {
                 showToggle = false,
                 parentFeatureId = "Island",
                 isVisibleInMain = false,
+                searchableSettings = listOf(
+                    SearchSetting(R.string.island_timeout_title, R.string.island_settings_preview_duration_desc, "island_timeout_ms"),
+                    SearchSetting(R.string.island_expanded_timeout_title, R.string.island_expanded_timeout_desc, "island_expanded_timeout_ms"),
+                    SearchSetting(R.string.island_catch_up_timeout_title, R.string.island_settings_icon_duration_desc, "island_catch_up_timeout"),
+                ),
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true
 
@@ -1095,6 +1100,7 @@ object FeatureRegistry {
                 isVisibleInMain = false,
                 searchableSettings =
                     listOf(
+                        SearchSetting(R.string.island_keep_on_landscape_title, R.string.island_settings_landscape_desc, "island_keep_on_landscape"),
                         SearchSetting(
                             R.string.island_suppress_system_heads_up_title,
                             R.string.island_suppress_system_heads_up_desc,

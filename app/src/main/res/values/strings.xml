@@ -3410,7 +3410,7 @@
     <string name="island_suppress_system_heads_up_desc">Prevent default Android heads-up banners</string>
     <string name="island_hide_when_screen_off_title">Hide when screen off</string>
     <string name="island_hide_when_screen_off_desc">Do not show when screen is locked or off</string>
-    <string name="island_timeout_title">Display duration</string>
+    <string name="island_timeout_title">Brief preview duration</string>
     <string name="island_section_actions">Actions</string>
     <string name="island_action_tap_title">Single tap</string>
     <string name="island_action_tap_desc">Open app</string>
@@ -3437,8 +3437,8 @@
     <string name="slider_value_label">Value</string>
     <string name="island_font_scale_title">Font size</string>
     <string name="island_animation_speed_title">Animation speed</string>
-    <string name="island_hide_in_owner_app_title">Hide complication inside the app</string>
-    <string name="island_hide_media_in_owner_app_title">Hide media player inside the app</string>
+    <string name="island_hide_in_owner_app_title">Hide items in their source app</string>
+    <string name="island_hide_media_in_owner_app_title">Hide media in its source app</string>
     <string name="island_hide_on_shade_title">Hide when status bar is expanded</string>
     <string name="island_hide_status_bar_title">Hide status bar</string>
     <string name="island_hide_status_bar_info">Hide the entire status bar by using exceeded paddings. This will remove it from the lock screen as well and will hide everything including live updates and the screen recorder.</string>
@@ -3492,8 +3492,8 @@
     <string name="island_expanded_width_desc">Width when long pressed to expand</string>
     <string name="island_expanded_roundness_title">Expanded corner radius</string>
     <string name="island_expanded_roundness_desc">Roundness of expanded card</string>
-    <string name="island_expanded_timeout_title">Expanded timeout</string>
-    <string name="island_expanded_timeout_desc">Duration before reverting to collapsed pill (0 for infinity)</string>
+    <string name="island_expanded_timeout_title">Automatically collapse the card</string>
+    <string name="island_expanded_timeout_desc">The expanded card returns to the compact view after this time. Zero disables automatic collapse.</string>
     <string name="island_timeout_infinity">Infinity</string>
     <string name="island_reply_sent">Reply sent</string>
     <string name="island_action_executed">Action executed</string>
@@ -3504,9 +3504,9 @@
     <string name="island_expanded_top_padding_title">Expanded top padding</string>
     <string name="island_expanded_offset_y_title">Expanded vertical offset</string>
     <string name="island_expanded_bottom_padding_title">Expanded bottom padding</string>
-    <string name="island_catch_up_title">Catch up</string>
-    <string name="island_catch_up_desc">Keep last notification in island for longer</string>
-    <string name="island_catch_up_timeout_title">Catch up duration</string>
+    <string name="island_catch_up_title">Keep notification icons after the preview</string>
+    <string name="island_catch_up_desc">Keep notification icons available after the preview closes.</string>
+    <string name="island_catch_up_timeout_title">Icon retention time</string>
     <string name="island_expanded_scale_title">Expanded scale</string>
     <string name="island_expanded_scale_desc">Grow the expanded island evenly on every side</string>
     <string name="island_camera_position_title">Camera position</string>
@@ -4409,7 +4409,7 @@
     <string name="island_settings_categories">Configure the Island</string>
     <string name="island_settings_placement_summary">Camera position, sizes and spacing</string>
     <string name="island_settings_visuals_summary">Colors, effects, text and animations</string>
-    <string name="island_settings_duration_summary">How long the Island stays open</string>
+    <string name="island_settings_duration_summary">Preview, expanded card and notification icon timing</string>
     <string name="island_settings_behavior_summary">When to show, hide or change the Island</string>
     <string name="island_settings_interactions_summary">Tap, hold and swipe actions</string>
     <string name="island_settings_notifications_summary">Apps, alerts, messages and privacy</string>
@@ -4424,4 +4424,21 @@
     <string name="island_settings_priority_hint">Sources are grouped by purpose. To change their display order or restore hidden sources, edit priorities.</string>
     <string name="island_settings_priority_edit_hint">Drag to change the order. Items below the divider are hidden after saving. Switch changes take effect immediately.</string>
     <string name="island_settings_cancel_order">Cancel order changes</string>
+    <string name="island_settings_preview_stage">1. Brief preview</string>
+    <string name="island_settings_card_stage">2. Expanded card</string>
+    <string name="island_settings_icon_stage">3. Notification icon after the preview</string>
+    <string name="island_settings_app_timing">Notification-specific timing</string>
+    <string name="island_settings_preview_duration_desc">Default time for a brief update. App-specific notification durations can override it.</string>
+    <string name="island_settings_hub_keeps_icons">Notification hub keeps active icons until Android removes them.</string>
+    <string name="island_settings_dynamic_pin_duration">Keep the newest icon first</string>
+    <string name="island_settings_dynamic_pin_desc">In dynamic sorting, the last previewed notification temporarily leads the hub. Its icon remains after this time.</string>
+    <string name="island_settings_icon_duration_desc">How long the icon remains after the brief preview closes, when the hub is off.</string>
+    <string name="island_settings_notification_timing_link">Preview time, card timeout, icon retention and per-app exceptions.</string>
+    <string name="island_settings_landscape_link">Landscape visibility</string>
+    <string name="island_settings_landscape_link_desc">Change whether the Island appears in landscape in Behavior.</string>
+    <string name="island_settings_landscape_desc">Allow the Island in landscape. Individual display rules may override this default.</string>
+    <string name="island_settings_owner_inherited">Already enabled by the general rule above.</string>
+    <string name="island_settings_media_owner_desc">Hide only media controls while their source app is open.</string>
+    <string name="island_settings_navigation_owner_desc">Hide only navigation while its source app is open.</string>
+    <string name="island_settings_preview_behavior">Preview appearance</string>
 </resources>

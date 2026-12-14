@@ -60,6 +60,28 @@ internal fun List<ActiveNotificationAlert>.evictionIndex(current: Int, preserveN
     return firstEligibleIndex ?: throw NoSuchElementException("List is empty.")
 }
 
+/** Keep the same group order for compact icons and expanded rows. */
+internal class StableNotificationOrder {
+    private var positions = emptyMap<String, Int>()
+
+    fun <T> update(ranked: List<T>, open: Boolean, identity: (T) -> String): List<T> {
+        val row = if (open && positions.isNotEmpty()) ranked.sortedBy { positions[identity(it)] ?: Int.MAX_VALUE } else ranked
+        positions = row.indices.associateBy { identity(row[it]) }
+        return row
+    }
+
+    fun clear() { positions = emptyMap() }
+}
+
+internal fun notificationDisplayRows(
+    groups: List<List<ActiveNotificationAlert>>,
+    visible: List<ActiveNotificationAlert>,
+): List<ActiveNotificationAlert> {
+    val ordered = groups.flatten()
+    val keys = ordered.mapTo(hashSetOf()) { it.key }
+    return ordered + visible.filter { it.key !in keys }
+}
+
 /** Preserve icon positions while a card is open, but always use the latest alert objects. */
 internal class NotificationStrip {
     private var positions = emptyMap<String, Int>()

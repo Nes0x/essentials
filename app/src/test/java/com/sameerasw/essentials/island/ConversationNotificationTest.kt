@@ -11,6 +11,8 @@ import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
+import com.sameerasw.essentials.island.plugins.notifications.StableNotificationOrder
+import com.sameerasw.essentials.island.plugins.notifications.notificationDisplayRows
 import com.sameerasw.essentials.island.plugins.notifications.nextUnseenIndex
 import com.sameerasw.essentials.island.plugins.notifications.evictionIndex
 import org.junit.Assert.assertNull
@@ -459,4 +461,32 @@ class ConversationNotificationTest {
         assertEquals(BubbleDisposition.SHOW, bubblePolicy("all", false, false))
         assertEquals(BubbleDisposition.HIDE, bubblePolicy("all", true, true))
     }
+    @Test fun groupedHubIconsAndExpandedRowsKeepTheSameOrderWhileOpen() {
+        val a = first.copy(key = "a")
+        val b = first.copy(key = "b")
+        val c = first.copy(key = "c")
+        val fresh = first.copy(key = "new")
+        val order = StableNotificationOrder()
+        val collapsed = order.update(listOf("group" to listOf(a, b), "single" to listOf(c)), false) { it.first }
+        val expanded = order.update(listOf("single" to listOf(c), "group" to listOf(a, b)), true) { it.first }
+        assertEquals(collapsed.map { it.first }, expanded.map { it.first })
+        assertEquals(listOf(a, b, c), notificationDisplayRows(expanded.map { it.second }, listOf(c, b, a)))
+        val updated = order.update(listOf("single" to listOf(c), "group" to listOf(fresh, b)), true) { it.first }
+        assertEquals(listOf(fresh, b, c), notificationDisplayRows(updated.map { it.second }, listOf(c, b, fresh)))
+    }
+
+    @Test fun stableHubOrderRemovesMissingGroupsAndAppendsNewGroupsUntilClosed() {
+        val order = StableNotificationOrder()
+        assertEquals(listOf("a", "b", "c"), order.update(listOf("a", "b", "c"), false) { it })
+        assertEquals(listOf("a", "c", "d"), order.update(listOf("d", "c", "a"), true) { it })
+        assertEquals(listOf("d", "c", "a"), order.update(listOf("d", "c", "a"), false) { it })
+    }
+
+    @Test fun expandedRowsAppendOnlyNotificationsWithoutHubIcons() {
+        val a = first.copy(key = "a")
+        val b = first.copy(key = "b")
+        val c = first.copy(key = "c")
+        assertEquals(listOf(b, a, c), notificationDisplayRows(listOf(listOf(b, a)), listOf(c, a, b)))
+    }
+
 }

@@ -111,6 +111,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private val alerts = ArrayDeque<ActiveNotificationAlert>()
     private val strip = NotificationStrip()
+    private val hubStrip = StableNotificationOrder()
     private val seen = HashSet<String>()
     private var currentIndex = 0
     
@@ -145,6 +146,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (left) {
             autoExpanded = false
             strip.clear()
+            hubStrip.clear()
         }
         if (left && !pendingPopUp && alerts.isNotEmpty() && currentAlert()?.hubOnly == false && settings.isIslandCatchUpEnabled()) {
             val c = ctx
@@ -156,7 +158,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             pinLatest()
             catchingUp = true
         }
-        if (catchingUp) render()
+        if (left || catchingUp) render()
         resumePendingPopup()
     }
 
@@ -835,10 +837,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
         return if (pinned != null) listOf(pinned) + byPriority.filter { it !== pinned } else byPriority
     }
 
-    private fun carouselOrder(entries: List<HubEntry>, visible: List<ActiveNotificationAlert>): List<ActiveNotificationAlert> {
-        if (!hub()) return visible
-        val ordered = entries.flatMap { it.alerts }
-        return ordered + visible.filter { a -> ordered.none { it === a } }
+    private fun hubIdentity(entry: HubEntry): String {
+        val lead = entry.lead
+        val conversation = lead.conversationId
+        return if (!entry.grouped && conversationsEnabled() && lead.isConversation && !lead.ongoing && conversation != null) {
+            "thread:$conversation"
+        } else "entry:" + entry.key
     }
 
     private fun panelAvailable() = hub() && settings.isIslandNotifHubPanelEnabled() && !concealed() && !lockedOut()
@@ -919,6 +923,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         autoExpanded = false
         cancelTimers()
         strip.clear()
+        hubStrip.clear()
         renderedView = null
         alerts.clear()
         seen.clear()
@@ -951,7 +956,18 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
         renderedView = view
         val visible = view.visible
-        val entries = if (hub()) hubEntries(visible) else emptyList()
+        val stable = showingHere() || touchPaused
+        val useHub = hub()
+        val entries = if (useHub) {
+            strip.clear()
+            hubStrip.update(hubEntries(visible), stable, ::hubIdentity)
+        } else {
+            hubStrip.clear()
+            emptyList()
+        }
+        // Display order is shared; automatic popup delivery retains its own queue.
+        val row = if (useHub) notificationDisplayRows(entries.map { it.alerts }, visible)
+            else strip.update(visible.asReversed(), stable, conversationsEnabled())
         val panelGesture = if (entries.isNotEmpty() && panelAvailable()) ::openPanel else null
         if (panelOpen && panelGesture == null) {
             panelOpen = false
@@ -978,23 +994,17 @@ class NotificationsPlugin : BaseIslandPlugin() {
         } else {
             null
         }
-        val row = strip.update(carouselOrder(entries, visible), showingHere() || touchPaused, conversationsEnabled())
-        val waitingAlerts = waitingInOrder(alert, visible).filter { !it.hubOnly && it.key !in seen }
-        val queued = if (hub()) {
+        val waitingKeys = waitingInOrder(alert, visible).filter { !it.hubOnly && it.key !in seen }.mapTo(hashSetOf()) { it.key }
+        val queued = if (useHub) {
             entries.filter { entry -> entry.alerts.none { it === alert } }.map { hubIconFor(it, panelGesture) }
         } else {
-            waitingAlerts.map { stackIconFor(it, current = false) }
+            row.filter { it.key in waitingKeys }.map { stackIconFor(it, current = false) }
         }
         val minimal = minimal()
         val secondaryEnabled = settings.isIslandSecondaryBubbleEnabled()
         val bubbleOnly = view.style.useNotificationBubble(secondaryEnabled)
-        val waitingRow = visible.filter { a -> waitingAlerts.any { it === a } }.asReversed()
         // Archived hub entries still own icons even though they never trigger a popup.
-        val waiting = when {
-            !minimal || bubbleOnly -> emptyList()
-            hub() -> queued
-            else -> waitingRow.map { stackIconFor(it, current = false) }
-        }
+        val waiting = if (!minimal || bubbleOnly) emptyList() else queued
         val inlineQueue = waiting.isNotEmpty() && (!secondaryEnabled || view.style == Presentation.COMPACT_INLINE)
         val bubble = when {
             minimal && waiting.isNotEmpty() && !inlineQueue -> SideBubble(
@@ -1010,9 +1020,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 icons = if (hub()) {
                     entries.map { hubIconFor(it, panelGesture) }
                 } else {
-                    visible.asReversed().map { stackIconFor(it, current = false) }
+                    row.map { stackIconFor(it, current = false) }
                 },
-                onOpen = { select(alert.key) },
+                onOpen = { select(if (useHub) entries.first().lead.key else row.first().key) },
                 onDismiss = if (hub()) null else ({ clearAll() }),
                 maxIcons = if (hub()) settings.getIslandNotifHubIcons() else null,
                 overflow = if (hub()) settings.getIslandNotifHubOverflow() else QueueOverflow.Number,

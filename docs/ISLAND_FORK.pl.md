@@ -53,3 +53,7 @@ Kod: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCou
 ### Gdzie znaleźć ustawienia wyspy
 
 Na głównym ekranie wyspy źródła są pogrupowane według zastosowania. Powiadomienia można otworzyć bezpośrednio z kategorii konfiguracji lub z ustawień źródła. Grupowanie nie zmienia priorytetu wyświetlania. W edycji priorytetów można zmienić kolejność źródeł lub przywrócić ukryte elementy; zapis zatwierdza kolejność i ukrycie. Anulowanie zmian kolejności zachowuje zapisany układ, a zmiany przełączników nadal działają natychmiast.
+
+### Spójna kolejność powiadomień i czasy wyświetlania
+
+Zwinięte ikony, rozwinięty pasek i panel powiadomień korzystają ze wspólnej kolejności wizualnej; grupy pozostają razem po rozwinięciu. Automatyczne prezentowanie nowych powiadomień nadal korzysta z osobnej kolejki. Dotknięcie grupy ikon otwiera pierwszą ikonę. Czas wyświetlania obejmuje krótki podgląd, rozwiniętą kartę, pozostawianie ikon oraz czasy dla aplikacji. Przy włączonym centrum aktywne ikony pozostają do usunięcia powiadomień, a w sortowaniu dynamicznym zapisany czas określa pierwszeństwo ostatnio pokazanego powiadomienia. Na urządzeniach nieskładanych widoczność w poziomie ustawia się w Zachowaniu; Położenie prowadzi do tego ustawienia i zachowuje regulację geometrii. Profile orientacji urządzeń składanych zachowują własne opcje. Zapisane preferencje pozostają bez zmian.

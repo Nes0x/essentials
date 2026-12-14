@@ -3264,7 +3264,7 @@
     <string name="island_suppress_system_heads_up_desc">Wyłącz domyślne banery Androida</string>
     <string name="island_hide_when_screen_off_title">Ukryj po wyłączeniu ekranu</string>
     <string name="island_hide_when_screen_off_desc">Nie pokazuj, kiedy ekran jest zablokowany lub wyłączony</string>
-    <string name="island_timeout_title">Czas wyświetlania podglądu</string>
+    <string name="island_timeout_title">Czas krótkiego podglądu</string>
     <string name="island_section_actions">Akcje</string>
     <string name="island_action_tap_title">Pojedyncze dotknięcie</string>
     <string name="island_action_tap_desc">Otwórz aplikację</string>
@@ -3291,8 +3291,8 @@
     <string name="slider_value_label">Wartość</string>
     <string name="island_font_scale_title">Rozmiar czcionki</string>
     <string name="island_animation_speed_title">Prędkość animacji</string>
-    <string name="island_hide_in_owner_app_title">Ukrywaj elementy wyspy podczas korzystania z aplikacji, z której pochodzą</string>
-    <string name="island_hide_media_in_owner_app_title">Ukrywaj odtwarzacz na wyspie, gdy otwarta jest aplikacja odtwarzająca multimedia</string>
+    <string name="island_hide_in_owner_app_title">Ukrywaj elementy w ich aplikacji</string>
+    <string name="island_hide_media_in_owner_app_title">Ukrywaj odtwarzacz w jego aplikacji</string>
     <string name="island_hide_on_shade_title">Ukrywaj po rozwinięciu panelu powiadomień</string>
     <string name="island_hide_status_bar_title">Ukryj pasek stanu</string>
     <string name="island_hide_status_bar_info">Ukrywa cały pasek stanu przez zwiększenie odstępów. Pasek zniknie także z ekranu blokady, razem z aktualizacjami na żywo i wskaźnikiem nagrywania ekranu.</string>
@@ -3345,8 +3345,8 @@
     <string name="island_expanded_width_desc">Ustaw szerokość rozwiniętej karty</string>
     <string name="island_expanded_roundness_title">Zaokrąglenie narożników rozwiniętej karty</string>
     <string name="island_expanded_roundness_desc">Zaokrąglenie rozwiniętej karty</string>
-    <string name="island_expanded_timeout_title">Czas do zwinięcia karty</string>
-    <string name="island_expanded_timeout_desc">Po tym czasie wyspa wróci do widoku kompaktowego. Ustaw 0, aby wyłączyć automatyczne zwijanie.</string>
+    <string name="island_expanded_timeout_title">Automatyczne zwinięcie karty</string>
+    <string name="island_expanded_timeout_desc">Po tym czasie rozwinięta karta wróci do widoku kompaktowego. Wartość 0 wyłącza automatyczne zwijanie.</string>
     <string name="island_timeout_infinity">Bez limitu</string>
     <string name="island_reply_sent">Odpowiedź wysłana</string>
     <string name="island_action_executed">Wykonano działanie</string>
@@ -3357,9 +3357,9 @@
     <string name="island_expanded_top_padding_title">Górny odstęp w rozwiniętej karcie</string>
     <string name="island_expanded_offset_y_title">Przesunięcie rozwiniętej karty w pionie</string>
     <string name="island_expanded_bottom_padding_title">Dolny odstęp w rozwiniętej karcie</string>
-    <string name="island_catch_up_title">Pozostawiaj ostatnie powiadomienie na wyspie</string>
-    <string name="island_catch_up_desc">Po zamknięciu podglądu zachowaj ikonę powiadomienia na wyspie</string>
-    <string name="island_catch_up_timeout_title">Czas wyświetlania ikony po zamknięciu podglądu</string>
+    <string name="island_catch_up_title">Pozostawiaj ikony po podglądzie</string>
+    <string name="island_catch_up_desc">Zachowuj ikony powiadomień po zamknięciu podglądu.</string>
+    <string name="island_catch_up_timeout_title">Czas pozostawienia ikony</string>
     <string name="island_expanded_scale_title">Skala rozwiniętej karty</string>
     <string name="island_expanded_scale_desc">Powiększ widok rozwinięty równomiernie we wszystkich kierunkach</string>
     <string name="island_camera_position_title">Położenie aparatu</string>
@@ -4261,7 +4261,7 @@
     <string name="island_settings_categories">Dostosuj wyspę</string>
     <string name="island_settings_placement_summary">Pozycja kamery, rozmiary i odstępy</string>
     <string name="island_settings_visuals_summary">Kolory, efekty, tekst i animacje</string>
-    <string name="island_settings_duration_summary">Jak długo wyspa pozostaje rozwinięta</string>
+    <string name="island_settings_duration_summary">Czas podglądu, rozwiniętej karty i ikon powiadomień</string>
     <string name="island_settings_behavior_summary">Kiedy pokazywać, ukrywać lub zmieniać wyspę</string>
     <string name="island_settings_interactions_summary">Dotknięcia, przytrzymanie i gesty</string>
     <string name="island_settings_notifications_summary">Aplikacje, alerty, wiadomości i prywatność</string>
@@ -4276,4 +4276,21 @@
     <string name="island_settings_priority_hint">Źródła są pogrupowane według zastosowania. Aby zmienić kolejność wyświetlania lub przywrócić ukryte źródła, edytuj priorytety.</string>
     <string name="island_settings_priority_edit_hint">Przeciągaj elementy, aby zmienić kolejność. Po zapisaniu elementy pod linią zostaną ukryte. Zmiany przełączników działają od razu.</string>
     <string name="island_settings_cancel_order">Anuluj zmiany kolejności</string>
+    <string name="island_settings_preview_stage">1. Krótki podgląd</string>
+    <string name="island_settings_card_stage">2. Rozwinięta karta</string>
+    <string name="island_settings_icon_stage">3. Ikona powiadomienia po podglądzie</string>
+    <string name="island_settings_app_timing">Czas dla powiadomień i aplikacji</string>
+    <string name="island_settings_preview_duration_desc">Domyślny czas krótkiego podglądu aktualizacji. Dla wybranych aplikacji możesz ustawić inny czas.</string>
+    <string name="island_settings_hub_keeps_icons">Centrum powiadomień zachowuje aktywne ikony do chwili usunięcia powiadomień przez Androida.</string>
+    <string name="island_settings_dynamic_pin_duration">Czas utrzymania najnowszej ikony na początku</string>
+    <string name="island_settings_dynamic_pin_desc">W sortowaniu dynamicznym ostatnio pokazane powiadomienie przez ten czas ma pierwszeństwo. Po upływie czasu jego ikona nie znika.</string>
+    <string name="island_settings_icon_duration_desc">Jak długo ikona pozostaje po zamknięciu krótkiego podglądu, gdy centrum powiadomień jest wyłączone.</string>
+    <string name="island_settings_notification_timing_link">Czas podglądu, zwijanie karty, pozostawianie ikon i wyjątki dla aplikacji.</string>
+    <string name="island_settings_landscape_link">Widoczność w orientacji poziomej</string>
+    <string name="island_settings_landscape_link_desc">Zmień widoczność wyspy w poziomie w ustawieniach zachowania.</string>
+    <string name="island_settings_landscape_desc">Zezwól na wyświetlanie wyspy w poziomie. Reguły wyświetlania mogą zmieniać to domyślne zachowanie.</string>
+    <string name="island_settings_owner_inherited">Obejmuje to już ogólna reguła powyżej.</string>
+    <string name="island_settings_media_owner_desc">Ukrywaj tylko odtwarzacz, gdy otwarta jest jego aplikacja.</string>
+    <string name="island_settings_navigation_owner_desc">Ukrywaj tylko nawigację, gdy otwarta jest jej aplikacja.</string>
+    <string name="island_settings_preview_behavior">Forma podglądu</string>
 </resources>
