@@ -746,6 +746,19 @@ fun SettingsContent(
                 enabled = !isBlurProblematic,
             )
 
+            if (viewModel.isBlurSettingEnabled.value && !isBlurProblematic) {
+                ConfigSliderItem(
+                    iconRes = R.drawable.rounded_blur_on_24,
+                    title = stringResource(R.string.label_app_blur_scale),
+                    value = viewModel.appBlurScale.floatValue,
+                    onValueChange = { viewModel.setAppBlurScale(it) },
+                    valueRange = 0.25f..1f,
+                    increment = 0.25f,
+                    valueFormatter = { "%d%%".format((it * 100).toInt()) },
+                    modifier = Modifier.settingRow(AppSettingsRegistry.APP_BLUR_SCALE, highlightSetting),
+                )
+            }
+
             IconToggleItem(
                 iconRes = R.drawable.rounded_styler_24,
                 title = stringResource(R.string.label_new_feature_glow),

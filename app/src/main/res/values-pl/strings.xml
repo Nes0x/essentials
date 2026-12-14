@@ -4303,4 +4303,5 @@
     <string name="desc_new_feature_glow">Wyróżnia nowe funkcje i ustawienia poświatą.</string>
     <string name="label_animated_new_feature_glow">Animowana poświata nowych funkcji</string>
     <string name="desc_animated_new_feature_glow">Wyświetla ruchomą poświatę zamiast statycznego wyróżnienia.</string>
+    <string name="label_app_blur_scale">Intensywność rozmycia aplikacji</string>
 </resources>

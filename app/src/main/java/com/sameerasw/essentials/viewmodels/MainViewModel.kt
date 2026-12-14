@@ -668,6 +668,7 @@ class MainViewModel : ViewModel() {
     val isSecureSensitiveTilesEnabled = mutableStateOf(true)
     val isBlurEnabled = mutableStateOf(true)
     val isBlurSettingEnabled = mutableStateOf(true)
+    val appBlurScale = mutableFloatStateOf(1f)
     val isNewFeatureGlowEnabled = mutableStateOf(true)
     val isAnimatedNewFeatureGlowEnabled = mutableStateOf(true)
     val isRippleEnabled = mutableStateOf(true)
@@ -1656,7 +1657,8 @@ class MainViewModel : ViewModel() {
                         isAutoAccessibilityEnabled.value =
                             settingsRepository.getBoolean(key)
 
-                    SettingsRepository.KEY_USE_BLUR -> {
+                    SettingsRepository.KEY_USE_BLUR,
+                    SettingsRepository.KEY_APP_BLUR_SCALE -> {
                         appContext?.let { updateBlurState(it) }
                     }
 
@@ -3862,6 +3864,11 @@ class MainViewModel : ViewModel() {
         isSwipeTabsEnabled.value = enabled
     }
 
+    fun setAppBlurScale(scale: Float) {
+        settingsRepository.setAppBlurScale(scale)
+        appBlurScale.floatValue = settingsRepository.getAppBlurScale()
+    }
+
     fun setNewFeatureGlowEnabled(enabled: Boolean) {
         settingsRepository.setNewFeatureGlowEnabled(enabled)
         updateNewFeatureGlowState()
@@ -3883,6 +3890,7 @@ class MainViewModel : ViewModel() {
         val isProblematic = DeviceUtils.isBlurProblematicDevice()
         val isPowerSave = DeviceUtils.isPowerSaveMode(context)
 
+        appBlurScale.floatValue = settingsRepository.getAppBlurScale()
         isBlurSettingEnabled.value = useBlurSetting
         isBlurEnabled.value = useBlurSetting && !isProblematic && !isPowerSave
     }

@@ -33,6 +33,7 @@ object AppSettingsRegistry {
     const val PITCH_BLACK_THEME = "pitch_black_theme"
     const val TOOLBAR = "toolbar"
     const val BLUR = "blur"
+    const val APP_BLUR_SCALE = "app_blur_scale"
     const val NEW_FEATURE_GLOW = "new_feature_glow"
     const val ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
     const val RIPPLE_ANIMATION = "ripple_animation"
@@ -62,6 +63,7 @@ object AppSettingsRegistry {
             AppSetting(PITCH_BLACK_THEME, R.string.setting_pitch_black_theme_title, R.drawable.rounded_invert_colors_24),
             AppSetting(TOOLBAR, R.string.label_toolbar, R.drawable.rounded_bottom_navigation_24),
             AppSetting(BLUR, R.string.label_use_blur, R.drawable.rounded_blur_on_24),
+            AppSetting(APP_BLUR_SCALE, R.string.label_app_blur_scale, R.drawable.rounded_blur_on_24),
             AppSetting(NEW_FEATURE_GLOW, R.string.label_new_feature_glow, R.drawable.rounded_styler_24, R.string.desc_new_feature_glow),
             AppSetting(ANIMATED_NEW_FEATURE_GLOW, R.string.label_animated_new_feature_glow, R.drawable.rounded_settings_motion_mode_24, R.string.desc_animated_new_feature_glow),
             AppSetting(RIPPLE_ANIMATION, R.string.label_ripple_animation, R.drawable.rounded_blur_linear_24),

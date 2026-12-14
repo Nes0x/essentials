@@ -13,6 +13,7 @@ import android.graphics.Shader
 import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -116,7 +117,10 @@ fun MediaSurface(
     val softGlow = remember { GlowLayer() }
     val rimGlow = remember { GlowLayer() }
     val cardPath = remember { Path() }
-    val blurModifier = if (!transparent || !progressiveBlur) Modifier else Modifier.blur {
+    val currentPulse = rememberUpdatedState(pulse)
+    val hasBlurPulse by remember { derivedStateOf { currentPulse.value() > 0f } }
+    // A zero-radius pulse does not need a full viewport blur layer.
+    val blurModifier = if (!transparent || !progressiveBlur || !hasBlurPulse) Modifier else Modifier.blur {
         edgeTreatment = if (geometry != null) BlurredEdgeTreatment.Unbounded else BlurredEdgeTreatment.Rectangle
         val p = pulse().coerceIn(0f, 1f)
         val rect = geometry?.invoke()?.bounds

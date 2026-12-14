@@ -546,6 +546,7 @@ class SettingsRepository(
         const val KEY_PIXEL_SEARCH_ENGINE = "pixel_search_engine"
         const val KEY_AUTO_ACCESSIBILITY_ENABLED = "auto_accessibility_enabled"
         const val KEY_USE_BLUR = "use_blur"
+        const val KEY_APP_BLUR_SCALE = "app_blur_scale"
         const val KEY_NEW_FEATURE_GLOW = "new_feature_glow"
         const val KEY_ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
         const val KEY_USE_RIPPLE = "use_ripple"
@@ -1264,6 +1265,12 @@ class SettingsRepository(
         key: String,
         default: Boolean = false,
     ): Boolean = prefs.getBoolean(key, default)
+
+    fun getAppBlurScale(): Float =
+        com.sameerasw.essentials.ui.theme.AppBlurQuality.normalize(getFloat(KEY_APP_BLUR_SCALE, 1f))
+
+    fun setAppBlurScale(scale: Float) =
+        putFloat(KEY_APP_BLUR_SCALE, com.sameerasw.essentials.ui.theme.AppBlurQuality.normalize(scale))
 
     fun isNewFeatureGlowEnabled(): Boolean = getBoolean(KEY_NEW_FEATURE_GLOW, true)
 

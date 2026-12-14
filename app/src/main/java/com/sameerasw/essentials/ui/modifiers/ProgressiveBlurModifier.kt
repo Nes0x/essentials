@@ -15,7 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
@@ -25,6 +25,8 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.utils.DeviceUtils
+import com.sameerasw.essentials.ui.theme.LocalAppBlurScale
+import com.sameerasw.essentials.ui.theme.LocalBlurEnabled
 
 enum class BlurDirection {
     TOP,
@@ -48,10 +50,10 @@ fun Modifier.progressiveBlur(
         val density = LocalDensity.current
         val isPowerSave = remember(context) { DeviceUtils.isPowerSaveMode(context) }
 
-        val blurRadiusDp = with(density) { blurRadius.toDp() }
+        val blurRadiusDp = with(density) { (blurRadius * LocalAppBlurScale.current).toDp() }
 
         val blurModifier =
-            if (blurRadius > 0f && !isPowerSave) {
+            if (blurRadius > 0f && !isPowerSave && LocalBlurEnabled.current) {
                 Modifier.blur {
                     this.edgeTreatment = edgeTreatment
                     val sizeHeightPx = size.height.toPx()
@@ -98,8 +100,7 @@ fun Modifier.progressiveBlur(
 
         val gradientModifier =
             if (showGradientOverlay) {
-                Modifier.drawWithContent {
-                    drawContent()
+                Modifier.drawWithCache {
                     val brush =
                         when (direction) {
                             BlurDirection.TOP -> {
@@ -115,7 +116,10 @@ fun Modifier.progressiveBlur(
                                 )
                             }
                         }
-                    drawRect(brush = brush)
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(brush = brush)
+                    }
                 }
             } else {
                 Modifier
@@ -137,21 +141,22 @@ fun Modifier.progressiveBlur(
         val context = LocalContext.current
         val isPowerSave = remember(context) { DeviceUtils.isPowerSaveMode(context) }
 
+        val scaledRadius = maxRadius * LocalAppBlurScale.current
         val blurModifier =
-            if (maxRadius > 0.dp && !isPowerSave) {
+            if (scaledRadius > 0.dp && !isPowerSave && LocalBlurEnabled.current) {
                 Modifier.blur {
                     this.edgeTreatment = edgeTreatment
                     blurRadiusSpec =
                         when (direction) {
                             BlurDirection.TOP ->
                                 BlurRadiusSpec.verticalGradient(
-                                    startRadius = maxRadius,
+                                    startRadius = scaledRadius,
                                     endRadius = 0.dp,
                                 )
                             BlurDirection.BOTTOM ->
                                 BlurRadiusSpec.verticalGradient(
                                     startRadius = 0.dp,
-                                    endRadius = maxRadius,
+                                    endRadius = scaledRadius,
                                 )
                         }
                 }
@@ -161,8 +166,7 @@ fun Modifier.progressiveBlur(
 
         val gradientModifier =
             if (showGradientOverlay) {
-                Modifier.drawWithContent {
-                    drawContent()
+                Modifier.drawWithCache {
                     val brush =
                         when (direction) {
                             BlurDirection.TOP ->
@@ -174,7 +178,10 @@ fun Modifier.progressiveBlur(
                                     colors = listOf(Color.Transparent, overlayColor),
                                 )
                         }
-                    drawRect(brush = brush)
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(brush = brush)
+                    }
                 }
             } else {
                 Modifier

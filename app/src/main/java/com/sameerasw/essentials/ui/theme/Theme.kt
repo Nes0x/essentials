@@ -94,6 +94,7 @@ private fun ColorScheme.asMonochromeSurfaces(darkTheme: Boolean): ColorScheme =
     )
 
 val LocalBlurEnabled = staticCompositionLocalOf { false }
+val LocalAppBlurScale = staticCompositionLocalOf { 1f }
 val LocalNewFeatureGlow = staticCompositionLocalOf { true }
 val LocalAnimatedNewFeatureGlow = staticCompositionLocalOf { true }
 
@@ -110,6 +111,22 @@ private fun rememberVisualPreference(key: String): Boolean {
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
     }
     return enabled
+}
+
+@Composable
+private fun rememberAppBlurScale(): Float {
+    val context = LocalContext.current
+    val settings = remember(context) { SettingsRepository(context) }
+    val prefs = remember(context) { context.getSharedPreferences(SettingsRepository.PREFS_NAME, Context.MODE_PRIVATE) }
+    var scale by remember(settings) { mutableStateOf(settings.getAppBlurScale()) }
+    DisposableEffect(prefs, settings) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsRepository.KEY_APP_BLUR_SCALE || key == null) scale = settings.getAppBlurScale()
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return scale
 }
 
 @Composable
@@ -166,6 +183,7 @@ fun EssentialsTheme(
     val useSystemFont = SystemFontState.enabled
     val uiDesign = UiDesignState.resolved
     val blurEnabled = rememberBlurEnabled()
+    val appBlurScale = rememberAppBlurScale()
     val newFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_NEW_FEATURE_GLOW)
     val animatedNewFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_ANIMATED_NEW_FEATURE_GLOW)
     val baseScheme =
@@ -196,6 +214,7 @@ fun EssentialsTheme(
         LocalHapticFeedback provides gatedHaptics,
         LocalUiDesign provides uiDesign,
         LocalBlurEnabled provides blurEnabled,
+        LocalAppBlurScale provides appBlurScale,
         LocalNewFeatureGlow provides newFeatureGlow,
         LocalAnimatedNewFeatureGlow provides animatedNewFeatureGlow,
     ) {
