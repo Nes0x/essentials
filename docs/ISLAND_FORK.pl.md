@@ -4,9 +4,9 @@
 
 ## Reguły wyświetlania
 
-W ustawieniach Island otwórz **Reguły wyświetlania**. Wybierz tryb ekranu (dowolny, poziom, pełny ekran, oba), grupę elementów (lub całą wyspę), opcjonalnie aplikację źródłową i aplikację na ekranie. Wybierz standard, rozwinięcie, jedną linię, same ikony lub ukrycie. Zapis tego samego zestawu warunków zastępuje regułę.
+W ustawieniach Island otwórz **Reguły wyświetlania**. Kreator prowadzi przez trzy kroki: Co (element i aplikacja, która go dostarcza), Kiedy (tryb ekranu i aktualnie używana aplikacja) oraz Jak (standard, rozwinięcie, jedna linia, same ikony lub ukrycie). Wybierz dowolny ekran, orientację, stan pełnego ekranu lub ich dokładne połączenie. Przełącznik pozwala wstrzymać regułę bez jej usuwania. Zapis tego samego zestawu warunków zastępuje regułę.
 
-Kolejność dopasowania: konkretne źródło, aplikacja na ekranie, grupa, tryb (oba > pełny ekran > poziom > dowolny). Pierwsza pasująca reguła wygrywa, także standardowa. Domyślne ukrycie ekranu/aplikacji nadal obowiązuje, o ile dopasowana reguła nie zezwala na wyjątek. Podgląd sprawdza regułę, nie dostępność usługi, blokadę, panel powiadomień, ograniczenia urządzenia składanego czy samego elementu.
+Kolejność dopasowania: konkretne źródło, aplikacja na ekranie, grupa, tryb (dokładne połączenie > stan pełnego ekranu > orientacja > dowolny). Pierwsza pasująca reguła wygrywa, także standardowa. Domyślne ukrycie ekranu/aplikacji nadal obowiązuje, o ile dopasowana reguła nie zezwala na wyjątek. Podgląd sprawdza regułę, nie dostępność usługi, blokadę, panel powiadomień, ograniczenia urządzenia składanego czy samego elementu.
 
 W regule **Tylko ikony** dla powiadomień lub całej wyspy wybierz **Położenie ikon powiadomień**. Istniejące reguły korzystają z dodatkowego dymka, gdy jest włączony. Po jego wyłączeniu ikony wracają na wyspę. Wybierz **Zawsze na wyspie**, aby pozostawić ikony powiadomień na wyspie, gdy inne elementy korzystają z dymka. Reguła wybranego powiadomienia określa położenie całego stosu.
 
@@ -63,3 +63,7 @@ Włącz **Nie zwijaj podczas czytania** w Czas wyświetlania → Rozwinięta kar
 Ręczne przeglądanie zachowuje kolejność widocznych ikon, także powiadomień z centrum. Długi tekst można przewijać; wyspa pokazuje jedynie treść przekazaną przez Androida i aplikację źródłową. Rozpoznane edycje i zmiany w historii z niezmienionym punktem odniesienia aktualizują rozmowę bez ponownego podglądu; nie każda zmiana bez metadanych jest jednoznaczna.
 
 Rozwinięty pasek zachowuje fizyczną kolejność ikon od lewej do prawej ze zwiniętej wyspy, także przy kamerze na środku i obu stronach dymka. Kolejność jest blokowana już w momencie żądania rozwinięcia, przed asynchronicznym przejściem. Wybranie ikony nie przewija paska, jeśli wszystkie ikony się mieszczą. Całą treść powiadomienia (tekst i obraz) można przewijać ze wskaźnikiem przewijania i podtrzymaniem czasu wyświetlania; gesty karty działają poza treścią. Obsługa dymków rozmów Androida ma osobną sekcję, z zachowaniem zapisanych trybów. Wyspa ma dostęp wyłącznie do tekstu przekazanego przez Androida.
+
+Gdy powiadomienia z aplikacji na ekranie są ukrywane, nowe powiadomienia czekają na opuszczenie tej aplikacji. Jeśli nadal są aktywne, wyspa stosuje aktualne reguły i czas wyświetlania. Usunięcie powiadomienia w Androidzie anuluje oczekiwanie. Reguła Ukryj oraz ograniczenia ekranu i prywatności nie odkładają powiadomień. Przy wyłączonej kolejce wyświetlane jest najnowsze pasujące powiadomienie.
+
+Usuwane kółka powiadomień zmniejszają się i płynnie zanikają, a pozostałe zachowują kolejność i przesuwają się na wolne miejsce. Animacja korzysta z ustawionej prędkości animacji wyspy.

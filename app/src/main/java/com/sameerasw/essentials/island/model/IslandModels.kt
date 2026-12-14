@@ -105,6 +105,8 @@ class StackIcon(
     val fill: Boolean = false,
     val widthFactor: Float = 1f,
     val onLongPress: (() -> Unit)? = null,
+    // Notifications keep stable, immediate entry but may still animate removal.
+    val animateRemoval: Boolean = animateVisibility,
     val content: @Composable (size: Dp) -> Unit,
 )
 

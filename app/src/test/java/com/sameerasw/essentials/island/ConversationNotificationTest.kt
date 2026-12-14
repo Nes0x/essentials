@@ -9,7 +9,11 @@ import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.domain.model.readableNotificationText
 import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.model.StackIcon
+import com.sameerasw.essentials.island.model.QueueOverflow
+import com.sameerasw.essentials.island.ui.queueVisible
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
+import com.sameerasw.essentials.island.plugins.notifications.DeferredNotificationQueue
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
 import com.sameerasw.essentials.island.plugins.notifications.StableNotificationOrder
@@ -41,6 +45,60 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun deferredNotificationsWaitForVisibilityAndAreConsumedOnlyOnce() {
+        val deferred = DeferredNotificationQueue(20)
+        deferred.put(first, false)
+        assertTrue(deferred.ready { false }.isEmpty())
+        assertEquals(listOf(first), deferred.ready { true })
+        assertTrue(deferred.take(first))
+        assertFalse(deferred.take(first))
+    }
+
+    @Test fun deferredRemovalAndReplacementInvalidateStaleSnapshots() {
+        val deferred = DeferredNotificationQueue(20)
+        deferred.put(first, false)
+        val edited = first.copy(text = "Edited")
+        deferred.updateEdit(edited) { edited }
+        assertFalse(deferred.take(first))
+        assertEquals(listOf(edited), deferred.ready { true })
+        deferred.remove(edited.key)
+        assertFalse(deferred.take(edited))
+    }
+
+    @Test fun newDeferredMessageMovesToNewestButEditsKeepTheirPosition() {
+        val deferred = DeferredNotificationQueue(20)
+        val other = first.copy(key = "other", isConversation = false)
+        val next = first.copy(text = "New message")
+        deferred.put(first, false)
+        deferred.put(other, false)
+        deferred.put(next, false)
+        assertEquals(listOf(other, next), deferred.ready { true })
+        val edited = other.copy(text = "Edit")
+        deferred.put(edited, false, moveToEnd = false)
+        assertEquals(listOf(edited, next), deferred.ready { true })
+    }
+
+    @Test fun deferredQueueIsBoundedAndCoalescesGroupedConversations() {
+        val deferred = DeferredNotificationQueue(2)
+        val firstThread = first.copy(conversationId = "thread")
+        val replacement = firstThread.copy(key = "new", text = "Reply")
+        deferred.put(firstThread, true)
+        deferred.put(replacement, true)
+        assertEquals(listOf(replacement), deferred.ready { true })
+        deferred.put(first.copy(key = "other", conversationId = "other"), true)
+        deferred.put(first.copy(key = "latest", conversationId = "latest"), true)
+        assertEquals(listOf("other", "latest"), deferred.ready { true }.map { it.key })
+    }
+
+    @Test fun overflowKeepsNotificationExitAnimationWithoutAnimatingEntry() {
+        val icons = (1..4).map { StackIcon(it.toString(), animateVisibility = false, animateRemoval = true) {} }
+        val visible = queueVisible(icons, 3, QueueOverflow.Number)
+        assertEquals(listOf("1", "2"), visible.take(2).map { it.key })
+        assertFalse(visible.last().animateVisibility)
+        assertTrue(visible.last().animateRemoval)
+        assertFalse(StackIcon("static", animateVisibility = false) {}.animateRemoval)
+    }
 
     @Test fun removedNotificationCannotBeDeliveredAfterExtraction() {
         val gate = NotificationDeliveryGate()

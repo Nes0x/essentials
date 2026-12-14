@@ -354,6 +354,9 @@ class IslandCoordinator(
         notifications.presentationFor = { source ->
             presentation(notifications.id, source)
         }
+        notifications.deferFor = { source ->
+            policy.defersOwnerNotification(source, foregroundPackage, isLandscape, isFullscreenApp, defaults)
+        }
         settings.registerOnSharedPreferenceChangeListener(this)
         isLandscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         service.registerReceiver(

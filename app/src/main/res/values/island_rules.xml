@@ -1,6 +1,6 @@
 <resources>
     <string name="island_rule_title">Display rules</string>
-    <string name="island_rule_help">The first matching rule wins. Tap to edit. Default hiding applies unless you explicitly allow an exception.</string>
+    <string name="island_rule_help">Create rules for specific items, apps or screen modes. More specific active rules take precedence.</string>
     <string name="island_rule_defaults">Default visibility</string>
     <string name="island_rule_hide_landscape">Hide in landscape</string>
     <string name="island_rule_navigation">Hide navigation in its own app</string>
@@ -15,8 +15,8 @@
     <string name="island_rule_remove">Delete</string>
     <string name="island_rule_mode">Screen mode</string>
     <string name="island_rule_group">Island item</string>
-    <string name="island_rule_source">Source app</string>
-    <string name="island_rule_foreground">App on screen</string>
+    <string name="island_rule_source">App providing the item</string>
+    <string name="island_rule_foreground">App you are using</string>
     <string name="island_rule_style">Automatic display</string>
     <string name="island_rule_all">All apps</string>
     <string name="island_rule_whole">Entire Island</string>
@@ -39,4 +39,28 @@
     <string name="island_rule_inline">Always on the island</string>
     <string name="island_notif_section_messages">Conversations and repeats</string>
     <string name="island_notif_section_queue">Queue and timing</string>
+    <string name="island_rule_empty">No custom rules yet. Your general settings apply.</string>
+    <string name="island_rule_exception_short">Allow a visibility exception</string>
+    <string name="island_rule_enabled">Enable rule</string>
+    <string name="island_rule_paused">Paused</string>
+    <string name="island_rule_edit">Edit rule</string>
+    <string name="island_rule_step_content">What</string>
+    <string name="island_rule_step_when">When</string>
+    <string name="island_rule_step_how">How</string>
+    <string name="island_rule_content_help">Choose what the rule applies to.</string>
+    <string name="island_rule_source_help">The app that sends the notification or provides the item. Leave All apps to include every source.</string>
+    <string name="island_rule_when_help">Choose when the rule should apply.</string>
+    <string name="island_rule_foreground_help">The app you are currently using. Leave All apps if it does not matter.</string>
+    <string name="island_rule_how_help">Choose how the Island should show the matching item.</string>
+    <string name="island_rule_normal_desc">Keep your usual Island behavior.</string>
+    <string name="island_rule_expanded_desc">Automatically show the full card.</string>
+    <string name="island_rule_line_desc">Show a short text preview.</string>
+    <string name="island_rule_compact_desc">Show icons without opening a preview.</string>
+    <string name="island_rule_hidden_desc">Do not show the matching item.</string>
+    <string name="island_rule_windowed">Not full screen</string>
+    <string name="island_rule_windowed_portrait">Portrait, not full screen</string>
+    <string name="island_rule_windowed_landscape">Landscape, not full screen</string>
+    <string name="island_rule_next">Next</string>
+    <string name="island_rule_back">Back</string>
+    <string name="island_rule_save">Save rule</string>
 </resources>

@@ -4,9 +4,9 @@
 
 ## Display rules
 
-In Island settings, open **Display rules**. Select screen mode (any, landscape, fullscreen, both), Island group (or entire Island), source app and app on screen (optional). Choose standard, expand, one line, icons only or hide. Saving the same target replaces its rule.
+In Island settings, open **Display rules**. The three steps are What (item and source app), When (screen mode and app you are using), and How (standard, expanded, line, icons only, or hidden). Choose any screen, orientation, full-screen state, or an exact combination. Pause a rule with its switch without deleting it. Saving the same target replaces its rule.
 
-The policy sorts by source specificity first, then foreground app, group and screen mode (both > fullscreen > landscape > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
+The policy sorts by source specificity first, then foreground app, group and screen mode (exact combination > full-screen state > orientation > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
 
 For **Icons only** rules covering notifications or the whole Island, choose **Notification icon placement**. Existing rules use the secondary bubble when enabled and fall back to the Island when disabled. Choose **Always on the island** to keep notification icons on the Island even when other items use the bubble. The selected notification determines placement for the stack.
 
@@ -63,3 +63,7 @@ Enable **Keep notifications open while reading** in Timing → Expanded card to 
 Manual browsing follows the same visible order, including archived hub entries. Long notification text can be scrolled; the Island can only show content supplied by Android and the source app. Explicit edits and anchored changes in a native message window update conversation history without reopening an archived alert; indistinguishable updates without stable metadata cannot always be classified.
 
 The expanded notification strip matches the physical left-to-right order of the compact overlapping icons, including centered cameras and both bubble sides. The compact order is frozen when the user requests expansion, before the asynchronous controller transition. Selecting a visible icon does not scroll a strip that already fits. The entire notification body (text and images) is scrollable, with a scroll indicator and interaction keep-alive; card gestures remain available outside the body. Android conversation bubble handling has a separate settings group with the same persisted modes. Only text supplied by Android is available.
+
+When notifications from the app on screen are hidden, new eligible arrivals wait until that app is left. Still-active notifications then use the current display rules and timing; Android removals cancel waiting alerts. Explicit Hide rules and screen/privacy restrictions do not create deferred alerts. With the queue disabled, the newest eligible waiting alert is delivered.
+
+Notification circles shrink and fade when removed, while the other icons keep their order and move smoothly into the available space. The animation respects the Island motion speed.

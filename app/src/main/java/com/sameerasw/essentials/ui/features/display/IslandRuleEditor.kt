@@ -8,7 +8,13 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import com.sameerasw.essentials.utils.HapticUtil
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -26,6 +32,8 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     var editing by remember { mutableStateOf<DisplayRule?>(null) }
     var creating by remember { mutableStateOf(false) }
     val pm = LocalContext.current.packageManager
+    val view = LocalView.current
+    fun haptic() = HapticUtil.performVirtualKeyHaptic(view)
     val apps by produceState<Map<String, String>>(emptyMap(), pm) {
         value = withContext(Dispatchers.IO) {
             pm.getInstalledApplications(0).map { app ->
@@ -60,9 +68,14 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     )
     val modes = mapOf(
         ScreenMode.ALWAYS to stringResource(R.string.island_rule_always),
+        ScreenMode.PORTRAIT to stringResource(R.string.island_rule_portrait),
         ScreenMode.LANDSCAPE to stringResource(R.string.island_rule_landscape),
+        ScreenMode.WINDOWED to stringResource(R.string.island_rule_windowed),
         ScreenMode.FULLSCREEN to stringResource(R.string.island_rule_fullscreen),
+        ScreenMode.FULL_PORTRAIT to stringResource(R.string.island_rule_full_portrait),
         ScreenMode.BOTH to stringResource(R.string.island_rule_both),
+        ScreenMode.WINDOWED_PORTRAIT to stringResource(R.string.island_rule_windowed_portrait),
+        ScreenMode.WINDOWED_LANDSCAPE to stringResource(R.string.island_rule_windowed_landscape),
     )
     val styles = mapOf(
         Presentation.NORMAL to stringResource(R.string.island_rule_normal),
@@ -86,33 +99,80 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         editing = null
         creating = false
     }
-    fun save(rule: DisplayRule?) {
-        val retained = rules.filterNot { it == editing || it.target == rule?.target }
-        rules = retained + listOfNotNull(rule)
+    fun persist(updated: List<DisplayRule>) {
+        rules = updated
         settings.putString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1, rules.joinToString("\n") { it.encode() })
+    }
+    fun save(rule: DisplayRule?) {
+        haptic()
+        // Editing in place must not change the tie-breaking order of other rules.
+        val existingIndex = rules.indexOfFirst { it == editing || it.target == rule?.target }
+        val retained = rules.filterNot { it == editing || it.target == rule?.target }.toMutableList()
+        if (rule != null) retained.add(if (existingIndex < 0) retained.size else existingIndex.coerceAtMost(retained.size), rule)
+        persist(retained)
         close()
     }
 
     Card(modifier.fillMaxWidth()) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(stringResource(R.string.island_rule_title), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.island_rule_help), style = MaterialTheme.typography.bodySmall)
+        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                RuleIcon(R.drawable.rounded_filter_alt_24)
+                Text(stringResource(R.string.island_rule_title), style = MaterialTheme.typography.titleMedium)
+            }
+            Text(stringResource(R.string.island_rule_help), style = MaterialTheme.typography.bodyMedium)
+            if (rules.isEmpty()) {
+                Text(stringResource(R.string.island_rule_empty), style = MaterialTheme.typography.bodySmall)
+            }
             policy.ordered.forEach { rule ->
                 val t = rule.target
                 val summary = listOfNotNull(
                     groups[t.group] ?: t.group,
-                    if (rule.overrideHiding) stringResource(R.string.island_rule_override) else null,
-                    t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel · ${apps[it] ?: it}" },
-                    t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel · ${apps[it] ?: it}" },
+                    modes[t.mode],
+                    t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${apps[it] ?: it}" },
+                    t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${apps[it] ?: it}" },
+                    if (rule.overrideHiding) stringResource(R.string.island_rule_exception_short) else null,
                 )
-                HorizontalDivider()
-                Column(Modifier.fillMaxWidth().clickable { editing = rule }.padding(vertical = 8.dp)) {
-                    Text("${modes[t.mode]} → ${styleLabel(rule.presentation, t.group)}")
-                    Text(summary.joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+                val label = styleLabel(rule.presentation, t.group)
+                val toggleLabel = stringResource(R.string.island_rule_enabled)
+                Surface(
+                    shape = MaterialTheme.shapes.large,
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        RuleIcon(ruleStyleIcon(rule.presentation))
+                        Column(Modifier.weight(1f).clickable { haptic(); editing = rule }) {
+                            Text(label, style = MaterialTheme.typography.titleSmall)
+                            Text(summary.joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+                            if (!rule.enabled) Text(stringResource(R.string.island_rule_paused), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                        }
+                        IconButton(onClick = { haptic(); editing = rule }) {
+                            Icon(painterResource(R.drawable.rounded_edit_24), stringResource(R.string.island_rule_edit))
+                        }
+                        Switch(
+                            checked = rule.enabled,
+                            onCheckedChange = { enabled ->
+                                haptic()
+                                persist(rules.map { if (it.target == rule.target) it.copy(enabled = enabled) else it })
+                            },
+                            modifier = Modifier.semantics { contentDescription = "$toggleLabel: $label" },
+                        )
+                    }
                 }
             }
-            FilledTonalButton(onClick = { creating = true }) { Text(stringResource(R.string.island_rule_add)) }
-            TextButton(onClick = { checking = true }) { Text(stringResource(R.string.island_rule_check)) }
+            FilledTonalButton(onClick = { haptic(); creating = true }, modifier = Modifier.fillMaxWidth()) {
+                RuleIcon(R.drawable.rounded_add_24)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.island_rule_add))
+            }
+            OutlinedButton(onClick = { haptic(); checking = true }, modifier = Modifier.fillMaxWidth()) {
+                RuleIcon(R.drawable.rounded_visibility_24)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.island_rule_check))
+            }
         }
     }
     if (!creating && editing == null && !checking) return
@@ -127,20 +187,23 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
             title = { Text(stringResource(R.string.island_rule_check)) },
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
-                    RuleChoice(stringResource(R.string.island_rule_group), groups - "", group) { group = it }
-                    RuleChoice(sourceLabel, choices, source, true) { source = it }
-                    RuleChoice(foregroundLabel, choices, foreground, true) { foreground = it }
+                    RuleChoice(stringResource(R.string.island_rule_group), groups - "", group, icon = R.drawable.rounded_notifications_24) { group = it }
+                    RuleChoice(sourceLabel, choices, source, true, R.drawable.rounded_apps_24) { source = it }
+                    RuleChoice(foregroundLabel, choices, foreground, true, R.drawable.rounded_smartphone_24) { foreground = it }
                     HorizontalDivider()
                     for (landscape in listOf(false, true)) {
                         for (fullscreen in listOf(false, true)) {
                             val label = when {
                                 landscape && fullscreen -> R.string.island_rule_both
-                                landscape -> R.string.island_rule_landscape
+                                landscape -> R.string.island_rule_windowed_landscape
                                 fullscreen -> R.string.island_rule_full_portrait
-                                else -> R.string.island_rule_portrait
+                                else -> R.string.island_rule_windowed_portrait
                             }
                             val result = policy.resolve(group, source, foreground, landscape, fullscreen, hiding)
-                            Text("${stringResource(label)} → ${styleLabel(result, group)}", Modifier.padding(vertical = 6.dp))
+                            Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                RuleIcon(ruleStyleIcon(result))
+                                Text("${stringResource(label)} → ${styleLabel(result, group)}")
+                            }
                         }
                     }
                     Text(stringResource(R.string.island_rule_scope), style = MaterialTheme.typography.bodySmall)
@@ -158,49 +221,125 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     }
     val showLocation = style == Presentation.COMPACT && (target.group.isEmpty() || target.group == "notifications")
     var overrideHiding by remember(editing) { mutableStateOf(editing?.overrideHiding ?: false) }
-    var filterApps by remember(editing) {
-        mutableStateOf(target.source.isNotEmpty() || target.foreground.isNotEmpty())
+    var step by remember(editing) { mutableIntStateOf(0) }
+    val stepTitles = listOf(
+        stringResource(R.string.island_rule_step_content),
+        stringResource(R.string.island_rule_step_when),
+        stringResource(R.string.island_rule_step_how),
+    )
+    fun back() {
+        if (step > 0) step-- else close()
     }
     AlertDialog(
-        onDismissRequest = ::close,
-        title = { Text(stringResource(R.string.island_rule_title)) },
+        onDismissRequest = ::back,
+        title = { Text(stringResource(if (editing == null) R.string.island_rule_add else R.string.island_rule_edit)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
-                RuleChoice(stringResource(R.string.island_rule_mode), modes, target.mode) { target = target.copy(mode = it) }
-                RuleChoice(stringResource(R.string.island_rule_group), groups, target.group) { target = target.copy(group = it) }
-                RuleChoice(stringResource(R.string.island_rule_style), styles, style) { style = it }
-                if (showLocation) {
-                    RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location) { location = it }
-                }
-                if (style != Presentation.HIDDEN) {
-                    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
-                        Checkbox(checked = overrideHiding, onCheckedChange = { overrideHiding = it })
-                        Text(stringResource(R.string.island_rule_override))
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                    stepTitles.forEachIndexed { index, label ->
+                        if (step == index) {
+                            FilledTonalButton(onClick = { haptic() }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                                Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
+                            }
+                        } else {
+                            TextButton(onClick = { haptic(); step = index }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                                Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
+                            }
+                        }
                     }
                 }
-                if (filterApps) {
-                    RuleChoice(sourceLabel, choices, target.source, true) { target = target.copy(source = it) }
-                    RuleChoice(foregroundLabel, choices, target.foreground, true) { target = target.copy(foreground = it) }
-                } else {
-                    TextButton(onClick = { filterApps = true }) { Text(stringResource(R.string.island_rule_filter)) }
-                }
-                Text(stringResource(R.string.island_rule_hint), style = MaterialTheme.typography.bodySmall)
-                if (rules.any { it != editing && it.target == target }) {
-                    Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
+                LinearProgressIndicator(progress = { (step + 1) / 3f }, modifier = Modifier.fillMaxWidth())
+                when (step) {
+                    0 -> {
+                        Text(stringResource(R.string.island_rule_content_help), style = MaterialTheme.typography.bodyMedium)
+                        RuleChoice(stringResource(R.string.island_rule_group), groups, target.group, icon = R.drawable.rounded_notifications_24) { target = target.copy(group = it) }
+                        RuleChoice(sourceLabel, choices, target.source, true, R.drawable.rounded_apps_24) { target = target.copy(source = it) }
+                        Text(stringResource(R.string.island_rule_source_help), style = MaterialTheme.typography.bodySmall)
+                    }
+                    1 -> {
+                        Text(stringResource(R.string.island_rule_when_help), style = MaterialTheme.typography.bodyMedium)
+                        RuleChoice(stringResource(R.string.island_rule_mode), modes, target.mode, icon = R.drawable.rounded_fullscreen_portrait_24) { target = target.copy(mode = it) }
+                        RuleChoice(foregroundLabel, choices, target.foreground, true, R.drawable.rounded_smartphone_24) { target = target.copy(foreground = it) }
+                        Text(stringResource(R.string.island_rule_foreground_help), style = MaterialTheme.typography.bodySmall)
+                    }
+                    else -> {
+                        Text(stringResource(R.string.island_rule_how_help), style = MaterialTheme.typography.bodyMedium)
+                        styles.forEach { (option, label) ->
+                            val description = stringResource(when (option) {
+                                Presentation.NORMAL -> R.string.island_rule_normal_desc
+                                Presentation.EXPANDED -> R.string.island_rule_expanded_desc
+                                Presentation.LINE -> R.string.island_rule_line_desc
+                                Presentation.HIDDEN -> R.string.island_rule_hidden_desc
+                                else -> R.string.island_rule_compact_desc
+                            })
+                            Surface(
+                                color = if (style == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                shape = MaterialTheme.shapes.medium,
+                                onClick = { haptic(); style = option },
+                            ) {
+                                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    RuleIcon(ruleStyleIcon(option))
+                                    Column(Modifier.weight(1f)) {
+                                        Text(label, style = MaterialTheme.typography.titleSmall)
+                                        Text(description, style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    RadioButton(selected = style == option, onClick = null)
+                                }
+                            }
+                        }
+                        if (showLocation) {
+                            RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location, icon = R.drawable.rounded_apps_24) { location = it }
+                        }
+                        if (style != Presentation.HIDDEN) {
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                Checkbox(checked = overrideHiding, onCheckedChange = { haptic(); overrideHiding = it })
+                                Column {
+                                    Text(stringResource(R.string.island_rule_exception_short))
+                                    Text(stringResource(R.string.island_rule_override), style = MaterialTheme.typography.bodySmall)
+                                }
+                            }
+                        }
+                        Text(stringResource(R.string.island_rule_hint), style = MaterialTheme.typography.bodySmall)
+                        if (rules.any { it != editing && it.target == target }) {
+                            Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
+                        }
+                    }
                 }
                 if (editing != null) {
-                    TextButton(onClick = { save(null) }) { Text(stringResource(R.string.island_rule_remove)) }
+                    TextButton(onClick = { save(null) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                        RuleIcon(R.drawable.rounded_delete_24)
+                        Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.island_rule_remove))
+                    }
                 }
             }
         },
         confirmButton = {
             TextButton(onClick = {
-                val presentation = if (showLocation) location else style
-                save(DisplayRule(target, presentation, overrideHiding && style != Presentation.HIDDEN))
-            }) { Text(stringResource(android.R.string.ok)) }
+                if (step < 2) {
+                    haptic()
+                    step++
+                } else {
+                    val presentation = if (showLocation) location else style
+                    save(DisplayRule(target, presentation, overrideHiding && style != Presentation.HIDDEN, enabled = editing?.enabled ?: true))
+                }
+            }) { Text(stringResource(if (step < 2) R.string.island_rule_next else R.string.island_rule_save)) }
         },
-        dismissButton = { TextButton(onClick = ::close) { Text(stringResource(android.R.string.cancel)) } },
+        dismissButton = { TextButton(onClick = ::back) { Text(stringResource(if (step > 0) R.string.island_rule_back else android.R.string.cancel)) } },
     )
+}
+
+private fun ruleStyleIcon(style: Presentation): Int = when (style) {
+    Presentation.NORMAL -> R.drawable.rounded_visibility_24
+    Presentation.EXPANDED -> R.drawable.rounded_arrows_outward_24
+    Presentation.LINE -> R.drawable.rounded_screenshot_region_24
+    Presentation.COMPACT, Presentation.COMPACT_INLINE -> R.drawable.rounded_notifications_unread_24
+    Presentation.HIDDEN -> R.drawable.rounded_visibility_off_24
+}
+
+@Composable
+private fun RuleIcon(res: Int) {
+    Icon(painterResource(res), contentDescription = null, modifier = Modifier.size(22.dp))
 }
 
 @Composable
@@ -209,12 +348,24 @@ private fun <T : Any> RuleChoice(
     choices: Map<T, String>,
     selected: T,
     searchable: Boolean = false,
+    icon: Int = R.drawable.rounded_filter_alt_24,
     onSelect: (T) -> Unit,
 ) {
     var open by remember { mutableStateOf(false) }
-    Column(Modifier.fillMaxWidth().clickable { open = true }.padding(vertical = 10.dp)) {
-        Text(title, style = MaterialTheme.typography.labelMedium)
-        Text(choices[selected] ?: selected.toString(), color = MaterialTheme.colorScheme.primary)
+    val view = LocalView.current
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        onClick = { HapticUtil.performVirtualKeyHaptic(view); open = true },
+    ) {
+        Row(Modifier.fillMaxWidth().padding(12.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            RuleIcon(icon)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.labelMedium)
+                Text(choices[selected] ?: selected.toString(), color = MaterialTheme.colorScheme.primary)
+            }
+            RuleIcon(R.drawable.rounded_arrow_forward_24)
+        }
     }
     if (!open) return
     var query by remember { mutableStateOf("") }
@@ -233,13 +384,18 @@ private fun <T : Any> RuleChoice(
                 }
                 LazyColumn(Modifier.heightIn(max = 360.dp)) {
                     items(choices.entries.filter { it.value.contains(query, true) || it.key.toString().contains(query, true) }) { entry ->
-                        Column(Modifier.fillMaxWidth().clickable {
+                        Row(Modifier.fillMaxWidth().clickable {
+                            HapticUtil.performVirtualKeyHaptic(view)
                             onSelect(entry.key)
                             open = false
-                        }.padding(vertical = 14.dp)) {
-                            Text(entry.value, color = if (selected == entry.key) MaterialTheme.colorScheme.primary else LocalContentColor.current)
-                            if (searchable && entry.key.toString().isNotEmpty()) {
-                                Text(entry.key.toString(), style = MaterialTheme.typography.bodySmall)
+                        }.padding(vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = selected == entry.key, onClick = null)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(entry.value, color = if (selected == entry.key) MaterialTheme.colorScheme.primary else LocalContentColor.current)
+                                if (searchable && entry.key.toString().isNotEmpty() && choices.values.count { it == entry.value } > 1) {
+                                    Text(entry.key.toString(), style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }

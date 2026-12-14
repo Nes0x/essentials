@@ -54,13 +54,68 @@ import com.sameerasw.essentials.utils.HapticUtil
 class NotificationsPlugin : BaseIslandPlugin() {
     override val id = "notifications"
     internal var presentationFor: (String) -> Presentation = { Presentation.NORMAL }
+    internal var deferFor: (String) -> Boolean = { false }
+    private val deferred = DeferredNotificationQueue(MAX_QUEUE)
+    private var checkingDeferred = false
+
+    // Validate against Android before delivering. Identity checks protect against edits,
+    // removal and key reuse while the asynchronous snapshot is being collected.
+    private fun resumeDeferred() {
+        val session = ctx ?: return
+        if (checkingDeferred || session.isContentSuppressed() || lockedOut()) return
+        deferred.discardUnless { passesFilters(it) }
+        val candidates = deferred.ready(::isVisible)
+        if (candidates.isEmpty()) return
+        val listener = NotificationListener.instance ?: return
+        checkingDeferred = true
+        listener.activeAlertKeysAsync { active ->
+            if (ctx !== session) return@activeAlertKeysAsync
+            if (active == null) {
+                checkingDeferred = false
+                return@activeAlertKeysAsync
+            }
+            val valid = candidates.filter { candidate ->
+                if (candidate.key !in active) {
+                    deferred.take(candidate)
+                    false
+                } else deferred.contains(candidate)
+            }
+            if (session.isContentSuppressed() || lockedOut()) {
+                checkingDeferred = false
+                return@activeAlertKeysAsync
+            }
+            val ready = valid.filter { isVisible(it) && passesFilters(it) }
+            val delivery = if (queueEnabled()) ready else ready.takeLast(1)
+            if (!queueEnabled()) ready.dropLast(1).forEach { deferred.take(it) }
+            fun deliver(index: Int) {
+                if (ctx !== session) return
+                if (session.isContentSuppressed() || lockedOut()) {
+                    checkingDeferred = false
+                    return
+                }
+                val alert = delivery.getOrNull(index)
+                if (alert == null) {
+                    checkingDeferred = false
+                    // A newer post/edit may have replaced a candidate during the snapshot.
+                    resumeDeferred()
+                    return
+                }
+                if (isVisible(alert) && passesFilters(alert) && deferred.take(alert)) onPosted(alert)
+                // Let the preceding popup request reach the controller before enqueueing the next.
+                session.mainHandler.post { deliver(index + 1) }
+            }
+            deliver(0)
+        }
+    }
 
     private var renderedView: NotificationView? = null
 
     private fun isVisible(alert: ActiveNotificationAlert) = presentationFor(alert.packageName) != Presentation.HIDDEN
 
     internal fun onDisplayContextChanged() {
-        if (ctx == null || alerts.isEmpty()) return
+        if (ctx == null) return
+        resumeDeferred()
+        if (alerts.isEmpty()) return
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
         if (view == renderedView) return
         if (currentAlert()?.let(::isVisible) == false) {
@@ -354,6 +409,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
             NotificationListener.removeNotificationAlertListener(listener)
             registered = false
         }
+        deferred.clear()
+        checkingDeferred = false
         clearAll()
         touchPaused = false
         replying = false
@@ -364,9 +421,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
     override fun refresh() {
         if (ctx == null) return
         if (!settings.isIslandShowNotificationsEnabled()) {
+            deferred.clear()
             clearAll()
             return
         }
+        deferred.discardUnless { passesFilters(it) }
         if (manualReading && !settings.isIslandNotifKeepReadingEnabled()) {
             manualReading = false
             scheduleTimeout()
@@ -524,6 +583,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 }
             }
             if (pendingPopUp) c.mainHandler.post { if (ctx === c) resumePendingPopup() }
+            resumeDeferred()
         }
     }
 
@@ -539,9 +599,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
             // Apply lock-screen redaction before waiting for Android.
             render()
             syncNotifications()
+            resumeDeferred()
             return
         }
-        if (ctx?.isContentSuppressed?.invoke() == true) clearAll() else render()
+        if (ctx?.isContentSuppressed?.invoke() == true) clearAll() else {
+            render()
+            resumeDeferred()
+        }
     }
 
     private fun allowedPackages(): Set<String>? =
@@ -594,6 +658,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val c = ctx ?: return
         if (!settings.isIslandShowNotificationsEnabled()) return
         if (alert.editOnly) {
+            deferred.updateEdit(alert) { previous -> quietUpdate(alert, previous).copy(editOnly = false) }
+            resumeDeferred()
             val index = alerts.indexOfFirst { it.key == alert.key && it.isSameConversation(alert) }
             if (index >= 0 && passesFilters(alert, forHub = hub())) {
                 replaceQuietly(index, quietUpdate(alert, alerts[index]).copy(editOnly = false))
@@ -606,9 +672,26 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         if (!isVisible(alert) || c.isContentSuppressed() || lockedOut() || !passesFilters(alert)) {
-            if (hub()) addSilently(alert.copy(hubOnly = true))
+            if (!c.isContentSuppressed() && !lockedOut() && passesFilters(alert) && deferFor(alert.packageName)) {
+                val previous = deferred.find(alert, conversationsEnabled())
+                    ?: alerts.firstOrNull { it.key == alert.key || conversationsEnabled() && alert.isSameConversation(it) }
+                if (previous == null || alert.shouldReopenAfter(previous, !deferred.contains(previous) && previous.key in seen, !settings.isIslandNotifSkipShownEnabled())) {
+                    val updated = if (previous != null && conversationsEnabled()) alert.withConversationHistory(previous, append = true) else alert
+                    deferred.put(updated, conversationsEnabled())
+                } else if (deferred.contains(previous) && previous.key == alert.key) {
+                    deferred.put(quietUpdate(alert, previous), conversationsEnabled(), moveToEnd = false)
+                }
+                // Do not turn a waiting live notification into a seen hub entry.
+                if (hub() && alerts.none { it.key == alert.key || conversationsEnabled() && alert.isSameConversation(it) }) {
+                    addSilently(alert.copy(hubOnly = true))
+                }
+            } else {
+                deferred.remove(alert.key)
+                if (hub()) addSilently(alert.copy(hubOnly = true))
+            }
             return
         }
+        deferred.removeMatching(alert, conversationsEnabled())
         val groupConversations = conversationsEnabled()
         val existing = alerts.indexOfFirst { it.key == alert.key || groupConversations && alert.isSameConversation(it) }
         val previous = alerts.getOrNull(existing)
@@ -730,6 +813,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun onRemoved(key: String) {
+        deferred.remove(key)
         val index = alerts.indexOfFirst { it.key == key }
         if (index < 0) return
         val wasCurrent = index == currentIndex && !alerts[index].hubOnly
@@ -934,7 +1018,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun hubIconFor(entry: HubEntry, panelGesture: (() -> Unit)?): StackIcon {
         if (!entry.grouped) return stackIconFor(entry.lead, current = false, panelGesture)
         val icon = entry.lead.appIcon ?: entry.lead.icon
-        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false, onLongPress = panelGesture) { size ->
+        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false, onLongPress = panelGesture, animateRemoval = true) { size ->
             AlertIcon(entry.lead, icon, size, circle = true)
         }
     }
@@ -1448,7 +1532,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun stackIconFor(alert: ActiveNotificationAlert, current: Boolean, panelGesture: (() -> Unit)? = null): StackIcon {
         val icon = stackBitmap(alert)
-        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false, onLongPress = panelGesture) { size ->
+        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false, onLongPress = panelGesture, animateRemoval = true) { size ->
             AlertIcon(alert, icon, size, circle = true)
         }
     }
