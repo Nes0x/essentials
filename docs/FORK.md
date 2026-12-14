@@ -99,6 +99,10 @@ For docs-only changes, check links, diff and the fork validator. For translation
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
 | [Release APK](../.github/workflows/fork-release.yml) | Manual build, draft or explicit publication only |
 
+Merge code PRs with a merge commit. CI retains the unsigned APK for seven days. A manual run on main looks up the second parent and reuses a successful same-repository PR build only when the Git tree and version inputs match, unit tests and the Android 14 emulator check passed, and the artifact is available. The release keeps the original build number. Missing or expired candidates and direct main changes require a fresh build and tests. A checksum mismatch stops signing. Source archives and release notes always come from main. Workflow-only PRs run configuration checks without compiling Android.
+
+For another fork build of the same upstream version, keep versionName and versionCode. The updater compares FORK_BUILD. Ensure it exceeds the published build number and never lower versionCode. Review upstream version changes in the original PR.
+
 Release builds the unsigned APK and validates preferences and translations in parallel with a separate job that runs unit tests and builds Debug. The Android 14 emulator starts as soon as the Debug job succeeds. Signing requires both the Release job and the emulator check to pass. Signing on main uses the existing key; default build mode never publishes. Explicit release modes create and verify a draft before publication. Missing signing credentials fail without publication. See [release policy](RELEASING.md). Tags use fork-vVERSION-build.RUN_NUMBER; Android upgrade compatibility depends on signing and versionCode, not the run number.
 
 Before retrying, inspect existing runs for the commit:
