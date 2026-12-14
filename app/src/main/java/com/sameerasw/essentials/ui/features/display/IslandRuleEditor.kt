@@ -19,7 +19,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding) {
+internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding, modifier: Modifier = Modifier) {
     var rules by remember { mutableStateOf(DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))) }
     val policy = remember(rules) { IslandDisplayPolicy(rules) }
     var checking by remember { mutableStateOf(false) }
@@ -71,6 +71,15 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         Presentation.COMPACT to stringResource(R.string.island_rule_compact),
         Presentation.HIDDEN to stringResource(R.string.island_rule_hidden),
     )
+    val locations = mapOf(
+        Presentation.COMPACT to stringResource(R.string.island_rule_auto_bubble),
+        Presentation.COMPACT_INLINE to stringResource(R.string.island_rule_inline),
+    )
+    fun styleLabel(style: Presentation, group: String): String {
+        if (style !in locations) return styles.getValue(style)
+        val label = styles.getValue(Presentation.COMPACT)
+        return if (group.isEmpty() || group == "notifications") "$label · ${locations[style]}" else label
+    }
     val sourceLabel = stringResource(R.string.island_rule_source)
     val foregroundLabel = stringResource(R.string.island_rule_foreground)
     fun close() {
@@ -84,7 +93,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         close()
     }
 
-    Card(Modifier.fillMaxWidth()) {
+    Card(modifier.fillMaxWidth()) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(stringResource(R.string.island_rule_title), style = MaterialTheme.typography.titleMedium)
             Text(stringResource(R.string.island_rule_help), style = MaterialTheme.typography.bodySmall)
@@ -98,7 +107,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                 )
                 HorizontalDivider()
                 Column(Modifier.fillMaxWidth().clickable { editing = rule }.padding(vertical = 8.dp)) {
-                    Text("${modes[t.mode]} → ${styles[rule.presentation]}")
+                    Text("${modes[t.mode]} → ${styleLabel(rule.presentation, t.group)}")
                     Text(summary.joinToString("\n"), style = MaterialTheme.typography.bodySmall)
                 }
             }
@@ -131,7 +140,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                                 else -> R.string.island_rule_portrait
                             }
                             val result = policy.resolve(group, source, foreground, landscape, fullscreen, hiding)
-                            Text("${stringResource(label)} → ${styles[result]}", Modifier.padding(vertical = 6.dp))
+                            Text("${stringResource(label)} → ${styleLabel(result, group)}", Modifier.padding(vertical = 6.dp))
                         }
                     }
                     Text(stringResource(R.string.island_rule_scope), style = MaterialTheme.typography.bodySmall)
@@ -143,7 +152,11 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     }
 
     var target by remember(editing) { mutableStateOf(editing?.target ?: RuleTarget(ScreenMode.ALWAYS)) }
-    var style by remember(editing) { mutableStateOf(editing?.presentation ?: Presentation.COMPACT) }
+    var style by remember(editing) { mutableStateOf(editing?.presentation?.takeUnless { it in locations } ?: Presentation.COMPACT) }
+    var location by remember(editing) {
+        mutableStateOf(editing?.presentation?.takeIf { it in locations } ?: Presentation.COMPACT)
+    }
+    val showLocation = style == Presentation.COMPACT && (target.group.isEmpty() || target.group == "notifications")
     var overrideHiding by remember(editing) { mutableStateOf(editing?.overrideHiding ?: false) }
     var filterApps by remember(editing) {
         mutableStateOf(target.source.isNotEmpty() || target.foreground.isNotEmpty())
@@ -156,6 +169,9 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                 RuleChoice(stringResource(R.string.island_rule_mode), modes, target.mode) { target = target.copy(mode = it) }
                 RuleChoice(stringResource(R.string.island_rule_group), groups, target.group) { target = target.copy(group = it) }
                 RuleChoice(stringResource(R.string.island_rule_style), styles, style) { style = it }
+                if (showLocation) {
+                    RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location) { location = it }
+                }
                 if (style != Presentation.HIDDEN) {
                     Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                         Checkbox(checked = overrideHiding, onCheckedChange = { overrideHiding = it })
@@ -178,7 +194,10 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
             }
         },
         confirmButton = {
-            TextButton(onClick = { save(DisplayRule(target, style, overrideHiding && style != Presentation.HIDDEN)) }) { Text(stringResource(android.R.string.ok)) }
+            TextButton(onClick = {
+                val presentation = if (showLocation) location else style
+                save(DisplayRule(target, presentation, overrideHiding && style != Presentation.HIDDEN))
+            }) { Text(stringResource(android.R.string.ok)) }
         },
         dismissButton = { TextButton(onClick = ::close) { Text(stringResource(android.R.string.cancel)) } },
     )

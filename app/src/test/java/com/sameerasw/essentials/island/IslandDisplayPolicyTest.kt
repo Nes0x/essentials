@@ -13,6 +13,19 @@ class IslandDisplayPolicyTest {
         DisplayRule(RuleTarget(ScreenMode.BOTH, "notifications", "chat", "game"), Presentation.NORMAL),
     )
 
+    @Test fun iconPlacementFollowsTheSecondaryBubbleUnlessPinnedToTheIsland() {
+        val legacy = DisplayRule.read("ALWAYS|notifications|||COMPACT|SHOW").single()
+        assertEquals(true, legacy.presentation.useNotificationBubble(true))
+        assertEquals(false, legacy.presentation.useNotificationBubble(false))
+        val inline = legacy.copy(presentation = Presentation.COMPACT_INLINE)
+        val restored = DisplayRule.read(inline.encode())
+        assertEquals(listOf(inline), restored)
+        val style = IslandDisplayPolicy(restored).resolve("notifications", "chat", null, false, false)
+        assertEquals(Presentation.COMPACT_INLINE, style)
+        assertEquals(false, style.useNotificationBubble(true))
+        assertEquals(false, style.useNotificationBubble(false))
+    }
+
     @Test fun hiddenAndOrdinaryRulesCannotKeepTheHostVisible() {
         val target = RuleTarget(ScreenMode.ALWAYS)
         val hidden = DisplayRule(target, Presentation.HIDDEN, overrideHiding = true)

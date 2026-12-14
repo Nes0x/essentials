@@ -1356,6 +1356,7 @@ fun IslandBehaviorSettingsUI(
                 mediaOwner = viewModel.isIslandHideMediaInOwnerApp.value,
                 navigationOwner = viewModel.isIslandNavigationHideInApp.value,
             ),
+            modifier = Modifier.highlight("island_display_rules", highlightSetting),
         )
 
         IslandSettingsSection(R.string.island_secondary_bubble_title) {
@@ -1610,10 +1611,8 @@ fun IslandNotificationSettingsUI(
             "notifications",
             onLockModeChanged = { lockedDisabled = it == SettingsRepository.ISLAND_LOCK_UNLOCKED },
         )
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        val notificationSettings = remember(context) { SettingsRepository(context) }
+        IslandSettingsSection(R.string.island_notif_section_in_island) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.island_notif_show_title),
@@ -1625,12 +1624,6 @@ fun IslandNotificationSettingsUI(
                 modifier = Modifier.highlight("island_show_notifications", highlightSetting),
             )
 
-        }
-
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.island_notif_hub_title),
@@ -1697,6 +1690,25 @@ fun IslandNotificationSettingsUI(
                 },
                 modifier = Modifier.highlight("island_notif_follow_dnd", highlightSetting),
             )
+
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                val modes = ForkNotificationSettings.bubbleModes
+                var mode by remember(notificationSettings) {
+                    mutableStateOf(ForkNotificationSettings.bubbleMode(notificationSettings.getString(SettingsRepository.KEY_ISLAND_BUBBLES)))
+                }
+                val labels = listOf(stringResource(R.string.bubble_show), stringResource(R.string.bubble_open), stringResource(R.string.bubble_all))
+                SegmentedPicker(
+                    items = modes,
+                    selectedItem = mode,
+                    onItemSelected = {
+                        mode = it
+                        notificationSettings.putString(SettingsRepository.KEY_ISLAND_BUBBLES, it)
+                    },
+                    labelProvider = { labels[modes.indexOf(it)] },
+                    title = R.string.bubble_mode_title,
+                    description = R.string.bubble_mode_desc,
+                )
+            }
         }
 
         AnimatedVisibility(
@@ -1744,36 +1756,7 @@ fun IslandNotificationSettingsUI(
             }
         }
 
-        IslandSettingsSection(R.string.island_notif_section_in_island) {
-            IslandPrefToggle(
-                settingKey = SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
-                iconRes = R.drawable.rounded_notifications_unread_24,
-                title = stringResource(R.string.island_notif_skip_shown_title),
-                description = stringResource(R.string.island_notif_skip_shown_desc),
-                defaultValue = true,
-                modifier = Modifier.highlight("island_notif_skip_shown", highlightSetting),
-            )
-
-            val notificationSettings = remember(context) { SettingsRepository(context) }
-            NotificationTimingSettings(notificationSettings)
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
-                val modes = ForkNotificationSettings.bubbleModes
-                var mode by remember(notificationSettings) {
-                    mutableStateOf(ForkNotificationSettings.bubbleMode(notificationSettings.getString(SettingsRepository.KEY_ISLAND_BUBBLES)))
-                }
-                val labels = listOf(stringResource(R.string.bubble_show), stringResource(R.string.bubble_open), stringResource(R.string.bubble_all))
-                SegmentedPicker(
-                    items = modes,
-                    selectedItem = mode,
-                    onItemSelected = {
-                        mode = it
-                        notificationSettings.putString(SettingsRepository.KEY_ISLAND_BUBBLES, it)
-                    },
-                    labelProvider = { labels[modes.indexOf(it)] },
-                    title = R.string.bubble_mode_title,
-                    description = R.string.bubble_mode_desc,
-                )
-            }
+        IslandSettingsSection(R.string.island_notif_section_messages) {
             var conversations by remember(notificationSettings) {
                 mutableStateOf(notificationSettings.isIslandNotifConversationsEnabled())
             }
@@ -1789,6 +1772,19 @@ fun IslandNotificationSettingsUI(
                 },
                 modifier = Modifier.highlight("island_notif_conversations", highlightSetting),
             )
+
+            IslandPrefToggle(
+                settingKey = SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
+                iconRes = R.drawable.rounded_notifications_unread_24,
+                title = stringResource(R.string.island_notif_skip_shown_title),
+                description = stringResource(R.string.island_notif_skip_shown_desc),
+                defaultValue = true,
+                modifier = Modifier.highlight("island_notif_skip_shown", highlightSetting),
+            )
+        }
+
+        IslandSettingsSection(R.string.island_notif_section_queue) {
+            NotificationTimingSettings(notificationSettings)
 
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,

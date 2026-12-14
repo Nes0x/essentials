@@ -65,6 +65,10 @@ internal fun ActiveNotificationAlert.withConversationHistory(
     if (!isSameConversation(previous)) return this
     val history = previous.messageHistory()
     val incoming = messageHistory()
+    // Some apps re-stamp edited messages. Align the native window before appending.
+    if (isWindowEdit(previous)) {
+        return copy(conversationMessages = history.dropLast(incoming.size) + incoming)
+    }
     // Never use the notification key alone as a message identifier.
     val updatedHistory = history.map { message ->
         if (message.timestamp == null) return@map message
@@ -72,14 +76,11 @@ internal fun ActiveNotificationAlert.withConversationHistory(
             message.timestamp == other.timestamp && message.senderId == other.senderId
         if (history.count(::matches) != 1) message else incoming.singleOrNull(::matches) ?: message
     }
-    // A native, timestamp-free snapshot can correct one slot if its neighbours still match.
-    if (isWindowEdit(previous)) {
-        return copy(conversationMessages = updatedHistory.dropLast(incoming.size) + incoming)
-    }
     if (!append) return copy(conversationMessages = updatedHistory.ifEmpty { conversationMessages })
     // MessagingStyle updates often repeat the previous window of messages.
-    val lastTime = updatedHistory.lastOrNull()?.timestamp
-    if (lastTime != null && incoming.all { it.timestamp != null }) {
+    if (updatedHistory.lastOrNull()?.timestamp != null && incoming.all { it.timestamp != null }) {
+        // An earlier message can carry the newest timestamp after an edit.
+        val lastTime = updatedHistory.maxOf { it.timestamp ?: Long.MIN_VALUE }
         // MessagingStyle may append several messages within one clock tick.
         var alreadyStored = updatedHistory.count { it.timestamp == lastTime }
         val fresh = incoming.filter {
@@ -138,15 +139,18 @@ private fun ActiveNotificationAlert.isWindowEdit(previous: ActiveNotificationAle
     val window = conversationMessages
     if (window.size < 2 || window.size > previous.conversationMessages.size || key != previous.key) return false
     val before = previous.conversationMessages.takeLast(window.size)
-    if (window.any { it.timestamp != null } || before.any { it.timestamp != null }) return false
     val changed = window.indices.singleOrNull { before[it] != window[it] } ?: return false
-    if (before[changed].senderId != window[changed].senderId) return false
+    val old = before[changed]
+    val replacement = window[changed]
+    if (old.senderId != replacement.senderId || old.text == replacement.text) return false
+    if (old.timestamp != null && replacement.timestamp != null && replacement.timestamp < old.timestamp) return false
     // Prefer a sliding window over an edit when a repeated message makes both plausible.
     return before.drop(1) != window.dropLast(1)
 }
 
 internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: ActiveNotificationAlert): Boolean {
     if (!isSameConversation(previous)) return false
+    if (isWindowEdit(previous)) return false
     val currentTime = latestMessageTimestamp
     val previousTime = previous.latestMessageTimestamp
     if (currentTime != null && previousTime != null) {
@@ -154,5 +158,5 @@ internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: Act
         val stored = previous.conversationMessages.count { it.timestamp == previousTime }.coerceAtLeast(1)
         return conversationMessages.count { it.timestamp == currentTime } > stored
     }
-    return !isWindowEdit(previous) && hasDifferentText(previous)
+    return hasDifferentText(previous)
 }

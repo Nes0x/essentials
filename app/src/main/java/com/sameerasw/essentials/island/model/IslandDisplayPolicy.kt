@@ -1,6 +1,8 @@
 package com.sameerasw.essentials.island.model
 
-internal enum class Presentation { NORMAL, EXPANDED, LINE, COMPACT, HIDDEN }
+internal enum class Presentation { NORMAL, EXPANDED, LINE, COMPACT, COMPACT_INLINE, HIDDEN }
+
+internal fun Presentation.useNotificationBubble(enabled: Boolean) = enabled && this == Presentation.COMPACT
 internal enum class ScreenMode { ALWAYS, LANDSCAPE, FULLSCREEN, BOTH }
 
 internal data class RuleTarget(

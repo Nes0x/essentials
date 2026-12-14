@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island.plugins.notifications
 
 import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.model.useNotificationBubble
 import com.sameerasw.essentials.island.model.QueueOverflow
 
 import com.sameerasw.essentials.island.model.QueueInfo
@@ -941,14 +942,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
             waitingAlerts.map { stackIconFor(it, current = false) }
         }
         val minimal = minimal()
+        val secondaryEnabled = settings.isIslandSecondaryBubbleEnabled()
+        val bubbleOnly = view.style.useNotificationBubble(secondaryEnabled)
         val waitingRow = visible.filter { a -> waitingAlerts.any { it === a } }.asReversed()
         // Archived hub entries still own icons even though they never trigger a popup.
         val waiting = when {
-            !minimal -> emptyList()
+            !minimal || bubbleOnly -> emptyList()
             hub() -> queued
             else -> waitingRow.map { stackIconFor(it, current = false) }
         }
-        val inlineQueue = minimal && waiting.isNotEmpty() && !settings.isIslandSecondaryBubbleEnabled()
+        val inlineQueue = waiting.isNotEmpty() && (!secondaryEnabled || view.style == Presentation.COMPACT_INLINE)
         val bubble = when {
             minimal && waiting.isNotEmpty() && !inlineQueue -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,
@@ -956,9 +959,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 onOpen = { waiting.first().onSelect?.invoke() },
                 onDismiss = if (hub()) null else ({ clearWaiting() }),
             )
-            minimal -> null
+            minimal && !bubbleOnly -> null
             hub() && entries.isEmpty() -> null
-            settings.isIslandCatchUpEnabled() -> SideBubble(
+            bubbleOnly || settings.isIslandCatchUpEnabled() -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,
                 icons = if (hub()) {
                     entries.map { hubIconFor(it, panelGesture) }
@@ -973,6 +976,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             )
             else -> null
         }
+        val showCurrentOnIsland = bubble == null || (minimal && !bubbleOnly)
         val current = itemFor(alert)
         if (panelOpen) {
             val keys = entries.flatMap { it.alerts }.mapTo(hashSetOf()) { it.key }
@@ -985,7 +989,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     compact = current.compact,
                     // Keep the line alive until the manual expansion request reaches the controller.
                     line = current.line,
-                    compactVisible = minimal || bubble == null,
+                    compactVisible = showCurrentOnIsland,
                     sideBubble = bubble,
                     hideExpandedQueue = true,
                     expandedTimeoutMs = 0L,
@@ -1005,7 +1009,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 onClearAll = { dismissEverything() },
                 onSnoozeAll = if (snoozeAvailable()) ({ minutes: Int -> snoozeCurrent(minutes) }) else null,
                 sideBubble = bubble,
-                compactVisible = minimal || bubble == null,
+                compactVisible = showCurrentOnIsland,
                 leadingCell = if (inlineQueue) queueCell(waiting) else null,
                 queue = next?.let {
                     QueueInfo(
@@ -1053,7 +1057,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun peekStyle(): String = when (presentation()) {
-        Presentation.COMPACT -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_MINIMAL
+        Presentation.COMPACT, Presentation.COMPACT_INLINE -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_MINIMAL
         Presentation.EXPANDED -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED
         Presentation.LINE -> SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_FULL
         else -> if (settings.isIslandLineStageEnabled()) {

@@ -8,6 +8,8 @@ W ustawieniach Island otwórz **Reguły wyświetlania**. Wybierz tryb ekranu (do
 
 Kolejność dopasowania: konkretne źródło, aplikacja na ekranie, grupa, tryb (oba > pełny ekran > poziom > dowolny). Pierwsza pasująca reguła wygrywa, także standardowa. Domyślne ukrycie ekranu/aplikacji nadal obowiązuje, o ile dopasowana reguła nie zezwala na wyjątek. Podgląd sprawdza regułę, nie dostępność usługi, blokadę, panel powiadomień, ograniczenia urządzenia składanego czy samego elementu.
 
+W regule **Tylko ikony** dla powiadomień lub całej wyspy wybierz **Położenie ikon powiadomień**. Istniejące reguły korzystają z dodatkowego dymka, gdy jest włączony. Po jego wyłączeniu ikony wracają na wyspę. Wybierz **Zawsze na wyspie**, aby pozostawić ikony powiadomień na wyspie, gdy inne elementy korzystają z dymka. Reguła wybranego powiadomienia określa położenie całego stosu.
+
 Reguły dotyczą żądań automatycznych. Widoczne ikony można nadal otwierać ręcznie. Brakujący widok nie jest generowany sztucznie. Ukrywanie dotyczy poszczególnych elementów, także mieszanego stosu powiadomień.
 
 Przykłady:
@@ -16,6 +18,8 @@ Przykłady:
 - Aplikacja źródłowa + Ukryj pomija ją w wyspie, bez usuwania powiadomienia Androida.
 
 ## Powiadomienia
+
+W sekcji **Konwersacje i powtórzenia** włącz **Łącz wiadomości w rozmowy**. Rozpoznana edycja zastępuje poprzednią treść w tym samym miejscu. Gdy komunikator zmienia czas wiadomości, wyspa sprawdza nadawcę i sąsiednie wiadomości. Pojedyncza wiadomość z nowym czasem bez pasującej historii może nadal pojawić się jako nowa. Sekcja **Kolejka i czas wyświetlania** zawiera pauzę przy dotyku, czas dla aplikacji i ustawienia zaległych powiadomień. Filtr dymków Androida znajdziesz w sekcji **Źródła powiadomień**.
 
 W opcjach centrum powiadomień włącz **Panel powiadomień** (domyślnie wyłączony). Przytrzymaj ikonę powiadomienia na wyspie. Przewijaj listę, dotknij tytułu, by zobaczyć szczegóły, lub strzałki, by zwinąć panel. Krzyżyk usuwa powiadomienie także z Androida. „Wyczyść wszystko” obejmuje tylko usuwalne wpisy z listy, również poza ekranem. Panel jest niedostępny przy ukrytej treści na blokadzie.
 

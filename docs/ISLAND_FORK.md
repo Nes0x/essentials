@@ -8,6 +8,8 @@ In Island settings, open **Display rules**. Select screen mode (any, landscape, 
 
 The policy sorts by source specificity first, then foreground app, group and screen mode (both > fullscreen > landscape > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
 
+For **Icons only** rules covering notifications or the whole Island, choose **Notification icon placement**. Existing rules use the secondary bubble when enabled and fall back to the Island when disabled. Choose **Always on the island** to keep notification icons on the Island even when other items use the bubble. The selected notification determines placement for the stack.
+
 Rules affect automatic requests; icons can still be opened manually when visible. Missing line/expanded content cannot be fabricated. Hidden entries are filtered individually, including mixed notification stacks.
 
 Examples:
@@ -16,6 +18,8 @@ Examples:
 - Select a source app and Hide to filter it from Island without cancelling its Android notification.
 
 ## Notifications
+
+Under **Conversations and repeats**, grouping keeps recognized edits in the original message slot. When a messaging app changes the timestamp, the Island checks the sender and surrounding messages. A single message with a new timestamp and no matching history can still appear as new. **Queue and timing** contains touch pause, app durations and catch-up settings. Android bubble filtering is under **Which notifications**.
 
 Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Scroll the list, tap a title for details or tap the arrow to collapse. The cross also removes the notification from Android. Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
 

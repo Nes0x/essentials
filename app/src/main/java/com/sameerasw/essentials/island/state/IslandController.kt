@@ -237,7 +237,7 @@ class IslandController(
             else -> false
         }
         when (style) {
-            Presentation.HIDDEN, Presentation.COMPACT -> return
+            Presentation.HIDDEN, Presentation.COMPACT, Presentation.COMPACT_INLINE -> return
             Presentation.LINE -> {
                 if (expandedKey == key) {
                     clearFocus()
