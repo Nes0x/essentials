@@ -9,6 +9,10 @@
 - [Przewodnik techniczny](TECHNICAL.pl.md) — architektura, dostawcy, uprawnienia, moduły i odnośniki do pełnych referencji.
 - [Współtworzenie](../CONTRIBUTING.pl.md) · [Bezpieczeństwo](../SECURITY.pl.md).
 
+- [Zasady wydawania (EN)](RELEASING.md) — podpisywanie, CI i publikacja.
+- [Środowiska chmurowe](CODEX_ENVIRONMENT.md) — Codex i GitHub Copilot.
+- [Standardy ekosystemu (EN)](ECOSYSTEM_STANDARDS.md) — wspólne zasady Essentials i Tasker Island Integration.
+
 ## Referencje źródłowe (EN)
 
 Zachowano rozbudowane instrukcje upstreamu w oryginalnym języku; najważniejsze różnice i zasady forka mają polskie odpowiedniki. Pełne przykłady kodu i katalog ustawień Androida nie są przetłumaczone w całości.
