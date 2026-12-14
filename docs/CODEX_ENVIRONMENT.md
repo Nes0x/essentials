@@ -11,7 +11,7 @@ cd /workspace/essentials
 bash scripts/codex-install.sh
 ```
 
-The installer checks archive digests, installs Amazon Corretto 21 (required by the Gradle daemon) and Android command-line tools under `/workspace`, runs `bash scripts/setup.sh` and repeats full verification offline. Preserve `/workspace/.gradle` between runs. For direct Gradle commands first run `source scripts/codex-env.sh`. With tools already installed, run `bash scripts/setup.sh` to refresh dependencies.
+The installer checks archive digests, installs Amazon Corretto 21 (required by the Gradle daemon) and Android command-line tools under `/workspace`, runs `bash scripts/setup.sh` and repeats full verification offline. The installer limits Gradle to two workers and runs Kotlin in the Gradle process to avoid a second JVM heap. For manual builds on these machines append `--max-workers=2 -Pkotlin.compiler.execution.strategy=in-process` to the verification command. Preserve `/workspace/.gradle` between runs. For direct Gradle commands first run `source scripts/codex-env.sh`. With tools already installed, run `bash scripts/setup.sh` to refresh dependencies.
 
 This installs missing Android SDK packages (compile platform is read from the build file; Build Tools default to 36.0.0), runs the documented checks and warms Gradle caches using real unit tests and a debug APK. Use the Gradle wrapper; do not clean caches or install a separate Gradle version unnecessarily.
 
@@ -35,7 +35,7 @@ cd /workspace/essentials
 bash scripts/codex-install.sh
 ```
 
-Instalator sprawdza sumy kontrolne, instaluje Amazon Corretto 21 (wymagany przez proces Gradle) i narzędzia Android w `/workspace`, uruchamia `bash scripts/setup.sh` i powtarza pełną weryfikację offline. Zachowaj `/workspace/.gradle` między uruchomieniami. Przed bezpośrednim użyciem Gradle wykonaj `source scripts/codex-env.sh`. Po instalacji narzędzi odświeżaj zależności poleceniem `bash scripts/setup.sh`.
+Instalator sprawdza sumy kontrolne, instaluje Amazon Corretto 21 (wymagany przez proces Gradle) i narzędzia Android w `/workspace`, uruchamia `bash scripts/setup.sh` i powtarza pełną weryfikację offline. Instalator ogranicza Gradle do dwóch wątków roboczych i uruchamia Kotlin w procesie Gradle, aby uniknąć drugiej sterty JVM. Na maszynach z 8 GiB RAM przy ręcznej kompilacji dodaj `--max-workers=2 -Pkotlin.compiler.execution.strategy=in-process` do polecenia weryfikacji. Zachowaj `/workspace/.gradle` między uruchomieniami. Przed bezpośrednim użyciem Gradle wykonaj `source scripts/codex-env.sh`. Po instalacji narzędzi odświeżaj zależności poleceniem `bash scripts/setup.sh`.
 
 Skrypt instaluje brakujące pakiety SDK (platforma z konfiguracji kompilacji, domyślne Build Tools 36.0.0), uruchamia kontrole, testy i buduje APK debug, przygotowując cache Gradle. Używaj Gradle Wrapper, nie czyść cache bez potrzeby.
 
