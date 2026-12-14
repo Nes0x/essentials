@@ -779,6 +779,7 @@ class IslandCoordinator(
                 }
         }
         controller.onAutoExpand = { autoExpandedAt = SystemClock.uptimeMillis() }
+        controller.onManualExpand = { key -> if (key == NotificationsPlugin.ITEM_KEY) notifications.beginManualReading() }
         newScope.launch { IslandPreviewRequests.queue.collect { showQueuePreview() } }
         if (settings.isIslandSuppressSystemHeadsUpEnabled()) settings.applyHeadsUpSuppression(true)
         applyPreviewStage()

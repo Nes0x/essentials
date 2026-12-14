@@ -43,11 +43,12 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 | `island_notif_conversations` | Boolean, false. |
 | `island_notif_hub_panel` | Boolean, false |
 | `island_notif_skip_shown` | Boolean, true. |
+| `island_notif_keep_reading` | Boolean, false; manually expanded notifications stay open. |
 | `island_notif_durations` | JSON string, empty map; package → 2000–60000 ms. |
 
 The first matching rule wins; specificity is source, foreground app, group, then mode (both, fullscreen, landscape, any). Without SHOW the default landscape/fullscreen/source hiding still applies. Screen lock, shade, foldable orientation and item constraints remain independent. Preview assumes those conditions are met. See [Island fork guide](ISLAND_FORK.md).
 
-Test full app backup separately from Island configuration sharing, including all seven keys and importing from upstream. Full replacement can remove missing keys. Package names may reveal installed apps; use fictional examples.
+Test full app backup separately from Island configuration sharing, including all eight keys and importing from upstream. Full replacement can remove missing keys. Package names may reveal installed apps; use fictional examples.
 
 ## Upstream release migration
 

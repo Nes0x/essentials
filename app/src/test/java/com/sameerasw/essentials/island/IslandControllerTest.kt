@@ -421,4 +421,38 @@ class IslandControllerTest {
         scheduler.runAll()
         assertEquals(IslandStage.Compact, stage)
     }
+    @Test fun onlyExplicitExpansionNotifiesManualReading() {
+        val manual = mutableListOf<String>()
+        controller.onManualExpand = { manual += it }
+        controller.setItems("notifications", listOf(item("chat")))
+        controller.handle(PluginRequest.Expand("chat"))
+        assertTrue(manual.isEmpty())
+        controller.collapse()
+        controller.onTap("chat")
+        assertEquals(listOf("chat"), manual)
+        controller.collapse()
+        controller.handle(PluginRequest.Expand("chat", manual = true))
+        assertEquals(listOf("chat", "chat"), manual)
+    }
+
+    @Test fun manualReaderCanSuppressCardTimerWithoutDisablingAutomaticTimeout() {
+        var reading = false
+        controller.expandedTimeoutMs = 1000L
+        controller.managesOwnTimeout = { reading && it == "chat" }
+        controller.onManualExpand = { reading = true }
+        controller.setItems("notifications", listOf(item("chat")))
+        controller.handle(PluginRequest.Expand("chat"))
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
+        controller.onTap("chat")
+        scheduler.runAll()
+        assertEquals(IslandStage.Expanded, stage)
+        controller.collapse()
+        reading = false
+        assertEquals(IslandStage.Compact, stage)
+        controller.handle(PluginRequest.Expand("chat"))
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
+    }
+
 }

@@ -1196,6 +1196,14 @@ fun IslandDurationSettingsUI(
                 valueFormatter = { if (it <= 0f) infinityText else "${it.toInt()}s" },
                 modifier = Modifier.highlight("island_expanded_timeout_ms", highlightSetting),
             )
+            IslandPrefToggle(
+                settingKey = SettingsRepository.KEY_ISLAND_NOTIF_KEEP_READING,
+                iconRes = R.drawable.rounded_notifications_unread_24,
+                title = stringResource(R.string.island_notif_keep_reading_title),
+                description = stringResource(R.string.island_notif_keep_reading_desc),
+                defaultValue = ForkNotificationSettings.DEFAULT_KEEP_READING,
+                modifier = Modifier.highlight("island_notif_keep_reading", highlightSetting),
+            )
         }
 
         val hubEnabled = viewModel.isIslandNotifHub.value

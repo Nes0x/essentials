@@ -9,11 +9,13 @@ internal object ForkNotificationSettings {
     const val CONVERSATIONS = "island_notif_conversations"
     const val HUB_PANEL = "island_notif_hub_panel"
     const val SKIP_SHOWN = "island_notif_skip_shown"
+    const val KEEP_READING = "island_notif_keep_reading"
 
     const val DEFAULT_TOUCH_PAUSE = true
     const val DEFAULT_CONVERSATIONS = false
     const val DEFAULT_HUB_PANEL = false
     const val DEFAULT_SKIP_SHOWN = true
+    const val DEFAULT_KEEP_READING = false
 
     const val SHOW = "show"
     const val OPEN = "open"

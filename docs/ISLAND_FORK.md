@@ -57,3 +57,5 @@ The main Island screen groups sources by purpose. Open Notifications directly fr
 ### Consistent notification order and timing
 
 Compact notification icons, the expanded strip and the notification panel use the same visual ordering; groups stay contiguous while expanded. Automatic popup delivery retains its own queue. Opening the notification bubble selects its leading icon. The Timing page groups the brief preview, expanded card, icon retention and per-app durations. With the hub enabled, active icons remain until removed; dynamic sorting uses the stored retention time to pin the latest previewed notification instead. On non-foldable devices landscape visibility is controlled in Behavior; Placement links to it and keeps geometry settings. Foldable orientation profiles retain their own controls. Stored preferences are unchanged.
+
+Enable **Keep notifications open while reading** in Timing → Expanded card to stop the timer only for manually expanded ordinary notifications. Incoming alerts wait while reading; closing the card allows normal delivery to resume. Removal, privacy rules, and OTP behavior are not overridden. Disabled by default for compatibility.

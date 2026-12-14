@@ -63,6 +63,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
         if (view == renderedView) return
         if (currentAlert()?.let(::isVisible) == false) {
+            manualReading = false
             // Do not open a different conversation under the same shared Island item key.
             autoExpanded = false
             manualPick = false
@@ -86,6 +87,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_NOTIF_CONVERSATIONS,
         SettingsRepository.KEY_ISLAND_BUBBLES,
         SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
+        SettingsRepository.KEY_ISLAND_NOTIF_KEEP_READING,
         SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SILENT,
         SettingsRepository.KEY_ISLAND_NOTIF_FOLLOW_DND,
         SettingsRepository.KEY_ISLAND_NOTIF_FILTER_APPS,
@@ -117,6 +119,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     
     private var panelOpen = false
     private var manualPick = false
+    private var manualReading = false
     
     private var pendingPopUp = false
     private var catchingUp = false
@@ -133,13 +136,18 @@ class NotificationsPlugin : BaseIslandPlugin() {
     override fun onFocusChanged(stage: IslandStage, focusedKey: String?) {
         val here = focusedKey == ITEM_KEY && (stage == IslandStage.Line || stage == IslandStage.Expanded)
         val left = wasHere && !here
+        val finishedReading = left && manualReading
+        if (finishedReading) {
+            manualReading = false
+            manualPick = false
+        }
         wasHere = here
         if (left && panelOpen) {
             panelOpen = false
             manualPick = false
             render()
         }
-        if (left && autoExpanded && !pendingPopUp && !manualPick && advanceToUnseen()) {
+        if (left && (autoExpanded || finishedReading) && !pendingPopUp && !manualPick && advanceToUnseen()) {
             pendingPopUp = true
             render()
         }
@@ -158,6 +166,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             pinLatest()
             catchingUp = true
         }
+        if (finishedReading && !pendingPopUp && !catchingUp && alerts.isNotEmpty()) scheduleTimeout()
         if (left || catchingUp) render()
         resumePendingPopup()
     }
@@ -216,16 +225,20 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (index < 0 || !isVisible(alerts[index])) return
         catchingUp = false
         val here = showingHere()
-        if (here && index == currentIndex && !panelOpen) return
+        if (here && c.currentStage() == IslandStage.Expanded && index == currentIndex && !panelOpen) {
+            beginManualReading()
+            return
+        }
         val fromPanel = panelOpen
         panelOpen = false
         currentIndex = index
         markSeen()
         manualPick = true
         pendingPopUp = false
+        if (here && c.currentStage() == IslandStage.Expanded && !fromPanel) beginManualReading()
         scheduleTimeout()
         render()
-        if (!here || fromPanel) {
+        if (!here || fromPanel || c.currentStage() == IslandStage.Line) {
             autoExpanded = false
             c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
         }
@@ -238,7 +251,20 @@ class NotificationsPlugin : BaseIslandPlugin() {
         private set
     var replying = false
         private set
-    val ownsExpandedTimeout get() = autoExpanded || manualPick || replying
+    val ownsExpandedTimeout get() = autoExpanded || manualPick || replying || manualReading
+
+    /** Only explicit expansion starts reading mode, never an automatic popup. */
+    internal fun beginManualReading() {
+        val alert = currentAlert() ?: return
+        if (!settings.isIslandNotifKeepReadingEnabled() || panelOpen || isOtp(alert) || concealed() || lockedOut()) return
+        manualReading = true
+        manualPick = true
+        autoExpanded = false
+        pendingPopUp = false
+        catchingUp = false
+        markSeen()
+        cancelTimers()
+    }
 
     fun onTouchPauseChanged(paused: Boolean) {
         touchPaused = paused
@@ -336,6 +362,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
             clearAll()
             return
         }
+        if (manualReading && !settings.isIslandNotifKeepReadingEnabled()) {
+            manualReading = false
+            scheduleTimeout()
+        }
         val useHub = hub()
         val allowed = allowedPackages()
         alerts.filter { (!useHub && (it.hubOnly || it.ongoing)) || !passesFilters(it, useHub, allowed) }
@@ -421,6 +451,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun removeQuietly(key: String) {
         val index = alerts.indexOfFirst { it.key == key }
         if (index < 0) return
+        if (manualReading && index == currentIndex) {
+            manualReading = false
+            manualPick = false
+            ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+        }
         currentIndex = alerts.removeKeepingCurrent(index, currentIndex)
         seen.remove(key)
         if (pinnedKey == key) pinnedKey = null
@@ -600,7 +635,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     scheduleTimeout()
                 }
                 render()
-                if (wasCurrent && showingHere() && !panelOpen) {
+                if (wasCurrent && showingHere() && !panelOpen && !manualReading) {
                     when (c.currentStage()) {
                         IslandStage.Line -> popUp()
                         IslandStage.Expanded -> c.request(PluginRequest.Expand(ITEM_KEY))
@@ -619,7 +654,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         c.mainHandler.removeCallbacks(catchUpRunnable)
         catchingUp = false
-        if ((queueEnabled() || replying) && alerts.isNotEmpty() && showingHere()) {
+        if ((queueEnabled() || replying || manualReading) && alerts.isNotEmpty() && showingHere()) {
             alerts.addLast(alert)
             trimQueue(maxQueue(), preserveNewest = true)
             render()
@@ -712,7 +747,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun onTimeout() {
         val c = ctx ?: return
-        if (pendingPopUp) return
+        if (pendingPopUp || manualReading) return
         if (settings.isIslandTimeoutAfterMarqueeEnabled() && c.currentStage() == IslandStage.Line) {
             val remaining = MarqueeProgress.remainingMs()
             if (remaining > 0L) {
@@ -857,6 +892,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         autoExpanded = false
         manualPick = true
         panelOpen = true
+        manualReading = false
         render()
         c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
     }
@@ -879,7 +915,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun scheduleTimeout(duration: Long = timeoutMs()) {
-        if (panelOpen) return
+        if (panelOpen || manualReading) {
+            cancelTimeout()
+            return
+        }
         val handler = ctx?.mainHandler ?: return
         handler.removeCallbacks(timeoutRunnable)
         countdown.start(SystemClock.uptimeMillis(), duration)?.let { handler.postDelayed(timeoutRunnable, it) }
@@ -897,6 +936,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun endSession() {
+        manualReading = false
         if (!hub()) {
             clearAll()
             return
@@ -913,6 +953,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun clearAll() {
+        manualReading = false
         invalidateSnapshot()
         ctx?.mainHandler?.removeCallbacks(unpinRunnable)
         pinnedKey = null
@@ -983,6 +1024,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         val alert = view.selected
+        if (manualReading && (alert == null || isOtp(alert) || concealed() || lockedOut())) {
+            manualReading = false
+            scheduleTimeout()
+        }
         if (alert == null) {
             publish(null)
             return

@@ -15,6 +15,7 @@ class ForkNotificationSettingsTest {
         assertEquals("island_notif_conversations", Settings.CONVERSATIONS)
         assertEquals("island_notif_hub_panel", Settings.HUB_PANEL)
         assertEquals("island_notif_skip_shown", Settings.SKIP_SHOWN)
+        assertEquals("island_notif_keep_reading", Settings.KEEP_READING)
     }
 
     @Test fun missingPreferencesKeepOriginalDefaults() {
@@ -22,6 +23,7 @@ class ForkNotificationSettingsTest {
         assertEquals(false, Settings.DEFAULT_CONVERSATIONS)
         assertEquals(false, Settings.DEFAULT_HUB_PANEL)
         assertEquals(true, Settings.DEFAULT_SKIP_SHOWN)
+        assertEquals(false, Settings.DEFAULT_KEEP_READING)
         assertEquals("show", Settings.bubbleMode(null))
     }
 
