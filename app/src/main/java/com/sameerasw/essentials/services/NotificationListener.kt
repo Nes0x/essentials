@@ -47,6 +47,7 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.HapticFeedbackType
 import com.sameerasw.essentials.domain.MapsState
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
+import com.sameerasw.essentials.domain.model.matchesCopiedOtp
 import com.sameerasw.essentials.domain.model.CONVERSATION_MESSAGE_LIMIT
 import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.DashConfig
@@ -384,6 +385,8 @@ class NotificationListener : NotificationListenerService() {
     override fun onListenerConnected() {
         super.onListenerConnected()
         instance = this
+        alertDeliveries.clear()
+        notifyAlertsInvalidated()
         LiveUpdatesEngine.attach(this)
         val initialNotifications = safeActiveNotifications()
         populateActiveUnreadNotifications(initialNotifications)
@@ -605,9 +608,16 @@ class NotificationListener : NotificationListenerService() {
         return bitmap
     }
 
+    override fun onListenerDisconnected() {
+        super.onListenerDisconnected()
+        alertDeliveries.clear()
+        if (instance === this) instance = null
+    }
+
     override fun onDestroy() {
         super.onDestroy()
-        instance = null
+        if (instance === this) instance = null
+        alertDeliveries.clear()
         LiveUpdatesEngine.detach()
         progressDestroyed = true
         progressHandler.removeCallbacks(progressRefreshRunnable)
@@ -1120,10 +1130,11 @@ class NotificationListener : NotificationListenerService() {
 
         val bubble = bubbleDisposition(sbn)
         if (isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
+            alertDeliveries.invalidate(sbn.key)
             // Checked before the repost filter: opening a bubble only flips a flag, so the update looks like an unchanged repost
             notifyAlertRemoved(sbn.key)
         } else if (update != NotificationRepostFilter.Update.REPOST && bubble == BubbleDisposition.SHOW && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
-            runOffMain {
+            deliverAlertAsync(sbn.key) {
                 val alert = extractNotificationAlert(sbn)?.copy(
                     editOnly = update == NotificationRepostFilter.Update.EDIT,
                     isSilent = isSilentNotification(sbn, rankingMap),
@@ -1132,12 +1143,10 @@ class NotificationListener : NotificationListenerService() {
                     isConversation = isConversationNotification(sbn, rankingMap),
                 )
                 val callHidden = CallNotificationParser.isCall(sbn) && !SettingsRepository(applicationContext).isIslandShowCallsEnabled()
-                if (alert != null && !callHidden && isStillActive(sbn.key)) {
-                    alertHandler.post { notifyAlertPosted(alert) }
-                }
+                alert?.takeUnless { callHidden }
             }
         } else if (!isRepost && isHubEnabled()) {
-            runOffMain { hubAlertOf(sbn, rankingMap)?.takeIf { isStillActive(sbn.key) }?.let { alert -> alertHandler.post { notifyAlertPosted(alert) } } }
+            deliverAlertAsync(sbn.key) { hubAlertOf(sbn, rankingMap) }
         }
 
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -1523,6 +1532,7 @@ class NotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (LiveUpdateSnoozer.isSnoozedByUs(sbn.key)) return
+        alertDeliveries.invalidate(sbn.key)
         if (isFakeLiveUpdate(sbn)) scheduleProgressRefresh()
         NotificationRepostFilter.forget(sbn.key)
         HilightProgressTracker.onRemoved(sbn.key)
@@ -1971,6 +1981,7 @@ class NotificationListener : NotificationListenerService() {
     @Volatile
     private var progressDestroyed = false
     private val alertHandler = Handler(Looper.getMainLooper())
+    private val alertDeliveries = NotificationDeliveryGate()
     private val dndRerankRunnable = Runnable { notifyAlertsInvalidated() }
 
     // Rankings are recomputed shortly after the filter changes
@@ -2172,6 +2183,7 @@ class NotificationListener : NotificationListenerService() {
             ongoing = sbn.isOngoing && (!silent || LiveUpdateSnoozer.isLiveUpdate(sbn)),
             isConversation = isConversationNotification(sbn, rankingMap),
             hubOnly = true,
+            otpCode = otpCodeOf(sbn),
             timestamp = if (sbn.postTime > 0) sbn.postTime else System.currentTimeMillis(),
         )
     }
@@ -2203,15 +2215,47 @@ class NotificationListener : NotificationListenerService() {
             extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE, false)
     }
 
-    fun hubAlertsAsync(onResult: (List<ActiveNotificationAlert>) -> Unit) {
+    fun hubAlertsAsync(onResult: (List<ActiveNotificationAlert>?) -> Unit) {
         runOffMain {
-            val active = safeActiveNotifications() ?: return@runOffMain
-            val alerts = active.mapNotNull { hubAlertOf(it, null) }.sortedByDescending { it.timestamp }
-            alertHandler.post { onResult(alerts) }
+            val alerts = safeActiveNotifications()?.mapNotNull { hubAlertOf(it, null) }?.sortedByDescending { it.timestamp }
+            alertHandler.post { onResult(alerts.takeIf { instance === this && !progressDestroyed }) }
         }
     }
 
-    private fun isStillActive(key: String): Boolean = safeActiveNotifications()?.any { it.key == key } != false
+    fun activeAlertKeysAsync(onResult: (Set<String>?) -> Unit) {
+        runOffMain {
+            val keys = safeActiveNotifications()?.mapTo(HashSet()) { it.key }
+            alertHandler.post { onResult(keys.takeIf { instance === this && !progressDestroyed }) }
+        }
+    }
+
+    // Do not cancel a newer OTP that reused the same Android notification key.
+    fun dismissCopiedOtp(alert: ActiveNotificationAlert): Boolean {
+        val current = safeActiveNotifications()?.firstOrNull { it.key == alert.key } ?: return false
+        if (!current.isClearable || current.isOngoing || !alert.matchesCopiedOtp(current.postTime, otpCodeOf(current))) return false
+        return runCatching { cancelNotification(current.key) }.isSuccess
+    }
+
+    private fun isStillActive(key: String): Boolean = safeActiveNotifications()?.any { it.key == key } == true
+
+    // Listener callbacks and delivery run on the main looper. A removal must also
+    // invalidate work that already passed the background active-notification check.
+    private fun deliverAlertAsync(key: String, extract: () -> ActiveNotificationAlert?) {
+        val ticket = alertDeliveries.begin(key)
+        runOffMain {
+            var alert: ActiveNotificationAlert? = null
+            try {
+                alert = extract()?.takeIf { isStillActive(key) }
+            } finally {
+                val result = alert
+                alertHandler.post {
+                    if (alertDeliveries.finish(key, ticket) && result != null && !progressDestroyed && instance === this) {
+                        notifyAlertPosted(result)
+                    }
+                }
+            }
+        }
+    }
 
     private fun runOffMain(task: () -> Unit) {
         if (progressDestroyed || alertExecutor.isShutdown) return
@@ -2527,6 +2571,7 @@ class NotificationListener : NotificationListenerService() {
             icon = bitmap,
             contentIntent = notif.contentIntent,
             clearable = sbn.isClearable,
+            sourcePostTime = sbn.postTime,
             autoCancel = (notif.flags and Notification.FLAG_AUTO_CANCEL) != 0,
             appColor = appColor,
             senderName = senderName,

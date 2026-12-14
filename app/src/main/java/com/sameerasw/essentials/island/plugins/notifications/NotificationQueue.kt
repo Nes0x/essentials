@@ -96,3 +96,16 @@ internal fun List<ActiveNotificationAlert>.panelClearKeys(current: List<ActiveNo
     val live = current.associateBy { it.key }
     return filter { it.panelClearable && live[it.key] === it }.map { it.key }
 }
+
+/** A single popup must not limit the separate hub's stored notifications. */
+internal fun notificationQueueLimit(hub: Boolean, queue: Boolean, maxQueue: Int, maxHub: Int): Int =
+    if (hub) maxHub else if (queue) maxQueue else 1
+
+/** Preserve the seen state when a quiet conversation update replaces its Android key. */
+internal fun MutableSet<String>.transferSeenKey(previous: String, next: String) {
+    if (previous != next && remove(previous)) add(next)
+}
+
+/** Null is an unavailable snapshot, not an empty notification list. */
+internal fun List<ActiveNotificationAlert>.missingAndroidKeys(active: Set<String>?): List<String> =
+    if (active == null) emptyList() else filter { !it.key.startsWith("simulated_") && it.key !in active }.map { it.key }

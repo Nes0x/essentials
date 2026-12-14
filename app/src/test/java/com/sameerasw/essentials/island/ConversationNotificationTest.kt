@@ -21,6 +21,11 @@ import org.junit.Test
 import com.sameerasw.essentials.utils.notification.NotificationRepostFilter
 import com.sameerasw.essentials.services.BubbleDisposition
 import com.sameerasw.essentials.services.bubblePolicy
+import com.sameerasw.essentials.services.NotificationDeliveryGate
+import com.sameerasw.essentials.domain.model.matchesCopiedOtp
+import com.sameerasw.essentials.island.plugins.notifications.notificationQueueLimit
+import com.sameerasw.essentials.island.plugins.notifications.transferSeenKey
+import com.sameerasw.essentials.island.plugins.notifications.missingAndroidKeys
 
 class ConversationNotificationTest {
     private val first = ActiveNotificationAlert(
@@ -32,6 +37,72 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun removedNotificationCannotBeDeliveredAfterExtraction() {
+        val gate = NotificationDeliveryGate()
+        val messenger = gate.begin(first.key)
+        val other = gate.begin("other")
+        gate.invalidate(first.key)
+        assertFalse(gate.finish(first.key, messenger))
+        assertTrue(gate.finish("other", other))
+    }
+
+    @Test fun reusedNotificationKeyAcceptsOnlyNewPendingWorkAfterRemoval() {
+        val gate = NotificationDeliveryGate()
+        val stale = gate.begin(first.key)
+        gate.invalidate(first.key)
+        val fresh = gate.begin(first.key)
+        assertFalse(gate.finish(first.key, stale))
+        assertTrue(gate.finish(first.key, fresh))
+        assertFalse(gate.finish(first.key, fresh))
+    }
+
+    @Test fun multiplePendingMessagesKeepTheirIndependentDeliveries() {
+        val gate = NotificationDeliveryGate()
+        val firstMessage = gate.begin(first.key)
+        val secondMessage = gate.begin(first.key)
+        assertTrue(gate.finish(first.key, firstMessage))
+        assertTrue(gate.finish(first.key, secondMessage))
+    }
+
+    @Test fun reconnectInvalidatesAllPendingDeliveries() {
+        val gate = NotificationDeliveryGate()
+        val old = gate.begin(first.key)
+        gate.clear()
+        val fresh = gate.begin(first.key)
+        assertFalse(gate.finish(first.key, old))
+        assertTrue(gate.finish(first.key, fresh))
+    }
+
+    @Test fun delayedOtpCannotDismissNewPostOrDifferentCode() {
+        val otp = first.copy(otpCode = "123456", sourcePostTime = 100L)
+        assertTrue(otp.matchesCopiedOtp(100L, "123456"))
+        assertFalse(otp.matchesCopiedOtp(101L, "123456"))
+        assertFalse(otp.matchesCopiedOtp(100L, "987654"))
+        assertFalse(otp.matchesCopiedOtp(100L, null))
+        assertFalse(first.copy(otpCode = "123456").matchesCopiedOtp(100L, "123456"))
+    }
+
+    @Test fun singlePopupDoesNotLimitHubCapacity() {
+        assertEquals(200, notificationQueueLimit(true, false, 20, 200))
+        assertEquals(200, notificationQueueLimit(true, true, 20, 200))
+        assertEquals(1, notificationQueueLimit(false, false, 20, 200))
+        assertEquals(20, notificationQueueLimit(false, true, 20, 200))
+    }
+
+    @Test fun quietKeyReplacementTransfersSeenStateWithoutMarkingNewMessages() {
+        val seen = mutableSetOf("old", "other")
+        seen.transferSeenKey("old", "replacement")
+        seen.transferSeenKey("unseen", "new")
+        assertEquals(setOf("replacement", "other"), seen)
+    }
+
+    @Test fun reconnectPrunesOnlyMissingAndroidKeysAndPreservesSimulation() {
+        val alerts = listOf(first, first.copy(key = "other"), first.copy(key = "simulated_demo"))
+        assertEquals(listOf("chat"), alerts.missingAndroidKeys(setOf("other")))
+        assertEquals(listOf("chat", "other"), alerts.missingAndroidKeys(emptySet()))
+        assertTrue(alerts.missingAndroidKeys(null).isEmpty())
+    }
 
     @Test fun panelClearsOnlyRequestedDismissibleNotificationsStillVisible() {
         val other = first.copy(key = "other")
