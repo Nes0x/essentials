@@ -1,0 +1,20 @@
+name: Essentials · Security & Integrity
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: '20 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: gradle/actions/wrapper-validation@ed408507eac070d1f99cc633dbcf757c94c7933a # v4
+      - run: python3 scripts/check_release_hygiene.py
+      - run: python3 scripts/check_ecosystem.py
