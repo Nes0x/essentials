@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '17 7 * * *'
   workflow_dispatch:
+    inputs:
+      tasker_ref:
+        description: Companion branch, tag or SHA to test with this SDK revision
+        type: string
+        default: main
   pull_request:
     branches: [main]
     paths:
@@ -22,7 +27,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        tasker_ref: [main, '758f3050c21147284cee8c52e91e198529a2b576']
+        tasker_ref:
+          - ${{ inputs.tasker_ref || 'main' }}
+          - '758f3050c21147284cee8c52e91e198529a2b576'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
@@ -62,8 +69,10 @@ jobs:
           printf 'y\n' | "$cli/cmdline-tools/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             'platforms;android-37.1' 'build-tools;36.0.0' 'platform-tools'
 
-      - name: Record SDK revision
-        run: git -C essentials rev-parse HEAD >> "$GITHUB_STEP_SUMMARY"
+      - name: Record both revisions
+        run: |
+          echo "Essentials: $(git -C essentials rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "TaskerIslandIntegration: $(git -C TaskerIslandIntegration rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
       - name: Test companion against this Essentials revision
         working-directory: TaskerIslandIntegration
         env:

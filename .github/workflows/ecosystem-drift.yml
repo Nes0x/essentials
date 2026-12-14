@@ -1,0 +1,31 @@
+name: Essentials ecosystem · Standards drift
+on:
+  schedule:
+    - cron: '35 6 * * 1'
+  workflow_dispatch:
+    inputs:
+      tasker_ref:
+        description: Companion branch, tag or SHA to compare
+        type: string
+        default: main
+permissions:
+  contents: read
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          path: essentials
+          persist-credentials: false
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          repository: Nes0x/TaskerIslandIntegration
+          ref: ${{ inputs.tasker_ref || 'main' }}
+          path: TaskerIslandIntegration
+          persist-credentials: false
+      - run: |
+          echo "Essentials: $(git -C essentials rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tasker: $(git -C TaskerIslandIntegration rev-parse HEAD)" >> "$GITHUB_STEP_SUMMARY"
+          python3 essentials/scripts/check_ecosystem.py --peer TaskerIslandIntegration
