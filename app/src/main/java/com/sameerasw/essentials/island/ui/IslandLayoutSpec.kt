@@ -66,6 +66,7 @@ data class IslandLayoutSpec(
     val chips: Boolean = false,
     val iconMaterialYou: Boolean = true,
     val exactProgressiveBlur: Boolean = false,
+    val reducedVisualCost: Boolean = false,
 ) {
     val compactHeight: Dp get() = cameraDiameter + verticalGap * 2
     val cameraSlotWidth: Dp get() = (cameraDiameter + cameraGap * 2) * cameraPresence

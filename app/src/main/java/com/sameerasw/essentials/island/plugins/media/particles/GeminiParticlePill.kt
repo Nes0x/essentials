@@ -35,6 +35,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlin.math.roundToInt
+import com.sameerasw.essentials.ui.theme.VisualFrameGate
 
 val MediaParticleOutset = ParticleFieldStyle().outerBand + 8.dp
 
@@ -52,6 +53,7 @@ fun GeminiParticlePill(
     style: ParticleFieldStyle = ParticleFieldStyle(),
     geometry: (() -> MediaVisualGeometry)? = null,
     protectedCamera: (() -> MediaCameraGeometry)? = null,
+    maxFps: Int = 0,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -96,15 +98,18 @@ fun GeminiParticlePill(
     var elapsed by remember { mutableFloatStateOf(0f) }
     var screenOrigin by remember { mutableStateOf(Offset.Zero) }
     val visible = enabled && started && !powerSave && style.opacity > 0f
-    LaunchedEffect(visible, hasArea, painter, timeSeconds, tile) {
+    LaunchedEffect(visible, hasArea, painter, timeSeconds, tile, maxFps) {
         if (!visible || !hasArea || tile == null || !painter.animated || timeSeconds != null) return@LaunchedEffect
         snapshotFlow { particleActivation(latestActivation()) > 0f }.collectLatest { active ->
             if (active) {
                 var previous = 0L
+                val gate = VisualFrameGate(maxFps)
                 while (true) {
                     withFrameNanos { now ->
-                        if (previous != 0L) elapsed += ((now - previous) / 1_000_000_000.0).toFloat()
-                        previous = now
+                        if (gate.accept(now)) {
+                            if (previous != 0L) elapsed += ((now - previous) / 1_000_000_000.0).toFloat()
+                            previous = now
+                        }
                     }
                 }
             }

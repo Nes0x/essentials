@@ -96,6 +96,7 @@ private fun ColorScheme.asMonochromeSurfaces(darkTheme: Boolean): ColorScheme =
 val LocalBlurEnabled = staticCompositionLocalOf { false }
 val LocalAppBlurScale = staticCompositionLocalOf { 1f }
 val LocalAppLightEdgeEffect = staticCompositionLocalOf { false }
+val LocalReducedVisualCost = staticCompositionLocalOf { false }
 val LocalNewFeatureGlow = staticCompositionLocalOf { true }
 val LocalAnimatedNewFeatureGlow = staticCompositionLocalOf { true }
 
@@ -186,6 +187,7 @@ fun EssentialsTheme(
     val blurEnabled = rememberBlurEnabled()
     val appBlurScale = rememberAppBlurScale()
     val lightEdgeEffect = rememberVisualPreference(SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT, default = false)
+    val reducedVisualCost = rememberVisualPreference(SettingsRepository.KEY_REDUCED_VISUAL_COST, default = false)
     val newFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_NEW_FEATURE_GLOW)
     val animatedNewFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_ANIMATED_NEW_FEATURE_GLOW)
     val baseScheme =
@@ -218,6 +220,7 @@ fun EssentialsTheme(
         LocalBlurEnabled provides blurEnabled,
         LocalAppBlurScale provides appBlurScale,
         LocalAppLightEdgeEffect provides lightEdgeEffect,
+        LocalReducedVisualCost provides reducedVisualCost,
         LocalNewFeatureGlow provides newFeatureGlow,
         LocalAnimatedNewFeatureGlow provides animatedNewFeatureGlow,
     ) {

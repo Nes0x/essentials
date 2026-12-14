@@ -146,6 +146,7 @@ import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.utils.AppResetHelper
 import com.sameerasw.essentials.ui.features.consciousgate.HoldToContinueButton
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
+import com.sameerasw.essentials.ui.theme.VisualPerformancePreset
 import com.sameerasw.essentials.utils.AppHapticMode
 import com.sameerasw.essentials.ui.theme.UiDesign
 import com.sameerasw.essentials.ui.theme.UiDesignState
@@ -730,6 +731,34 @@ fun SettingsContent(
             )
 
             val isBlurProblematic = remember { DeviceUtils.isBlurProblematicDevice() }
+            val presetLabels = mapOf(
+                VisualPerformancePreset.QUALITY to stringResource(R.string.visual_preset_quality),
+                VisualPerformancePreset.BALANCED to stringResource(R.string.visual_preset_balanced),
+                VisualPerformancePreset.PERFORMANCE to stringResource(R.string.visual_preset_performance),
+            )
+            Column(
+                modifier = Modifier.settingRow(AppSettingsRegistry.VISUAL_PRESETS, highlightSetting)
+                    .fillMaxWidth()
+                    .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
+                    .padding(12.dp),
+            ) {
+                Text(stringResource(R.string.label_visual_presets), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.desc_visual_presets), style = MaterialTheme.typography.bodySmall)
+                VisualPerformancePreset.entries.forEach { preset ->
+                    TextButton(onClick = { viewModel.applyVisualPreset(preset, context) }, modifier = Modifier.fillMaxWidth()) {
+                        Text(presetLabels.getValue(preset))
+                    }
+                }
+            }
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_settings_motion_mode_24,
+                title = stringResource(R.string.label_reduced_visual_cost),
+                description = stringResource(R.string.desc_reduced_visual_cost),
+                modifier = Modifier.settingRow(AppSettingsRegistry.REDUCED_VISUAL_COST, highlightSetting),
+                isChecked = viewModel.isReducedVisualCost.value,
+                onCheckedChange = { viewModel.setReducedVisualCost(it) },
+            )
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,

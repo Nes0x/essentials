@@ -548,6 +548,7 @@ class SettingsRepository(
         const val KEY_USE_BLUR = "use_blur"
         const val KEY_APP_BLUR_SCALE = "app_blur_scale"
         const val KEY_APP_LIGHT_EDGE_EFFECT = "app_light_edge_effect"
+        const val KEY_REDUCED_VISUAL_COST = "reduced_visual_cost"
         const val KEY_NEW_FEATURE_GLOW = "new_feature_glow"
         const val KEY_ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
         const val KEY_USE_RIPPLE = "use_ripple"
@@ -1273,6 +1274,22 @@ class SettingsRepository(
 
     fun setAppBlurScale(scale: Float) =
         putFloat(KEY_APP_BLUR_SCALE, com.sameerasw.essentials.ui.theme.AppBlurQuality.normalize(scale))
+
+    fun isReducedVisualCostEnabled(): Boolean = getBoolean(KEY_REDUCED_VISUAL_COST, false)
+
+    fun setReducedVisualCostEnabled(enabled: Boolean) = putBoolean(KEY_REDUCED_VISUAL_COST, enabled)
+
+    fun applyVisualPreset(preset: com.sameerasw.essentials.ui.theme.VisualPerformancePreset) {
+        // Atomic and limited to decoration quality. Master feature switches and
+        // the independently chosen Island background radius are not modified.
+        prefs.edit()
+            .putFloat(KEY_APP_BLUR_SCALE, preset.blurScale)
+            .putBoolean(KEY_APP_LIGHT_EDGE_EFFECT, preset.lightEdges)
+            .putBoolean(KEY_REDUCED_VISUAL_COST, preset.reducedCost)
+            .putBoolean(KEY_ANIMATED_NEW_FEATURE_GLOW, preset.animatedGlow)
+            .putBoolean(KEY_ISLAND_PROGRESSIVE_BLUR_EXACT, preset.exactIslandBlur)
+            .apply()
+    }
 
     fun isAppLightEdgeEffectEnabled(): Boolean = getBoolean(KEY_APP_LIGHT_EDGE_EFFECT, false)
 

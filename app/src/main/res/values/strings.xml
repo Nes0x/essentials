@@ -4457,4 +4457,11 @@
     <string name="island_progressive_blur_light_desc">Softens the outline during pulses. Uses a lightweight effect unless precise blur is enabled.</string>
     <string name="island_progressive_blur_exact_title">Precise progressive blur</string>
     <string name="island_progressive_blur_exact_desc">Blurs the surface and glow during pulses. May reduce performance.</string>
+    <string name="label_visual_presets">Visual quality presets</string>
+    <string name="desc_visual_presets">Apply a preset, then customize each effect. Only visual quality changes; enabled features and Island background blur stay as configured.</string>
+    <string name="visual_preset_quality">Maximum quality</string>
+    <string name="visual_preset_balanced">Balanced</string>
+    <string name="visual_preset_performance">Maximum fluidity</string>
+    <string name="label_reduced_visual_cost">Lightweight animations</string>
+    <string name="desc_reduced_visual_cost">Fewer motion blur samples and particles; decorative Island glow and particles update at up to 30 FPS. Navigation animations are unchanged.</string>
 </resources>

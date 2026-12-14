@@ -1033,6 +1033,7 @@ class IslandCoordinator(
             transparencyIntensity = settings.getIslandTransparencyIntensity().coerceIn(0.25f, 5f),
             progressiveBlur = transparent && !powerSaving && settings.isIslandProgressiveBlurEnabled(),
             exactProgressiveBlur = settings.isIslandExactProgressiveBlurEnabled(),
+            reducedVisualCost = settings.isReducedVisualCostEnabled(),
             maxExpandedHeight = if (isLandscape) ((geo.screenHeight - geo.surfaceTop) / density - 12f).dp else Dp.Unspecified,
             outlineColor = if (settings.isIslandBorderOutlineEnabled()) {
                 runCatching { Color(AndroidColor.parseColor(settings.getIslandBorderOutlineColor())) }
@@ -1375,6 +1376,7 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_BACKDROP_BLUR_RADIUS,
             SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR,
             SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_EXACT,
+            SettingsRepository.KEY_REDUCED_VISUAL_COST,
             SettingsRepository.KEY_ISLAND_SHOW_GLOW,
             SettingsRepository.KEY_ISLAND_GLOW_INTENSITY,
             SettingsRepository.KEY_ISLAND_GLOW_SIZE,

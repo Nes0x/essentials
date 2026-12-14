@@ -671,6 +671,7 @@ class MainViewModel : ViewModel() {
     val isBlurSettingEnabled = mutableStateOf(true)
     val appBlurScale = mutableFloatStateOf(1f)
     val isAppLightEdgeEffect = mutableStateOf(false)
+    val isReducedVisualCost = mutableStateOf(false)
     val isNewFeatureGlowEnabled = mutableStateOf(true)
     val isAnimatedNewFeatureGlowEnabled = mutableStateOf(true)
     val isRippleEnabled = mutableStateOf(true)
@@ -1661,8 +1662,13 @@ class MainViewModel : ViewModel() {
 
                     SettingsRepository.KEY_USE_BLUR,
                     SettingsRepository.KEY_APP_BLUR_SCALE,
-                    SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT -> {
+                    SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT,
+                    SettingsRepository.KEY_REDUCED_VISUAL_COST -> {
                         appContext?.let { updateBlurState(it) }
+                    }
+
+                    SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_EXACT -> {
+                        isIslandExactProgressiveBlur.value = settingsRepository.isIslandExactProgressiveBlurEnabled()
                     }
 
                     SettingsRepository.KEY_NEW_FEATURE_GLOW,
@@ -3873,6 +3879,17 @@ class MainViewModel : ViewModel() {
         appBlurScale.floatValue = settingsRepository.getAppBlurScale()
     }
 
+    fun setReducedVisualCost(enabled: Boolean) {
+        settingsRepository.setReducedVisualCostEnabled(enabled)
+        isReducedVisualCost.value = settingsRepository.isReducedVisualCostEnabled()
+    }
+
+    fun applyVisualPreset(preset: com.sameerasw.essentials.ui.theme.VisualPerformancePreset, context: Context) {
+        settingsRepository.applyVisualPreset(preset)
+        updateBlurState(context)
+        isIslandExactProgressiveBlur.value = settingsRepository.isIslandExactProgressiveBlurEnabled()
+    }
+
     fun setAppLightEdgeEffect(enabled: Boolean) {
         settingsRepository.setAppLightEdgeEffectEnabled(enabled)
         isAppLightEdgeEffect.value = settingsRepository.isAppLightEdgeEffectEnabled()
@@ -3901,6 +3918,7 @@ class MainViewModel : ViewModel() {
 
         appBlurScale.floatValue = settingsRepository.getAppBlurScale()
         isAppLightEdgeEffect.value = settingsRepository.isAppLightEdgeEffectEnabled()
+        isReducedVisualCost.value = settingsRepository.isReducedVisualCostEnabled()
         isBlurSettingEnabled.value = useBlurSetting
         isBlurEnabled.value = useBlurSetting && !isProblematic && !isPowerSave
     }

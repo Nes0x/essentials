@@ -1137,7 +1137,7 @@ private fun IslandRootContent(
                 if (spec.backdropBlur) {
                     IslandBackdropBlur({ visualFrame() }, with(density) { spec.backdropBlurRadius.toPx() }, Modifier.matchParentSize())
                 }
-                MediaSurface(glow, spec.expandedCorner, { visualFrame().pulse }, geometry, camera, Modifier.matchParentSize(), transparent = spec.transparency, transparencyIntensity = spec.transparencyIntensity, progressiveBlur = spec.progressiveBlur, glowIntensity = spec.glowIntensity, glowSize = spec.glowSize, glowRim = spec.glowRim, exactProgressiveBlur = spec.exactProgressiveBlur)
+                MediaSurface(glow, spec.expandedCorner, { visualFrame().pulse }, geometry, camera, Modifier.matchParentSize(), transparent = spec.transparency, transparencyIntensity = spec.transparencyIntensity, progressiveBlur = spec.progressiveBlur, glowIntensity = spec.glowIntensity, glowSize = spec.glowSize, glowRim = spec.glowRim, exactProgressiveBlur = spec.exactProgressiveBlur, reducedVisualCost = spec.reducedVisualCost, surfaceVisible = { visualFrame().alpha > 0f })
                 if (spec.neuralExpressive && (spec.neuralExpressiveAlways || ownerItem?.expandedParticles == true)) {
                     GeminiParticlePill(
                         modifier = Modifier.matchParentSize(),
@@ -1146,6 +1146,8 @@ private fun IslandRootContent(
                         activation = { visualFrame().pulse },
                         geometry = geometry,
                         protectedCamera = camera,
+                        style = if (spec.reducedVisualCost) com.sameerasw.essentials.island.plugins.media.particles.ParticleFieldStyle(minDistance = 9.dp) else com.sameerasw.essentials.island.plugins.media.particles.ParticleFieldStyle(),
+                        maxFps = if (spec.reducedVisualCost) 30 else 0,
                     )
                 }
             }

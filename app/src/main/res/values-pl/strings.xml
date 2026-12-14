@@ -4309,4 +4309,11 @@
     <string name="island_progressive_blur_light_desc">Zmiękcza obrys podczas pulsowania. Używa lekkiego efektu, chyba że włączysz dokładne rozmycie.</string>
     <string name="island_progressive_blur_exact_title">Dokładne stopniowe rozmycie</string>
     <string name="island_progressive_blur_exact_desc">Rozmywa powierzchnię i poświatę podczas pulsowania. Może zmniejszać płynność.</string>
+    <string name="label_visual_presets">Profile jakości efektów</string>
+    <string name="desc_visual_presets">Wybierz profil, a następnie dostosuj efekty. Zmienia się tylko jakość efektów; włączone funkcje i rozmycie tła wyspy pozostają bez zmian.</string>
+    <string name="visual_preset_quality">Maksymalna jakość</string>
+    <string name="visual_preset_balanced">Zrównoważony</string>
+    <string name="visual_preset_performance">Maksymalna płynność</string>
+    <string name="label_reduced_visual_cost">Lekkie animacje</string>
+    <string name="desc_reduced_visual_cost">Mniej próbek rozmycia ruchu i cząsteczek. Dekoracyjna poświata i cząsteczki wyspy odświeżają się do 30 kl./s. Animacje nawigacji pozostają bez zmian.</string>
 </resources>

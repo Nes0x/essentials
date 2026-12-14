@@ -31,12 +31,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
@@ -107,14 +105,18 @@ fun MediaSurface(
     glowSize: Float = 1f,
     glowRim: Boolean = true,
     exactProgressiveBlur: Boolean = false,
+    reducedVisualCost: Boolean = false,
+    surfaceVisible: () -> Boolean = { true },
 ) {
     val accentState = rememberUpdatedState(accent)
     var viewportHeight by remember { mutableIntStateOf(1) }
     val glowSource = MovingGlowLink.player
     val powerSave = rememberPowerSaveMode()
-    val moving = glowSource != null && !powerSave && glowIntensity > 0f
+    val currentVisibility = rememberUpdatedState(surfaceVisible)
+    val surfaceShown by remember { derivedStateOf { currentVisibility.value() } }
+    val moving = glowSource != null && !powerSave && glowIntensity > 0f && surfaceShown
     val glowSourceState = rememberUpdatedState(glowSource.takeIf { moving })
-    val glowClock = rememberMovingGlowClock(moving)
+    val glowClock = rememberMovingGlowClock(moving, if (reducedVisualCost) 30 else 0)
     val hsv = remember { FloatArray(3) }
     val softGlow = remember { GlowLayer() }
     val rimGlow = remember { GlowLayer() }
@@ -209,10 +211,9 @@ fun MediaSurface(
                     }
                 }
             })
-            Box(
+            if (glowIntensity > 0f) Box(
                 Modifier
                     .matchParentSize()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithCache {
                         val (rect, geometryCorner) = surfaceRect(size)
                         val cornerPx = if (geometry != null) geometryCorner else corner.toPx()
@@ -227,8 +228,18 @@ fun MediaSurface(
                             endY = clearUntil + 72.dp.toPx(),
                         )
                         onDrawWithContent {
-                            drawContent()
-                            drawRect(mask, blendMode = BlendMode.DstIn)
+                            if (rect.width > 0f && rect.height > 0f) {
+                                // The glow is already clipped to the surface path. Limit
+                                // the mask buffer to that same region, not the viewport.
+                                val canvas = drawContext.canvas.nativeCanvas
+                                val layer = canvas.saveLayer(rect.left, rect.top, rect.right, rect.bottom, null)
+                                try {
+                                    drawContent()
+                                    drawRect(mask, topLeft = rect.topLeft, size = rect.size, blendMode = BlendMode.DstIn)
+                                } finally {
+                                    canvas.restoreToCount(layer)
+                                }
+                            }
                         }
                     }
                     .drawBehind {

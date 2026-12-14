@@ -35,6 +35,8 @@ object AppSettingsRegistry {
     const val BLUR = "blur"
     const val APP_BLUR_SCALE = "app_blur_scale"
     const val APP_LIGHT_EDGE_EFFECT = "app_light_edge_effect"
+    const val VISUAL_PRESETS = "visual_presets"
+    const val REDUCED_VISUAL_COST = "reduced_visual_cost"
     const val NEW_FEATURE_GLOW = "new_feature_glow"
     const val ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
     const val RIPPLE_ANIMATION = "ripple_animation"
@@ -66,6 +68,8 @@ object AppSettingsRegistry {
             AppSetting(BLUR, R.string.label_use_blur, R.drawable.rounded_blur_on_24),
             AppSetting(APP_BLUR_SCALE, R.string.label_app_blur_scale, R.drawable.rounded_blur_on_24),
             AppSetting(APP_LIGHT_EDGE_EFFECT, R.string.label_app_light_edge_effect, R.drawable.rounded_blur_linear_24, R.string.desc_app_light_edge_effect),
+            AppSetting(VISUAL_PRESETS, R.string.label_visual_presets, R.drawable.rounded_settings_motion_mode_24, R.string.desc_visual_presets),
+            AppSetting(REDUCED_VISUAL_COST, R.string.label_reduced_visual_cost, R.drawable.rounded_settings_motion_mode_24, R.string.desc_reduced_visual_cost),
             AppSetting(NEW_FEATURE_GLOW, R.string.label_new_feature_glow, R.drawable.rounded_styler_24, R.string.desc_new_feature_glow),
             AppSetting(ANIMATED_NEW_FEATURE_GLOW, R.string.label_animated_new_feature_glow, R.drawable.rounded_settings_motion_mode_24, R.string.desc_animated_new_feature_glow),
             AppSetting(RIPPLE_ANIMATION, R.string.label_ripple_animation, R.drawable.rounded_blur_linear_24),
