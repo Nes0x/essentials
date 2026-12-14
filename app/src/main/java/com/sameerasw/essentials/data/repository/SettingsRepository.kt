@@ -934,6 +934,7 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_CONVERSATIONS = ForkNotificationSettings.CONVERSATIONS
         const val KEY_ISLAND_NOTIF_QUEUE = "island_notif_queue"
         const val KEY_ISLAND_NOTIF_SKIP_SHOWN = ForkNotificationSettings.SKIP_SHOWN
+        const val KEY_ISLAND_NOTIF_KEEP_READING = ForkNotificationSettings.KEEP_READING
         const val KEY_ISLAND_SECONDARY_BUBBLE_SIDE = "island_secondary_bubble_side"
         const val KEY_ISLAND_NOTIF_SKIP_SILENT = "island_notif_skip_silent"
         const val KEY_ISLAND_NOTIF_FOLLOW_DND = "island_notif_follow_dnd"
@@ -5283,6 +5284,8 @@ class SettingsRepository(
 
     fun isIslandNotifSkipShownEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_SKIP_SHOWN, ForkNotificationSettings.DEFAULT_SKIP_SHOWN)
     fun setIslandNotifSkipShownEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_SKIP_SHOWN, enabled)
+
+    fun isIslandNotifKeepReadingEnabled(): Boolean = getBoolean(KEY_ISLAND_NOTIF_KEEP_READING, ForkNotificationSettings.DEFAULT_KEEP_READING)
 
     fun isIslandNotifQueueEnabled(): Boolean = isIslandNotifHubEnabled() || getBoolean(KEY_ISLAND_NOTIF_QUEUE, true)
     fun setIslandNotifQueueEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_QUEUE, enabled)

@@ -69,6 +69,7 @@ class IslandController(
     var onStageChanged: ((IslandStage) -> Unit)? = null
     var onStateChanged: ((IslandUiState) -> Unit)? = null
     var onAutoExpand: (() -> Unit)? = null
+    var onManualExpand: ((String) -> Unit)? = null
     var isDismissed = false
         private set
 
@@ -220,7 +221,7 @@ class IslandController(
             return
         }
         if (request is PluginRequest.Expand && request.manual) {
-            expand(request.itemKey, request.sticky)
+            expand(request.itemKey, request.sticky, manual = true)
             return
         }
         val key = when (request) {
@@ -276,7 +277,7 @@ class IslandController(
                 true
             }
             IslandStage.Line -> current.focusedKey?.let {
-                if (current.focused?.interactions?.onLineTap?.invoke() != true) expand(it)
+                if (current.focused?.interactions?.onLineTap?.invoke() != true) expand(it, manual = true)
                 true
             } ?: false
             IslandStage.Compact -> {
@@ -285,7 +286,7 @@ class IslandController(
                 val target = tapped?.takeIf { it.expanded != null }
                     ?: fallbackTapKey?.invoke()?.let { current.items[it] }?.takeIf { it.expanded != null }
                     ?: return false
-                if (target.interactions.onTap?.invoke() != true) expand(target.key)
+                if (target.interactions.onTap?.invoke() != true) expand(target.key, manual = true)
                 true
             }
         }
@@ -341,9 +342,10 @@ class IslandController(
         recompute()
     }
 
-    fun expand(itemKey: String, sticky: Boolean = false) {
+    fun expand(itemKey: String, sticky: Boolean = false, manual: Boolean = false) {
         val item = allItems()[itemKey] ?: return
         if (item.expanded == null || suppressed) return
+        if (manual) onManualExpand?.invoke(itemKey)
         pendingCollapse = null
         cancelPeek()
         expandedKey = itemKey

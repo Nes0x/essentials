@@ -53,3 +53,11 @@ Source: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, Popup
 ### Finding Island settings
 
 The main Island screen groups sources by purpose. Open Notifications directly from the configuration categories, or use the source's settings action. Grouping does not change display priority. Edit priorities to reorder sources or restore hidden ones; saving applies the order and hidden entries. Cancel order changes leaves the saved order unchanged; source switches still apply immediately.
+
+### Consistent notification order and timing
+
+Compact notification icons, the expanded strip and the notification panel use the same visual ordering; groups stay contiguous while expanded. Automatic popup delivery retains its own queue. Opening the notification bubble selects its leading icon. The Timing page groups the brief preview, expanded card, icon retention and per-app durations. With the hub enabled, active icons remain until removed; dynamic sorting uses the stored retention time to pin the latest previewed notification instead. On non-foldable devices landscape visibility is controlled in Behavior; Placement links to it and keeps geometry settings. Foldable orientation profiles retain their own controls. Stored preferences are unchanged.
+
+Enable **Keep notifications open while reading** in Timing → Expanded card to stop the timer only for manually expanded ordinary notifications. Incoming alerts wait while reading; closing the card allows normal delivery to resume. Removal, privacy rules, and OTP behavior are not overridden. Disabled by default for compatibility.
+
+Manual browsing follows the same visible order, including archived hub entries. Long notification text can be scrolled; the Island can only show content supplied by Android and the source app. Explicit edits and anchored changes in a native message window update conversation history without reopening an archived alert; indistinguishable updates without stable metadata cannot always be classified.

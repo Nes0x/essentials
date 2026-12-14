@@ -61,6 +61,7 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 | `island_notif_conversations` | Boolean, `false` |
 | `island_notif_hub_panel` | Boolean, false |
 | `island_notif_skip_shown` | Boolean, `true` |
+| `island_notif_keep_reading` | Boolean, `false`; ręcznie rozwinięte powiadomienie pozostaje otwarte. |
 | `island_notif_durations` | Tekst JSON, domyślnie pusta mapa, pakiet → 2000–60000 ms |
 
 W ustawieniach zachowania pierwsza pasująca reguła na liście określa reakcję na
@@ -74,7 +75,7 @@ elementów nadal obowiązują. Podgląd zakłada, że te warunki są spełnione.
 
 Nazwy pakietów mogą ujawnić zainstalowane aplikacje. W testach i publicznych
 przykładach stosuj fikcyjne dane. Po aktualizacji sprawdź eksport i odtworzenie
-wszystkich siedmiu opcji oraz import konfiguracji z oryginału.
+wszystkich ośmiu opcji oraz import konfiguracji z oryginału.
 
 ## Aktualizacja z oryginału
 
