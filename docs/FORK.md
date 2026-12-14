@@ -21,13 +21,14 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Area | Code | Regression checks |
 | --- | --- | --- |
 | Updates | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, stable and prerelease channels, independent outages. Only a higher fork build with its matching APK can trigger a download. The upstream version is informational. |
-| Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks |
+| Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
-| Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; messages sharing a timestamp, stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
+| Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; messages sharing a timestamp, restamped edits and subsequent replies, stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
 | Queue/timing | NotificationQueue, PopupCountdown, IslandController, NotificationTimingSettings | IslandControllerTest; hold, per-app time, global fallback |
 | Clock/recording | ChronometerRepository, ClockNotification, ScreenRecordingNotification | ClockNotificationTest, ScreenRecordingNotificationTest; start, pause and stop on device |
 | Island plugins | CalendarPlugin, FlashlightPlugin, TimerPlugin, NavigationPlugin | On-device availability, update and disappearance |
 | SDK/Tasker | IslandPayload, PayloadValidator, RemoteItemMapper | Older payloads; expandedTimeoutMs, onExpandedTimeout and onDismiss |
+| Remote surfaces | RemoteSurfaceSession, RemoteSurfaceLifetime | RemoteSurfaceLifetimeTest; provider disconnect/reconnect, stale callbacks, bounded retries, resize and release |
 | Text/search | values/strings.xml, values-pl/strings.xml, FeatureRegistry | Validator, DeepLinksTest, search and Polish number forms |
 
 ## Island preferences
@@ -36,7 +37,7 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 
 | Key | Type/default |
 | --- | --- |
-| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; optional sixth SHOW field allows an exception. |
+| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; optional sixth SHOW field allows an exception. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. |
 | `island_bubbles` | String, show; alternatives open and all. |
 | `island_notif_touch_pause` | Boolean, true. |
 | `island_notif_conversations` | Boolean, false. |
@@ -69,15 +70,6 @@ To inspect the latest published release without switching branches (Git and auth
 )
 ```
 
-Log pokazuje brakujące commity wydania. Statystyka pokazuje zmiany po stronie
-forka od wspólnego przodka. Przy płytkim klonie najpierw uzupełnij historię.
-
-## Kontrole i wydania
-
-Z katalogu głównego, przy JDK 21 i Android SDK zgodnym z `app/build.gradle.kts`:
-
-```
-
 The log shows missing release commits; the three-dot diff shows fork changes since the common ancestor. Fetch full history for shallow clones.
 
 ## Build, checks and releases
@@ -95,11 +87,11 @@ For docs-only changes, check links, diff and the fork validator. For translation
 
 | Workflow | Purpose |
 | --- | --- |
-| [Android CI](../.github/workflows/ci.yml) | Code PRs, develop pushes (not main) or intentional manual diagnostics; debug artifact only on request |
+| [Android CI & Release APK](../.github/workflows/fork-release.yml) | Code PRs to main or manual build, draft or explicit publication; no Android build on a documentation-only PR |
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
-| [Release APK](../.github/workflows/fork-release.yml) | Manual build, draft or explicit publication only |
+| [Copilot Setup Steps](../.github/workflows/copilot-setup-steps.yml) | Prepare the Copilot cloud agent toolchain and warm caches; see [environment setup](CODEX_ENVIRONMENT.md) |
 
-Merge code PRs with a merge commit. CI retains the unsigned APK for seven days. A manual run on main looks up the second parent and reuses a successful same-repository PR build only when the Git tree and version inputs match, unit tests and the Android 14 emulator check passed, and the artifact is available. The release keeps the original build number. Missing or expired candidates and direct main changes require a fresh build and tests. A checksum mismatch stops signing. Source archives and release notes always come from main. Workflow-only PRs run configuration checks without compiling Android.
+Merge code PRs with a merge commit. CI retains the unsigned APK for seven days. A manual run on main looks up the second parent and reuses a successful same-repository PR build only when the Git tree and version inputs match, unit tests and the Android 14 emulator check passed, and the artifact is available. The release keeps the original build number. Missing or expired candidates and direct main changes require a fresh build and tests. A checksum mismatch stops signing. Source archives and release notes always come from main. Documentation-only PRs run Documentation & Validation without compiling Android.
 
 For another fork build of the same upstream version, keep versionName and versionCode. The updater compares FORK_BUILD. Ensure it exceeds the published build number and never lower versionCode. Review upstream version changes in the original PR.
 
