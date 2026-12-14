@@ -109,7 +109,7 @@ forka od wspólnego przodka. Przy płytkim klonie najpierw uzupełnij historię.
 
 ## Kontrole i wydania
 
-Z katalogu głównego, przy JDK 21 i Android SDK zgodnym z `app/build.gradle.kts`:
+Dla forka stosuj zasady weryfikacji z [AGENTS.pl.md](../AGENTS.pl.md): lekkie kontrole lokalnie, pełna weryfikacja Android w CI dla PR. Poniższe polecenie Gradle to opcjonalna pełna diagnostyka lokalna, nie obowiązek w każdej sesji. Z katalogu głównego, przy JDK 21 i Android SDK zgodnym z `app/build.gradle.kts`:
 
 ```bash
 git diff --check

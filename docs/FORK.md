@@ -82,7 +82,7 @@ The log shows missing release commits; the three-dot diff shows fork changes sin
 
 ## Build, checks and releases
 
-Use JDK 21, Android SDK 37 with minor 1 and the Gradle wrapper (see [app/build.gradle.kts](../app/build.gradle.kts)). Minimum runtime API 26; target API 37.
+For fork work, follow the CI-first verification policy in [AGENTS.md](../AGENTS.md). Run the static checks locally; the Gradle command below is an optional full local diagnostic, not a per-task requirement. Final Android verification belongs to the existing PR CI. Use JDK 21, Android SDK 37 with minor 1 and the Gradle wrapper (see [app/build.gradle.kts](../app/build.gradle.kts)). Minimum runtime API 26; target API 37.
 
 ```bash
 git diff --check
