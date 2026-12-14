@@ -3,12 +3,23 @@ import tempfile
 import time
 import unittest
 from pathlib import Path
-from ci_gradle import retry_reason
+from ci_gradle import CENTRAL, MIRROR, attempt_environment, retry_reason
 
 
 class RetryTests(unittest.TestCase):
     def test_rate_limit(self):
         self.assertEqual(retry_reason("https://repo.maven.apache.org/maven2/a.jar: 429", time.time()), "Maven Central rate limit")
+
+    def test_alternate_endpoint(self):
+        base = {"JAVA_TOOL_OPTIONS": f"-Drobolectric.dependency.repo.url={CENTRAL} -Dkeep=true", "OTHER": "unchanged"}
+        env = attempt_environment(base, True)
+        self.assertEqual(env["CI_MAVEN_MIRROR"], "1")
+        self.assertIn(MIRROR, env["JAVA_TOOL_OPTIONS"])
+        self.assertIn("-Dkeep=true", env["JAVA_TOOL_OPTIONS"])
+        self.assertEqual(env["OTHER"], "unchanged")
+        self.assertIn(CENTRAL, base["JAVA_TOOL_OPTIONS"])
+        self.assertEqual(attempt_environment(env, False)["JAVA_TOOL_OPTIONS"], base["JAVA_TOOL_OPTIONS"])
+        self.assertEqual(retry_reason(f"{MIRROR}/a.jar: 429", time.time()), "Maven Central rate limit")
 
     def test_plugin_resolution(self):
         self.assertEqual(retry_reason("could not resolve plugin artifact 'a:b:1'", time.time()), "Gradle plugin resolution failure")

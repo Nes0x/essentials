@@ -154,3 +154,5 @@ Na GitHubie dla tego forka wyłączono Apply Community Translations, Contributio
 Issue Fields, Issue Type oraz Telegram Notify. Pliki pozostały dla zgodności z upstream.
 Po migracji sprawdź `gh workflow list --all -R Nes0x/essentials`, szczególnie gdy autor
 dodał lub przemianował workflow. Ustawienia aktywności nie przenoszą się z klonem.
+
+CI najpierw używa standardowego adresu Maven Central, aby zachować tożsamość cache Gradle. Przy rozpoznanym przejściowym błędzie zależności `scripts/ci_gradle.py` przełącza na udokumentowane lustro Maven Central w Google Cloud, także dla osobnego mechanizmu pobierania Robolectric, a potem wykonuje ostatnią próbę pod pierwotnym adresem. Release i Debug korzystają z tej samej polityki i zachowują cache Gradle oraz Robolectric. Cache wewnętrznych PR jest ograniczony do ich gałęzi scalania; zewnętrzne forki mają tylko odczyt. Rzeczywiste błędy kompilacji i testów nie są ponawiane. Zasady podpisywania i publikacji pozostają bez zmian.
