@@ -73,7 +73,10 @@ jobs:
         run: python3 scripts/validate_strings.py --strict
 
       - name: Build unsigned Release APK
-        run: bash ./gradlew --no-daemon :app:assembleRelease -PforkBuild="$GITHUB_RUN_NUMBER"
+        env:
+          # PR APKs are not distributed. Keep their BuildConfig stable for cache reuse.
+          FORK_BUILD: ${{ github.event_name == 'workflow_dispatch' && github.run_number || '0' }}
+        run: bash ./gradlew --no-daemon :app:assembleRelease -PforkBuild="$FORK_BUILD"
 
       - name: Stage unsigned APK and corresponding source
         if: github.event_name == 'workflow_dispatch'
