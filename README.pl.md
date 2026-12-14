@@ -12,13 +12,14 @@ Zachowuje funkcje oryginalnej aplikacji. Poniższe zestawienie dotyczy zmian for
 
 | Obszar | Zmiany |
 | --- | --- |
-| Reguły wyświetlania wyspy | Sterowanie automatycznym wyświetlaniem zależnie od trybu ekranu, grupy elementu, aplikacji źródłowej i aplikacji na ekranie. Tryby: standardowy, rozwinięcie, jedna linia, same ikony i ukrycie. Wyjątki od domyślnego ukrywania w poziomie, pełnym ekranie i aplikacji źródłowej. Podgląd zachowania. |
-| Powiadomienia | Opcjonalne grupowanie rozmów, stabilniejsze ikony, udoskonalona kolejka, pomijanie ponownego wyświetlenia już pokazanych aktywnych powiadomień i lepsze rozpoznawanie ponownych publikacji. |
-| Czas wyświetlania | Wstrzymanie odliczania przy dotyku, indywidualny czas wyskakujących powiadomień dla aplikacji (2–60 sekund), powrót do wartości globalnej i osobny czas kodów OTP. |
+| Reguły wyświetlania wyspy | Sterowanie automatycznym wyświetlaniem zależnie od trybu ekranu, grupy elementu, aplikacji źródłowej i aplikacji na ekranie. Tryby: standardowy, rozwinięcie, jedna linia, same ikony i ukrycie. Wyjątki od domyślnego ukrywania w poziomie, pełnym ekranie i aplikacji źródłowej. Podgląd zachowania i wybór położenia ikon powiadomień: na wyspie lub w dodatkowym dymku. |
+| Powiadomienia | Opcjonalne grupowanie rozmów, stabilniejsze ikony, udoskonalona kolejka, pomijanie ponownego wyświetlenia już pokazanych aktywnych powiadomień lepsze rozpoznawanie ponownych publikacji i edycji wiadomości oraz opcjonalny panel powiadomień otwierany przytrzymaniem ikony. |
+| Czas wyświetlania | Wstrzymanie odliczania przy dotyku, indywidualny czas wyskakujących powiadomień dla aplikacji (2–60 sekund), powrót do wartości globalnej i osobny czas kodów OTP. Wyspa pozostaje rozwinięta podczas pisania szybkiej odpowiedzi. |
 | Dymki Androida | Wyświetlanie dymków, pomijanie aktualnie otwartych/ukrywanych powiadomień dymkowych lub pozostawianie pozostałych dymków wyłącznie w centrum powiadomień wyspy po odblokowaniu. |
 | Zegar i nagrywanie ekranu | Lepsze rozpoznawanie minutników i stoperów, również obsługiwanych niestandardowych powiadomień zegara; wykrywanie sesji nagrywania ekranu i możliwość ich uwzględnienia w minutnikach wyspy. |
 | Wbudowane źródła Island | Stabilniejsze odczyty latarki i informacje o jej stanie, obsługa stanów kalendarza i nawigacji, poprawki multimediów, minutników, widoków wyspy, Live Updates i wyszukiwania. |
-| Zewnętrzni dostawcy | Opcjonalny czas rozwinięcia elementu, akcja po upływie czasu i akcja odrzucenia w SDK Island, przydatne w osobnym dodatku do Taskera. |
+| Zewnętrzni dostawcy | Opcjonalny czas rozwinięcia elementu, akcja po upływie czasu i akcja odrzucenia w SDK Island, przydatne w osobnym dodatku do Taskera. Stabilniejsza obsługa rozwiniętych widoków dostawców. |
+| Aktualizacje | Aplikacja proponuje nowsze zgodne kompilacje forka, a najnowszą wersję oryginału pokazuje osobno, informacyjnie. |
 | Polski język | Rozbudowane tłumaczenia, poprawki odmiany, formatowania i wyszukiwania; jeden główny katalog polskich zasobów. |
 | Utrzymanie | Własny proces publikacji podpisanego APK, gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
 
@@ -26,17 +27,21 @@ Szczegóły działania i przykłady: [przewodnik Island](docs/ISLAND_FORK.pl.md)
 
 ## Instalacja
 
-- Pobierz podpisany APK z [wydań tego forka](https://github.com/Nes0x/essentials/releases). Wydania oznaczane są jako prerelease; korzystaj z listy wydań, a nie odnośnika „Latest” do stabilnej wersji.
-- Minimalna wersja aplikacji to Android 8.0 (API 26). Poszczególne funkcje mogą wymagać nowszego Androida, zgodnego sprzętu lub dodatkowych uprawnień. Wersja w aktualnym kodzie to 22.1-beta.3 (versionCode 76); wydania forka mają osobne numery kompilacji.
+- Pobierz podpisany APK z [wydań tego forka](https://github.com/Nes0x/essentials/releases). Lista obejmuje wersje testowe; aby otrzymywać je w aplikacji, włącz sprawdzanie dostępności wersji testowych.
+- Minimalna wersja aplikacji to Android 8.0 (API 26). Poszczególne funkcje mogą wymagać nowszego Androida, zgodnego sprzętu lub dodatkowych uprawnień. Wersja w aktualnym kodzie to 22.1 (versionCode 79); wydania forka mają osobne numery kompilacji.
 - Nazwa pakietu nadal brzmi `com.sameerasw.essentials`. Aktualizacja w miejscu wymaga zgodnego podpisu i odpowiedniego versionCode. Przy przejściu z oryginału lub kompilacji podpisanej innym kluczem najpierw wyeksportuj ustawienia, a w razie potrzeby odinstaluj starą aplikację i zainstaluj fork. Odinstalowanie może usunąć dane. Po odtworzeniu sprawdź ustawienia i uprawnienia.
 - Instaluj wyłącznie zaufany APK. Porównaj SHA-256 z opisem wydania. Android może ograniczać dostęp aplikacji spoza sklepu do usług dostępności i powiadomień. Zapoznaj się z ostrzeżeniami i przyznaj jedynie potrzebne uprawnienia. Nie wyłączaj zabezpieczeń bez potrzeby.
 - Włącz Island i przyznaj wymagany dostęp do ułatwień dostępu. Powiadomienia, kalendarz i funkcje uprzywilejowane wymagają właściwych im uprawnień.
 
+### Aktualizowanie forka
+
+Ustawienia pokazują osobno zainstalowaną kompilację forka i najnowszą wersję oryginalnego Essentials. Aktualizator proponuje nowszą opublikowaną kompilację forka z odpowiadającym jej APK. Wersja oryginału jest wyłącznie informacyjna. Kompilacje lokalne bez numeru kompilacji forka nie otrzymują propozycji automatycznej aktualizacji. Oba źródła uwzględniają ustawienie sprawdzania wersji testowych.
+
 ## Island i Tasker
 
-Otwórz **Island** w Essentials, skonfiguruj źródła, następnie skorzystaj z reguł wyświetlania i opcji **Sprawdź zachowanie**. W ustawieniach powiadomień znajdziesz czas wyświetlania, grupowanie rozmów i obsługę dymków.
+Otwórz **Island** w Essentials, skonfiguruj źródła, następnie skorzystaj z reguł wyświetlania i opcji **Sprawdź zachowanie**. W ustawieniach powiadomień znajdziesz czas wyświetlania, grupowanie rozmów i obsługę dymków. W opcjach centrum powiadomień włącz opcjonalny panel powiadomień, aby przeglądać listę po przytrzymaniu ikony. W regule samych ikon wybierz **Zawsze na wyspie**, jeśli wolisz małą wyspę zamiast dodatkowego dymka.
 
-[Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) to osobny dodatek do publikowania własnej zawartości Island z automatyzacji. Zainstaluj go oddzielnie, zatwierdź dostawcę w aplikacjach Island i skorzystaj z jego README. Nie jest częścią APK Essentials i nie należy go mylić z ogólnym API sterowania Essentials.
+[Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) to osobny dodatek do publikowania własnej zawartości Island z automatyzacji. Zainstaluj go oddzielnie, zatwierdź dostawcę w aplikacjach Island i skorzystaj z jego README. Nie jest częścią APK Essentials i nie należy go mylić z ogólnym API sterowania Essentials. Elementy dostawcy mogą pozostać widoczne po otwarciu dodatku; nadal obowiązują ustawienia ekranu i własne reguły.
 
 ## Funkcje oryginalnej aplikacji
 
