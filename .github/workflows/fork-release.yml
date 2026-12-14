@@ -138,6 +138,8 @@ jobs:
     if: github.repository == 'Nes0x/essentials' && github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
+    environment:
+      name: android-release
     outputs:
       signed: ${{ steps.apk.outputs.signed }}
     steps:
@@ -170,6 +172,9 @@ jobs:
             exit 1
           fi
 
+          expected=$(printf %s "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo 'Configure ESSENTIALS_RELEASE_CERT_SHA256 with the existing public signing certificate fingerprint.' >&2; exit 1; }
+
           umask 077
           keystore=$(mktemp "$RUNNER_TEMP/essentials-keystore.XXXXXX")
           trap 'rm -f "$keystore"' EXIT
@@ -182,14 +187,8 @@ jobs:
           "$apksigner" sign --ks "$keystore" --ks-key-alias key --ks-pass env:KS_PASS \
             --out dist/Essentials-release.apk "$unsigned"
           "$apksigner" verify --verbose --print-certs dist/Essentials-release.apk | tee "$RUNNER_TEMP/cert.txt"
-          if [[ -n "$EXPECTED_CERT_SHA256" ]]; then
-            expected=$(printf %s "$EXPECTED_CERT_SHA256" | tr -d ":" | tr "[:upper:]" "[:lower:]")
-            [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
-            actual=$(sed -n "s/^Signer #1 certificate SHA-256 digest: //p" "$RUNNER_TEMP/cert.txt")
-            [[ "$actual" == "$expected" ]] || { echo "Signing certificate mismatch" >&2; exit 1; }
-          else
-            echo "::warning::Configure ESSENTIALS_RELEASE_CERT_SHA256 to enforce the existing certificate fingerprint."
-          fi
+          actual=$(awk '/^(Signer #[0-9]+ |V[0-9.]+ Signer: )certificate SHA-256 digest:/ {print tolower($NF)}' "$RUNNER_TEMP/cert.txt" | tr -d ':' | sort -u)
+          [[ "$actual" == "$expected" ]] || { echo "Signing certificate mismatch" >&2; exit 1; }
           echo 'signed=true' >> "$GITHUB_OUTPUT"
 
       - name: Prepare checksums
