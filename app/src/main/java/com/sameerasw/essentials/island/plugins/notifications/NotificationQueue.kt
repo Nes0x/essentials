@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island.plugins.notifications
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
+import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.island.model.Presentation
 
 /** Keep visibility separate from notification lifetime. Only visible changes require new icons. */
@@ -131,4 +132,47 @@ internal fun List<ActiveNotificationAlert>.nextDisplayedNotification(currentKey:
     if (size < 2) return null
     val current = indexOfFirst { it.key == currentKey }
     return if (current < 0) firstOrNull() else this[(current + 1) % size]
+}
+
+// Separate from the visible popup queue and the hub, whose timers and snapshots
+// must not expire or mark an owner-hidden arrival as delivered.
+internal class DeferredNotificationQueue(private val limit: Int) {
+    private val entries = LinkedHashMap<String, ActiveNotificationAlert>()
+
+    fun find(alert: ActiveNotificationAlert, grouped: Boolean): ActiveNotificationAlert? =
+        entries[alert.key] ?: if (grouped) entries.values.firstOrNull { it.isSameConversation(alert) } else null
+
+    fun put(alert: ActiveNotificationAlert, grouped: Boolean) {
+        val previous = find(alert, grouped)
+        if (previous != null && previous.key != alert.key) entries.remove(previous.key)
+        entries[alert.key] = alert
+        while (entries.size > limit) entries.remove(entries.keys.first())
+    }
+
+    fun updateEdit(alert: ActiveNotificationAlert, update: (ActiveNotificationAlert) -> ActiveNotificationAlert) {
+        val previous = entries[alert.key] ?: return
+        if (alert.isSameConversation(previous)) entries[alert.key] = update(previous)
+    }
+
+    fun ready(visible: (ActiveNotificationAlert) -> Boolean): List<ActiveNotificationAlert> =
+        entries.values.filter(visible)
+
+    fun contains(alert: ActiveNotificationAlert): Boolean = entries[alert.key] === alert
+
+    fun take(alert: ActiveNotificationAlert): Boolean {
+        if (!contains(alert)) return false
+        entries.remove(alert.key)
+        return true
+    }
+
+    fun removeMatching(alert: ActiveNotificationAlert, grouped: Boolean) {
+        find(alert, grouped)?.let { entries.remove(it.key) }
+    }
+
+    fun discardUnless(keep: (ActiveNotificationAlert) -> Boolean) {
+        entries.entries.removeAll { !keep(it.value) }
+    }
+
+    fun remove(key: String) { entries.remove(key) }
+    fun clear() { entries.clear() }
 }

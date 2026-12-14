@@ -79,6 +79,13 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
                 rule.target.matchesScreen(landscape, fullscreen)
         }
 
+    // Only postpone arrivals hidden by the source-app preference, never explicit Hide rules
+    // or other screen/privacy restrictions.
+    fun defersOwnerNotification(source: String, foreground: String?, landscape: Boolean, fullscreen: Boolean, hiding: IslandHiding): Boolean =
+        hiding.hidesOwner("notifications", source, foreground) &&
+            resolve("notifications", source, foreground, landscape, fullscreen, hiding) == Presentation.HIDDEN &&
+            resolve("notifications", source, foreground, landscape, fullscreen, hiding.copy(owner = false)) != Presentation.HIDDEN
+
     fun resolve(
         group: String,
         source: String?,

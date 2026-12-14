@@ -26,6 +26,18 @@ class IslandDisplayPolicyTest {
         assertEquals(false, style.useNotificationBubble(false))
     }
 
+    @Test fun ownerHiddenNotificationsAreDeferredButExplicitAndScreenHidingAreNot() {
+        val defaults = IslandHiding(owner = true, fullscreen = true)
+        val policy = IslandDisplayPolicy(emptyList())
+        assertEquals(true, policy.defersOwnerNotification("chat", "chat", false, false, defaults))
+        assertEquals(false, policy.defersOwnerNotification("chat", "other", false, false, defaults))
+        assertEquals(false, policy.defersOwnerNotification("chat", "chat", false, true, defaults))
+        val hidden = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.HIDDEN)
+        assertEquals(false, IslandDisplayPolicy(listOf(hidden)).defersOwnerNotification("chat", "chat", false, false, defaults))
+        val expanded = hidden.copy(presentation = Presentation.EXPANDED, overrideHiding = true)
+        assertEquals(false, IslandDisplayPolicy(listOf(expanded)).defersOwnerNotification("chat", "chat", false, false, defaults))
+    }
+
     @Test fun hiddenAndOrdinaryRulesCannotKeepTheHostVisible() {
         val target = RuleTarget(ScreenMode.ALWAYS)
         val hidden = DisplayRule(target, Presentation.HIDDEN, overrideHiding = true)
