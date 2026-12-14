@@ -1782,23 +1782,42 @@ fun IslandNotificationSettingsUI(
                 modifier = Modifier.highlight("island_notif_follow_dnd", highlightSetting),
             )
 
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
+        }
+
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            IslandSettingsSection(R.string.bubble_mode_title) {
                 val modes = ForkNotificationSettings.bubbleModes
                 var mode by remember(notificationSettings) {
                     mutableStateOf(ForkNotificationSettings.bubbleMode(notificationSettings.getString(SettingsRepository.KEY_ISLAND_BUBBLES)))
                 }
-                val labels = listOf(stringResource(R.string.bubble_show), stringResource(R.string.bubble_open), stringResource(R.string.bubble_all))
-                SegmentedPicker(
-                    items = modes,
-                    selectedItem = mode,
-                    onItemSelected = {
-                        mode = it
-                        notificationSettings.putString(SettingsRepository.KEY_ISLAND_BUBBLES, it)
-                    },
-                    labelProvider = { labels[modes.indexOf(it)] },
-                    title = R.string.bubble_mode_title,
-                    description = R.string.bubble_mode_desc,
+                val labels = listOf(R.string.bubble_show, R.string.bubble_open, R.string.bubble_all)
+                val descriptions = listOf(R.string.bubble_show_desc, R.string.bubble_open_desc, R.string.bubble_all_desc)
+                Text(
+                    text = stringResource(R.string.bubble_mode_desc),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
                 )
+                modes.forEachIndexed { index, option ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth()
+                            .selectable(selected = mode == option, role = Role.RadioButton, onClick = {
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                mode = option
+                                notificationSettings.putString(SettingsRepository.KEY_ISLAND_BUBBLES, option)
+                            })
+                            .highlight("island_bubbles", highlightSetting)
+                            .padding(horizontal = 16.dp, vertical = 10.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp),
+                    ) {
+                        RadioButton(selected = mode == option, onClick = null)
+                        Column(Modifier.weight(1f)) {
+                            Text(stringResource(labels[index]), style = MaterialTheme.typography.bodyLarge)
+                            Text(stringResource(descriptions[index]), style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                    }
+                }
             }
         }
 

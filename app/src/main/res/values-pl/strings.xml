@@ -4202,11 +4202,11 @@
     <string name="deep_link_unsupported">Ta wersja Essentials nie obsługuje tego linku</string>
     <string name="action_copy_link">Kopiuj link</string>
     <string name="action_set_value">Ustaw wartość</string>
-    <string name="bubble_mode_title">Powiadomienia z dymków</string>
-    <string name="bubble_mode_desc">Wybierz, które rozmowy w dymkach Androida mają nie wyświetlać podglądu na wyspie po odblokowaniu telefonu.</string>
+    <string name="bubble_mode_title">Dymki rozmów Androida</string>
+    <string name="bubble_mode_desc">Wybierz, jak wyspa ma obsługiwać pływające rozmowy, np. dymki Messengera. Zwykłe powiadomienia działają bez zmian.</string>
     <string name="bubble_show">Pokazuj wszystkie</string>
-    <string name="bubble_open">Pomiń otwarte</string>
-    <string name="bubble_all">Pomiń wszystkie</string>
+    <string name="bubble_open">Pomijaj otwarte rozmowy</string>
+    <string name="bubble_all">Bez automatycznych podglądów</string>
     <string name="face_unlock_button_position_title">Położenie przycisku</string>
     <string name="duo_outline_color_title">Kolor obramowania</string>
     <string name="duo_outline_color_auto">Automatyczny</string>
@@ -4296,4 +4296,7 @@
     <string name="island_notif_keep_reading_title">Nie zwijaj podczas czytania</string>
     <string name="island_notif_keep_reading_desc">Powiadomienie rozwinięte ręcznie pozostaje otwarte do chwili zwinięcia karty lub usunięcia go przez system. Automatyczne podglądy i kody jednorazowe nadal mają limit czasu.</string>
     <string name="island_settings_queue_hub">Centrum powiadomień zawsze korzysta z kolejki.</string>
+    <string name="bubble_show_desc">Pokazuj podglądy także wtedy, gdy dymek jest otwarty.</string>
+    <string name="bubble_open_desc">Ukrywaj powiadomienia, które Android wycisza w otwartym dymku.</string>
+    <string name="bubble_all_desc">Po odblokowaniu telefonu zamknięte dymki mogą pozostać w centrum powiadomień bez podglądu. Otwarte, ukryte przez system dymki nie są wyświetlane.</string>
 </resources>

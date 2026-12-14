@@ -183,3 +183,20 @@ internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: Act
 /** A delayed OTP action must target the exact Android post and code. */
 internal fun ActiveNotificationAlert.matchesCopiedOtp(postTime: Long, code: String?): Boolean =
     sourcePostTime != null && sourcePostTime == postTime && otpCode != null && otpCode == code
+
+/** Use the longest compatible representation supplied by Android; never invent missing text. */
+internal fun ActiveNotificationAlert.readableNotificationText(preview: String, grouped: Boolean): String {
+    val native = conversationMessages.lastOrNull()?.text
+    val full = expandedText?.takeIf { it.isNotBlank() } ?: preview
+    fun String.prefixWithoutEllipsis() = trimEnd().trimEnd('…', '.').trimEnd()
+    fun fuller(base: String, candidate: String?): String =
+        if (!candidate.isNullOrBlank() && candidate.length > base.length &&
+            (base.isBlank() || candidate.startsWith(base.prefixWithoutEllipsis()))) candidate else base
+    if (grouped && conversationMessages.isNotEmpty()) {
+        // Preserve the history and enrich only its last entry if it is an actual prefix.
+        val entries = conversationMessages.map { it.text }.toMutableList()
+        entries[entries.lastIndex] = fuller(entries.last(), full)
+        return entries.joinToString("\n")
+    }
+    return fuller(full, native)
+}

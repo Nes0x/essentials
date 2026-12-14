@@ -789,6 +789,15 @@ private fun IslandRootContent(
     }
     fun sideWidthLive(): Int = sideWidthAnim.value.roundToInt()
     val bubbleRight = spec.growDirection > 0 || (spec.growDirection == 0 && spec.bubbleOnRight)
+    val notificationItem = state.items[NotificationsPlugin.ITEM_KEY]
+    val notificationSeparateBubble = notificationItem?.sideBubble != null && sideBubble != null
+    val currentNotificationReversed = compactNotificationStackReversed(spec.growDirection, bubbleRight, notificationSeparateBubble)
+    // Keep the physical direction from the compact view even when expanding changes bubble placement.
+    var compactNotificationReversed by remember { mutableStateOf<Boolean?>(null) }
+    if (notificationItem == null) compactNotificationReversed = null
+    else if (stage == IslandStage.Compact) compactNotificationReversed = currentNotificationReversed
+    val notificationReversed = compactNotificationReversed ?: currentNotificationReversed
+    val liveNotificationReversed by rememberUpdatedState(notificationReversed)
     val bubbleSideAnim = remember { Animatable(if (bubbleRight) 1f else 0f) }
     LaunchedEffect(bubbleRight) {
         val to = if (bubbleRight) 1f else 0f
@@ -915,8 +924,16 @@ private fun IslandRootContent(
     }
     val inlineLineQueue = spec.queueInline && stage == IslandStage.Line && queuedIcons.isNotEmpty()
     val queueShown = (stage == IslandStage.Expanded || (stage == IslandStage.Line && !spec.queueInline)) && queuedIcons.isNotEmpty()
+    val notificationStack = focusedItem?.key == NotificationsPlugin.ITEM_KEY || foreignStackOwner?.key == NotificationsPlugin.ITEM_KEY
+    val stackReversed = if (notificationStack) notificationReversed else bubbleRight
     var lastFullStack by remember { mutableStateOf(emptyList<StackIcon>()) }
-    if (queuedIcons.isNotEmpty()) lastFullStack = fullStack
+    var lastStackReversed by remember { mutableStateOf(stackReversed) }
+    var lastNotificationStack by remember { mutableStateOf(notificationStack) }
+    if (queuedIcons.isNotEmpty()) {
+        lastFullStack = fullStack
+        lastStackReversed = stackReversed
+        lastNotificationStack = notificationStack
+    }
     var pillSize by remember { mutableStateOf(IntSize.Zero) }
     var lastQueuedIcons by remember { mutableStateOf(emptyList<StackIcon>()) }
     if (queuedIcons.isNotEmpty()) lastQueuedIcons = queuedIcons
@@ -1208,7 +1225,8 @@ private fun IslandRootContent(
                     outlineColor = outlineFor(1f),
                     outlineThickness = spec.outlineThickness,
                     accent = focusedItem?.queueAccent,
-                    reversed = bubbleRight,
+                    reversed = if (queueShown) stackReversed else lastStackReversed,
+                    preserveNotificationOrder = if (queueShown) notificationStack else lastNotificationStack,
                     onClearAll = if (foreignStack.isNotEmpty()) foreignStackOwner?.onClearAll else focusedItem?.onClearAll,
                     onSnoozeAll = if (foreignStack.isNotEmpty()) null else focusedItem?.onSnoozeAll,
                     onInteraction = actions::onInteraction,
@@ -1747,7 +1765,9 @@ private fun IslandRootContent(
                     }
                     fun switchTarget(dir: Float): (() -> Unit)? {
                         val focused = currentState.focused ?: return null
-                        val forward = if (bubbleSideAnim.targetValue > 0.5f) dir > 0f else dir < 0f
+                        val forward = if (focused.key == NotificationsPlugin.ITEM_KEY) {
+                            notificationStackSwipeForward(dir, liveNotificationReversed)
+                        } else if (bubbleSideAnim.targetValue > 0.5f) dir > 0f else dir < 0f
                         val index = focused.stack.indexOfFirst { it.current }
                         if (index >= 0) return focused.stack.getOrNull(if (forward) index + 1 else index - 1)?.onSelect
                         return if (forward) focused.queue?.let { { actions.onAdvance() } } else null

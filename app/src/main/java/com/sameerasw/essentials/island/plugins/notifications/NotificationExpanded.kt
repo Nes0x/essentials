@@ -6,6 +6,16 @@ import com.sameerasw.essentials.island.ui.components.rememberExpandedResize
 import com.sameerasw.essentials.island.ui.components.ResizeHandle
 import com.sameerasw.essentials.island.ui.IslandLiveResize
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
+import androidx.compose.ui.input.nestedscroll.NestedScrollSource
+import androidx.compose.ui.input.nestedscroll.nestedScroll
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
+import androidx.compose.runtime.rememberUpdatedState
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.platform.LocalDensity
@@ -160,46 +170,80 @@ fun NotificationExpanded(
                         }
                     },
                 )
-                Column(Modifier.weight(1f, fill = false).clipToBounds()) {
-                if (message.isNotBlank()) {
-                    Spacer(Modifier.height(4.dp))
-                    val scroll = androidx.compose.runtime.key(alert.conversationId?.takeIf { conversation } ?: alert.key) {
-                        rememberScrollState()
+                val scroll = androidx.compose.runtime.key(alert.conversationId?.takeIf { conversation } ?: alert.key) {
+                    rememberScrollState()
+                }
+                val liveScope by rememberUpdatedState(scope)
+                LaunchedEffect(scroll, scope.current) {
+                    if (!scope.current) return@LaunchedEffect
+                    snapshotFlow { scroll.isScrollInProgress }.collectLatest { scrolling ->
+                        if (scrolling) {
+                            while (scroll.isScrollInProgress) {
+                                liveScope.keepAlive()
+                                delay(250)
+                            }
+                        }
                     }
-                    Text(
-                        text = message,
-                        style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 15.sp, lineHeight = 20.sp).forContent(message),
-                        modifier = Modifier
-                            .fillMaxWidth()
+                }
+                // A vertical swipe on a scrollable notification belongs to its body, including
+                // at the edges. Swiping the header/resize area still operates the Island.
+                val scrollConnection = remember(scroll) {
+                    object : NestedScrollConnection {
+                        override fun onPostScroll(consumed: Offset, available: Offset, source: NestedScrollSource): Offset =
+                            if (source == NestedScrollSource.UserInput && scroll.maxValue > 0) Offset(0f, available.y) else Offset.Zero
+                    }
+                }
+                Box(
+                    Modifier.weight(1f, fill = false).fillMaxWidth().clipToBounds()
+                        .drawWithContent {
+                            drawContent()
+                            val range = scroll.maxValue
+                            if (range > 0 && range != Int.MAX_VALUE && size.height > 0f) {
+                                val thumb = (size.height * size.height / (size.height + range)).coerceIn(12.dp.toPx().coerceAtMost(size.height), size.height)
+                                val fraction = scroll.value.toFloat() / range
+                                val top = (size.height - thumb) * if (conversation) 1f - fraction else fraction
+                                drawRoundRect(
+                                    color = Color.White.copy(alpha = 0.5f),
+                                    topLeft = Offset(size.width - 6.dp.toPx(), top),
+                                    size = Size(2.dp.toPx(), thumb),
+                                    cornerRadius = CornerRadius(1.dp.toPx()),
+                                )
+                            }
+                        },
+                ) {
+                    Column(
+                        Modifier.fillMaxWidth().nestedScroll(scrollConnection)
                             .verticalScroll(scroll, reverseScrolling = conversation)
                             .padding(horizontal = sidePadding),
-                    )
-                }
-                alert.image?.let { picture ->
-                    val image = remember(picture) { picture.asImageBitmap() }
-                    val ratio = picture.width.toFloat() / picture.height.coerceAtLeast(1)
-                    val maxImageHeight = minOf((LocalConfiguration.current.screenHeightDp * 0.4f).dp, 200.dp)
-                    Spacer(Modifier.height(10.dp))
-                    Image(
-                        bitmap = image,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier
-                            .weight(1f, fill = false)
-                            .padding(horizontal = sidePadding)
-                            .layout { measurable, constraints ->
-                                val full = constraints.maxWidth
-                                val natural = (full / ratio).toInt()
-                                val capped = minOf(natural, maxImageHeight.roundToPx())
-                                val width = minOf(full, (capped * ratio).toInt()).coerceAtLeast(1)
-                                val height = minOf(capped, constraints.maxHeight)
-                                if (height < 32.dp.roundToPx()) return@layout layout(full, 0) {}
-                                val placeable = measurable.measure(Constraints.fixed(width, height))
-                                layout(full, height) { placeable.place((full - width) / 2, 0) }
-                            }
-                            .clip(RoundedCornerShape(16.dp)),
-                    )
-                }
+                    ) {
+                        if (message.isNotBlank()) {
+                            Spacer(Modifier.height(4.dp))
+                            Text(
+                                text = message,
+                                style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 15.sp, lineHeight = 20.sp).forContent(message),
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                        alert.image?.let { picture ->
+                            val image = remember(picture) { picture.asImageBitmap() }
+                            val ratio = picture.width.toFloat() / picture.height.coerceAtLeast(1)
+                            val maxImageHeight = minOf((LocalConfiguration.current.screenHeightDp * 0.4f).dp, 200.dp)
+                            Spacer(Modifier.height(10.dp))
+                            Image(
+                                bitmap = image,
+                                contentDescription = null,
+                                contentScale = ContentScale.Fit,
+                                modifier = Modifier.fillMaxWidth().layout { measurable, constraints ->
+                                    val full = constraints.maxWidth
+                                    val natural = (full / ratio).toInt()
+                                    val height = minOf(natural, maxImageHeight.roundToPx()).coerceAtLeast(1)
+                                    val width = minOf(full, (height * ratio).toInt()).coerceAtLeast(1)
+                                    val placeable = measurable.measure(Constraints.fixed(width, height))
+                                    layout(full, height) { placeable.place((full - width) / 2, 0) }
+                                }.clip(RoundedCornerShape(16.dp)),
+                            )
+                        }
+                    }
                 }
             }
             Column {
