@@ -50,6 +50,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
 import com.sameerasw.essentials.ui.theme.LocalBlurEnabled
+import com.sameerasw.essentials.ui.theme.LocalAppBlurScale
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -143,7 +144,7 @@ fun FeatureCard(
     val isBlurred = menuState.activeId != null && menuState.activeId != title
     val blurRadius = if (LocalBlurEnabled.current) {
         val radius by animateDpAsState(
-            targetValue = if (isBlurred) 10.dp else 0.dp,
+            targetValue = if (isBlurred) 10.dp * LocalAppBlurScale.current else 0.dp,
             animationSpec = tween(durationMillis = 500),
             label = "blur",
         )

@@ -4451,4 +4451,5 @@
     <string name="desc_new_feature_glow">Show a glow on new features and settings.</string>
     <string name="label_animated_new_feature_glow">Animate new feature highlights</string>
     <string name="desc_animated_new_feature_glow">Use a moving glow instead of a static highlight.</string>
+    <string name="label_app_blur_scale">App blur intensity</string>
 </resources>

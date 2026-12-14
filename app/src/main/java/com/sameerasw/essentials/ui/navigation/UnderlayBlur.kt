@@ -22,6 +22,8 @@ import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.dp
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
+import com.sameerasw.essentials.ui.theme.LocalBlurEnabled
+import com.sameerasw.essentials.ui.theme.LocalAppBlurScale
 
 internal val gestureBlurEasing =
     Easing { t ->
@@ -48,6 +50,8 @@ fun UnderlayBlur(
     content: @Composable () -> Unit,
 ) {
     val transition = LocalNavAnimatedContentScope.current.transition
+    val blurEnabled = LocalBlurEnabled.current
+    val blurScale = LocalAppBlurScale.current
     val isTop = backStack.lastOrNull() == route
     val isDismissing = isTop || route !in backStack
     val isRevealed = !isTop || lastNavWasPop
@@ -62,7 +66,7 @@ fun UnderlayBlur(
         transitionSpec = { tween(400, easing = underlayGestureEasing) },
         label = "underlay_blur",
     ) { state ->
-        12f * underlayFactor(state)
+        if (blurEnabled) 12f * blurScale * underlayFactor(state) else 0f
     }
     val cornerDp by transition.animateFloat(
         transitionSpec = { tween(400, easing = cornerEasing) },
@@ -105,7 +109,7 @@ fun UnderlayBlur(
                     } else {
                         clip = false
                     }
-                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurDp > 0.5f) {
+                    if (blurEnabled && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && blurDp > 0.5f) {
                         val radius = blurDp.dp.toPx()
                         renderEffect = BlurEffect(radius, radius, TileMode.Decal)
                     } else {
