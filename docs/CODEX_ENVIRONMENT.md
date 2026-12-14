@@ -22,7 +22,7 @@ bash scripts/verify.sh full
 bash scripts/verify.sh full --offline
 ```
 
-Use the static mode for documentation-only work only when allowed by AGENTS.md; retain all mandatory checks. Use tests for code changes and full for build verification; offline is a cache diagnostic, not a guarantee of build success. Existing Gradle caching settings remain unchanged. Report real results separately from device and CI checks. No signing secrets or releases are needed. Publish the tested environment in Codex Cloud and republish after changes to required tools or dependencies. The repository alone cannot publish the environment.
+Follow AGENTS.md: static checks are the local baseline, focused local Gradle tests or compilation are optional when useful, and GitHub Actions performs final verification of the PR. The tests/full modes are available for deliberate local diagnostics, not mandatory on every change. Offline verification is only for cache/environment diagnostics. Existing Gradle caching settings remain unchanged. Report real results separately from device and CI checks. No signing secrets or releases are needed. Publish the tested environment in Codex Cloud and republish after changes to required tools or dependencies. The repository alone cannot publish the environment.
 
 ## Polski
 
@@ -46,4 +46,4 @@ bash scripts/verify.sh full
 bash scripts/verify.sh full --offline
 ```
 
-Tryb static stosuj do dokumentacji tylko, gdy pozwala na to AGENTS.md; zachowaj obowiązkowe kontrole. Tryb tests uruchamia testy, full także buduje APK debug. Offline służy do sprawdzania cache i nie gwarantuje sukcesu. Istniejąca konfiguracja cache Gradle pozostaje bez zmian. Raportuj rzeczywiste wyniki oddzielnie od CI i testów urządzenia. Nie dodawaj kluczy podpisujących ani nie publikuj aplikacji. Opublikuj przetestowane środowisko w Codex Cloud i aktualizuj je po zmianach narzędzi lub zależności. Repozytorium nie może samodzielnie opublikować środowiska.
+Stosuj AGENTS.md: lekkie kontrole są lokalną podstawą, ukierunkowane testy Gradle lub kompilacja lokalna są opcjonalne, gdy pomagają, a GitHub Actions wykonuje końcową weryfikację PR. Tryby tests/full służą świadomej diagnostyce lokalnej, nie są obowiązkowe przy każdej zmianie. Offline służy tylko diagnostyce cache/środowiska. Istniejąca konfiguracja cache Gradle pozostaje bez zmian. Raportuj rzeczywiste wyniki oddzielnie od CI i testów urządzenia. Nie dodawaj kluczy podpisujących ani nie publikuj aplikacji. Opublikuj przetestowane środowisko w Codex Cloud i aktualizuj je po zmianach narzędzi lub zależności. Repozytorium nie może samodzielnie opublikować środowiska.
