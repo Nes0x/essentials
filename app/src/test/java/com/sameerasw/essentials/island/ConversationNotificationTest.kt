@@ -9,6 +9,9 @@ import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.domain.model.readableNotificationText
 import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.model.StackIcon
+import com.sameerasw.essentials.island.model.QueueOverflow
+import com.sameerasw.essentials.island.ui.queueVisible
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
 import com.sameerasw.essentials.island.plugins.notifications.DeferredNotificationQueue
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
@@ -73,6 +76,15 @@ class ConversationNotificationTest {
         deferred.put(first.copy(key = "other", conversationId = "other"), true)
         deferred.put(first.copy(key = "latest", conversationId = "latest"), true)
         assertEquals(listOf("other", "latest"), deferred.ready { true }.map { it.key })
+    }
+
+    @Test fun overflowKeepsNotificationExitAnimationWithoutAnimatingEntry() {
+        val icons = (1..4).map { StackIcon(it.toString(), animateVisibility = false, animateRemoval = true) {} }
+        val visible = queueVisible(icons, 3, QueueOverflow.Number)
+        assertEquals(listOf("1", "2"), visible.take(2).map { it.key })
+        assertFalse(visible.last().animateVisibility)
+        assertTrue(visible.last().animateRemoval)
+        assertFalse(StackIcon("static", animateVisibility = false) {}.animateRemoval)
     }
 
     @Test fun removedNotificationCannotBeDeliveredAfterExtraction() {

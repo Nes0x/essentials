@@ -112,7 +112,7 @@ private fun rememberQueueEntries(icons: List<StackIcon>): List<QueueEntry> {
     val leaving = previous.mapNotNull { icon ->
         if (icon.key in currentKeys) return@mapNotNull null
         val state = transitions[icon.key] ?: return@mapNotNull null
-        if (!icon.animateVisibility || (state.isIdle && !state.currentState)) {
+        if (!icon.animateRemoval || (state.isIdle && !state.currentState)) {
             transitions.remove(icon.key)
             return@mapNotNull null
         }
@@ -175,7 +175,7 @@ internal fun queueVisible(icons: List<StackIcon>, max: Int, overflow: QueueOverf
     if (icons.size <= max) return icons
     if (overflow == QueueOverflow.None || max <= 1) return icons.take(max)
     val drawn = icons.take(max - 1)
-    return drawn + queueOverflowIcon(icons.size - drawn.size, overflow == QueueOverflow.Dot, icons.all { it.animateVisibility })
+    return drawn + queueOverflowIcon(icons.size - drawn.size, overflow == QueueOverflow.Dot, icons.all { it.animateVisibility }, icons.all { it.animateRemoval })
 }
 
 private const val OVERFLOW_KEY = "queue_overflow"
@@ -183,7 +183,8 @@ private const val OVERFLOW_KEY = "queue_overflow"
 @Composable
 private fun overflowBackground(): Color = lerp(LocalIslandIconColor.current ?: Color.White, Color.Black, 0.65f)
 
-private fun queueOverflowIcon(count: Int, dot: Boolean, animate: Boolean) = StackIcon(OVERFLOW_KEY, animateVisibility = animate) { size ->
+private fun queueOverflowIcon(count: Int, dot: Boolean, animate: Boolean, animateRemoval: Boolean) =
+    StackIcon(OVERFLOW_KEY, animateVisibility = animate, animateRemoval = animateRemoval) { size ->
     if (dot) QueueOverflowDot(size) else QueueOverflowCounter(count, size, animate)
 }
 
@@ -302,6 +303,10 @@ fun IslandStackOverlap(
                     val widePrefix = if (present) order.take(index).fold(0.dp) { acc, icon -> acc + size * (icon.widthFactor - 1f).coerceAtLeast(0f) } else 0.dp
                     val target = if (present) {
                         ((if (dotMode) (if (isDot) 0.dp else dotBase(size) + step * (index - 1)) else step * index + counterGap) + widePrefix).also { held[0] = it }
+                    } else if (entry.icon.animateRemoval && !entry.icon.animateVisibility) {
+                        // Fade the removed notification at its previous position; surviving icons
+                        // retain their keys and animate only to their new layout positions.
+                        held[0]
                     } else {
                         step * (order.size - 1) / 2
                     }
@@ -314,7 +319,11 @@ fun IslandStackOverlap(
                     AnimatedVisibility(
                         visibleState = entry.visibility,
                         enter = if (entry.icon.animateVisibility) QueueEnter else EnterTransition.None,
-                        exit = if (entry.icon.animateVisibility) QueueExit else ExitTransition.None,
+                        exit = when {
+                            !entry.icon.animateRemoval -> ExitTransition.None
+                            !entry.icon.animateVisibility -> scaleOut(motionTween(180), targetScale = 0.65f) + fadeOut(motionTween(180))
+                            else -> QueueExit
+                        },
                         modifier = Modifier
                             .offset {
                                 val s = spread().coerceIn(0f, 1f)

@@ -998,7 +998,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun hubIconFor(entry: HubEntry, panelGesture: (() -> Unit)?): StackIcon {
         if (!entry.grouped) return stackIconFor(entry.lead, current = false, panelGesture)
         val icon = entry.lead.appIcon ?: entry.lead.icon
-        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false, onLongPress = panelGesture) { size ->
+        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false, onLongPress = panelGesture, animateRemoval = true) { size ->
             AlertIcon(entry.lead, icon, size, circle = true)
         }
     }
@@ -1512,7 +1512,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun stackIconFor(alert: ActiveNotificationAlert, current: Boolean, panelGesture: (() -> Unit)? = null): StackIcon {
         val icon = stackBitmap(alert)
-        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false, onLongPress = panelGesture) { size ->
+        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false, onLongPress = panelGesture, animateRemoval = true) { size ->
             AlertIcon(alert, icon, size, circle = true)
         }
     }
