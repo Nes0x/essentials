@@ -549,6 +549,7 @@ class SettingsRepository(
         const val KEY_APP_BLUR_SCALE = "app_blur_scale"
         const val KEY_APP_LIGHT_EDGE_EFFECT = "app_light_edge_effect"
         const val KEY_REDUCED_VISUAL_COST = "reduced_visual_cost"
+        const val KEY_ADAPTIVE_VISUAL_QUALITY = "adaptive_visual_quality"
         const val KEY_NEW_FEATURE_GLOW = "new_feature_glow"
         const val KEY_ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
         const val KEY_USE_RIPPLE = "use_ripple"
@@ -1274,6 +1275,10 @@ class SettingsRepository(
 
     fun setAppBlurScale(scale: Float) =
         putFloat(KEY_APP_BLUR_SCALE, com.sameerasw.essentials.ui.theme.AppBlurQuality.normalize(scale))
+
+    fun isAdaptiveVisualQualityEnabled(): Boolean = getBoolean(KEY_ADAPTIVE_VISUAL_QUALITY, false)
+
+    fun setAdaptiveVisualQualityEnabled(enabled: Boolean) = putBoolean(KEY_ADAPTIVE_VISUAL_QUALITY, enabled)
 
     fun isReducedVisualCostEnabled(): Boolean = getBoolean(KEY_REDUCED_VISUAL_COST, false)
 

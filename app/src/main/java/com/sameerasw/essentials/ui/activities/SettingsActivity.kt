@@ -147,6 +147,7 @@ import com.sameerasw.essentials.utils.AppResetHelper
 import com.sameerasw.essentials.ui.features.consciousgate.HoldToContinueButton
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.theme.VisualPerformancePreset
+import com.sameerasw.essentials.ui.components.VisualDiagnosticsCard
 import com.sameerasw.essentials.utils.AppHapticMode
 import com.sameerasw.essentials.ui.theme.UiDesign
 import com.sameerasw.essentials.ui.theme.UiDesignState
@@ -759,6 +760,19 @@ fun SettingsContent(
                 isChecked = viewModel.isReducedVisualCost.value,
                 onCheckedChange = { viewModel.setReducedVisualCost(it) },
             )
+
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_settings_motion_mode_24,
+                    title = stringResource(R.string.label_adaptive_visual_quality),
+                    description = stringResource(R.string.desc_adaptive_visual_quality),
+                    modifier = Modifier.settingRow(AppSettingsRegistry.ADAPTIVE_VISUAL_QUALITY, highlightSetting),
+                    isChecked = viewModel.isAdaptiveVisualQuality.value,
+                    onCheckedChange = { viewModel.setAdaptiveVisualQuality(it) },
+                )
+            }
+
+            VisualDiagnosticsCard(Modifier.settingRow(AppSettingsRegistry.VISUAL_DIAGNOSTICS, highlightSetting))
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,

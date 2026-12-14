@@ -322,6 +322,23 @@ class IslandCoordinator(
         }
     }
 
+    private var thermalReduction = false
+    private var stopThermalMonitor: (() -> Unit)? = null
+
+    private fun refreshThermalMonitor() {
+        stopThermalMonitor?.invoke()
+        stopThermalMonitor = null
+        thermalReduction = false
+        if (settings.isAdaptiveVisualQualityEnabled()) {
+            stopThermalMonitor = com.sameerasw.essentials.ui.theme.ThermalVisualMonitor.observe(service) { reduced ->
+                if (thermalReduction != reduced) {
+                    thermalReduction = reduced
+                    if (running) applyConfig()
+                }
+            }
+        }
+    }
+
     private val powerSaveReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
             pokeStillness()
@@ -362,6 +379,7 @@ class IslandCoordinator(
             policy.defersOwnerNotification(source, foregroundPackage, isLandscape, isFullscreenApp, defaults)
         }
         settings.registerOnSharedPreferenceChangeListener(this)
+        refreshThermalMonitor()
         isLandscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         service.registerReceiver(
             screenReceiver,
@@ -650,6 +668,8 @@ class IslandCoordinator(
         mainHandler.removeCallbacks(applyShadeExpanded)
         mainHandler.removeCallbacks(lockPoll)
         settings.unregisterOnSharedPreferenceChangeListener(this)
+        stopThermalMonitor?.invoke()
+        stopThermalMonitor = null
         try {
             service.unregisterReceiver(screenReceiver)
         } catch (_: Exception) {
@@ -1032,8 +1052,8 @@ class IslandCoordinator(
             backdropBlurRadius = settings.getIslandBackdropBlurRadius().coerceIn(5f, 120f).dp,
             transparencyIntensity = settings.getIslandTransparencyIntensity().coerceIn(0.25f, 5f),
             progressiveBlur = transparent && !powerSaving && settings.isIslandProgressiveBlurEnabled(),
-            exactProgressiveBlur = settings.isIslandExactProgressiveBlurEnabled(),
-            reducedVisualCost = settings.isReducedVisualCostEnabled(),
+            exactProgressiveBlur = settings.isIslandExactProgressiveBlurEnabled() && !thermalReduction,
+            reducedVisualCost = settings.isReducedVisualCostEnabled() || thermalReduction,
             maxExpandedHeight = if (isLandscape) ((geo.screenHeight - geo.surfaceTop) / density - 12f).dp else Dp.Unspecified,
             outlineColor = if (settings.isIslandBorderOutlineEnabled()) {
                 runCatching { Color(AndroidColor.parseColor(settings.getIslandBorderOutlineColor())) }
@@ -1247,6 +1267,11 @@ class IslandCoordinator(
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         key ?: return
         val baseKey = key.substringBefore('@')
+        if (baseKey == SettingsRepository.KEY_ADAPTIVE_VISUAL_QUALITY) {
+            refreshThermalMonitor()
+            if (running) applyConfig()
+            return
+        }
         if (VISIBILITY_PREFIXES.any { baseKey.startsWith(it) }) applyVisibilityRules()
         when (baseKey) {
             SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1 -> {

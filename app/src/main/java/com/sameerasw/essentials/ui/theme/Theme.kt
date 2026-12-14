@@ -185,7 +185,9 @@ fun EssentialsTheme(
     val useSystemFont = SystemFontState.enabled
     val uiDesign = UiDesignState.resolved
     val blurEnabled = rememberBlurEnabled()
-    val appBlurScale = rememberAppBlurScale()
+    val adaptive = rememberVisualPreference(SettingsRepository.KEY_ADAPTIVE_VISUAL_QUALITY, default = false)
+    val thermalReduction = rememberThermalVisualReduction(adaptive)
+    val appBlurScale = rememberAppBlurScale().let { if (thermalReduction) it.coerceAtMost(0.5f) else it }
     val lightEdgeEffect = rememberVisualPreference(SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT, default = false)
     val reducedVisualCost = rememberVisualPreference(SettingsRepository.KEY_REDUCED_VISUAL_COST, default = false)
     val newFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_NEW_FEATURE_GLOW)
@@ -219,10 +221,10 @@ fun EssentialsTheme(
         LocalUiDesign provides uiDesign,
         LocalBlurEnabled provides blurEnabled,
         LocalAppBlurScale provides appBlurScale,
-        LocalAppLightEdgeEffect provides lightEdgeEffect,
-        LocalReducedVisualCost provides reducedVisualCost,
+        LocalAppLightEdgeEffect provides (lightEdgeEffect || thermalReduction),
+        LocalReducedVisualCost provides (reducedVisualCost || thermalReduction),
         LocalNewFeatureGlow provides newFeatureGlow,
-        LocalAnimatedNewFeatureGlow provides animatedNewFeatureGlow,
+        LocalAnimatedNewFeatureGlow provides (animatedNewFeatureGlow && !thermalReduction),
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

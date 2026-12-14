@@ -672,6 +672,7 @@ class MainViewModel : ViewModel() {
     val appBlurScale = mutableFloatStateOf(1f)
     val isAppLightEdgeEffect = mutableStateOf(false)
     val isReducedVisualCost = mutableStateOf(false)
+    val isAdaptiveVisualQuality = mutableStateOf(false)
     val isNewFeatureGlowEnabled = mutableStateOf(true)
     val isAnimatedNewFeatureGlowEnabled = mutableStateOf(true)
     val isRippleEnabled = mutableStateOf(true)
@@ -1663,7 +1664,8 @@ class MainViewModel : ViewModel() {
                     SettingsRepository.KEY_USE_BLUR,
                     SettingsRepository.KEY_APP_BLUR_SCALE,
                     SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT,
-                    SettingsRepository.KEY_REDUCED_VISUAL_COST -> {
+                    SettingsRepository.KEY_REDUCED_VISUAL_COST,
+                    SettingsRepository.KEY_ADAPTIVE_VISUAL_QUALITY -> {
                         appContext?.let { updateBlurState(it) }
                     }
 
@@ -3879,6 +3881,11 @@ class MainViewModel : ViewModel() {
         appBlurScale.floatValue = settingsRepository.getAppBlurScale()
     }
 
+    fun setAdaptiveVisualQuality(enabled: Boolean) {
+        settingsRepository.setAdaptiveVisualQualityEnabled(enabled)
+        isAdaptiveVisualQuality.value = settingsRepository.isAdaptiveVisualQualityEnabled()
+    }
+
     fun setReducedVisualCost(enabled: Boolean) {
         settingsRepository.setReducedVisualCostEnabled(enabled)
         isReducedVisualCost.value = settingsRepository.isReducedVisualCostEnabled()
@@ -3919,6 +3926,7 @@ class MainViewModel : ViewModel() {
         appBlurScale.floatValue = settingsRepository.getAppBlurScale()
         isAppLightEdgeEffect.value = settingsRepository.isAppLightEdgeEffectEnabled()
         isReducedVisualCost.value = settingsRepository.isReducedVisualCostEnabled()
+        isAdaptiveVisualQuality.value = settingsRepository.isAdaptiveVisualQualityEnabled()
         isBlurSettingEnabled.value = useBlurSetting
         isBlurEnabled.value = useBlurSetting && !isProblematic && !isPowerSave
     }

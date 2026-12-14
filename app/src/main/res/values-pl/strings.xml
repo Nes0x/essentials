@@ -4316,4 +4316,17 @@
     <string name="visual_preset_performance">Maksymalna płynność</string>
     <string name="label_reduced_visual_cost">Lekkie animacje</string>
     <string name="desc_reduced_visual_cost">Mniej próbek rozmycia ruchu i cząsteczek. Dekoracyjna poświata i cząsteczki wyspy odświeżają się do 30 kl./s. Animacje nawigacji pozostają bez zmian.</string>
+    <string name="label_adaptive_visual_quality">Adaptacyjna jakość efektów</string>
+    <string name="desc_adaptive_visual_quality">Tymczasowo upraszcza efekty, gdy Android zgłasza duże obciążenie termiczne. Po ostygnięciu wraca do zapisanych ustawień.</string>
+    <string name="label_visual_diagnostics">Diagnostyka klatek</string>
+    <string name="desc_visual_diagnostics">Rejestruje klatki okna aplikacji przez 10 sekund. Przewijaj lub zmieniaj ekrany, a potem wróć tutaj. Nie mierzy nakładki wyspy ani kompozytora systemu.</string>
+    <string name="visual_diagnostics_start">Rozpocznij pomiar</string>
+    <string name="visual_diagnostics_stop">Zakończ pomiar</string>
+    <string name="visual_diagnostics_running">Rejestrowanie klatek aplikacji…</string>
+    <string name="visual_diagnostics_empty">Nie zarejestrowano prawidłowych klatek.</string>
+    <string name="visual_diagnostics_error">Pomiar czasu klatek jest niedostępny w tym oknie.</string>
+    <string name="visual_diagnostics_report">%1$d klatek · mediana %2$.1f ms · 95. percentyl %3$.1f ms</string>
+    <string name="visual_diagnostics_deadlines">Klatki przekraczające limit czasu: %1$d / %2$d</string>
+    <string name="visual_diagnostics_no_deadlines">Limity czasu klatek są niedostępne.</string>
+    <string name="visual_diagnostics_omitted">Brakujące próbki: %1$d</string>
 </resources>

@@ -4464,4 +4464,17 @@
     <string name="visual_preset_performance">Maximum fluidity</string>
     <string name="label_reduced_visual_cost">Lightweight animations</string>
     <string name="desc_reduced_visual_cost">Fewer motion blur samples and particles; decorative Island glow and particles update at up to 30 FPS. Navigation animations are unchanged.</string>
+    <string name="label_adaptive_visual_quality">Adaptive visual quality</string>
+    <string name="desc_adaptive_visual_quality">Temporarily use lighter effects when Android reports severe thermal stress. Your settings are restored as the device cools.</string>
+    <string name="label_visual_diagnostics">Frame timing diagnostic</string>
+    <string name="desc_visual_diagnostics">Record 10 seconds of app window frames. Scroll or navigate, then return here. Does not measure the Island overlay or system compositor.</string>
+    <string name="visual_diagnostics_start">Start measurement</string>
+    <string name="visual_diagnostics_stop">Finish measurement</string>
+    <string name="visual_diagnostics_running">Recording app frames…</string>
+    <string name="visual_diagnostics_empty">No valid frames recorded.</string>
+    <string name="visual_diagnostics_error">Frame timing unavailable in this window.</string>
+    <string name="visual_diagnostics_report">%1$d frames · median %2$.1f ms · 95th percentile %3$.1f ms</string>
+    <string name="visual_diagnostics_deadlines">Missed frame deadlines: %1$d / %2$d</string>
+    <string name="visual_diagnostics_no_deadlines">Frame deadlines not available.</string>
+    <string name="visual_diagnostics_omitted">Missing samples: %1$d</string>
 </resources>
