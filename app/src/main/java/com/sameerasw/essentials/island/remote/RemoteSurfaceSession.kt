@@ -27,7 +27,7 @@ class RemoteSurfaceSession(
     private var target: SurfaceView? = null
     private var targetWidthPx = 0
     private var targetHeightPx = 0
-    private var attempts = 0
+    private val lifetime = RemoteSurfaceLifetime()
     private val retryRunnable = Runnable { attempt() }
 
     var hasSurface by mutableStateOf(false)
@@ -41,35 +41,43 @@ class RemoteSurfaceSession(
     }
 
     fun request(view: SurfaceView, widthPx: Int, heightPx: Int) {
+        resetRequests()
         released = false
+        hasSurface = false
         target = view
         targetWidthPx = widthPx
         targetHeightPx = heightPx
-        attempts = 0
         attempt()
     }
 
     fun onProviderReady() {
         if (released || target == null || hasSurface) return
-        attempts = 0
+        resetRequests()
         attempt()
     }
 
     fun onProviderLost() {
-        main.removeCallbacks(retryRunnable)
+        resetRequests()
         hasSurface = false
+    }
+
+    private fun resetRequests() {
+        main.removeCallbacks(retryRunnable)
+        lifetime.reset()
     }
 
     private fun attempt() {
         val view = target ?: return
-        if (released) return
+        if (released || !lifetime.canAttempt) return
         val service = provider()
         val hostToken = view.hostToken
         if (service == null || hostToken == null) {
+            lifetime.recordNotReady()
             scheduleRetry(NOT_READY_RETRY_MS)
             return
         }
-        attempts++
+        val generation = lifetime.generation
+        val requestId = lifetime.beginRequest()
         val request = SurfaceRequest(
             hostToken = hostToken,
             displayId = view.display?.displayId ?: 0,
@@ -82,13 +90,22 @@ class RemoteSurfaceSession(
                 @Suppress("DEPRECATION")
                 val surface = result.getParcelable<SurfaceControlViewHost.SurfacePackage>(SurfaceRequest.RESULT_PACKAGE)
                 main.post {
-                    if (released || surface == null) {
+                    if (released || target !== view || provider() !== service ||
+                        !lifetime.isLatest(generation, requestId) || surface == null || hasSurface) {
                         surface?.release()
                         return@post
                     }
+                    try {
+                        view.setChildSurfacePackage(surface)
+                    } catch (_: RuntimeException) {
+                        surface.release()
+                        return@post
+                    }
                     main.removeCallbacks(retryRunnable)
-                    view.setChildSurfacePackage(surface)
                     hasSurface = true
+                    if (request.widthPx != targetWidthPx || request.heightPx != targetHeightPx) {
+                        resize(targetWidthPx, targetHeightPx)
+                    }
                 }
             }
         }
@@ -101,11 +118,14 @@ class RemoteSurfaceSession(
 
     private fun scheduleRetry(delayMs: Long) {
         main.removeCallbacks(retryRunnable)
-        if (released || hasSurface || attempts >= MAX_ATTEMPTS) return
+        if (released || hasSurface || !lifetime.canAttempt) return
         main.postDelayed(retryRunnable, delayMs)
     }
 
     fun resize(widthPx: Int, heightPx: Int) {
+        if (released || target == null) return
+        targetWidthPx = widthPx
+        targetHeightPx = heightPx
         try {
             provider()?.resizeSurface(itemKey, widthPx, heightPx)
         } catch (_: Exception) {
@@ -113,17 +133,24 @@ class RemoteSurfaceSession(
     }
 
     fun tap(x: Float, y: Float) {
+        if (released || target == null) return
         if (!hasSurface) {
             onUnhandledTap()
             return
         }
+        val generation = lifetime.generation
         val downTime = SystemClock.uptimeMillis()
         send(MotionEvent.obtain(downTime, downTime, MotionEvent.ACTION_DOWN, x, y, 0))
-        main.postDelayed({ if (handledAt < downTime) onUnhandledTap() }, UNHANDLED_TAP_MS)
-        main.postDelayed(
-            { send(MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y, 0)) },
-            TAP_HOLD_MS,
-        )
+        main.postDelayed({
+            if (!released && hasSurface && lifetime.isCurrent(generation) && handledAt < downTime) {
+                onUnhandledTap()
+            }
+        }, UNHANDLED_TAP_MS)
+        main.postDelayed({
+            if (!released && hasSurface && lifetime.isCurrent(generation)) {
+                send(MotionEvent.obtain(downTime, SystemClock.uptimeMillis(), MotionEvent.ACTION_UP, x, y, 0))
+            }
+        }, TAP_HOLD_MS)
     }
 
     private fun send(event: MotionEvent) {
@@ -139,7 +166,7 @@ class RemoteSurfaceSession(
         released = true
         target = null
         hasSurface = false
-        main.removeCallbacks(retryRunnable)
+        resetRequests()
         try {
             provider()?.releaseSurface(itemKey)
         } catch (_: Exception) {
@@ -151,6 +178,5 @@ class RemoteSurfaceSession(
         const val UNHANDLED_TAP_MS = 350L
         const val NOT_READY_RETRY_MS = 250L
         const val NO_SURFACE_RETRY_MS = 1200L
-        const val MAX_ATTEMPTS = 8
     }
 }
