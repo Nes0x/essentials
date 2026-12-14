@@ -95,7 +95,7 @@ For docs-only changes, check links, diff and the fork validator. For translation
 
 | Workflow | Purpose |
 | --- | --- |
-| [Android CI](../.github/workflows/ci.yml) | Code PRs, main/develop pushes or intentional manual diagnostics; debug artifact only on request |
+| [Android CI](../.github/workflows/ci.yml) | Code PRs, develop pushes (not main) or intentional manual diagnostics; debug artifact only on request |
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
 | [Release APK](../.github/workflows/fork-release.yml) | Manual build, draft or explicit publication only |
 

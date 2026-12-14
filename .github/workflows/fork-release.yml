@@ -94,6 +94,15 @@ jobs:
       - name: Run unit tests and build the emulator APK
         run: bash ./gradlew --no-daemon testDebugUnitTest :app:assembleDebug
 
+      - name: Upload unit test reports
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: essentials-unit-test-reports
+          path: '**/build/test-results/testDebugUnitTest/*.xml'
+          retention-days: 7
+          if-no-files-found: warn
+
       - name: Upload temporary emulator APK
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
