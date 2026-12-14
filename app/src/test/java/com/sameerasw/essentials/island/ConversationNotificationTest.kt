@@ -13,6 +13,7 @@ import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
 import com.sameerasw.essentials.island.plugins.notifications.StableNotificationOrder
 import com.sameerasw.essentials.island.plugins.notifications.notificationDisplayRows
+import com.sameerasw.essentials.island.plugins.notifications.nextDisplayedNotification
 import com.sameerasw.essentials.island.plugins.notifications.nextUnseenIndex
 import com.sameerasw.essentials.island.plugins.notifications.evictionIndex
 import org.junit.Assert.assertNull
@@ -487,6 +488,38 @@ class ConversationNotificationTest {
         val b = first.copy(key = "b")
         val c = first.copy(key = "c")
         assertEquals(listOf(b, a, c), notificationDisplayRows(listOf(listOf(b, a)), listOf(c, a, b)))
+    }
+
+    @Test fun manualAdvanceFollowsTheDisplayedRowAndWraps() {
+        val a = first.copy(key = "a")
+        val b = first.copy(key = "b", hubOnly = true)
+        val c = first.copy(key = "c")
+        val row = notificationDisplayRows(listOf(listOf(c, b), listOf(a)), listOf(a, b, c))
+        assertEquals(b, row.nextDisplayedNotification("c"))
+        assertEquals(a, row.nextDisplayedNotification("b"))
+        assertEquals(c, row.nextDisplayedNotification("a"))
+        assertNull(listOf(a).nextDisplayedNotification("a"))
+        assertNull(emptyList<ActiveNotificationAlert>().nextDisplayedNotification("missing"))
+    }
+
+    @Test fun restampedEditsWithAnUnchangedAnchorNeverDuplicateOrReopenArchivedConversation() {
+        val a = ConversationMessage("Before", 10L, "Alice")
+        val b = ConversationMessage("Typo", 20L, "Alice")
+        val c = ConversationMessage("Wrong", 30L, "Bob")
+        val old = first.copy(hubOnly = true, latestMessageTimestamp = 30L, conversationMessages = listOf(a, b, c))
+        val revised = old.copy(hubOnly = false, latestMessageTimestamp = 50L,
+            conversationMessages = listOf(a, b.copy(text = "Fixed", timestamp = 40L), c.copy(text = "Right", timestamp = 50L)))
+        assertFalse(revised.shouldReopenAfter(old, wasShown = true, allowRepeat = true))
+        assertEquals(revised.conversationMessages, revised.withConversationHistory(old, append = true).conversationMessages)
+        assertEquals(revised.conversationMessages, revised.withConversationHistory(old, append = false).conversationMessages)
+    }
+
+    @Test fun explicitEditNeverReopensAndReplacesUntimedLastMessage() {
+        val old = first.copy(hubOnly = true, conversationMessages = listOf(ConversationMessage("Earlier"), ConversationMessage("Typo")))
+        val edited = old.copy(hubOnly = false, editOnly = true, text = "Fixed", conversationMessages = listOf(ConversationMessage("Fixed")))
+        assertFalse(edited.shouldReopenAfter(old, wasShown = true, allowRepeat = true))
+        assertEquals(listOf(ConversationMessage("Earlier"), ConversationMessage("Fixed")),
+            edited.withConversationHistory(old, append = false).conversationMessages)
     }
 
 }

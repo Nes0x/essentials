@@ -63,7 +63,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
         if (view == renderedView) return
         if (currentAlert()?.let(::isVisible) == false) {
-            manualReading = false
+            if (manualReading) {
+                manualReading = false
+                ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+                scheduleTimeout()
+            }
             // Do not open a different conversation under the same shared Island item key.
             autoExpanded = false
             manualPick = false
@@ -451,7 +455,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun removeQuietly(key: String) {
         val index = alerts.indexOfFirst { it.key == key }
         if (index < 0) return
-        if (manualReading && index == currentIndex) {
+        val readingRemoved = manualReading && index == currentIndex
+        if (readingRemoved) {
             manualReading = false
             manualPick = false
             ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
@@ -459,6 +464,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         currentIndex = alerts.removeKeepingCurrent(index, currentIndex)
         seen.remove(key)
         if (pinnedKey == key) pinnedKey = null
+        if (readingRemoved && alerts.isNotEmpty()) scheduleTimeout()
     }
 
     private fun trimQueue(limit: Int, preserveNewest: Boolean = false) {
@@ -497,7 +503,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun quietUpdate(alert: ActiveNotificationAlert, previous: ActiveNotificationAlert): ActiveNotificationAlert {
         val updated = alert.copy(hubOnly = previous.hubOnly)
-        return if (conversationsEnabled()) updated.withConversationHistory(previous, append = false) else updated
+        return if (conversationsEnabled()) {
+            updated.withConversationHistory(previous, append = !updated.editOnly && updated.hasNewPopupContentAfter(previous))
+        } else updated
     }
 
     override fun onSuppressionChanged(suppressed: Boolean) {
@@ -587,7 +595,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (alert.editOnly) {
             val index = alerts.indexOfFirst { it.key == alert.key && it.isSameConversation(alert) }
             if (index >= 0 && passesFilters(alert, forHub = hub())) {
-                replaceQuietly(index, quietUpdate(alert.copy(editOnly = false), alerts[index]))
+                replaceQuietly(index, quietUpdate(alert, alerts[index]).copy(editOnly = false))
                 render()
             }
             return
@@ -617,7 +625,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         if (previous != null && (!shouldReopen || copiedKey == alert.key)) {
             if (previous.key == alert.key) {
-                alerts[existing] = if (groupConversations) alert.withConversationHistory(previous, append = false) else alert
+                replaceQuietly(existing, quietUpdate(alert, previous))
                 render()
             }
             return
@@ -874,6 +882,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun hubIdentity(entry: HubEntry): String {
         val lead = entry.lead
+        if (settings.isIslandNotifHubGroupByApps() && !lead.ongoing &&
+            !(lead.isConversation && settings.isIslandNotifHubPreferChatPictures())) {
+            // An app with one notification and the same app with several are the same visual group.
+            return "app:" + lead.packageName
+        }
         val conversation = lead.conversationId
         return if (!entry.grouped && conversationsEnabled() && lead.isConversation && !lead.ongoing && conversation != null) {
             "thread:$conversation"
@@ -981,6 +994,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
         render()
     }
 
+    private fun advanceDisplayed(key: String) {
+        val index = alerts.indexOfFirst { it.key == key }
+        if (index < 0 || !isVisible(alerts[index])) return
+        catchingUp = false
+        currentIndex = index
+        markSeen()
+        scheduleTimeout()
+        render()
+    }
+
     private fun popCurrent(reExpand: Boolean) {
         val simulated = currentAlert()?.takeIf { it.key.startsWith("simulated_") }
         if (simulated != null) {
@@ -1016,6 +1039,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
             ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
         }
         if (lockedOut()) {
+            if (manualReading) {
+                manualReading = false
+                manualPick = false
+                cancelTimers()
+            }
             publish(null)
             return
         }
@@ -1024,7 +1052,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         val alert = view.selected
-        if (manualReading && (alert == null || isOtp(alert) || concealed() || lockedOut())) {
+        if (manualReading && (alert == null || isOtp(alert) || concealed())) {
             manualReading = false
             scheduleTimeout()
         }
@@ -1033,12 +1061,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         currentIndex = alerts.indexOf(alert)
-        val index = visible.indexOf(alert)
-        val next = if (queueEnabled()) {
-            visible.drop(index + 1).firstOrNull { cycles(alert, it) } ?: visible.take(index).lastOrNull { cycles(alert, it) }
-        } else {
-            null
-        }
+        val next = if (queueEnabled()) row.nextDisplayedNotification(alert.key) else null
         val waitingKeys = waitingInOrder(alert, visible).filter { !it.hubOnly && it.key !in seen }.mapTo(hashSetOf()) { it.key }
         val queued = if (useHub) {
             entries.filter { entry -> entry.alerts.none { it === alert } }.map { hubIconFor(it, panelGesture) }
@@ -1113,7 +1136,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 queue = next?.let {
                     QueueInfo(
                         next = itemFor(it).withStack(null, row.map { a -> stackIconFor(a, current = a === it) }),
-                        onAdvance = { advanceQueue() },
+                        onAdvance = { advanceDisplayed(it.key) },
                     )
                 },
                 stack = row.map { stackIconFor(it, current = it === alert, panelGesture) },

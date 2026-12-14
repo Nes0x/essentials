@@ -1145,8 +1145,10 @@ class NotificationListener : NotificationListenerService() {
                 val callHidden = CallNotificationParser.isCall(sbn) && !SettingsRepository(applicationContext).isIslandShowCallsEnabled()
                 alert?.takeUnless { callHidden }
             }
-        } else if (!isRepost && isHubEnabled()) {
-            deliverAlertAsync(sbn.key) { hubAlertOf(sbn, rankingMap) }
+        } else if (update != NotificationRepostFilter.Update.REPOST && isHubEnabled()) {
+            deliverAlertAsync(sbn.key) {
+                hubAlertOf(sbn, rankingMap)?.copy(editOnly = update == NotificationRepostFilter.Update.EDIT)
+            }
         }
 
         val pm = getSystemService(POWER_SERVICE) as PowerManager

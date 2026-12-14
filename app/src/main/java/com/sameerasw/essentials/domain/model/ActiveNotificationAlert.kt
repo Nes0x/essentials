@@ -68,7 +68,7 @@ internal fun ActiveNotificationAlert.withConversationHistory(
     val incoming = messageHistory()
     // Some apps re-stamp edited messages. Align the native window before appending.
     if (isWindowEdit(previous)) {
-        return copy(conversationMessages = history.dropLast(incoming.size) + incoming)
+        return copy(conversationMessages = (history.dropLast(incoming.size) + incoming).takeLast(CONVERSATION_MESSAGE_LIMIT))
     }
     // Never use the notification key alone as a message identifier.
     val updatedHistory = history.map { message ->
@@ -77,7 +77,17 @@ internal fun ActiveNotificationAlert.withConversationHistory(
             message.timestamp == other.timestamp && message.senderId == other.senderId
         if (history.count(::matches) != 1) message else incoming.singleOrNull(::matches) ?: message
     }
-    if (!append) return copy(conversationMessages = updatedHistory.ifEmpty { conversationMessages })
+    if (!append) {
+        // An explicitly classified edit may have no stable timestamp or a one-message window.
+        // Replace only the matching final sender slot rather than appending a duplicate.
+        if (editOnly && incoming.size == 1 && history.isNotEmpty() &&
+            history.last().senderId == incoming.single().senderId && updatedHistory == history &&
+            (history.last().timestamp == null || incoming.single().timestamp == null ||
+                history.last().timestamp == incoming.single().timestamp)) {
+            return copy(conversationMessages = history.dropLast(1) + incoming)
+        }
+        return copy(conversationMessages = updatedHistory.ifEmpty { conversationMessages })
+    }
     // MessagingStyle updates often repeat the previous window of messages.
     if (updatedHistory.lastOrNull()?.timestamp != null && incoming.all { it.timestamp != null }) {
         // An earlier message can carry the newest timestamp after an edit.
@@ -126,7 +136,8 @@ internal fun ActiveNotificationAlert.shouldReopenAfter(
     wasShown: Boolean,
     allowRepeat: Boolean,
 ): Boolean =
-    (previous.hubOnly || hasNewPopupContentAfter(previous)) &&
+    !editOnly && !(isSameConversation(previous) && isWindowEdit(previous)) &&
+        (previous.hubOnly || hasNewPopupContentAfter(previous)) &&
         (
             previous.hubOnly || key != previous.key || !wasShown || allowRepeat ||
                 isConversation && previous.isConversation
@@ -140,18 +151,24 @@ private fun ActiveNotificationAlert.isWindowEdit(previous: ActiveNotificationAle
     val window = conversationMessages
     if (window.size < 2 || window.size > previous.conversationMessages.size || key != previous.key) return false
     val before = previous.conversationMessages.takeLast(window.size)
-    val changed = window.indices.singleOrNull { before[it] != window[it] } ?: return false
-    val old = before[changed]
-    val replacement = window[changed]
-    if (old.senderId != replacement.senderId || old.text == replacement.text) return false
-    if (old.timestamp != null && replacement.timestamp != null && replacement.timestamp < old.timestamp) return false
+    val changed = window.indices.filter { before[it] != window[it] }
+    if (changed.isEmpty()) return false
+    // Require an unchanged anchor, unless Android explicitly identified an edit.
+    if (changed.size == window.size && !editOnly) return false
+    if (changed.none { before[it].text != window[it].text }) return false
+    if (changed.any { index ->
+        val old = before[index]
+        val replacement = window[index]
+        old.senderId != replacement.senderId ||
+            (old.timestamp != null && replacement.timestamp != null && replacement.timestamp < old.timestamp)
+    }) return false
     // Prefer a sliding window over an edit when a repeated message makes both plausible.
-    return before.drop(1) != window.dropLast(1)
+    return editOnly || before.drop(1) != window.dropLast(1)
 }
 
 internal fun ActiveNotificationAlert.isNewConversationMessageAfter(previous: ActiveNotificationAlert): Boolean {
     if (!isSameConversation(previous)) return false
-    if (isWindowEdit(previous)) return false
+    if (editOnly || isWindowEdit(previous)) return false
     val currentTime = latestMessageTimestamp
     val previousTime = previous.latestMessageTimestamp
     if (currentTime != null && previousTime != null) {

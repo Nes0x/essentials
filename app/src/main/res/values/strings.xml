@@ -3492,7 +3492,7 @@
     <string name="island_expanded_width_desc">Width when long pressed to expand</string>
     <string name="island_expanded_roundness_title">Expanded corner radius</string>
     <string name="island_expanded_roundness_desc">Roundness of expanded card</string>
-    <string name="island_expanded_timeout_title">Collapse after</string>
+    <string name="island_expanded_timeout_title">Card collapse time</string>
     <string name="island_expanded_timeout_desc">Automatically collapse the expanded card after this time. Zero disables the timer.</string>
     <string name="island_timeout_infinity">Infinity</string>
     <string name="island_reply_sent">Reply sent</string>
@@ -3506,7 +3506,7 @@
     <string name="island_expanded_bottom_padding_title">Expanded bottom padding</string>
     <string name="island_catch_up_title">Keep icons after the preview</string>
     <string name="island_catch_up_desc">Keep notification icons available after the preview closes.</string>
-    <string name="island_catch_up_timeout_title">Keep icons for</string>
+    <string name="island_catch_up_timeout_title">Icon display time</string>
     <string name="island_expanded_scale_title">Expanded scale</string>
     <string name="island_expanded_scale_desc">Grow the expanded island evenly on every side</string>
     <string name="island_camera_position_title">Camera position</string>
@@ -3800,7 +3800,7 @@
     <string name="island_notif_hub_panel_desc">Long press a notification icon on the Island to browse and clear notifications.</string>
     <string name="island_notif_hub_panel_clear">Clear notification “%1$s”</string>
     <string name="island_notif_hub_group_apps">Group by apps</string>
-    <string name="island_notif_force_dismiss_on_open">Force notification dismissal once opened</string>
+    <string name="island_notif_force_dismiss_on_open">Clear when opening the source app</string>
     <string name="island_notif_hub_order_dynamic">Dynamic</string>
     <string name="island_notif_hub_order_priority">Priority</string>
     <string name="island_notif_hub_order_recent">Recent</string>
@@ -4223,7 +4223,7 @@
     <string name="about_desc_accessibility_tile">Turn off all accessibility services with one tap and bring them back with another.\n\nUseful for apps that refuse to work while accessibility services are enabled.</string>
     <string name="island_persistent_order_title">Persistent ordering</string>
     <string name="island_persistent_order_info">This mode prioritizes the ordering of the island items rather than moving them around for best balance. This may lead to unexpected spacing.</string>
-    <string name="island_timeout_after_marquee_title">Wait for all text to scroll</string>
+    <string name="island_timeout_after_marquee_title">Wait until the text finishes scrolling</string>
     <string name="island_calendar_icon_only_title">Icon only</string>
     <string name="config_share_row_title">Share my config</string>
     <string name="config_share_action_share">Share</string>
@@ -4430,7 +4430,7 @@
     <string name="island_settings_app_timing">App-specific timing</string>
     <string name="island_settings_preview_duration_desc">Default time for a brief update. App-specific notification durations can override it.</string>
     <string name="island_settings_hub_keeps_icons">The notification hub shows active notifications until Android removes them.</string>
-    <string name="island_settings_dynamic_pin_duration">Keep newest first for</string>
+    <string name="island_settings_dynamic_pin_duration">Newest icon priority duration</string>
     <string name="island_settings_dynamic_pin_desc">In dynamic sorting, the latest preview stays first for this time. The icon does not disappear afterward.</string>
     <string name="island_settings_icon_duration_desc">How long the icon remains after the brief preview closes, when the hub is off.</string>
     <string name="island_settings_notification_timing_link">Preview, card and icon duration.</string>
@@ -4443,4 +4443,5 @@
     <string name="island_settings_preview_behavior">Preview style</string>
     <string name="island_notif_keep_reading_title">Keep notifications open while reading</string>
     <string name="island_notif_keep_reading_desc">A notification you expand yourself stays open until you close it or Android removes it. Automatic previews and one-time codes keep their normal timers.</string>
+    <string name="island_settings_queue_hub">The notification hub always keeps a notification queue.</string>
 </resources>

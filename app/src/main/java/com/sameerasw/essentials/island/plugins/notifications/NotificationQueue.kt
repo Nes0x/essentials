@@ -84,7 +84,7 @@ internal fun notificationDisplayRows(
 
 /** Preserve icon positions while a card is open, but always use the latest alert objects. */
 internal class NotificationStrip {
-    private var positions = emptyMap<String, Int>()
+    private val order = StableNotificationOrder()
 
     fun update(
         ranked: List<ActiveNotificationAlert>,
@@ -98,16 +98,10 @@ internal class NotificationStrip {
                 "key:" + alert.key
             }
 
-        val row = if (open && positions.isNotEmpty()) {
-            ranked.sortedBy { positions[id(it)] ?: Int.MAX_VALUE }
-        } else ranked
-        positions = row.indices.associateBy { id(row[it]) }
-        return row
+        return order.update(ranked, open, ::id)
     }
 
-    fun clear() {
-        positions = emptyMap()
-    }
+    fun clear() = order.clear()
 }
 
 internal val ActiveNotificationAlert.panelClearable: Boolean
@@ -131,3 +125,10 @@ internal fun MutableSet<String>.transferSeenKey(previous: String, next: String) 
 /** Null is an unavailable snapshot, not an empty notification list. */
 internal fun List<ActiveNotificationAlert>.missingAndroidKeys(active: Set<String>?): List<String> =
     if (active == null) emptyList() else filter { !it.key.startsWith("simulated_") && it.key !in active }.map { it.key }
+
+/** Manual browsing follows the displayed row, independently of popup delivery. */
+internal fun List<ActiveNotificationAlert>.nextDisplayedNotification(currentKey: String): ActiveNotificationAlert? {
+    if (size < 2) return null
+    val current = indexOfFirst { it.key == currentKey }
+    return if (current < 0) firstOrNull() else this[(current + 1) % size]
+}

@@ -3345,7 +3345,7 @@
     <string name="island_expanded_width_desc">Ustaw szerokość rozwiniętej karty</string>
     <string name="island_expanded_roundness_title">Zaokrąglenie narożników rozwiniętej karty</string>
     <string name="island_expanded_roundness_desc">Zaokrąglenie rozwiniętej karty</string>
-    <string name="island_expanded_timeout_title">Zwiń po</string>
+    <string name="island_expanded_timeout_title">Czas do zwinięcia karty</string>
     <string name="island_expanded_timeout_desc">Automatycznie zwiń rozwiniętą kartę po tym czasie. Ustaw 0, aby wyłączyć limit.</string>
     <string name="island_timeout_infinity">Bez limitu</string>
     <string name="island_reply_sent">Odpowiedź wysłana</string>
@@ -3359,7 +3359,7 @@
     <string name="island_expanded_bottom_padding_title">Dolny odstęp w rozwiniętej karcie</string>
     <string name="island_catch_up_title">Zostaw ikony po podglądzie</string>
     <string name="island_catch_up_desc">Zachowuj ikony powiadomień po zamknięciu podglądu.</string>
-    <string name="island_catch_up_timeout_title">Zostaw ikony przez</string>
+    <string name="island_catch_up_timeout_title">Czas widoczności ikon</string>
     <string name="island_expanded_scale_title">Skala rozwiniętej karty</string>
     <string name="island_expanded_scale_desc">Powiększ widok rozwinięty równomiernie we wszystkich kierunkach</string>
     <string name="island_camera_position_title">Położenie aparatu</string>
@@ -3659,7 +3659,7 @@
     <string name="island_notif_hub_panel_desc">Przytrzymaj ikonę powiadomienia na wyspie, aby przeglądać i usuwać powiadomienia.</string>
     <string name="island_notif_hub_panel_clear">Usuń powiadomienie „%1$s”</string>
     <string name="island_notif_hub_group_apps">Grupuj według aplikacji</string>
-    <string name="island_notif_force_dismiss_on_open">Usuwaj powiadomienie po otwarciu</string>
+    <string name="island_notif_force_dismiss_on_open">Usuwaj po otwarciu aplikacji</string>
     <string name="island_notif_hub_order_dynamic">Dynamiczna</string>
     <string name="island_notif_hub_order_priority">Według priorytetu</string>
     <string name="island_notif_hub_order_recent">Od najnowszych</string>
@@ -4075,7 +4075,7 @@
     <string name="about_desc_accessibility_tile">Wyłącz wszystkie usługi ułatwień dostępu jednym dotknięciem i przywróć je kolejnym.\n\nPrzydaje się w aplikacjach, które odmawiają działania, gdy te usługi są aktywne.</string>
     <string name="island_persistent_order_title">Zachowuj kolejność elementów</string>
     <string name="island_persistent_order_info">Wyspa zachowuje kolejność elementów, nawet gdy inny układ lepiej wyrównałby odstępy. Niektóre odstępy mogą być przez to nierówne.</string>
-    <string name="island_timeout_after_marquee_title">Pokaż cały przewijany tekst</string>
+    <string name="island_timeout_after_marquee_title">Poczekaj na przewinięcie tekstu</string>
     <string name="island_calendar_icon_only_title">Tylko ikona</string>
     <string name="config_share_row_title">Udostępnij moją konfigurację</string>
     <string name="config_share_action_share">Udostępnij</string>
@@ -4282,7 +4282,7 @@
     <string name="island_settings_app_timing">Czas dla poszczególnych aplikacji</string>
     <string name="island_settings_preview_duration_desc">Domyślny czas krótkiego podglądu aktualizacji. Dla wybranych aplikacji możesz ustawić inny czas.</string>
     <string name="island_settings_hub_keeps_icons">Centrum powiadomień pokazuje aktywne powiadomienia, dopóki system ich nie usunie.</string>
-    <string name="island_settings_dynamic_pin_duration">Najnowsze na początku przez</string>
+    <string name="island_settings_dynamic_pin_duration">Czas pierwszeństwa najnowszej ikony</string>
     <string name="island_settings_dynamic_pin_desc">W sortowaniu dynamicznym ostatni podgląd pozostaje na początku przez ten czas. Później ikona nie znika.</string>
     <string name="island_settings_icon_duration_desc">Jak długo ikona pozostaje po zamknięciu krótkiego podglądu, gdy centrum powiadomień jest wyłączone.</string>
     <string name="island_settings_notification_timing_link">Czas podglądu, karty i ikon.</string>
@@ -4295,4 +4295,5 @@
     <string name="island_settings_preview_behavior">Wygląd podglądu</string>
     <string name="island_notif_keep_reading_title">Nie zwijaj podczas czytania</string>
     <string name="island_notif_keep_reading_desc">Powiadomienie rozwinięte ręcznie pozostaje otwarte do chwili zwinięcia karty lub usunięcia go przez system. Automatyczne podglądy i kody jednorazowe nadal mają limit czasu.</string>
+    <string name="island_settings_queue_hub">Centrum powiadomień zawsze korzysta z kolejki.</string>
 </resources>

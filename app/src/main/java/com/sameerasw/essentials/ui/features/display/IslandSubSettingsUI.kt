@@ -1878,8 +1878,8 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.island_notif_queue_title),
-                description = stringResource(R.string.island_notif_queue_desc),
-                isChecked = viewModel.isIslandNotifQueue.value,
+                description = stringResource(if (viewModel.isIslandNotifHub.value) R.string.island_settings_queue_hub else R.string.island_notif_queue_desc),
+                isChecked = viewModel.isIslandNotifHub.value || viewModel.isIslandNotifQueue.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
                     viewModel.setIslandNotifQueue(checked)
@@ -1893,7 +1893,7 @@ fun IslandNotificationSettingsUI(
                 title = stringResource(R.string.island_section_duration),
                 description = stringResource(R.string.island_settings_notification_timing_link),
                 showToggle = false,
-                onClick = { Destinations.openFeature(context, ISLAND_DURATION_FEATURE_ID, "island_catch_up") },
+                onClick = { Destinations.openFeature(context, ISLAND_DURATION_FEATURE_ID, highlightSetting?.takeIf { it == "island_catch_up_timeout" } ?: "island_catch_up") },
                 modifier = Modifier.highlight(highlightSetting == "island_catch_up" || highlightSetting == "island_catch_up_timeout"),
             )
 

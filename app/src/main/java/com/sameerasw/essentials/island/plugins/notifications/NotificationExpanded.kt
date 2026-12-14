@@ -94,7 +94,6 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.sameerasw.essentials.R
@@ -164,17 +163,15 @@ fun NotificationExpanded(
                 Column(Modifier.weight(1f, fill = false).clipToBounds()) {
                 if (message.isNotBlank()) {
                     Spacer(Modifier.height(4.dp))
+                    val scroll = androidx.compose.runtime.key(alert.conversationId?.takeIf { conversation } ?: alert.key) {
+                        rememberScrollState()
+                    }
                     Text(
                         text = message,
                         style = IslandTextStyles.body.copy(color = islandTextColor(), fontSize = 15.sp, lineHeight = 20.sp).forContent(message),
-                        maxLines = if (conversation) Int.MAX_VALUE else 20,
-                        overflow = TextOverflow.Ellipsis,
                         modifier = Modifier
                             .fillMaxWidth()
-                            .then(
-                                if (conversation) Modifier.verticalScroll(rememberScrollState(), reverseScrolling = true)
-                                else Modifier,
-                            )
+                            .verticalScroll(scroll, reverseScrolling = conversation)
                             .padding(horizontal = sidePadding),
                     )
                 }

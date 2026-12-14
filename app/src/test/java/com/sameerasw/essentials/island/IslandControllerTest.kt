@@ -455,4 +455,16 @@ class IslandControllerTest {
         assertEquals(IslandStage.Compact, stage)
     }
 
+    @Test fun tappingAnAutomaticLinePreviewStartsManualReading() {
+        var manual = 0
+        controller.onManualExpand = { manual++ }
+        controller.setItems("notifications", listOf(item("chat")))
+        controller.peek("chat", 500L)
+        assertEquals(IslandStage.Line, stage)
+        assertEquals(0, manual)
+        assertTrue(controller.onTap(null))
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals(1, manual)
+    }
+
 }
