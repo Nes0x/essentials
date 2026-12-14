@@ -4362,11 +4362,11 @@
     <string name="button_remap_idle_actions_title">Other actions when nothing is playing</string>
     <string name="island_still_hide_media_icon_title">Hide media playback icon</string>
     <string name="island_navigation_hide_in_app_title">Hide while the app is open</string>
-    <string name="bubble_mode_title">Bubble notifications</string>
-    <string name="bubble_mode_desc">Choose which Android bubbles to skip on the Island while unlocked.</string>
+    <string name="bubble_mode_title">Android conversation bubbles</string>
+    <string name="bubble_mode_desc">Choose how the Island handles floating Android conversations, such as Messenger bubbles. Ordinary notifications are unaffected.</string>
     <string name="bubble_show">Show all</string>
-    <string name="bubble_open">Skip open</string>
-    <string name="bubble_all">Skip all</string>
+    <string name="bubble_open">Skip open conversations</string>
+    <string name="bubble_all">No automatic previews</string>
 
     <string name="whats_new_birthday_title">Essentials turns 1!</string>
     <string name="whats_new_birthday_summary">A year of Essentials, thank you</string>
@@ -4444,4 +4444,7 @@
     <string name="island_notif_keep_reading_title">Keep notifications open while reading</string>
     <string name="island_notif_keep_reading_desc">A notification you expand yourself stays open until you close it or Android removes it. Automatic previews and one-time codes keep their normal timers.</string>
     <string name="island_settings_queue_hub">The notification hub always keeps a notification queue.</string>
+    <string name="bubble_show_desc">Show previews even when a bubble is open.</string>
+    <string name="bubble_open_desc">Hide notifications that Android suppresses while the conversation bubble is open.</string>
+    <string name="bubble_all_desc">While the phone is unlocked, closed bubbles can still appear in the notification hub without a preview. Open suppressed bubbles stay hidden.</string>
 </resources>

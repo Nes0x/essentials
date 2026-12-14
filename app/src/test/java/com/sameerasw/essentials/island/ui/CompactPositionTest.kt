@@ -21,4 +21,25 @@ class CompactPositionTest {
         assertEquals(-14f, offset(0.5f), 0.001f)
         assertEquals(12f, offset(0f), 0.001f)
     }
+    @Test fun notificationPillKeepsCompactPhysicalOrderOnBothSidesAndInline() {
+        val order = listOf("twitter", "messenger")
+        for (direction in listOf(-1, 0, 1)) for (right in listOf(false, true)) for (separate in listOf(false, true)) {
+            val compactMirrored = separate && direction == 0 && right
+            val compact = if (compactMirrored) order else order.reversed()
+            val reversed = compactNotificationStackReversed(direction, right, separate)
+            val expanded = if (reversed) order.reversed() else order
+            assertEquals(compact, expanded)
+            assertEquals(compact.indexOf("twitter"), expanded.indexOf("twitter"))
+            assertEquals(reversed, notificationStackSwipeForward(1f, reversed))
+            assertEquals(!reversed, notificationStackSwipeForward(-1f, reversed))
+        }
+    }
+
+    @Test fun selectingAnIconDoesNotScrollAStackThatAlreadyFits() {
+        assertEquals(0, notificationCarouselTarget(0, 2))
+        assertEquals(0, notificationCarouselTarget(1, 2))
+        assertEquals(0, notificationCarouselTarget(4, 5))
+        assertEquals(6, notificationCarouselTarget(6, 8))
+    }
+
 }

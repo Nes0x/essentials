@@ -7,6 +7,7 @@ import com.sameerasw.essentials.domain.model.ConversationMessage
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
+import com.sameerasw.essentials.domain.model.readableNotificationText
 import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
@@ -520,6 +521,25 @@ class ConversationNotificationTest {
         assertFalse(edited.shouldReopenAfter(old, wasShown = true, allowRepeat = true))
         assertEquals(listOf(ConversationMessage("Earlier"), ConversationMessage("Fixed")),
             edited.withConversationHistory(old, append = false).conversationMessages)
+    }
+
+    @Test fun expandingAnIconKeepsLastCompactOrderEvenWhenDynamicRankChanges() {
+        val twitter = first.copy(key = "twitter", packageName = "com.twitter.android", isConversation = false)
+        val messenger = first.copy(key = "messenger")
+        val order = StableNotificationOrder()
+        assertEquals(listOf(twitter, messenger), order.update(listOf(twitter, messenger), false) { it.key })
+        assertEquals(listOf(twitter, messenger), order.update(listOf(messenger, twitter), true) { it.key })
+        assertEquals(listOf(messenger, twitter), order.update(listOf(messenger, twitter), false) { it.key })
+    }
+
+    @Test fun expandedTextUsesFullNativeMessageWithoutDuplicatingHistory() {
+        val long = "A long message " + "more content ".repeat(120)
+        val alert = first.copy(text = "A long message…", conversationMessages = listOf(ConversationMessage(long)))
+        assertEquals(long, alert.readableNotificationText(alert.text, false))
+        val grouped = alert.copy(expandedText = long, conversationMessages = listOf(ConversationMessage("Earlier"), ConversationMessage(alert.text)))
+        assertEquals("Earlier\n$long", grouped.readableNotificationText(grouped.text, true))
+        assertEquals("Another message", alert.copy(expandedText = "Another message").readableNotificationText(alert.text, false))
+        assertEquals(alert.text, alert.copy(conversationMessages = emptyList()).readableNotificationText(alert.text, false))
     }
 
 }

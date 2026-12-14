@@ -24,6 +24,7 @@ import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.withConversationHistory
+import com.sameerasw.essentials.domain.model.readableNotificationText
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.matchesCopiedOtp
@@ -124,6 +125,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private var panelOpen = false
     private var manualPick = false
     private var manualReading = false
+    private var openingManually = false
     
     private var pendingPopUp = false
     private var catchingUp = false
@@ -241,11 +243,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         pendingPopUp = false
         if (here && c.currentStage() == IslandStage.Expanded && !fromPanel) beginManualReading()
         scheduleTimeout()
-        render()
         if (!here || fromPanel || c.currentStage() == IslandStage.Line) {
             autoExpanded = false
-            c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
-        }
+            requestManualExpansion()
+        } else render()
     }
     private var registered = false
     private var autoExpanded = false
@@ -906,8 +907,19 @@ class NotificationsPlugin : BaseIslandPlugin() {
         manualPick = true
         panelOpen = true
         manualReading = false
+        requestManualExpansion()
+    }
+
+    private fun requestManualExpansion() {
+        val c = ctx ?: return
+        // The coordinator posts expansion to the main queue. Freeze the last visible order
+        // before publishing the new selection, including any queued updates before expansion.
+        openingManually = true
         render()
         c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
+        c.mainHandler.post {
+            if (ctx === c) openingManually = false
+        }
     }
 
     private fun clearPanel(requested: List<ActiveNotificationAlert>) {
@@ -967,6 +979,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun clearAll() {
         manualReading = false
+        openingManually = false
         invalidateSnapshot()
         ctx?.mainHandler?.removeCallbacks(unpinRunnable)
         pinnedKey = null
@@ -1020,7 +1033,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
         renderedView = view
         val visible = view.visible
-        val stable = showingHere() || touchPaused
+        val stable = showingHere() || touchPaused || openingManually
         val useHub = hub()
         val entries = if (useHub) {
             strip.clear()
@@ -1211,11 +1224,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (code != null) return otpItemFor(alert, code)
         val (sender, message) = senderAndMessage(context, alert)
         val conversation = conversationsEnabled() && alert.isConversation
-        val expandedMessage = if (conversation && alert.conversationMessages.isNotEmpty()) {
-            alert.conversationMessages.joinToString("\n") { it.text }
-        } else {
-            alert.expandedText ?: message
-        }
+        val expandedMessage = alert.readableNotificationText(message, conversation)
         val showGlow = settings.isIslandShowGlowEnabled()
         val icon = alert.chatIcon ?: alert.appIcon ?: alert.icon
         val accent = alert.appColor?.let { Color(soften(it)) }

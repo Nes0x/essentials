@@ -83,6 +83,17 @@ import kotlin.math.roundToInt
 
 private const val PILL_MAX_ICONS = 5
 
+/** Overlap draws the leading icon at the end, except when the centered bubble is mirrored right. */
+internal fun compactNotificationStackReversed(growDirection: Int, bubbleRight: Boolean, separateBubble: Boolean): Boolean =
+    !separateBubble || growDirection != 0 || !bubbleRight
+
+/** Swipe toward the previous physical icon, not the side of the camera. */
+internal fun notificationStackSwipeForward(direction: Float, reversed: Boolean): Boolean =
+    if (reversed) direction > 0f else direction < 0f
+
+internal fun notificationCarouselTarget(selected: Int, count: Int): Int =
+    if (count <= PILL_MAX_ICONS) 0 else selected.coerceAtLeast(0)
+
 private class QueueEntry(
     val icon: StackIcon,
     val visibility: MutableTransitionState<Boolean>,
@@ -554,6 +565,7 @@ fun IslandStackPill(
     onClearAll: (() -> Unit)? = null,
     onSnoozeAll: ((Int) -> Unit)? = null,
     onInteraction: () -> Unit = {},
+    preserveNotificationOrder: Boolean = false,
 ) {
     val ring by animateColorAsState(accent ?: islandAccent(), label = "stackRing")
     var mode by remember { mutableStateOf(ClearMode.Off) }
@@ -583,14 +595,15 @@ fun IslandStackPill(
     val liquid = rememberLiquidBody()
     val itemWidth = iconSize + 8.dp
     val spacing = 2.dp
-    val carouselState = rememberCarouselState(initialItem = selectedIndex.coerceAtLeast(0)) { icons.size }
+    val scrollTarget = if (preserveNotificationOrder) notificationCarouselTarget(selectedIndex, icons.size) else selectedIndex.coerceAtLeast(0)
+    val carouselState = rememberCarouselState(initialItem = scrollTarget) { icons.size }
     val hapticContext = LocalContext.current
     val programmatic = remember { booleanArrayOf(false) }
-    LaunchedEffect(selectedKey, keysSignature) {
-        if (selectedIndex < 0 || carouselState.currentItem == selectedIndex) return@LaunchedEffect
+    LaunchedEffect(selectedKey, keysSignature, scrollTarget) {
+        if (selectedIndex < 0 || carouselState.currentItem == scrollTarget) return@LaunchedEffect
         programmatic[0] = true
         try {
-            carouselState.animateScrollToItem(selectedIndex)
+            carouselState.animateScrollToItem(scrollTarget)
         } finally {
             programmatic[0] = false
         }

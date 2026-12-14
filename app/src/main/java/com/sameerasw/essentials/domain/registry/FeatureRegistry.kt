@@ -1205,6 +1205,7 @@ object FeatureRegistry {
                             R.string.island_notif_follow_dnd_desc,
                             "island_notif_follow_dnd",
                         ),
+                        SearchSetting(R.string.bubble_mode_title, R.string.bubble_mode_desc, "island_bubbles"),
                         SearchSetting(
                             R.string.island_notif_condensed_info_title,
                             R.string.island_notif_peek_style_search_desc,
