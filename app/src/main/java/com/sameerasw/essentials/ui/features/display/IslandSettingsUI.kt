@@ -59,6 +59,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Box
 import androidx.compose.ui.draw.alpha
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.border
@@ -251,14 +252,20 @@ fun IslandSettingsUI(
             }
         }
 
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        IslandSettingsSection(R.string.island_settings_categories) {
             ISLAND_SUB_PAGES.forEach { (featureId, titleRes, iconRes) ->
                 FeatureCard(
                     whatsNewId = featureId,
                     title = titleRes,
+                    description = when (featureId) {
+                        ISLAND_PLACEMENT_FEATURE_ID -> R.string.island_settings_placement_summary
+                        ISLAND_VISUALS_FEATURE_ID -> R.string.island_settings_visuals_summary
+                        ISLAND_DURATION_FEATURE_ID -> R.string.island_settings_duration_summary
+                        ISLAND_BEHAVIOR_FEATURE_ID -> R.string.island_settings_behavior_summary
+                        ISLAND_INTERACTIONS_FEATURE_ID -> R.string.island_settings_interactions_summary
+                        ISLAND_NOTIFICATIONS_FEATURE_ID -> R.string.island_settings_notifications_summary
+                        else -> null
+                    },
                     iconRes = iconRes,
                     isEnabled = true,
                     showToggle = false,
@@ -275,10 +282,7 @@ fun IslandSettingsUI(
             }
         }
 
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        IslandSettingsSection(R.string.island_settings_daily_summary) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_calendar_today_24,
                 title = stringResource(R.string.island_brief_title),
@@ -331,10 +335,50 @@ fun IslandSettingsUI(
             }
         }
 
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        val priorityActions: @Composable () -> Unit = {
+            IslandPriorityActions(
+                editing = reorderMode,
+                onStart = {
+                    workingOrder = IslandSourceGroups.priorityDraft(savedOrder, savedHidden)
+                    reorderMode = true
+                },
+                onSave = {
+                    val lineIndex = workingOrder.indexOf(IslandPriorityEntries.HIDE_LINE)
+                    val order = workingOrder - IslandPriorityEntries.HIDE_LINE
+                    val hidden = workingOrder.drop(lineIndex + 1).toSet()
+                    (hidden - savedHidden).forEach { setEntryEnabled(it, false) }
+                    (savedHidden - hidden).forEach { setEntryEnabled(it, true) }
+                    prioritySettings.setIslandHiddenEntries(hidden)
+                    prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) })
+                    savedRaw = order
+                    savedHidden = hidden
+                    reorderMode = false
+                },
+                onReset = {
+                    val default = IslandPriorityEntries.defaultOrder(providerEntries)
+                    val hidden = SettingsRepository.DEFAULT_ISLAND_HIDDEN_ENTRIES
+                    workingOrder = IslandSourceGroups.priorityDraft(default, hidden)
+                },
+            )
+            if (reorderMode) {
+                TextButton(onClick = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    workingOrder = savedOrder
+                    reorderMode = false
+                }) {
+                    Text(stringResource(R.string.island_settings_cancel_order))
+                }
+            }
+        }
+        Text(
+            text = stringResource(if (reorderMode) R.string.island_settings_priority_edit_hint else R.string.island_settings_priority_hint),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(horizontal = 8.dp),
+        )
+        priorityActions()
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val renderEntryBody: @Composable (String, (@Composable () -> Unit)?) -> Unit = { entryId, handle ->
                 when (entryId) {
                     "calls" -> IconToggleItem(
@@ -679,87 +723,81 @@ fun IslandSettingsUI(
                 }
                 CompositionLocalProvider(LocalIconToggleStatus provides { IslandPresenceDot(presence) }) { renderEntryBody(entryId, handle) }
             }
-            renderEntry("calls", null)
-            ReorderableColumn(
-                list = if (reorderMode) workingOrder else savedOrder.filter { it !in savedHidden },
-                onSettle = { from, to -> workingOrder = workingOrder.toMutableList().apply { add(to, removeAt(from)) } },
-                verticalArrangement = Arrangement.spacedBy(2.dp),
-                onMove = { HapticUtil.performVirtualKeyHaptic(view) },
-            ) { index, entryId, _ ->
-                key(entryId) {
-                    ReorderableItem {
-                        if (entryId == IslandPriorityEntries.HIDE_LINE) {
-                            Row(
-                                modifier = Modifier
-                                    .fillMaxWidth()
-                                    .padding(vertical = 8.dp, horizontal = 8.dp),
-                                verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                            ) {
-                                HorizontalDivider(modifier = Modifier.weight(1f))
-                                Text(
-                                    text = stringResource(R.string.island_reorder_hide_line),
-                                    style = MaterialTheme.typography.labelMedium,
-                                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                )
-                                HorizontalDivider(modifier = Modifier.weight(1f))
-                            }
-                            return@ReorderableItem
+            if (!reorderMode) {
+                IslandSourceGroups.visible(savedOrder, savedHidden).forEach { (group, entries) ->
+                    val titleRes = when (group) {
+                        IslandSourceGroup.COMMUNICATION -> R.string.island_settings_group_communication
+                        IslandSourceGroup.DAILY -> R.string.island_settings_group_daily
+                        IslandSourceGroup.MEDIA -> R.string.island_settings_group_media
+                        IslandSourceGroup.DEVICE -> R.string.island_settings_group_device
+                        IslandSourceGroup.CONNECTION -> R.string.island_settings_group_connection
+                        IslandSourceGroup.EXTERNAL -> R.string.island_settings_group_external
+                    }
+                    IslandSettingsSection(titleRes) {
+                        entries.forEach { entryId ->
+                            key(entryId) { renderEntry(entryId, null) }
                         }
-                        val belowLine = reorderMode && index > workingOrder.indexOf(IslandPriorityEntries.HIDE_LINE)
-                        Box(modifier = Modifier.alpha(if (belowLine) 0.45f else 1f)) {
-                        renderEntry(
-                            entryId,
-                            if (reorderMode) {
-                                {
-                                    IconButton(
-                                        modifier = Modifier.draggableHandle(),
-                                        onClick = {},
+                    }
+                }
+            } else {
+                IslandSettingsSection(R.string.island_settings_priority_title) {
+                    renderEntry("calls", null)
+                    ReorderableColumn(
+                        list = workingOrder,
+                        onSettle = { from, to -> workingOrder = workingOrder.toMutableList().apply { add(to, removeAt(from)) } },
+                        verticalArrangement = Arrangement.spacedBy(2.dp),
+                        onMove = { HapticUtil.performVirtualKeyHaptic(view) },
+                    ) { index, entryId, _ ->
+                        key(entryId) {
+                            ReorderableItem {
+                                if (entryId == IslandPriorityEntries.HIDE_LINE) {
+                                    Row(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(vertical = 8.dp, horizontal = 8.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(12.dp),
                                     ) {
-                                        Icon(
-                                            painter = painterResource(R.drawable.rounded_drag_handle_24),
-                                            contentDescription = stringResource(R.string.content_desc_drag_reorder),
-                                            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                                            modifier = Modifier.size(24.dp),
+                                        HorizontalDivider(modifier = Modifier.weight(1f))
+                                        Text(
+                                            text = stringResource(R.string.island_reorder_hide_line),
+                                            style = MaterialTheme.typography.labelMedium,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
+                                        HorizontalDivider(modifier = Modifier.weight(1f))
                                     }
+                                    return@ReorderableItem
                                 }
-                            } else {
-                                null
-                            },
-                        )
+                                val belowLine = reorderMode && index > workingOrder.indexOf(IslandPriorityEntries.HIDE_LINE)
+                                Box(modifier = Modifier.alpha(if (belowLine) 0.45f else 1f)) {
+                                renderEntry(
+                                    entryId,
+                                    if (reorderMode) {
+                                        {
+                                            IconButton(
+                                                modifier = Modifier.draggableHandle(),
+                                                onClick = {},
+                                            ) {
+                                                Icon(
+                                                    painter = painterResource(R.drawable.rounded_drag_handle_24),
+                                                    contentDescription = stringResource(R.string.content_desc_drag_reorder),
+                                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                                    modifier = Modifier.size(24.dp),
+                                                )
+                                            }
+                                        }
+                                    } else {
+                                        null
+                                    },
+                                )
+                                }
+                            }
                         }
                     }
                 }
             }
         }
-
-        IslandPriorityActions(
-            editing = reorderMode,
-            onStart = {
-                workingOrder = savedOrder.filter { it !in savedHidden } +
-                    IslandPriorityEntries.HIDE_LINE +
-                    savedOrder.filter { it in savedHidden }
-                reorderMode = true
-            },
-            onSave = {
-                val lineIndex = workingOrder.indexOf(IslandPriorityEntries.HIDE_LINE)
-                val order = workingOrder - IslandPriorityEntries.HIDE_LINE
-                val hidden = workingOrder.drop(lineIndex + 1).toSet()
-                (hidden - savedHidden).forEach { setEntryEnabled(it, false) }
-                (savedHidden - hidden).forEach { setEntryEnabled(it, true) }
-                prioritySettings.setIslandHiddenEntries(hidden)
-                prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) })
-                savedRaw = order
-                savedHidden = hidden
-                reorderMode = false
-            },
-            onReset = {
-                val default = IslandPriorityEntries.defaultOrder(providerEntries)
-                val hidden = SettingsRepository.DEFAULT_ISLAND_HIDDEN_ENTRIES
-                workingOrder = default.filter { it !in hidden } + IslandPriorityEntries.HIDE_LINE + default.filter { it in hidden }
-            },
-        )
+        if (reorderMode) priorityActions()
 
         IslandProvidersSection(onChanged = { providerVersion++ })
 

@@ -4406,4 +4406,22 @@
     <string name="whats_new_shake_body">Shake your phone anywhere in Essentials to open help for the screen you are on. Inside a feature you get that feature\'s guide, and everywhere else you get the general Help and Guides.</string>
     <string name="whats_new_shake_try">Give your phone a shake now to try it!</string>
     <string name="whats_new_read_more">Read more</string>
+    <string name="island_settings_categories">Configure the Island</string>
+    <string name="island_settings_placement_summary">Camera position, sizes and spacing</string>
+    <string name="island_settings_visuals_summary">Colors, effects, text and animations</string>
+    <string name="island_settings_duration_summary">How long the Island stays open</string>
+    <string name="island_settings_behavior_summary">When to show, hide or change the Island</string>
+    <string name="island_settings_interactions_summary">Tap, hold and swipe actions</string>
+    <string name="island_settings_notifications_summary">Apps, alerts, messages and privacy</string>
+    <string name="island_settings_daily_summary">Daily overview</string>
+    <string name="island_settings_group_communication">Communication and alerts</string>
+    <string name="island_settings_group_daily">Time and daily activities</string>
+    <string name="island_settings_group_media">Media</string>
+    <string name="island_settings_group_device">Phone and system</string>
+    <string name="island_settings_group_connection">Connections and accessories</string>
+    <string name="island_settings_group_external">External apps</string>
+    <string name="island_settings_priority_title">Display priority</string>
+    <string name="island_settings_priority_hint">Sources are grouped by purpose. To change their display order or restore hidden sources, edit priorities.</string>
+    <string name="island_settings_priority_edit_hint">Drag to change the order. Items below the divider are hidden after saving. Switch changes take effect immediately.</string>
+    <string name="island_settings_cancel_order">Cancel order changes</string>
 </resources>

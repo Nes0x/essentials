@@ -4258,4 +4258,22 @@
     <string name="whats_new_shake_body">Potrząśnij telefonem na dowolnym ekranie Essentials. W ustawieniach konkretnej funkcji otworzy się jej opis. W pozostałych miejscach zobaczysz sekcję „Pomoc i przewodniki”.</string>
     <string name="whats_new_shake_try">Potrząśnij teraz telefonem, aby wypróbować tę funkcję!</string>
     <string name="whats_new_read_more">Czytaj dalej</string>
+    <string name="island_settings_categories">Dostosuj wyspę</string>
+    <string name="island_settings_placement_summary">Pozycja kamery, rozmiary i odstępy</string>
+    <string name="island_settings_visuals_summary">Kolory, efekty, tekst i animacje</string>
+    <string name="island_settings_duration_summary">Jak długo wyspa pozostaje rozwinięta</string>
+    <string name="island_settings_behavior_summary">Kiedy pokazywać, ukrywać lub zmieniać wyspę</string>
+    <string name="island_settings_interactions_summary">Dotknięcia, przytrzymanie i gesty</string>
+    <string name="island_settings_notifications_summary">Aplikacje, alerty, wiadomości i prywatność</string>
+    <string name="island_settings_daily_summary">Podsumowanie dnia</string>
+    <string name="island_settings_group_communication">Komunikacja i powiadomienia</string>
+    <string name="island_settings_group_daily">Czas i codzienne aktywności</string>
+    <string name="island_settings_group_media">Multimedia</string>
+    <string name="island_settings_group_device">Telefon i system</string>
+    <string name="island_settings_group_connection">Łączność i akcesoria</string>
+    <string name="island_settings_group_external">Aplikacje zewnętrzne</string>
+    <string name="island_settings_priority_title">Priorytet wyświetlania</string>
+    <string name="island_settings_priority_hint">Źródła są pogrupowane według zastosowania. Aby zmienić kolejność wyświetlania lub przywrócić ukryte źródła, edytuj priorytety.</string>
+    <string name="island_settings_priority_edit_hint">Przeciągaj elementy, aby zmienić kolejność. Po zapisaniu elementy pod linią zostaną ukryte. Zmiany przełączników działają od razu.</string>
+    <string name="island_settings_cancel_order">Anuluj zmiany kolejności</string>
 </resources>
