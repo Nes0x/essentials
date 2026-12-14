@@ -6,14 +6,14 @@
 
 In Island settings, open **Display rules**. The three steps are What (item and source app), When (screen mode and app you are using), and How (standard, expanded, line, icons only, or hidden). Choose any screen, orientation, full-screen state, or an exact combination. Pause a rule with its switch without deleting it. Saving the same target replaces its rule.
 
-The policy sorts by source specificity first, then foreground app, group and screen mode (exact combination > full-screen state > orientation > any). The first match wins, even Standard. Default screen/owner hiding wins unless the matched rule explicitly permits an exception. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
+The policy sorts by source specificity first, then foreground app, group and screen mode (exact combination > full-screen state > orientation > any). The first match wins, even Standard. Choose visibility exceptions independently: landscape, full screen, and while using the source app. Unselected hiding settings still apply; if two restrictions are active, both must be allowed to show the item. Existing rules with the old exception enabled retain all three. The display preview tests this policy, not availability of the underlying service, lock screen, notification shade, foldable constraints or individual item restrictions.
 
 For **Icons only** rules covering notifications or the whole Island, choose **Notification icon placement**. Existing rules use the secondary bubble when enabled and fall back to the Island when disabled. Choose **Always on the island** to keep notification icons on the Island even when other items use the bubble. The selected notification determines placement for the stack.
 
 Rules affect automatic requests; icons can still be opened manually when visible. Missing line/expanded content cannot be fabricated. Hidden entries are filtered individually, including mixed notification stacks.
 
 Examples:
-- In fullscreen, choose Notifications + a specific messenger + One line; enable the exception to show that messenger despite default fullscreen hiding.
+- In fullscreen, choose Notifications + a specific messenger + One line; enable the full-screen exception to show that messenger despite default fullscreen hiding.
 - Choose a foreground video app and Entire Island + Icons only to reduce automatic popups while watching.
 - Select a source app and Hide to filter it from Island without cancelling its Android notification.
 

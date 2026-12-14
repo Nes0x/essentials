@@ -6,14 +6,14 @@
 
 W ustawieniach Island otwórz **Reguły wyświetlania**. Kreator prowadzi przez trzy kroki: Co (element i aplikacja, która go dostarcza), Kiedy (tryb ekranu i aktualnie używana aplikacja) oraz Jak (standard, rozwinięcie, jedna linia, same ikony lub ukrycie). Wybierz dowolny ekran, orientację, stan pełnego ekranu lub ich dokładne połączenie. Przełącznik pozwala wstrzymać regułę bez jej usuwania. Zapis tego samego zestawu warunków zastępuje regułę.
 
-Kolejność dopasowania: konkretne źródło, aplikacja na ekranie, grupa, tryb (dokładne połączenie > stan pełnego ekranu > orientacja > dowolny). Pierwsza pasująca reguła wygrywa, także standardowa. Domyślne ukrycie ekranu/aplikacji nadal obowiązuje, o ile dopasowana reguła nie zezwala na wyjątek. Podgląd sprawdza regułę, nie dostępność usługi, blokadę, panel powiadomień, ograniczenia urządzenia składanego czy samego elementu.
+Kolejność dopasowania: konkretne źródło, aplikacja na ekranie, grupa, tryb (dokładne połączenie > stan pełnego ekranu > orientacja > dowolny). Pierwsza pasująca reguła wygrywa, także standardowa. Wyjątki od ukrywania wybierasz niezależnie: orientacja pozioma, pełny ekran i używanie aplikacji źródłowej. Niezaznaczone ograniczenia nadal obowiązują. Jeżeli obowiązują dwa ograniczenia jednocześnie, oba muszą mieć zaznaczony wyjątek. Dotychczasowe reguły z włączonym wyjątkiem zachowują wszystkie trzy. Podgląd sprawdza regułę, nie dostępność usługi, blokadę, panel powiadomień, ograniczenia urządzenia składanego czy samego elementu.
 
 W regule **Tylko ikony** dla powiadomień lub całej wyspy wybierz **Położenie ikon powiadomień**. Istniejące reguły korzystają z dodatkowego dymka, gdy jest włączony. Po jego wyłączeniu ikony wracają na wyspę. Wybierz **Zawsze na wyspie**, aby pozostawić ikony powiadomień na wyspie, gdy inne elementy korzystają z dymka. Reguła wybranego powiadomienia określa położenie całego stosu.
 
 Reguły dotyczą żądań automatycznych. Widoczne ikony można nadal otwierać ręcznie. Brakujący widok nie jest generowany sztucznie. Ukrywanie dotyczy poszczególnych elementów, także mieszanego stosu powiadomień.
 
 Przykłady:
-- Pełny ekran + Powiadomienia + wybrany komunikator + Jedna linia + wyjątek pozwala na komunikator mimo domyślnego ukrycia.
+- Pełny ekran + Powiadomienia + wybrany komunikator + Jedna linia + wyjątek dla pełnego ekranu pozwala na komunikator mimo domyślnego ukrycia.
 - Aplikacja wideo na ekranie + Cała wyspa + Same ikony ogranicza automatyczne rozwijanie.
 - Aplikacja źródłowa + Ukryj pomija ją w wyspie, bez usuwania powiadomienia Androida.
 
