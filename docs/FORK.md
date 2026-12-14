@@ -109,3 +109,7 @@ Prefer retrying the failed job over starting duplicate releases. scripts/release
 Upstream automation files remain for compatibility. The existing maintenance policy disables Apply Community Translations, Contribution Gate, Issue Fields, Issue Type and Telegram Notify in this fork. After migration check actual status with `gh workflow list --all -R Nes0x/essentials`; enabled states do not travel with a clone.
 
 CI first uses the normal Maven Central endpoint to preserve Gradle's cache identity. For recognized transient dependency failures, `scripts/ci_gradle.py` switches to the documented Google Cloud Maven Central mirror, including Robolectric's separate resolver, before one final bounded attempt at the original endpoint. Release and debug builds share this policy and retain Gradle and Robolectric caches. Internal PR cache writes are scoped to their merge refs; external forks are read-only. Actual compile/test failures are not retried. Signing and publication gates remain unchanged.
+
+## Visual performance
+
+App settings offer independent new-feature glow and animated-glow switches (both default on). Disabling animation keeps the static highlight; disabling glow removes the rendering layer without changing feature availability or search highlighting. The existing app blur setting also controls feature-card menu blur. Island backdrop updates only submit changed drawable parameters; the selected blur radius is unchanged. Check expanded/compact transitions, asymmetric corners, hiding, reattachment, and scrolling with blur on/off on a real device.

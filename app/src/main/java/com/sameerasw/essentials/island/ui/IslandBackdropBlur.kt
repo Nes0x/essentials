@@ -13,7 +13,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.viewinterop.AndroidView
-import kotlin.math.roundToInt
 
 internal object IslandBackdropBlurSupport {
     enum class Status { Available, UnsupportedOs, WindowBlurDisabled, ApiUnavailable }
@@ -44,6 +43,7 @@ internal object IslandBackdropBlurSupport {
 private class BackdropBlurView(context: Context) : View(context) {
     private var blur: Drawable? = null
     private var failed = false
+    private var appliedFrame: BackdropBlurFrame? = null
     private val setRadius by lazy { blur?.javaClass?.getMethod("setBlurRadius", Int::class.javaPrimitiveType) }
     private val setCorner by lazy { blur?.javaClass?.getMethod("setCornerRadius", Float::class.javaPrimitiveType) }
     private val setCorners by lazy {
@@ -69,20 +69,29 @@ private class BackdropBlurView(context: Context) : View(context) {
 
     fun update(frame: IslandVisualFrame, maxRadius: Float) {
         val d = ensureBlur() ?: return
-        val b = frame.bounds
-        val visible = frame.alpha > 0f && b.width > 0f && b.height > 0f
-        try {
-            setRadius?.invoke(d, if (visible) maxRadius.roundToInt() else 0)
-            val corners = setCorners
-            if (corners != null && frame.bottomCornerRadius != frame.cornerRadius) {
-                corners.invoke(d, frame.cornerRadius, frame.cornerRadius, frame.bottomCornerRadius, frame.bottomCornerRadius)
-            } else {
-                setCorner?.invoke(d, frame.cornerRadius)
-            }
-        } catch (_: Throwable) {
+        val next = BackdropBlurFrame.from(frame, maxRadius)
+        val previous = appliedFrame
+        if (previous == next) return
+
+        if (previous?.radius != next.radius) {
+            runCatching { setRadius?.invoke(d, next.radius) }
         }
-        d.alpha = if (visible) 255 else 0
-        d.setBounds(b.left.roundToInt(), b.top.roundToInt(), b.right.roundToInt(), b.bottom.roundToInt())
+        if (previous?.topCorner != next.topCorner || previous.bottomCorner != next.bottomCorner) {
+            runCatching {
+                val corners = setCorners
+                if (corners != null && next.bottomCorner != next.topCorner) {
+                    corners.invoke(d, next.topCorner, next.topCorner, next.bottomCorner, next.bottomCorner)
+                } else {
+                    setCorner?.invoke(d, next.topCorner)
+                }
+            }
+        }
+        if (previous?.alpha != next.alpha) d.alpha = next.alpha
+        if (previous?.bounds != next.bounds) {
+            val b = next.bounds
+            d.setBounds(b.left, b.top, b.right, b.bottom)
+        }
+        appliedFrame = next
         invalidate()
     }
 
@@ -94,6 +103,7 @@ private class BackdropBlurView(context: Context) : View(context) {
             }
         }
         blur = null
+        appliedFrame = null
         super.onDetachedFromWindow()
     }
 

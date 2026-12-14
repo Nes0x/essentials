@@ -4299,4 +4299,8 @@
     <string name="bubble_show_desc">Pokazuj podglądy także wtedy, gdy dymek jest otwarty.</string>
     <string name="bubble_open_desc">Ukrywaj powiadomienia, które Android wycisza w otwartym dymku.</string>
     <string name="bubble_all_desc">Po odblokowaniu telefonu zamknięte dymki mogą pozostać w centrum powiadomień bez podglądu. Otwarte, ukryte przez system dymki nie są wyświetlane.</string>
+    <string name="label_new_feature_glow">Poświata nowych funkcji</string>
+    <string name="desc_new_feature_glow">Wyróżnia nowe funkcje i ustawienia poświatą.</string>
+    <string name="label_animated_new_feature_glow">Animowana poświata nowych funkcji</string>
+    <string name="desc_animated_new_feature_glow">Wyświetla ruchomą poświatę zamiast statycznego wyróżnienia.</string>
 </resources>

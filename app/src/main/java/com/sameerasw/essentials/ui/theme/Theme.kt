@@ -94,6 +94,23 @@ private fun ColorScheme.asMonochromeSurfaces(darkTheme: Boolean): ColorScheme =
     )
 
 val LocalBlurEnabled = staticCompositionLocalOf { false }
+val LocalNewFeatureGlow = staticCompositionLocalOf { true }
+val LocalAnimatedNewFeatureGlow = staticCompositionLocalOf { true }
+
+@Composable
+private fun rememberVisualPreference(key: String): Boolean {
+    val context = LocalContext.current
+    val prefs = remember(context) { context.getSharedPreferences(SettingsRepository.PREFS_NAME, Context.MODE_PRIVATE) }
+    var enabled by remember(prefs, key) { mutableStateOf(prefs.getBoolean(key, true)) }
+    DisposableEffect(prefs, key) {
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
+            if (changedKey == key || changedKey == null) enabled = prefs.getBoolean(key, true)
+        }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    return enabled
+}
 
 @Composable
 private fun rememberBlurEnabled(): Boolean {
@@ -149,6 +166,8 @@ fun EssentialsTheme(
     val useSystemFont = SystemFontState.enabled
     val uiDesign = UiDesignState.resolved
     val blurEnabled = rememberBlurEnabled()
+    val newFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_NEW_FEATURE_GLOW)
+    val animatedNewFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_ANIMATED_NEW_FEATURE_GLOW)
     val baseScheme =
         when {
             dynamicColor && seed != 0 ->
@@ -177,6 +196,8 @@ fun EssentialsTheme(
         LocalHapticFeedback provides gatedHaptics,
         LocalUiDesign provides uiDesign,
         LocalBlurEnabled provides blurEnabled,
+        LocalNewFeatureGlow provides newFeatureGlow,
+        LocalAnimatedNewFeatureGlow provides animatedNewFeatureGlow,
     ) {
         MaterialTheme(
             colorScheme = colorScheme,

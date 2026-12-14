@@ -668,6 +668,8 @@ class MainViewModel : ViewModel() {
     val isSecureSensitiveTilesEnabled = mutableStateOf(true)
     val isBlurEnabled = mutableStateOf(true)
     val isBlurSettingEnabled = mutableStateOf(true)
+    val isNewFeatureGlowEnabled = mutableStateOf(true)
+    val isAnimatedNewFeatureGlowEnabled = mutableStateOf(true)
     val isRippleEnabled = mutableStateOf(true)
     val isRippleSettingEnabled = mutableStateOf(true)
     val isMotionBlurEnabled = mutableStateOf(false)
@@ -1657,6 +1659,9 @@ class MainViewModel : ViewModel() {
                     SettingsRepository.KEY_USE_BLUR -> {
                         appContext?.let { updateBlurState(it) }
                     }
+
+                    SettingsRepository.KEY_NEW_FEATURE_GLOW,
+                    SettingsRepository.KEY_ANIMATED_NEW_FEATURE_GLOW -> updateNewFeatureGlowState()
 
                     SettingsRepository.KEY_USE_RIPPLE -> {
                         appContext?.let { updateRippleState(it) }
@@ -3857,7 +3862,23 @@ class MainViewModel : ViewModel() {
         isSwipeTabsEnabled.value = enabled
     }
 
+    fun setNewFeatureGlowEnabled(enabled: Boolean) {
+        settingsRepository.setNewFeatureGlowEnabled(enabled)
+        updateNewFeatureGlowState()
+    }
+
+    fun setAnimatedNewFeatureGlowEnabled(enabled: Boolean) {
+        settingsRepository.setAnimatedNewFeatureGlowEnabled(enabled)
+        updateNewFeatureGlowState()
+    }
+
+    private fun updateNewFeatureGlowState() {
+        isNewFeatureGlowEnabled.value = settingsRepository.isNewFeatureGlowEnabled()
+        isAnimatedNewFeatureGlowEnabled.value = settingsRepository.isAnimatedNewFeatureGlowEnabled()
+    }
+
     private fun updateBlurState(context: Context) {
+        updateNewFeatureGlowState()
         val useBlurSetting = settingsRepository.getBoolean(SettingsRepository.KEY_USE_BLUR, true)
         val isProblematic = DeviceUtils.isBlurProblematicDevice()
         val isPowerSave = DeviceUtils.isPowerSaveMode(context)

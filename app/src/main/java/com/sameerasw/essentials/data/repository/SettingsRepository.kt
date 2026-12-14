@@ -546,6 +546,8 @@ class SettingsRepository(
         const val KEY_PIXEL_SEARCH_ENGINE = "pixel_search_engine"
         const val KEY_AUTO_ACCESSIBILITY_ENABLED = "auto_accessibility_enabled"
         const val KEY_USE_BLUR = "use_blur"
+        const val KEY_NEW_FEATURE_GLOW = "new_feature_glow"
+        const val KEY_ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
         const val KEY_USE_RIPPLE = "use_ripple"
         const val KEY_MOTION_BLUR = "motion_blur"
         const val KEY_MOTION_BLUR_SCALE = "motion_blur_scale"
@@ -1262,6 +1264,14 @@ class SettingsRepository(
         key: String,
         default: Boolean = false,
     ): Boolean = prefs.getBoolean(key, default)
+
+    fun isNewFeatureGlowEnabled(): Boolean = getBoolean(KEY_NEW_FEATURE_GLOW, true)
+
+    fun setNewFeatureGlowEnabled(enabled: Boolean) = putBoolean(KEY_NEW_FEATURE_GLOW, enabled)
+
+    fun isAnimatedNewFeatureGlowEnabled(): Boolean = getBoolean(KEY_ANIMATED_NEW_FEATURE_GLOW, true)
+
+    fun setAnimatedNewFeatureGlowEnabled(enabled: Boolean) = putBoolean(KEY_ANIMATED_NEW_FEATURE_GLOW, enabled)
 
     /**
      * Retrieves a string preference value by key.

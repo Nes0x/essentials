@@ -20,7 +20,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
-import androidx.compose.ui.draw.drawWithContent
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
@@ -30,6 +30,8 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalContext
 import com.sameerasw.essentials.ui.state.WhatsNewState
+import com.sameerasw.essentials.ui.theme.LocalNewFeatureGlow
+import com.sameerasw.essentials.ui.theme.LocalAnimatedNewFeatureGlow
 import com.sameerasw.essentials.utils.DeviceUtils
 
 val LocalWhatsNewScope = staticCompositionLocalOf<String?> { null }
@@ -43,6 +45,8 @@ fun Modifier.whatsNewGlow(active: Boolean): Modifier =
         this
     } else {
         composed {
+            if (!LocalNewFeatureGlow.current) return@composed Modifier
+            val animateGlow = LocalAnimatedNewFeatureGlow.current
             val color = MaterialTheme.colorScheme.primary
             val isLight = MaterialTheme.colorScheme.surface.luminance() > 0.5f
             val baseAlpha = if (isLight) 0.24f else 0.16f
@@ -50,7 +54,7 @@ fun Modifier.whatsNewGlow(active: Boolean): Modifier =
             val context = LocalContext.current
             val powerSave = remember { DeviceUtils.isPowerSaveMode(context) }
             val time =
-                if (powerSave) {
+                if (powerSave || !animateGlow) {
                     null
                 } else {
                     rememberInfiniteTransition(label = "whatsNewFlow").animateFloat(
@@ -61,38 +65,42 @@ fun Modifier.whatsNewGlow(active: Boolean): Modifier =
                     )
                 }
             val offsetY = remember { floatArrayOf(0f) }
-            onGloballyPositioned { offsetY[0] = it.positionInRoot().y }
+            val positionModifier = if (time != null) {
+                Modifier.onGloballyPositioned { offsetY[0] = it.positionInRoot().y }
+            } else {
+                Modifier
+            }
+            positionModifier
                 .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush =
-                            Brush.horizontalGradient(
-                                0f to color.copy(alpha = baseAlpha),
-                                1f to color.copy(alpha = 0f),
-                                startX = 0f,
-                                endX = size.width * 0.35f,
-                            ),
-                        blendMode = BlendMode.SrcAtop,
+                .drawWithCache {
+                    val baseBrush = Brush.horizontalGradient(
+                        0f to color.copy(alpha = baseAlpha),
+                        1f to color.copy(alpha = 0f),
+                        startX = 0f,
+                        endX = size.width * 0.35f,
                     )
-                    val phase = ((time?.value ?: 0f) - offsetY[0] / STAGGER_PX).let { (it % 1f + 1f) % 1f }
-                    val wave = phase / FLOW_ACTIVE_FRACTION
-                    if (time != null && wave < 1f) {
-                        val eased = FastOutSlowInEasing.transform(wave)
-                        val half = size.width * 0.22f
-                        val center = -half + eased * (size.width * 0.75f)
-                        val alpha = waveAlpha * (1f - wave)
-                        drawRect(
-                            brush =
-                                Brush.horizontalGradient(
-                                    0f to color.copy(alpha = 0f),
-                                    0.5f to color.copy(alpha = alpha),
-                                    1f to color.copy(alpha = 0f),
-                                    startX = center - half,
-                                    endX = center + half,
-                                ),
-                            blendMode = BlendMode.SrcAtop,
-                        )
+                    onDrawWithContent {
+                        drawContent()
+                        drawRect(brush = baseBrush, blendMode = BlendMode.SrcAtop)
+                        val phase = ((time?.value ?: 0f) - offsetY[0] / STAGGER_PX).let { (it % 1f + 1f) % 1f }
+                        val wave = phase / FLOW_ACTIVE_FRACTION
+                        if (time != null && wave < 1f) {
+                            val eased = FastOutSlowInEasing.transform(wave)
+                            val half = size.width * 0.22f
+                            val center = -half + eased * (size.width * 0.75f)
+                            val alpha = waveAlpha * (1f - wave)
+                            drawRect(
+                                brush =
+                                    Brush.horizontalGradient(
+                                        0f to color.copy(alpha = 0f),
+                                        0.5f to color.copy(alpha = alpha),
+                                        1f to color.copy(alpha = 0f),
+                                        startX = center - half,
+                                        endX = center + half,
+                                    ),
+                                blendMode = BlendMode.SrcAtop,
+                            )
+                        }
                     }
                 }
         }

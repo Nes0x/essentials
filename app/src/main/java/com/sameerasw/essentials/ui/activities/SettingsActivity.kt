@@ -747,6 +747,25 @@ fun SettingsContent(
             )
 
             IconToggleItem(
+                iconRes = R.drawable.rounded_styler_24,
+                title = stringResource(R.string.label_new_feature_glow),
+                description = stringResource(R.string.desc_new_feature_glow),
+                modifier = Modifier.settingRow(AppSettingsRegistry.NEW_FEATURE_GLOW, highlightSetting),
+                isChecked = viewModel.isNewFeatureGlowEnabled.value,
+                onCheckedChange = { viewModel.setNewFeatureGlowEnabled(it) },
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_settings_motion_mode_24,
+                title = stringResource(R.string.label_animated_new_feature_glow),
+                description = stringResource(R.string.desc_animated_new_feature_glow),
+                modifier = Modifier.settingRow(AppSettingsRegistry.ANIMATED_NEW_FEATURE_GLOW, highlightSetting),
+                isChecked = viewModel.isAnimatedNewFeatureGlowEnabled.value,
+                onCheckedChange = { viewModel.setAnimatedNewFeatureGlowEnabled(it) },
+                enabled = viewModel.isNewFeatureGlowEnabled.value,
+            )
+
+            IconToggleItem(
                 iconRes = R.drawable.rounded_blur_linear_24,
                 title = stringResource(R.string.label_ripple_animation),
                 modifier = Modifier.settingRow(AppSettingsRegistry.RIPPLE_ANIMATION, highlightSetting),
