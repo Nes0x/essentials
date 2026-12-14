@@ -292,7 +292,7 @@ private fun TorchBeam(
                 .height(BEAM_HEIGHT)
                 .blur {
                     edgeTreatment = BlurredEdgeTreatment.Unbounded
-                    radius =
+                    blurRadiusSpec =
                         BlurRadiusSpec.verticalGradient(
                             listOf(
                                 BlurStop(0f, 40.dp),
