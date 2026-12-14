@@ -27,6 +27,8 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.ui.theme.LocalAppBlurScale
 import com.sameerasw.essentials.ui.theme.LocalBlurEnabled
+import com.sameerasw.essentials.ui.theme.LocalAppLightEdgeEffect
+import com.sameerasw.essentials.ui.theme.AppBlurQuality
 
 enum class BlurDirection {
     TOP,
@@ -52,8 +54,13 @@ fun Modifier.progressiveBlur(
 
         val blurRadiusDp = with(density) { (blurRadius * LocalAppBlurScale.current).toDp() }
 
+        val useNativeBlur = AppBlurQuality.useNativeEdgeBlur(
+            enabled = blurRadius > 0f && !isPowerSave && LocalBlurEnabled.current,
+            lightEdge = LocalAppLightEdgeEffect.current,
+            hasGradientFallback = showGradientOverlay,
+        )
         val blurModifier =
-            if (blurRadius > 0f && !isPowerSave && LocalBlurEnabled.current) {
+            if (useNativeBlur) {
                 Modifier.blur {
                     this.edgeTreatment = edgeTreatment
                     val sizeHeightPx = size.height.toPx()

@@ -4452,4 +4452,9 @@
     <string name="label_animated_new_feature_glow">Animate new feature highlights</string>
     <string name="desc_animated_new_feature_glow">Use a moving glow instead of a static highlight.</string>
     <string name="label_app_blur_scale">App blur intensity</string>
+    <string name="label_app_light_edge_effect">Lightweight edge effect</string>
+    <string name="desc_app_light_edge_effect">Use a gradient instead of blur behind the top and bottom bars. Other blur effects are unchanged.</string>
+    <string name="island_progressive_blur_light_desc">Softens the outline during pulses. Uses a lightweight effect unless precise blur is enabled.</string>
+    <string name="island_progressive_blur_exact_title">Precise progressive blur</string>
+    <string name="island_progressive_blur_exact_desc">Blurs the surface and glow during pulses. May reduce performance.</string>
 </resources>

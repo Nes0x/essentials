@@ -920,6 +920,7 @@ fun IslandVisualsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.island_progressive_blur_title),
+                description = stringResource(R.string.island_progressive_blur_light_desc),
                 isChecked = viewModel.isIslandProgressiveBlur.value,
                 enabled = viewModel.isIslandTransparency.value,
                 onCheckedChange = { checked ->
@@ -927,6 +928,19 @@ fun IslandVisualsSettingsUI(
                     viewModel.setIslandProgressiveBlur(checked)
                 },
                 modifier = Modifier.highlight("island_progressive_blur", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_blur_on_24,
+                title = stringResource(R.string.island_progressive_blur_exact_title),
+                description = stringResource(R.string.island_progressive_blur_exact_desc),
+                isChecked = viewModel.isIslandExactProgressiveBlur.value,
+                enabled = viewModel.isIslandTransparency.value && viewModel.isIslandProgressiveBlur.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandExactProgressiveBlur(checked)
+                },
+                modifier = Modifier.highlight("island_progressive_blur_exact", highlightSetting),
             )
 
             IconToggleItem(

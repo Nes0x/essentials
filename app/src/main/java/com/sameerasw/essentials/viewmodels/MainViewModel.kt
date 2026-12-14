@@ -278,6 +278,7 @@ class MainViewModel : ViewModel() {
     val isIslandBackdropBlur = mutableStateOf(false)
     val islandBackdropBlurRadius = mutableFloatStateOf(40f)
     val isIslandProgressiveBlur = mutableStateOf(true)
+    val isIslandExactProgressiveBlur = mutableStateOf(false)
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
     val isDebugUiMarginOverlay = mutableStateOf(false)
@@ -669,6 +670,7 @@ class MainViewModel : ViewModel() {
     val isBlurEnabled = mutableStateOf(true)
     val isBlurSettingEnabled = mutableStateOf(true)
     val appBlurScale = mutableFloatStateOf(1f)
+    val isAppLightEdgeEffect = mutableStateOf(false)
     val isNewFeatureGlowEnabled = mutableStateOf(true)
     val isAnimatedNewFeatureGlowEnabled = mutableStateOf(true)
     val isRippleEnabled = mutableStateOf(true)
@@ -1658,7 +1660,8 @@ class MainViewModel : ViewModel() {
                             settingsRepository.getBoolean(key)
 
                     SettingsRepository.KEY_USE_BLUR,
-                    SettingsRepository.KEY_APP_BLUR_SCALE -> {
+                    SettingsRepository.KEY_APP_BLUR_SCALE,
+                    SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT -> {
                         appContext?.let { updateBlurState(it) }
                     }
 
@@ -2706,6 +2709,7 @@ class MainViewModel : ViewModel() {
         isIslandBackdropBlur.value = settingsRepository.isIslandBackdropBlurEnabled()
         islandBackdropBlurRadius.floatValue = settingsRepository.getIslandBackdropBlurRadius()
         isIslandProgressiveBlur.value = settingsRepository.isIslandProgressiveBlurEnabled()
+        isIslandExactProgressiveBlur.value = settingsRepository.isIslandExactProgressiveBlurEnabled()
         isIslandStatusBarAwareWidth.value = settingsRepository.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settingsRepository.isIslandStatusBarIgnoreNotificationsEnabled()
         isDebugUiMarginOverlay.value = settingsRepository.isDebugUiMarginOverlayEnabled()
@@ -3869,6 +3873,11 @@ class MainViewModel : ViewModel() {
         appBlurScale.floatValue = settingsRepository.getAppBlurScale()
     }
 
+    fun setAppLightEdgeEffect(enabled: Boolean) {
+        settingsRepository.setAppLightEdgeEffectEnabled(enabled)
+        isAppLightEdgeEffect.value = settingsRepository.isAppLightEdgeEffectEnabled()
+    }
+
     fun setNewFeatureGlowEnabled(enabled: Boolean) {
         settingsRepository.setNewFeatureGlowEnabled(enabled)
         updateNewFeatureGlowState()
@@ -3891,6 +3900,7 @@ class MainViewModel : ViewModel() {
         val isPowerSave = DeviceUtils.isPowerSaveMode(context)
 
         appBlurScale.floatValue = settingsRepository.getAppBlurScale()
+        isAppLightEdgeEffect.value = settingsRepository.isAppLightEdgeEffectEnabled()
         isBlurSettingEnabled.value = useBlurSetting
         isBlurEnabled.value = useBlurSetting && !isProblematic && !isPowerSave
     }
@@ -6420,6 +6430,11 @@ class MainViewModel : ViewModel() {
     fun setIslandProgressiveBlur(enabled: Boolean) {
         isIslandProgressiveBlur.value = enabled
         settingsRepository.setIslandProgressiveBlurEnabled(enabled)
+    }
+
+    fun setIslandExactProgressiveBlur(enabled: Boolean) {
+        settingsRepository.setIslandExactProgressiveBlurEnabled(enabled)
+        isIslandExactProgressiveBlur.value = enabled
     }
 
     fun setIslandBackdropBlurRadius(value: Float) {

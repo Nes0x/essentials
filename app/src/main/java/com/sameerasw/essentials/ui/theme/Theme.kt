@@ -95,17 +95,18 @@ private fun ColorScheme.asMonochromeSurfaces(darkTheme: Boolean): ColorScheme =
 
 val LocalBlurEnabled = staticCompositionLocalOf { false }
 val LocalAppBlurScale = staticCompositionLocalOf { 1f }
+val LocalAppLightEdgeEffect = staticCompositionLocalOf { false }
 val LocalNewFeatureGlow = staticCompositionLocalOf { true }
 val LocalAnimatedNewFeatureGlow = staticCompositionLocalOf { true }
 
 @Composable
-private fun rememberVisualPreference(key: String): Boolean {
+private fun rememberVisualPreference(key: String, default: Boolean = true): Boolean {
     val context = LocalContext.current
     val prefs = remember(context) { context.getSharedPreferences(SettingsRepository.PREFS_NAME, Context.MODE_PRIVATE) }
-    var enabled by remember(prefs, key) { mutableStateOf(prefs.getBoolean(key, true)) }
-    DisposableEffect(prefs, key) {
+    var enabled by remember(prefs, key, default) { mutableStateOf(prefs.getBoolean(key, default)) }
+    DisposableEffect(prefs, key, default) {
         val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, changedKey ->
-            if (changedKey == key || changedKey == null) enabled = prefs.getBoolean(key, true)
+            if (changedKey == key || changedKey == null) enabled = prefs.getBoolean(key, default)
         }
         prefs.registerOnSharedPreferenceChangeListener(listener)
         onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
@@ -184,6 +185,7 @@ fun EssentialsTheme(
     val uiDesign = UiDesignState.resolved
     val blurEnabled = rememberBlurEnabled()
     val appBlurScale = rememberAppBlurScale()
+    val lightEdgeEffect = rememberVisualPreference(SettingsRepository.KEY_APP_LIGHT_EDGE_EFFECT, default = false)
     val newFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_NEW_FEATURE_GLOW)
     val animatedNewFeatureGlow = rememberVisualPreference(SettingsRepository.KEY_ANIMATED_NEW_FEATURE_GLOW)
     val baseScheme =
@@ -215,6 +217,7 @@ fun EssentialsTheme(
         LocalUiDesign provides uiDesign,
         LocalBlurEnabled provides blurEnabled,
         LocalAppBlurScale provides appBlurScale,
+        LocalAppLightEdgeEffect provides lightEdgeEffect,
         LocalNewFeatureGlow provides newFeatureGlow,
         LocalAnimatedNewFeatureGlow provides animatedNewFeatureGlow,
     ) {

@@ -4304,4 +4304,9 @@
     <string name="label_animated_new_feature_glow">Animowana poświata nowych funkcji</string>
     <string name="desc_animated_new_feature_glow">Wyświetla ruchomą poświatę zamiast statycznego wyróżnienia.</string>
     <string name="label_app_blur_scale">Intensywność rozmycia aplikacji</string>
+    <string name="label_app_light_edge_effect">Lekki efekt krawędzi</string>
+    <string name="desc_app_light_edge_effect">Zastępuje rozmycie pod górnym i dolnym paskiem gradientem. Pozostałe efekty rozmycia nie zmieniają się.</string>
+    <string name="island_progressive_blur_light_desc">Zmiękcza obrys podczas pulsowania. Używa lekkiego efektu, chyba że włączysz dokładne rozmycie.</string>
+    <string name="island_progressive_blur_exact_title">Dokładne stopniowe rozmycie</string>
+    <string name="island_progressive_blur_exact_desc">Rozmywa powierzchnię i poświatę podczas pulsowania. Może zmniejszać płynność.</string>
 </resources>

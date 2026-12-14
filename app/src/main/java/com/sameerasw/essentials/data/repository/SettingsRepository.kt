@@ -547,6 +547,7 @@ class SettingsRepository(
         const val KEY_AUTO_ACCESSIBILITY_ENABLED = "auto_accessibility_enabled"
         const val KEY_USE_BLUR = "use_blur"
         const val KEY_APP_BLUR_SCALE = "app_blur_scale"
+        const val KEY_APP_LIGHT_EDGE_EFFECT = "app_light_edge_effect"
         const val KEY_NEW_FEATURE_GLOW = "new_feature_glow"
         const val KEY_ANIMATED_NEW_FEATURE_GLOW = "animated_new_feature_glow"
         const val KEY_USE_RIPPLE = "use_ripple"
@@ -766,6 +767,7 @@ class SettingsRepository(
         const val KEY_ISLAND_BACKDROP_BLUR = "island_backdrop_blur"
         const val KEY_ISLAND_BACKDROP_BLUR_RADIUS = "island_backdrop_blur_radius"
         const val KEY_ISLAND_PROGRESSIVE_BLUR = "island_progressive_blur"
+        const val KEY_ISLAND_PROGRESSIVE_BLUR_EXACT = "island_progressive_blur_exact"
         const val KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width_v2"
         private const val LEGACY_KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width"
         private const val LEGACY_KEY_ISLAND_STATUSBAR_AWARE_WIDTH_RESET_V1 = "island_statusbar_aware_width_reset_v1"
@@ -1271,6 +1273,10 @@ class SettingsRepository(
 
     fun setAppBlurScale(scale: Float) =
         putFloat(KEY_APP_BLUR_SCALE, com.sameerasw.essentials.ui.theme.AppBlurQuality.normalize(scale))
+
+    fun isAppLightEdgeEffectEnabled(): Boolean = getBoolean(KEY_APP_LIGHT_EDGE_EFFECT, false)
+
+    fun setAppLightEdgeEffectEnabled(enabled: Boolean) = putBoolean(KEY_APP_LIGHT_EDGE_EFFECT, enabled)
 
     fun isNewFeatureGlowEnabled(): Boolean = getBoolean(KEY_NEW_FEATURE_GLOW, true)
 
@@ -5156,6 +5162,10 @@ class SettingsRepository(
     fun isIslandProgressiveBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_PROGRESSIVE_BLUR, !com.sameerasw.essentials.utils.DeviceUtils.isLowEndDevice(context))
 
     fun setIslandProgressiveBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_PROGRESSIVE_BLUR, enabled)
+
+    fun isIslandExactProgressiveBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_PROGRESSIVE_BLUR_EXACT, false)
+
+    fun setIslandExactProgressiveBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_PROGRESSIVE_BLUR_EXACT, enabled)
 
     fun setIslandTransparencyEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_TRANSPARENCY, enabled)
 

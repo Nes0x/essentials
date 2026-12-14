@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.abs
 import android.graphics.Matrix
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
@@ -105,6 +106,7 @@ fun MediaSurface(
     glowIntensity: Float = 1f,
     glowSize: Float = 1f,
     glowRim: Boolean = true,
+    exactProgressiveBlur: Boolean = false,
 ) {
     val accentState = rememberUpdatedState(accent)
     var viewportHeight by remember { mutableIntStateOf(1) }
@@ -120,7 +122,7 @@ fun MediaSurface(
     val currentPulse = rememberUpdatedState(pulse)
     val hasBlurPulse by remember { derivedStateOf { currentPulse.value() > 0f } }
     // A zero-radius pulse does not need a full viewport blur layer.
-    val blurModifier = if (!transparent || !progressiveBlur || !hasBlurPulse) Modifier else Modifier.blur {
+    val blurModifier = if (!transparent || !progressiveBlur || !exactProgressiveBlur || !hasBlurPulse) Modifier else Modifier.blur {
         edgeTreatment = if (geometry != null) BlurredEdgeTreatment.Unbounded else BlurredEdgeTreatment.Rectangle
         val p = pulse().coerceIn(0f, 1f)
         val rect = geometry?.invoke()?.bounds
@@ -172,9 +174,38 @@ fun MediaSurface(
                         })
                     }
                 }
+                // A feathered outline approximates the pulse without a viewport-wide
+                // RenderEffect, a second texture or any pixel sampling. The actual
+                // cross-window backdrop blur is independent of this decoration.
+                val featherPaint = if (transparent && progressiveBlur && !exactProgressiveBlur &&
+                    rect.width > 0f && rect.height > 0f
+                ) {
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeJoin = Paint.Join.ROUND
+                        shader = LinearGradient(
+                            rect.left, rect.top, rect.left, rect.bottom,
+                            0x22000000, 0xFF000000.toInt(), Shader.TileMode.CLAMP,
+                        )
+                    }
+                } else {
+                    null
+                }
+                val featherMaxPx = 16.dp.toPx()
                 onDrawBehind {
                     if (rect.width > 0f && rect.height > 0f) {
-                        drawContext.canvas.nativeCanvas.drawPath(fillPath, paint)
+                        val canvas = drawContext.canvas.nativeCanvas
+                        if (featherPaint != null) {
+                            val radius = ProgressiveFeather.radius(featherMaxPx, currentPulse.value())
+                            if (radius > 0f) {
+                                for (layer in ProgressiveFeather.layers) {
+                                    featherPaint.strokeWidth = radius * 2f * layer.widthFraction
+                                    featherPaint.alpha = layer.alpha
+                                    canvas.drawPath(fillPath, featherPaint)
+                                }
+                            }
+                        }
+                        canvas.drawPath(fillPath, paint)
                     }
                 }
             })

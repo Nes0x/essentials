@@ -760,6 +760,16 @@ fun SettingsContent(
             }
 
             IconToggleItem(
+                iconRes = R.drawable.rounded_blur_linear_24,
+                title = stringResource(R.string.label_app_light_edge_effect),
+                description = stringResource(R.string.desc_app_light_edge_effect),
+                modifier = Modifier.settingRow(AppSettingsRegistry.APP_LIGHT_EDGE_EFFECT, highlightSetting),
+                isChecked = viewModel.isAppLightEdgeEffect.value,
+                enabled = viewModel.isBlurSettingEnabled.value && !isBlurProblematic,
+                onCheckedChange = { viewModel.setAppLightEdgeEffect(it) },
+            )
+
+            IconToggleItem(
                 iconRes = R.drawable.rounded_styler_24,
                 title = stringResource(R.string.label_new_feature_glow),
                 description = stringResource(R.string.desc_new_feature_glow),
