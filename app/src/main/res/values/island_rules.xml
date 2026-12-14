@@ -4,7 +4,7 @@
     <string name="island_rule_defaults">Default visibility</string>
     <string name="island_rule_hide_landscape">Hide in landscape</string>
     <string name="island_rule_navigation">Hide navigation in its own app</string>
-    <string name="island_rule_override">Show even when hidden by default in landscape, full screen or the source app</string>
+    <string name="island_rule_override">Choose which general hiding settings this rule may ignore. Other restrictions still apply.</string>
     <string name="island_rule_filter">Limit to specific apps</string>
     <string name="island_rule_check">Check behavior</string>
     <string name="island_rule_unknown">Unspecified</string>
@@ -40,7 +40,7 @@
     <string name="island_notif_section_messages">Conversations and repeats</string>
     <string name="island_notif_section_queue">Queue and timing</string>
     <string name="island_rule_empty">No custom rules yet. Your general settings apply.</string>
-    <string name="island_rule_exception_short">Allow a visibility exception</string>
+    <string name="island_rule_exception_short">Visibility exceptions</string>
     <string name="island_rule_enabled">Enable rule</string>
     <string name="island_rule_paused">Paused</string>
     <string name="island_rule_edit">Edit rule</string>
@@ -63,4 +63,10 @@
     <string name="island_rule_next">Next</string>
     <string name="island_rule_back">Back</string>
     <string name="island_rule_save">Save rule</string>
+    <string name="island_rule_exception_landscape">Landscape</string>
+    <string name="island_rule_exception_fullscreen">Full screen</string>
+    <string name="island_rule_exception_owner">While using the source app</string>
+    <string name="island_rule_exception_all">Select all</string>
+    <string name="island_rule_exception_clear">Clear all</string>
+    <string name="island_rule_exception_summary">Exceptions: %1$s</string>
 </resources>

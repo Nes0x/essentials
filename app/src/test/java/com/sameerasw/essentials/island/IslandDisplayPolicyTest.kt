@@ -34,16 +34,16 @@ class IslandDisplayPolicyTest {
         assertEquals(false, policy.defersOwnerNotification("chat", "chat", false, true, defaults))
         val hidden = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.HIDDEN)
         assertEquals(false, IslandDisplayPolicy(listOf(hidden)).defersOwnerNotification("chat", "chat", false, false, defaults))
-        val expanded = hidden.copy(presentation = Presentation.EXPANDED, overrideHiding = true)
+        val expanded = hidden.copy(presentation = Presentation.EXPANDED, exceptions = allVisibilityExceptions)
         assertEquals(false, IslandDisplayPolicy(listOf(expanded)).defersOwnerNotification("chat", "chat", false, false, defaults))
     }
 
     @Test fun pausedRulesRoundTripWithoutTakingEffect() {
-        val old = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.EXPANDED, true)
+        val old = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.EXPANDED, allVisibilityExceptions)
         val paused = old.copy(enabled = false)
         assertEquals(listOf(paused), DisplayRule.read(paused.encode()))
         val policy = IslandDisplayPolicy(listOf(paused))
-        assertEquals(false, policy.canShowException(null, false, false))
+        assertEquals(false, policy.canShowException(null, false, false, IslandHiding()))
         assertEquals(Presentation.NORMAL, policy.resolve("notifications", "chat", null, false, false))
         assertEquals(Presentation.EXPANDED, IslandDisplayPolicy(listOf(old)).resolve("notifications", "chat", null, false, false))
     }
@@ -61,12 +61,73 @@ class IslandDisplayPolicyTest {
         assertEquals(listOf(general, fullscreen, exact, windowed), DisplayRule.read(listOf(general, fullscreen, exact, windowed).joinToString("\n") { it.encode() }))
     }
 
+    @Test fun everyExceptionCombinationRoundTripsAndOnlyBypassesSelectedRestrictions() {
+        val restrictions = VisibilityException.entries
+        val defaults = IslandHiding(landscape = true, fullscreen = true, owner = true)
+        for (mask in 0 until (1 shl restrictions.size)) {
+            val exceptions = restrictions.filterIndexed { index, _ -> mask and (1 shl index) != 0 }.toSet()
+            val rule = DisplayRule(RuleTarget(ScreenMode.ALWAYS), Presentation.EXPANDED, exceptions)
+            assertEquals(listOf(rule), DisplayRule.read(rule.encode()))
+            assertEquals(listOf(rule.copy(enabled = false)), DisplayRule.read(rule.copy(enabled = false).encode()))
+            val policy = IslandDisplayPolicy(listOf(rule))
+            for (landscape in listOf(false, true)) {
+                for (fullscreen in listOf(false, true)) {
+                    for (sameApp in listOf(false, true)) {
+                        val expected = if (
+                            landscape && VisibilityException.LANDSCAPE !in exceptions ||
+                            fullscreen && VisibilityException.FULLSCREEN !in exceptions ||
+                            sameApp && VisibilityException.OWNER !in exceptions
+                        ) Presentation.HIDDEN else Presentation.EXPANDED
+                        assertEquals(expected, policy.resolve("notifications", "chat", if (sameApp) "chat" else "other", landscape, fullscreen, defaults))
+                    }
+                }
+            }
+        }
+        val legacy = DisplayRule.read("ALWAYS|notifications|chat||LINE|SHOW|OFF").single()
+        assertEquals(allVisibilityExceptions, legacy.exceptions)
+        assertEquals(false, legacy.enabled)
+        assertEquals("ALWAYS|notifications|chat||LINE|SHOW|OFF", legacy.encode())
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read("ALWAYS||||LINE|SHOW_OWNER|UNKNOWN"))
+    }
+
+    @Test fun hostNeedsOneRuleCoveringAllActiveScreenRestrictions() {
+        val defaults = IslandHiding(landscape = true, fullscreen = true)
+        val land = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.LINE, setOf(VisibilityException.LANDSCAPE))
+        val full = land.copy(target = land.target.copy(source = "mail"), exceptions = setOf(VisibilityException.FULLSCREEN))
+        val owner = land.copy(exceptions = setOf(VisibilityException.OWNER))
+        assertEquals(true, IslandDisplayPolicy(listOf(land)).canShowException(null, true, false, defaults))
+        assertEquals(false, IslandDisplayPolicy(listOf(land)).canShowException(null, true, true, defaults))
+        assertEquals(false, IslandDisplayPolicy(listOf(land, full)).canShowException(null, true, true, defaults))
+        assertEquals(false, IslandDisplayPolicy(listOf(owner)).canShowException(null, false, true, defaults))
+        assertEquals(true, IslandDisplayPolicy(listOf(land.copy(exceptions = land.exceptions + full.exceptions))).canShowException(null, true, true, defaults))
+        assertEquals(true, IslandDisplayPolicy(listOf(land)).canShowException(null, true, true, defaults.copy(fullscreen = false)))
+    }
+
+    @Test fun sourceExceptionAlsoAppliesToMediaAndNavigationButNotScreenHiding() {
+        val rule = DisplayRule(RuleTarget(ScreenMode.ALWAYS), Presentation.LINE, setOf(VisibilityException.OWNER))
+        val policy = IslandDisplayPolicy(listOf(rule))
+        val defaults = IslandHiding(mediaOwner = true, navigationOwner = true, fullscreen = true)
+        for (group in listOf("media", "navigation")) {
+            assertEquals(Presentation.LINE, policy.resolve(group, "app", "app", false, false, defaults))
+            assertEquals(Presentation.HIDDEN, policy.resolve(group, "app", "app", false, true, defaults))
+        }
+    }
+
+    @Test fun selectiveExceptionsPreserveDeferredNotificationBehavior() {
+        val defaults = IslandHiding(owner = true, fullscreen = true)
+        val rule = DisplayRule(RuleTarget(ScreenMode.ALWAYS), Presentation.EXPANDED, setOf(VisibilityException.FULLSCREEN))
+        val policy = IslandDisplayPolicy(listOf(rule))
+        assertEquals(true, policy.defersOwnerNotification("chat", "chat", false, true, defaults))
+        assertEquals(false, IslandDisplayPolicy(listOf(rule.copy(exceptions = allVisibilityExceptions))).defersOwnerNotification("chat", "chat", false, true, defaults))
+        assertEquals(false, IslandDisplayPolicy(emptyList()).defersOwnerNotification("chat", "chat", false, true, defaults))
+    }
+
     @Test fun hiddenAndOrdinaryRulesCannotKeepTheHostVisible() {
         val target = RuleTarget(ScreenMode.ALWAYS)
-        val hidden = DisplayRule(target, Presentation.HIDDEN, overrideHiding = true)
+        val hidden = DisplayRule(target, Presentation.HIDDEN, exceptions = allVisibilityExceptions)
         val ordinary = DisplayRule(target.copy(source = "mail"), Presentation.LINE)
         val policy = IslandDisplayPolicy(listOf(hidden, ordinary))
-        assertEquals(false, policy.canShowException(null, true, true))
+        assertEquals(false, policy.canShowException(null, true, true, IslandHiding(landscape = true, fullscreen = true)))
     }
 
     @Test fun sourceAndForegroundAreIndependentAndOrderDoesNotMatter() {
@@ -94,7 +155,7 @@ class IslandDisplayPolicyTest {
     @Test fun existingRulesRespectHidingUntilExplicitlyOverridden() {
         val defaults = IslandHiding(landscape = true, fullscreen = true, owner = true)
         val old = DisplayRule.read("ALWAYS|notifications|chat||LINE").single()
-        val exception = old.copy(overrideHiding = true)
+        val exception = old.copy(exceptions = allVisibilityExceptions)
         assertEquals(listOf(exception), DisplayRule.read(exception.encode()))
         assertEquals(emptyList<DisplayRule>(), DisplayRule.read(old.encode() + "|unknown"))
         for (landscape in listOf(false, true)) {
@@ -111,14 +172,14 @@ class IslandDisplayPolicyTest {
     }
 
     @Test fun onlyWinningRuleMayBypassHiding() {
-        val fallback = DisplayRule(RuleTarget(ScreenMode.FULLSCREEN, foreground = "game"), Presentation.NORMAL, true)
+        val fallback = DisplayRule(RuleTarget(ScreenMode.FULLSCREEN, foreground = "game"), Presentation.NORMAL, allVisibilityExceptions)
         val specific = DisplayRule(RuleTarget(ScreenMode.ALWAYS, source = "chat"), Presentation.EXPANDED)
         val policy = IslandDisplayPolicy(listOf(fallback, specific))
         val defaults = IslandHiding(fullscreen = true)
         assertEquals(listOf(specific, fallback), policy.ordered)
-        assertEquals(false, policy.canShowException("game", true, false))
-        assertEquals(false, policy.canShowException("other", false, true))
-        assertEquals(true, policy.canShowException("game", false, true))
+        assertEquals(false, policy.canShowException("game", true, false, defaults))
+        assertEquals(false, policy.canShowException("other", false, true, defaults))
+        assertEquals(true, policy.canShowException("game", false, true, defaults))
         assertEquals(Presentation.HIDDEN, policy.resolve("notifications", "chat", "game", false, true, defaults))
         assertEquals(Presentation.NORMAL, policy.resolve("notifications", "mail", "game", false, true, defaults))
     }

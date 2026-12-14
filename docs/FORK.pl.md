@@ -55,7 +55,7 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 
 | Klucz | Typ i wartość domyślna |
 |---|---|
-| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalna flaga `SHOW` zezwala na wyjątek od domyślnego ukrywania. `COMPACT_INLINE` pozostawia ikony powiadomień na wyspie mimo włączonego dodatkowego dymka; dotychczasowe reguły `COMPACT` zachowują działanie. Flaga `OFF` wstrzymuje regułę. |
+| `island_display_rules_v1` | Tekst, domyślnie pusty. Każdy wiersz zawiera tryb ekranu, grupę, pakiet źródłowy, pakiet na ekranie i sposób wyświetlania. Opcjonalna flaga `SHOW` oznacza wszystkie trzy wyjątki; `SHOW_LANDSCAPE`, `SHOW_FULLSCREEN` i `SHOW_OWNER` wybierają je niezależnie. `COMPACT_INLINE` pozostawia ikony powiadomień na wyspie mimo włączonego dodatkowego dymka; dotychczasowe reguły `COMPACT` zachowują działanie. Flaga `OFF` wstrzymuje regułę. |
 | `island_bubbles` | Tekst, domyślnie `show`, pozostałe tryby `open` i `all` |
 | `island_notif_touch_pause` | Boolean, `true` |
 | `island_notif_conversations` | Boolean, `false` |
@@ -66,10 +66,10 @@ Island testuj osobno. Przy pełnym zastąpieniu kopią brakujące klucze mogą z
 
 W ustawieniach zachowania pierwsza pasująca reguła na liście określa reakcję na
 automatyczne żądanie. Kolejność wynika ze źródła, aplikacji na ekranie, grupy
-i trybu (oba warunki, pełny ekran, poziom, dowolny). Bez `SHOW` obowiązuje
-ukrywanie w poziomie, na pełnym ekranie i w aplikacji źródłowej. Na przykład
+i trybu (dokładne połączenie, stan pełnego ekranu, orientacja, dowolny).
+Reguła pomija wyłącznie zaznaczone ograniczenia; dotychczasowe `SHOW` oznacza wszystkie trzy wyjątki. Na przykład
 przy ukrywaniu na pełnym ekranie wybierz powiadomienia, jedną linię, źródło
-i zaznacz wyjątek, aby dopuścić tylko ten komunikator. Blokada ekranu, panel
+i zaznacz wyjątek dla pełnego ekranu, aby dopuścić tylko ten komunikator. Blokada ekranu, panel
 powiadomień, orientacja urządzeń składanych i ograniczenia poszczególnych
 elementów nadal obowiązują. Podgląd zakłada, że te warunki są spełnione.
 

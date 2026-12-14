@@ -217,11 +217,15 @@ class IslandCoordinator(
     }
     private var textInputActive = false
 
-    private val isWindowSuppressed get() =
-        (settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation()) ||
-            (((defaults.landscape && isLandscape) ||
-                hideInFullscreen(isFullscreenApp, !defaults.fullscreen, notifications.touchPaused)) &&
-                !policy.canShowException(foregroundPackage, isLandscape, isFullscreenApp))
+    private val isWindowSuppressed: Boolean
+        get() {
+            if (settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation()) return true
+            val screenHiding = defaults.copy(
+                fullscreen = hideInFullscreen(isFullscreenApp, !defaults.fullscreen, notifications.touchPaused),
+            )
+            return screenHiding.hidesScreen(isLandscape, isFullscreenApp) &&
+                !policy.canShowException(foregroundPackage, isLandscape, isFullscreenApp, screenHiding)
+        }
 
     private val isContentSuppressed: Boolean
         get() = isWindowSuppressed ||

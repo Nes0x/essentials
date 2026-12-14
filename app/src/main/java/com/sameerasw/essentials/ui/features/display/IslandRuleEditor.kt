@@ -1,6 +1,8 @@
 package com.sameerasw.essentials.ui.features.display
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.selection.toggleable
+import androidx.compose.ui.semantics.Role
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
@@ -93,6 +95,16 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         val label = styles.getValue(Presentation.COMPACT)
         return if (group.isEmpty() || group == "notifications") "$label · ${locations[style]}" else label
     }
+    val exceptionLabels = mapOf(
+        VisibilityException.LANDSCAPE to stringResource(R.string.island_rule_exception_landscape),
+        VisibilityException.FULLSCREEN to stringResource(R.string.island_rule_exception_fullscreen),
+        VisibilityException.OWNER to stringResource(R.string.island_rule_exception_owner),
+    )
+    val exceptionIcons = mapOf(
+        VisibilityException.LANDSCAPE to R.drawable.rounded_landscape_24,
+        VisibilityException.FULLSCREEN to R.drawable.rounded_fullscreen_portrait_24,
+        VisibilityException.OWNER to R.drawable.rounded_smartphone_24,
+    )
     val sourceLabel = stringResource(R.string.island_rule_source)
     val foregroundLabel = stringResource(R.string.island_rule_foreground)
     fun close() {
@@ -130,7 +142,11 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                     modes[t.mode],
                     t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${apps[it] ?: it}" },
                     t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${apps[it] ?: it}" },
-                    if (rule.overrideHiding) stringResource(R.string.island_rule_exception_short) else null,
+                    if (rule.presentation != Presentation.HIDDEN && rule.exceptions.isNotEmpty()) {
+                        val selected = VisibilityException.entries.filter { it in rule.exceptions }
+                            .joinToString(", ") { exceptionLabels.getValue(it) }
+                        stringResource(R.string.island_rule_exception_summary, selected)
+                    } else null,
                 )
                 val label = styleLabel(rule.presentation, t.group)
                 val toggleLabel = stringResource(R.string.island_rule_enabled)
@@ -220,7 +236,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         mutableStateOf(editing?.presentation?.takeIf { it in locations } ?: Presentation.COMPACT)
     }
     val showLocation = style == Presentation.COMPACT && (target.group.isEmpty() || target.group == "notifications")
-    var overrideHiding by remember(editing) { mutableStateOf(editing?.overrideHiding ?: false) }
+    var exceptions by remember(editing) { mutableStateOf(editing?.exceptions.orEmpty()) }
     var step by remember(editing) { mutableIntStateOf(0) }
     val stepTitles = listOf(
         stringResource(R.string.island_rule_step_content),
@@ -291,11 +307,41 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                             RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location, icon = R.drawable.rounded_apps_24) { location = it }
                         }
                         if (style != Presentation.HIDDEN) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Checkbox(checked = overrideHiding, onCheckedChange = { haptic(); overrideHiding = it })
-                                Column {
-                                    Text(stringResource(R.string.island_rule_exception_short))
+                            Surface(
+                                shape = MaterialTheme.shapes.medium,
+                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                            ) {
+                                Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                    Text(stringResource(R.string.island_rule_exception_short), style = MaterialTheme.typography.titleSmall)
                                     Text(stringResource(R.string.island_rule_override), style = MaterialTheme.typography.bodySmall)
+                                    VisibilityException.entries.forEach { exception ->
+                                        val checked = exception in exceptions
+                                        Row(
+                                            Modifier.fillMaxWidth().toggleable(
+                                                value = checked,
+                                                role = Role.Checkbox,
+                                                onValueChange = { selected ->
+                                                    haptic()
+                                                    exceptions = if (selected) exceptions + exception else exceptions - exception
+                                                },
+                                            ).padding(vertical = 12.dp),
+                                            verticalAlignment = Alignment.CenterVertically,
+                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                        ) {
+                                            RuleIcon(exceptionIcons.getValue(exception))
+                                            Text(exceptionLabels.getValue(exception), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                            Checkbox(checked = checked, onCheckedChange = null)
+                                        }
+                                    }
+                                    TextButton(
+                                        onClick = {
+                                            haptic()
+                                            exceptions = if (exceptions == allVisibilityExceptions) emptySet() else allVisibilityExceptions
+                                        },
+                                        modifier = Modifier.fillMaxWidth(),
+                                    ) {
+                                        Text(stringResource(if (exceptions == allVisibilityExceptions) R.string.island_rule_exception_clear else R.string.island_rule_exception_all))
+                                    }
                                 }
                             }
                         }
@@ -321,7 +367,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                     step++
                 } else {
                     val presentation = if (showLocation) location else style
-                    save(DisplayRule(target, presentation, overrideHiding && style != Presentation.HIDDEN, enabled = editing?.enabled ?: true))
+                    save(DisplayRule(target, presentation, if (style == Presentation.HIDDEN) emptySet() else exceptions, enabled = editing?.enabled ?: true))
                 }
             }) { Text(stringResource(if (step < 2) R.string.island_rule_next else R.string.island_rule_save)) }
         },

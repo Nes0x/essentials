@@ -4,7 +4,7 @@
     <string name="island_rule_defaults">Domyślna widoczność</string>
     <string name="island_rule_hide_landscape">Ukrywaj w poziomie</string>
     <string name="island_rule_navigation">Ukrywaj nawigację w aplikacji, która ją prowadzi</string>
-    <string name="island_rule_override">Pokazuj mimo ukrywania w poziomie, na pełnym ekranie lub w aplikacji źródłowej</string>
+    <string name="island_rule_override">Wybierz, które ustawienia ukrywania ta reguła może pomijać. Pozostałe nadal obowiązują.</string>
     <string name="island_rule_filter">Ogranicz do wybranych aplikacji</string>
     <string name="island_rule_check">Sprawdź zachowanie</string>
     <string name="island_rule_unknown">Nie określono</string>
@@ -40,7 +40,7 @@
     <string name="island_notif_section_messages">Konwersacje i powtórzenia</string>
     <string name="island_notif_section_queue">Kolejka i czas wyświetlania</string>
     <string name="island_rule_empty">Nie masz jeszcze własnych reguł. Obowiązują ustawienia ogólne.</string>
-    <string name="island_rule_exception_short">Zezwól na wyjątek</string>
+    <string name="island_rule_exception_short">Wyjątki od ukrywania</string>
     <string name="island_rule_enabled">Włącz regułę</string>
     <string name="island_rule_paused">Wstrzymana</string>
     <string name="island_rule_edit">Edytuj regułę</string>
@@ -63,4 +63,10 @@
     <string name="island_rule_next">Dalej</string>
     <string name="island_rule_back">Wstecz</string>
     <string name="island_rule_save">Zapisz regułę</string>
+    <string name="island_rule_exception_landscape">Orientacja pozioma</string>
+    <string name="island_rule_exception_fullscreen">Pełny ekran</string>
+    <string name="island_rule_exception_owner">Podczas używania aplikacji źródłowej</string>
+    <string name="island_rule_exception_all">Zaznacz wszystkie</string>
+    <string name="island_rule_exception_clear">Odznacz wszystkie</string>
+    <string name="island_rule_exception_summary">Wyjątki: %1$s</string>
 </resources>
