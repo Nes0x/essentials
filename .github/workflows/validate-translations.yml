@@ -40,4 +40,5 @@ jobs:
           python3 scripts/check_fork.py
           python3 scripts/check_ecosystem.py
           python3 scripts/validate_strings.py --strict
+          python3 -m unittest discover -s scripts -p 'test_visual_frame_report.py'
           python3 scripts/release_notes.py >> "$GITHUB_STEP_SUMMARY"

@@ -7,6 +7,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.abs
 import android.graphics.Matrix
+import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
@@ -30,12 +31,10 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.nativeCanvas
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.unit.Dp
@@ -105,14 +104,19 @@ fun MediaSurface(
     glowIntensity: Float = 1f,
     glowSize: Float = 1f,
     glowRim: Boolean = true,
+    exactProgressiveBlur: Boolean = false,
+    reducedVisualCost: Boolean = false,
+    surfaceVisible: () -> Boolean = { true },
 ) {
     val accentState = rememberUpdatedState(accent)
     var viewportHeight by remember { mutableIntStateOf(1) }
     val glowSource = MovingGlowLink.player
     val powerSave = rememberPowerSaveMode()
-    val moving = glowSource != null && !powerSave && glowIntensity > 0f
+    val currentVisibility = rememberUpdatedState(surfaceVisible)
+    val surfaceShown by remember { derivedStateOf { currentVisibility.value() } }
+    val moving = glowSource != null && !powerSave && glowIntensity > 0f && surfaceShown
     val glowSourceState = rememberUpdatedState(glowSource.takeIf { moving })
-    val glowClock = rememberMovingGlowClock(moving)
+    val glowClock = rememberMovingGlowClock(moving, if (reducedVisualCost) 30 else 0)
     val hsv = remember { FloatArray(3) }
     val softGlow = remember { GlowLayer() }
     val rimGlow = remember { GlowLayer() }
@@ -120,7 +124,7 @@ fun MediaSurface(
     val currentPulse = rememberUpdatedState(pulse)
     val hasBlurPulse by remember { derivedStateOf { currentPulse.value() > 0f } }
     // A zero-radius pulse does not need a full viewport blur layer.
-    val blurModifier = if (!transparent || !progressiveBlur || !hasBlurPulse) Modifier else Modifier.blur {
+    val blurModifier = if (!transparent || !progressiveBlur || !exactProgressiveBlur || !hasBlurPulse) Modifier else Modifier.blur {
         edgeTreatment = if (geometry != null) BlurredEdgeTreatment.Unbounded else BlurredEdgeTreatment.Rectangle
         val p = pulse().coerceIn(0f, 1f)
         val rect = geometry?.invoke()?.bounds
@@ -172,16 +176,44 @@ fun MediaSurface(
                         })
                     }
                 }
+                // A feathered outline approximates the pulse without a viewport-wide
+                // RenderEffect, a second texture or any pixel sampling. The actual
+                // cross-window backdrop blur is independent of this decoration.
+                val featherPaint = if (transparent && progressiveBlur && !exactProgressiveBlur &&
+                    rect.width > 0f && rect.height > 0f
+                ) {
+                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
+                        style = Paint.Style.STROKE
+                        strokeJoin = Paint.Join.ROUND
+                        shader = LinearGradient(
+                            rect.left, rect.top, rect.left, rect.bottom,
+                            0x22000000, 0xFF000000.toInt(), Shader.TileMode.CLAMP,
+                        )
+                    }
+                } else {
+                    null
+                }
+                val featherMaxPx = 16.dp.toPx()
                 onDrawBehind {
                     if (rect.width > 0f && rect.height > 0f) {
-                        drawContext.canvas.nativeCanvas.drawPath(fillPath, paint)
+                        val canvas = drawContext.canvas.nativeCanvas
+                        if (featherPaint != null) {
+                            val radius = ProgressiveFeather.radius(featherMaxPx, currentPulse.value())
+                            if (radius > 0f) {
+                                for (layer in ProgressiveFeather.layers) {
+                                    featherPaint.strokeWidth = radius * 2f * layer.widthFraction
+                                    featherPaint.alpha = layer.alpha
+                                    canvas.drawPath(fillPath, featherPaint)
+                                }
+                            }
+                        }
+                        canvas.drawPath(fillPath, paint)
                     }
                 }
             })
-            Box(
+            if (glowIntensity > 0f) Box(
                 Modifier
                     .matchParentSize()
-                    .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
                     .drawWithCache {
                         val (rect, geometryCorner) = surfaceRect(size)
                         val cornerPx = if (geometry != null) geometryCorner else corner.toPx()
@@ -196,8 +228,18 @@ fun MediaSurface(
                             endY = clearUntil + 72.dp.toPx(),
                         )
                         onDrawWithContent {
-                            drawContent()
-                            drawRect(mask, blendMode = BlendMode.DstIn)
+                            if (rect.width > 0f && rect.height > 0f) {
+                                // The glow is already clipped to the surface path. Limit
+                                // the mask buffer to that same region, not the viewport.
+                                val canvas = drawContext.canvas.nativeCanvas
+                                val layer = canvas.saveLayer(rect.left, rect.top, rect.right, rect.bottom, null)
+                                try {
+                                    drawContent()
+                                    drawRect(mask, topLeft = rect.topLeft, size = rect.size, blendMode = BlendMode.DstIn)
+                                } finally {
+                                    canvas.restoreToCount(layer)
+                                }
+                            }
                         }
                     }
                     .drawBehind {

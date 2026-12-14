@@ -35,6 +35,8 @@ import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalContext
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.collectLatest
+import com.sameerasw.essentials.ui.theme.LocalReducedVisualCost
 import org.intellij.lang.annotations.Language
 import kotlin.math.abs
 
@@ -77,58 +79,54 @@ private const val DIRECTIONAL_BLUR_AGSL = """
     }
 """
 
+/** Observe the scroll state instead of scheduling a frame callback forever.
+ * The single collector owns both active sampling and the settling animation.
+ */
+@Composable
+private fun rememberScrollBlurVelocity(
+    key: Any,
+    isScrolling: () -> Boolean,
+    position: () -> ScrollBlurPosition,
+): Animatable<Float, *> {
+    val velocity = remember(key) { Animatable(0f) }
+    LaunchedEffect(key) {
+        snapshotFlow { isScrolling() }.collectLatest { active ->
+            if (!active) {
+                if (velocity.value != 0f) velocity.animateTo(0f, tween(60))
+                return@collectLatest
+            }
+            var previous = position()
+            var previousTime = 0L
+            while (isActive) {
+                val next = withFrameNanos { now ->
+                    val current = position()
+                    val value = if (previousTime == 0L) 0f else ScrollBlurMath.velocity(
+                        previousVelocity = velocity.value,
+                        delta = current.deltaFrom(previous),
+                        dtMs = (now - previousTime) / 1_000_000f,
+                        scrolling = isScrolling(),
+                    )
+                    previous = current
+                    previousTime = now
+                    value
+                }
+                velocity.snapTo(next)
+            }
+        }
+    }
+    return velocity
+}
+
 fun Modifier.scrollMotionBlur(
     scrollState: ScrollState,
     enabled: Boolean = true,
     isHorizontal: Boolean = false,
 ): Modifier = composed {
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        return@composed Modifier
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@composed Modifier
+    val velocity = rememberScrollBlurVelocity(scrollState, { scrollState.isScrollInProgress }) {
+        ScrollBlurPosition(0, scrollState.value.toFloat(), 0f)
     }
-
-    val animatedVelocity = remember { Animatable(0f) }
-
-    LaunchedEffect(scrollState) {
-        var prevValue = scrollState.value
-        var prevTimeNanos = 0L
-
-        while (isActive) {
-            var newVelocityToSnap = 0f
-            withFrameNanos { frameTimeNanos ->
-                val currentValue = scrollState.value
-                if (prevTimeNanos != 0L) {
-                    val dtMs = (frameTimeNanos - prevTimeNanos) / 1_000_000.0f
-                    if (dtMs in 1f..100f) {
-                        val delta = (currentValue - prevValue).toFloat()
-                        val targetVelocity = (delta / dtMs).coerceIn(-3f, 3f)
-                        if (abs(delta) > 0.1f && scrollState.isScrollInProgress) {
-                            newVelocityToSnap = animatedVelocity.value * 0.35f + targetVelocity * 0.65f
-                        } else {
-                            val decayed = animatedVelocity.value * 0.45f
-                            newVelocityToSnap = if (abs(decayed) < 0.01f) 0f else decayed
-                        }
-                    } else {
-                        newVelocityToSnap = 0f
-                    }
-                }
-                prevValue = currentValue
-                prevTimeNanos = frameTimeNanos
-            }
-            animatedVelocity.snapTo(newVelocityToSnap)
-        }
-    }
-
-    LaunchedEffect(scrollState.isScrollInProgress) {
-        if (!scrollState.isScrollInProgress) {
-            animatedVelocity.animateTo(0f, animationSpec = tween(60))
-        }
-    }
-
-    Api33ScrollBlur.applyScrollMotionBlur(
-        modifier = Modifier,
-        animatedVelocity = animatedVelocity,
-        isHorizontal = isHorizontal,
-    )
+    Api33ScrollBlur.applyScrollMotionBlur(Modifier, velocity, isHorizontal)
 }
 
 @androidx.annotation.RequiresApi(Build.VERSION_CODES.TIRAMISU)
@@ -155,7 +153,10 @@ private object Api33ScrollBlur {
             }
         }
 
-        val shader = remember { RuntimeShader(DIRECTIONAL_BLUR_AGSL) }
+        val reduced = LocalReducedVisualCost.current
+        val shader = remember(reduced) {
+            RuntimeShader(if (reduced) DIRECTIONAL_BLUR_AGSL.replace("SAMPLES = 10", "SAMPLES = 5") else DIRECTIONAL_BLUR_AGSL)
+        }
 
         return modifier.graphicsLayer {
             val vel = animatedVelocity.value
@@ -180,173 +181,31 @@ fun Modifier.scrollMotionBlur(
     enabled: Boolean = true,
     isHorizontal: Boolean = false,
 ): Modifier = composed {
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        return@composed Modifier
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@composed Modifier
+    val velocity = rememberScrollBlurVelocity(lazyListState, { lazyListState.isScrollInProgress }) {
+        ScrollBlurPosition(lazyListState.firstVisibleItemIndex, lazyListState.firstVisibleItemScrollOffset.toFloat(), 80f)
     }
-
-    val animatedVelocity = remember { Animatable(0f) }
-
-    LaunchedEffect(lazyListState) {
-        var prevIndex = lazyListState.firstVisibleItemIndex
-        var prevOffset = lazyListState.firstVisibleItemScrollOffset
-        var prevTimeNanos = 0L
-
-        while (isActive) {
-            var newVelocityToSnap = 0f
-            withFrameNanos { frameTimeNanos ->
-                val currentIndex = lazyListState.firstVisibleItemIndex
-                val currentOffset = lazyListState.firstVisibleItemScrollOffset
-                if (prevTimeNanos != 0L) {
-                    val dtMs = (frameTimeNanos - prevTimeNanos) / 1_000_000.0f
-                    if (dtMs in 1f..100f) {
-                        val indexDelta = currentIndex - prevIndex
-                        val offsetDelta = currentOffset - prevOffset
-                        val totalDelta = (indexDelta * 80f) + offsetDelta
-                        val targetVelocity = (totalDelta / dtMs).coerceIn(-3f, 3f)
-                        if (abs(totalDelta) > 0.1f && lazyListState.isScrollInProgress) {
-                            newVelocityToSnap = animatedVelocity.value * 0.35f + targetVelocity * 0.65f
-                        } else {
-                            val decayed = animatedVelocity.value * 0.45f
-                            newVelocityToSnap = if (abs(decayed) < 0.01f) 0f else decayed
-                        }
-                    } else {
-                        newVelocityToSnap = 0f
-                    }
-                }
-                prevIndex = currentIndex
-                prevOffset = currentOffset
-                prevTimeNanos = frameTimeNanos
-            }
-            animatedVelocity.snapTo(newVelocityToSnap)
-        }
-    }
-
-    LaunchedEffect(lazyListState.isScrollInProgress) {
-        if (!lazyListState.isScrollInProgress) {
-            animatedVelocity.animateTo(0f, animationSpec = tween(60))
-        }
-    }
-
-    Api33ScrollBlur.applyScrollMotionBlur(
-        modifier = Modifier,
-        animatedVelocity = animatedVelocity,
-        isHorizontal = isHorizontal,
-    )
+    Api33ScrollBlur.applyScrollMotionBlur(Modifier, velocity, isHorizontal)
 }
 
 fun Modifier.scrollMotionBlur(
     gridState: LazyGridState,
     enabled: Boolean = true,
 ): Modifier = composed {
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        return@composed Modifier
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@composed Modifier
+    val velocity = rememberScrollBlurVelocity(gridState, { gridState.isScrollInProgress }) {
+        ScrollBlurPosition(gridState.firstVisibleItemIndex, gridState.firstVisibleItemScrollOffset.toFloat(), 80f)
     }
-
-    val animatedVelocity = remember { Animatable(0f) }
-
-    LaunchedEffect(gridState) {
-        var prevIndex = gridState.firstVisibleItemIndex
-        var prevOffset = gridState.firstVisibleItemScrollOffset
-        var prevTimeNanos = 0L
-
-        while (isActive) {
-            var newVelocityToSnap = 0f
-            withFrameNanos { frameTimeNanos ->
-                val currentIndex = gridState.firstVisibleItemIndex
-                val currentOffset = gridState.firstVisibleItemScrollOffset
-                if (prevTimeNanos != 0L) {
-                    val dtMs = (frameTimeNanos - prevTimeNanos) / 1_000_000.0f
-                    if (dtMs in 1f..100f) {
-                        val indexDelta = currentIndex - prevIndex
-                        val offsetDelta = currentOffset - prevOffset
-                        val totalDelta = (indexDelta * 80f) + offsetDelta
-                        val targetVelocity = (totalDelta / dtMs).coerceIn(-3f, 3f)
-                        if (abs(totalDelta) > 0.1f && gridState.isScrollInProgress) {
-                            newVelocityToSnap = animatedVelocity.value * 0.35f + targetVelocity * 0.65f
-                        } else {
-                            val decayed = animatedVelocity.value * 0.45f
-                            newVelocityToSnap = if (abs(decayed) < 0.01f) 0f else decayed
-                        }
-                    } else {
-                        newVelocityToSnap = 0f
-                    }
-                }
-                prevIndex = currentIndex
-                prevOffset = currentOffset
-                prevTimeNanos = frameTimeNanos
-            }
-            animatedVelocity.snapTo(newVelocityToSnap)
-        }
-    }
-
-    LaunchedEffect(gridState.isScrollInProgress) {
-        if (!gridState.isScrollInProgress) {
-            animatedVelocity.animateTo(0f, animationSpec = tween(60))
-        }
-    }
-
-    Api33ScrollBlur.applyScrollMotionBlur(
-        modifier = Modifier,
-        animatedVelocity = animatedVelocity,
-        isHorizontal = false,
-    )
+    Api33ScrollBlur.applyScrollMotionBlur(Modifier, velocity, false)
 }
 
 fun Modifier.scrollMotionBlur(
     pagerState: PagerState,
     enabled: Boolean = true,
 ): Modifier = composed {
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) {
-        return@composed Modifier
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@composed Modifier
+    val velocity = rememberScrollBlurVelocity(pagerState, { pagerState.isScrollInProgress }) {
+        ScrollBlurPosition(pagerState.currentPage, pagerState.currentPageOffsetFraction * 400f, 400f)
     }
-
-    val animatedVelocity = remember { Animatable(0f) }
-
-    LaunchedEffect(pagerState) {
-        var prevPage = pagerState.currentPage
-        var prevFraction = pagerState.currentPageOffsetFraction
-        var prevTimeNanos = 0L
-
-        while (isActive) {
-            var newVelocityToSnap = 0f
-            withFrameNanos { frameTimeNanos ->
-                val currentPage = pagerState.currentPage
-                val currentFraction = pagerState.currentPageOffsetFraction
-                if (prevTimeNanos != 0L) {
-                    val dtMs = (frameTimeNanos - prevTimeNanos) / 1_000_000.0f
-                    if (dtMs in 1f..100f) {
-                        val totalPos = currentPage + currentFraction
-                        val prevPos = prevPage + prevFraction
-                        val delta = (totalPos - prevPos) * 400f
-                        val targetVelocity = (delta / dtMs).coerceIn(-3f, 3f)
-                        if (abs(delta) > 0.1f && pagerState.isScrollInProgress) {
-                            newVelocityToSnap = animatedVelocity.value * 0.35f + targetVelocity * 0.65f
-                        } else {
-                            val decayed = animatedVelocity.value * 0.45f
-                            newVelocityToSnap = if (abs(decayed) < 0.01f) 0f else decayed
-                        }
-                    } else {
-                        newVelocityToSnap = 0f
-                    }
-                }
-                prevPage = currentPage
-                prevFraction = currentFraction
-                prevTimeNanos = frameTimeNanos
-            }
-            animatedVelocity.snapTo(newVelocityToSnap)
-        }
-    }
-
-    LaunchedEffect(pagerState.isScrollInProgress) {
-        if (!pagerState.isScrollInProgress) {
-            animatedVelocity.animateTo(0f, animationSpec = tween(60))
-        }
-    }
-
-    Api33ScrollBlur.applyScrollMotionBlur(
-        modifier = Modifier,
-        animatedVelocity = animatedVelocity,
-        isHorizontal = true,
-    )
+    Api33ScrollBlur.applyScrollMotionBlur(Modifier, velocity, true)
 }
-

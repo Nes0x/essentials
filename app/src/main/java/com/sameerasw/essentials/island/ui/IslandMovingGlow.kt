@@ -26,6 +26,7 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import com.sameerasw.essentials.island.model.IslandBeat
+import com.sameerasw.essentials.ui.theme.VisualFrameGate
 import kotlin.math.PI
 import kotlin.math.exp
 import kotlin.math.floor
@@ -54,11 +55,12 @@ internal fun movingGlowFrame(frameNanos: Long, beat: IslandBeat?, positionMs: ((
 }
 
 @Composable
-internal fun rememberMovingGlowClock(animate: Boolean): State<Long> {
+internal fun rememberMovingGlowClock(animate: Boolean, maxFps: Int = 0): State<Long> {
     val clock = remember { mutableLongStateOf(0L) }
-    LaunchedEffect(animate) {
+    LaunchedEffect(animate, maxFps) {
         if (!animate) return@LaunchedEffect
-        while (true) withFrameNanos { clock.longValue = it }
+        val gate = VisualFrameGate(maxFps)
+        while (true) withFrameNanos { if (gate.accept(it)) clock.longValue = it }
     }
     return clock
 }

@@ -46,7 +46,8 @@ private const val LIQUID_RIPPLE_AGSL = """
         float2 pos = fragCoord;
         float distance = length(pos - uOrigin);
         float delay = distance / uSpeed;
-        float time = max(0.0, uTime - delay);
+        if (uTime <= delay || distance < 0.001) return inputShader.eval(pos);
+        float time = uTime - delay;
         
         float wave1 = uAmplitude * sin(uFrequency * time) * exp(-uDecay * time);
         
@@ -73,7 +74,7 @@ fun Modifier.liquidRipple(
     decay: Float = 4.5f,
     speedDp: Float = 1400f,
 ): Modifier = composed {
-    if (!enabled) return@composed Modifier
+    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return@composed Modifier
 
     val density = LocalDensity.current
     val animTime = remember { Animatable(0f) }
