@@ -85,6 +85,10 @@ jobs:
         uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - if: needs.plan.outputs.artifact == ''
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-cleanup: never
+          # Internal PR caches remain scoped to their merge ref; external forks are read-only.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
 
       - name: Read app version
         id: version
@@ -105,7 +109,7 @@ jobs:
 
       - name: Build unsigned Release APK
         if: needs.plan.outputs.artifact == ''
-        run: bash ./gradlew --no-daemon :app:assembleRelease -PforkBuild="${{ needs.plan.outputs.number }}"
+        run: python3 scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache :app:assembleRelease -PforkBuild="${{ needs.plan.outputs.number }}"
 
       - name: Identify the source tree tested by the PR
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
@@ -172,9 +176,31 @@ jobs:
 
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
       - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+        with:
+          cache-cleanup: never
+          # Internal PR caches remain scoped to their merge ref; external forks are read-only.
+          cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
+
+      - name: Restore Robolectric Android runtime cache
+        id: robolectric-cache
+        uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/robolectric-maven/org/robolectric
+          key: essentials-robolectric-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'app/build.gradle.kts', '**/src/test/**') }}
+          restore-keys: |
+            essentials-robolectric-v1-${{ runner.os }}-${{ runner.arch }}-
 
       - name: Run unit tests and build the emulator APK
-        run: bash ./gradlew --no-daemon testDebugUnitTest :app:assembleDebug
+        env:
+          JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 -Dmaven.repo.local=${{ runner.temp }}/robolectric-maven
+        run: python3 scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache testDebugUnitTest :app:assembleDebug
+
+      - name: Save Robolectric Android runtime cache
+        if: success() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.robolectric-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ${{ runner.temp }}/robolectric-maven/org/robolectric
+          key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
 
       - name: Summarize unit tests
         if: always()
