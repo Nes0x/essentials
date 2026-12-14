@@ -1,0 +1,48 @@
+name: Copilot Setup Steps
+
+on:
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/copilot-setup-steps.yml'
+      - 'scripts/setup.sh'
+
+jobs:
+  copilot-setup-steps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
+
+      - name: Prepare verified Android command-line tools
+        shell: bash
+        run: |
+          set -euo pipefail
+          cli=$(mktemp -d "$RUNNER_TEMP/copilot-android.XXXXXXXX")
+          curl --fail --silent --show-error --location --retry 3 --proto '=https' \
+            https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip \
+            --output "$cli/tools.zip"
+          printf '%s  %s\n' c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3 "$cli/tools.zip" | sha256sum --check
+          unzip -q "$cli/tools.zip" -d "$cli"
+          echo "SDKMANAGER=$cli/cmdline-tools/bin/sdkmanager" >> "$GITHUB_ENV"
+
+      - name: Prepare project and warm dependency caches
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Reuse the runner's installed SDK and accepted licenses.
+          # The shared setup script derives SDK platforms from the project.
+          bash scripts/setup.sh --max-workers=2 -Pkotlin.compiler.execution.strategy=in-process --build-cache

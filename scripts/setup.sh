@@ -43,7 +43,10 @@ for platform in $platforms; do
 done
 [[ -x "$ANDROID_HOME/build-tools/$build_tools/aapt2" ]] || packages+=("build-tools;$build_tools")
 if (("${#packages[@]}" > 0)); then
-    sdkmanager="$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager"
+    sdkmanager="${SDKMANAGER:-$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager}"
+    if [[ -n "${SDKMANAGER:-}" && ! -x "$SDKMANAGER" ]]; then
+        fail "SDKMANAGER must point to an executable Android SDK manager."
+    fi
     if [[ ! -x "$sdkmanager" ]]; then
         sdkmanager=$(command -v sdkmanager) || fail "Install Android command-line tools."
     fi
