@@ -2526,6 +2526,7 @@ class NotificationListener : NotificationListenerService() {
             text = text,
             icon = bitmap,
             contentIntent = notif.contentIntent,
+            clearable = sbn.isClearable,
             autoCancel = (notif.flags and Notification.FLAG_AUTO_CANCEL) != 0,
             appColor = appColor,
             senderName = senderName,

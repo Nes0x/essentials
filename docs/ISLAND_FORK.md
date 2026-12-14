@@ -17,6 +17,8 @@ Examples:
 
 ## Notifications
 
+Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Scroll the list, tap a title for details or tap the arrow to collapse. The cross also removes the notification from Android. Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
+
 Open the Island notification settings. The fork separates queue lifetime from visibility. Hidden entries may reappear when conditions change; stable strip ordering is preserved while a card is open. The queue prefers evicting archived hub entries over waiting live messages or the open card.
 
 - **Group conversation messages** (off by default): append messages in a conversation to one card and restart its display timer; detection depends on notification metadata.

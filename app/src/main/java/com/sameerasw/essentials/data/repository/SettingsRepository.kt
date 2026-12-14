@@ -946,6 +946,7 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_HUB_ORDER = "island_notif_hub_order"
         const val KEY_ISLAND_NOTIF_HUB_OVERFLOW = "island_notif_hub_overflow"
         const val KEY_ISLAND_NOTIF_HUB_SILENT = "island_notif_hub_silent"
+        const val KEY_ISLAND_NOTIF_HUB_PANEL = ForkNotificationSettings.HUB_PANEL
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_FORCE_DISMISS_ON_OPEN = "island_notif_force_dismiss_on_open"
         const val ISLAND_NOTIF_HUB_ORDER_DYNAMIC = "dynamic"
@@ -5248,6 +5249,9 @@ class SettingsRepository(
 
     fun isIslandNotifHubPreferChatPictures(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES, true)
     fun setIslandNotifHubPreferChatPictures(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES, enabled)
+
+    fun isIslandNotifHubPanelEnabled() = getBoolean(KEY_ISLAND_NOTIF_HUB_PANEL, ForkNotificationSettings.DEFAULT_HUB_PANEL)
+    fun setIslandNotifHubPanelEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB_PANEL, enabled)
 
     fun isIslandNotifHubGroupByApps(): Boolean = getBoolean(KEY_ISLAND_NOTIF_HUB_GROUP, false)
     fun setIslandNotifHubGroupByApps(enabled: Boolean) = putBoolean(KEY_ISLAND_NOTIF_HUB_GROUP, enabled)

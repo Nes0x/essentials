@@ -95,6 +95,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_OVERFLOW,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_SILENT,
+        SettingsRepository.KEY_ISLAND_NOTIF_HUB_PANEL,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_GROUP,
         SettingsRepository.KEY_ISLAND_NOTIF_DISABLE_LOCKED,
         SettingsRepository.KEY_ISLAND_NOTIF_CONCEAL_LOCKED,
@@ -111,6 +112,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private val seen = HashSet<String>()
     private var currentIndex = 0
     
+    private var panelOpen = false
     private var manualPick = false
     
     private var pendingPopUp = false
@@ -129,6 +131,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val here = focusedKey == ITEM_KEY && (stage == IslandStage.Line || stage == IslandStage.Expanded)
         val left = wasHere && !here
         wasHere = here
+        if (left && panelOpen) {
+            panelOpen = false
+            manualPick = false
+            render()
+        }
         if (left && autoExpanded && !pendingPopUp && !manualPick && advanceToUnseen()) {
             pendingPopUp = true
             render()
@@ -205,14 +212,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (index < 0 || !isVisible(alerts[index])) return
         catchingUp = false
         val here = showingHere()
-        if (here && index == currentIndex) return
+        if (here && index == currentIndex && !panelOpen) return
+        val fromPanel = panelOpen
+        panelOpen = false
         currentIndex = index
         markSeen()
         manualPick = true
         pendingPopUp = false
         scheduleTimeout()
         render()
-        if (!here) {
+        if (!here || fromPanel) {
             autoExpanded = false
             c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
         }
@@ -544,7 +553,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     scheduleTimeout()
                 }
                 render()
-                if (wasCurrent && showingHere()) {
+                if (wasCurrent && showingHere() && !panelOpen) {
                     when (c.currentStage()) {
                         IslandStage.Line -> popUp()
                         IslandStage.Expanded -> c.request(PluginRequest.Expand(ITEM_KEY))
@@ -638,7 +647,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             clearAll()
             return
         }
-        if (wasCurrent && copiedKey == null) {
+        if (wasCurrent && copiedKey == null && !panelOpen) {
             val next = alerts.nextUnseenIndex(currentIndex, seen, ::isVisible)
             if (next != null) {
                 currentIndex = next
@@ -787,15 +796,41 @@ class NotificationsPlugin : BaseIslandPlugin() {
         return ordered + visible.filter { a -> ordered.none { it === a } }
     }
 
-    private fun hubIconFor(entry: HubEntry): StackIcon {
-        if (!entry.grouped) return stackIconFor(entry.lead, current = false)
+    private fun panelAvailable() = hub() && settings.isIslandNotifHubPanelEnabled() && !concealed() && !lockedOut()
+
+    private fun openPanel() {
+        val c = ctx ?: return
+        if (panelOpen || replying || !panelAvailable() || copiedKey != null || c.isContentSuppressed()) return
+        if (hubEntries(alerts.filter(::isVisible)).isEmpty()) return
+        cancelTimers()
+        catchingUp = false
+        pendingPopUp = false
+        autoExpanded = false
+        manualPick = true
+        panelOpen = true
+        render()
+        c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
+    }
+
+    private fun clearPanel(requested: List<ActiveNotificationAlert>) {
+        if (!panelOpen || !panelAvailable()) return
+        val current = hubEntries(alerts.filter(::isVisible)).flatMap { it.alerts }
+        // Wait for Android removal callbacks so rejected dismissals stay visible.
+        for (key in requested.panelClearKeys(current)) {
+            if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
+        }
+    }
+
+    private fun hubIconFor(entry: HubEntry, panelGesture: (() -> Unit)?): StackIcon {
+        if (!entry.grouped) return stackIconFor(entry.lead, current = false, panelGesture)
         val icon = entry.lead.appIcon ?: entry.lead.icon
-        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false) { size ->
+        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false, onLongPress = panelGesture) { size ->
             AlertIcon(entry.lead, icon, size, circle = true)
         }
     }
 
     private fun scheduleTimeout(duration: Long = timeoutMs()) {
+        if (panelOpen) return
         val handler = ctx?.mainHandler ?: return
         handler.removeCallbacks(timeoutRunnable)
         countdown.start(SystemClock.uptimeMillis(), duration)?.let { handler.postDelayed(timeoutRunnable, it) }
@@ -871,6 +906,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
         renderedView = view
         val visible = view.visible
+        val entries = if (hub()) hubEntries(visible) else emptyList()
+        val panelGesture = if (entries.isNotEmpty() && panelAvailable()) ::openPanel else null
+        if (panelOpen && panelGesture == null) {
+            panelOpen = false
+            manualPick = false
+            ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+        }
         if (lockedOut()) {
             publish(null)
             return
@@ -891,12 +933,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         } else {
             null
         }
-        val entries = if (hub()) hubEntries(visible) else emptyList()
         val row = strip.update(carouselOrder(entries, visible), showingHere() || touchPaused, conversationsEnabled())
-        val stack = row.map { stackIconFor(it, current = it === alert) }
         val waitingAlerts = waitingInOrder(alert, visible).filter { !it.hubOnly && it.key !in seen }
         val queued = if (hub()) {
-            entries.filter { entry -> entry.alerts.none { it === alert } }.map { hubIconFor(it) }
+            entries.filter { entry -> entry.alerts.none { it === alert } }.map { hubIconFor(it, panelGesture) }
         } else {
             waitingAlerts.map { stackIconFor(it, current = false) }
         }
@@ -921,7 +961,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             settings.isIslandCatchUpEnabled() -> SideBubble(
                 priority = SideBubblePriority.NOTIFICATION,
                 icons = if (hub()) {
-                    entries.map { hubIconFor(it) }
+                    entries.map { hubIconFor(it, panelGesture) }
                 } else {
                     visible.asReversed().map { stackIconFor(it, current = false) }
                 },
@@ -933,24 +973,49 @@ class NotificationsPlugin : BaseIslandPlugin() {
             )
             else -> null
         }
-        publish(
-            itemFor(alert).let { current ->
-                current.withStack(
-                    onClearAll = { dismissEverything() },
-                    onSnoozeAll = if (snoozeAvailable()) ({ minutes: Int -> snoozeCurrent(minutes) }) else null,
-                    sideBubble = bubble,
+        val current = itemFor(alert)
+        if (panelOpen) {
+            val keys = entries.flatMap { it.alerts }.mapTo(hashSetOf()) { it.key }
+            val rows = row.filter { it.key in keys }
+            publish(
+                IslandItem(
+                    key = ITEM_KEY,
+                    priority = IslandPriority.NOTIFICATION,
+                    placement = CompactPlacement.Dynamic,
+                    compact = current.compact,
+                    // Keep the line alive until the manual expansion request reaches the controller.
+                    line = current.line,
                     compactVisible = minimal || bubble == null,
-                    leadingCell = if (inlineQueue) queueCell(waiting) else null,
-                    queue = next?.let {
-                        QueueInfo(
-                            next = itemFor(it).withStack(null, row.map { a -> stackIconFor(a, current = a === it) }),
-                            onAdvance = { advanceQueue() },
-                        )
+                    sideBubble = bubble,
+                    hideExpandedQueue = true,
+                    expandedTimeoutMs = 0L,
+                    sourcePackage = alert.packageName,
+                    contentId = "notification_panel",
+                    expanded = ExpandedContent { scope ->
+                        NotificationPanel(scope, rows, ::select, ::clearPanel) { entry ->
+                            AlertIcon(entry, stackBitmap(entry), 26.dp, circle = true)
+                        }
                     },
-                    stack = stack,
-                    queued = queued,
-                )
-            },
+                ),
+            )
+            return
+        }
+        publish(
+            current.withStack(
+                onClearAll = { dismissEverything() },
+                onSnoozeAll = if (snoozeAvailable()) ({ minutes: Int -> snoozeCurrent(minutes) }) else null,
+                sideBubble = bubble,
+                compactVisible = minimal || bubble == null,
+                leadingCell = if (inlineQueue) queueCell(waiting) else null,
+                queue = next?.let {
+                    QueueInfo(
+                        next = itemFor(it).withStack(null, row.map { a -> stackIconFor(a, current = a === it) }),
+                        onAdvance = { advanceQueue() },
+                    )
+                },
+                stack = row.map { stackIconFor(it, current = it === alert, panelGesture) },
+                queued = queued,
+            ),
         )
     }
 
@@ -1219,9 +1284,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
         render()
     }
 
-    private fun stackIconFor(alert: ActiveNotificationAlert, current: Boolean): StackIcon {
-        val icon = if ((concealed() && hidesChatPictures()) || (hub() && !settings.isIslandNotifHubPreferChatPictures())) alert.appIcon ?: alert.icon else alert.chatIcon ?: alert.appIcon ?: alert.icon
-        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false) { size ->
+    private fun stackBitmap(alert: ActiveNotificationAlert): Bitmap? =
+        if ((concealed() && hidesChatPictures()) || (hub() && !settings.isIslandNotifHubPreferChatPictures())) {
+            alert.appIcon ?: alert.icon
+        } else {
+            alert.chatIcon ?: alert.appIcon ?: alert.icon
+        }
+
+    private fun stackIconFor(alert: ActiveNotificationAlert, current: Boolean, panelGesture: (() -> Unit)? = null): StackIcon {
+        val icon = stackBitmap(alert)
+        return StackIcon(alert.key, current = current, onSelect = { select(alert.key) }, animateVisibility = false, onLongPress = panelGesture) { size ->
             AlertIcon(alert, icon, size, circle = true)
         }
     }

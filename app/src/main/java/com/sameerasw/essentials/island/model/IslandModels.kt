@@ -104,6 +104,7 @@ class StackIcon(
     val animateVisibility: Boolean = true,
     val fill: Boolean = false,
     val widthFactor: Float = 1f,
+    val onLongPress: (() -> Unit)? = null,
     val content: @Composable (size: Dp) -> Unit,
 )
 

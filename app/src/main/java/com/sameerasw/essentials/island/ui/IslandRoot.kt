@@ -607,6 +607,12 @@ private fun IslandRootContent(
     }
 
     fun handleLongPress(itemKey: String?) {
+        val target = if (currentState.stage == IslandStage.Compact) currentState.items[itemKey] else currentState.focused
+        target?.stack?.firstNotNullOfOrNull { it.onLongPress }?.let { showPanel ->
+            IslandHaptics.longPress(context)
+            showPanel()
+            return
+        }
         val gestures = actions.compactGestures
         if (currentState.stage == IslandStage.Compact && gestures.hasLongPress) {
             compactLongPressed = true
@@ -900,7 +906,7 @@ private fun IslandRootContent(
         null
     }
     val foreignStack = foreignStackOwner?.stack.orEmpty()
-    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, animateVisibility = it.animateVisibility, content = it.content) }
+    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, content = it.content) }
     val queuedIcons = when {
         stage == IslandStage.Expanded && focusedItem?.hideExpandedQueue == true -> emptyList()
         stage != IslandStage.Expanded && focusedItem?.expandedQueueOnly == true -> emptyList()
@@ -1355,8 +1361,13 @@ private fun IslandRootContent(
                             transformOrigin = TransformOrigin(leftOrigin + (gatherX - leftOrigin) * bubbleSide(), 0.5f)
                             if (dismissPull.value >= DISMISS_TUCKED) alpha = 0f
                         }
-                        .pointerInput(Unit) {
-                            detectTapGestures {
+                        .pointerInput(bubbleData.icons.any { it.onLongPress != null }) {
+                            detectTapGestures(onLongPress = liveBubble.icons.firstNotNullOfOrNull { it.onLongPress }?.let {
+                                { _ ->
+                                    IslandHaptics.longPress(context)
+                                    liveBubble.icons.firstNotNullOfOrNull { it.onLongPress }?.invoke()
+                                }
+                            }) {
                                 IslandHaptics.tap(context)
                                 bubbleAbsorbing = true
                                 liveBubble.onOpen()

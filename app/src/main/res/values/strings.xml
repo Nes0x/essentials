@@ -3796,6 +3796,9 @@
     <string name="island_notif_hub_icons_auto">Auto</string>
     <string name="island_notif_hub_order_title">Ordering</string>
     <string name="island_notif_hub_include_silent">Include silent notifications</string>
+    <string name="island_notif_hub_panel">Notification panel</string>
+    <string name="island_notif_hub_panel_desc">Long press a notification icon on the Island to browse and clear notifications.</string>
+    <string name="island_notif_hub_panel_clear">Clear notification “%1$s”</string>
     <string name="island_notif_hub_group_apps">Group by apps</string>
     <string name="island_notif_force_dismiss_on_open">Force notification dismissal once opened</string>
     <string name="island_notif_hub_order_dynamic">Dynamic</string>

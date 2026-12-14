@@ -83,6 +83,29 @@ class IslandControllerTest {
         assertEquals(IslandStage.Compact, stage)
     }
 
+    @Test fun mergedBubbleKeepsPanelGestureSeparateFromTapAndMedia() {
+        var taps = 0
+        var holds = 0
+        fun bubble(key: String, priority: Int, icon: StackIcon) = IslandItem(
+            key = key,
+            priority = priority,
+            placement = CompactPlacement.Dynamic,
+            compact = listOf(CompactCell("$key.icon") {}),
+            compactVisible = false,
+            sideBubble = SideBubble(priority, {}, listOf(icon)),
+        )
+        val chat = StackIcon("chat", onSelect = { taps++ }, onLongPress = { holds++ }) {}
+        controller.setItems("notifications", listOf(bubble("chat", SideBubblePriority.NOTIFICATION, chat)))
+        controller.setItems("media", listOf(bubble("player", SideBubblePriority.MEDIA, StackIcon("player") {})))
+        val icons = requireNotNull(controller.state.value.sideBubble).icons
+        assertNull(icons.first().onLongPress)
+        icons.last().onLongPress?.invoke()
+        assertEquals(1, holds)
+        assertEquals(0, taps)
+        icons.last().onSelect?.invoke()
+        assertEquals(1, taps)
+    }
+
     @Test fun compactRuleOnlyBlocksAutomaticRequests() {
         controller.presentation = { _, _ -> Presentation.COMPACT }
         controller.setItems("timer", listOf(item("timer")))

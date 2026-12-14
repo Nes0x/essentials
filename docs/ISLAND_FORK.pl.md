@@ -17,6 +17,8 @@ Przykłady:
 
 ## Powiadomienia
 
+W opcjach centrum powiadomień włącz **Panel powiadomień** (domyślnie wyłączony). Przytrzymaj ikonę powiadomienia na wyspie. Przewijaj listę, dotknij tytułu, by zobaczyć szczegóły, lub strzałki, by zwinąć panel. Krzyżyk usuwa powiadomienie także z Androida. „Wyczyść wszystko” obejmuje tylko usuwalne wpisy z listy, również poza ekranem. Panel jest niedostępny przy ukrytej treści na blokadzie.
+
 W ustawieniach powiadomień wyspy można zmienić poniższe opcje. Fork rozdziela czas życia kolejki od widoczności. Ukryte wpisy mogą wrócić po zmianie warunków. Kolejność ikon pozostaje stabilna przy otwartej karcie; kolejka preferuje usuwanie zarchiwizowanych wpisów zamiast oczekujących wiadomości lub otwartej karty.
 
 - Grupowanie rozmów (domyślnie wyłączone): dopisuje wiadomości do tej samej karty i wznawia pełny czas. Rozpoznanie zależy od metadanych powiadomienia.

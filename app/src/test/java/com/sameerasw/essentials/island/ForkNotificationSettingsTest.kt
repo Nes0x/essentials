@@ -13,12 +13,14 @@ class ForkNotificationSettingsTest {
         assertEquals("island_notif_touch_pause", Settings.TOUCH_PAUSE)
         assertEquals("island_notif_durations", Settings.DURATIONS)
         assertEquals("island_notif_conversations", Settings.CONVERSATIONS)
+        assertEquals("island_notif_hub_panel", Settings.HUB_PANEL)
         assertEquals("island_notif_skip_shown", Settings.SKIP_SHOWN)
     }
 
     @Test fun missingPreferencesKeepOriginalDefaults() {
         assertEquals(true, Settings.DEFAULT_TOUCH_PAUSE)
         assertEquals(false, Settings.DEFAULT_CONVERSATIONS)
+        assertEquals(false, Settings.DEFAULT_HUB_PANEL)
         assertEquals(true, Settings.DEFAULT_SKIP_SHOWN)
         assertEquals("show", Settings.bubbleMode(null))
     }
