@@ -287,7 +287,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
         override fun onNotificationAlertRemoved(key: String) {
             val session = ctx ?: return
-            session.mainHandler.post { if (ctx === session) onRemoved(key) }
+            session.mainHandler.post {
+                if (ctx !== session) return@post
+                onRemoved(key)
+                // A snapshot captured before removal may still be in flight, even
+                // when the key was not yet present in the queue.
+                if (hub()) syncHub()
+            }
         }
 
         override fun onNotificationAlertsInvalidated() {
@@ -356,10 +362,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
             filtered
         }
         val liveKeys = live.mapTo(HashSet()) { it.key }
+        val eligibleKeys = filtered.mapTo(HashSet()) { it.key }
         val liveConversations = if (grouped) live.filter { it.isConversation && !it.ongoing }.mapNotNullTo(HashSet()) { it.conversationId } else emptySet()
         val stale = alerts.filter { stored ->
             !stored.key.startsWith("simulated_") && stored.key !in liveKeys &&
-                !(stored.isConversation && !stored.ongoing && stored.conversationId in liveConversations)
+                !(stored.key in eligibleKeys && stored.isConversation && !stored.ongoing && stored.conversationId in liveConversations)
         }
         stale.forEach { removeQuietly(it.key) }
         live.forEach { alert ->

@@ -21,6 +21,7 @@ import org.junit.Test
 import com.sameerasw.essentials.utils.notification.NotificationRepostFilter
 import com.sameerasw.essentials.services.BubbleDisposition
 import com.sameerasw.essentials.services.bubblePolicy
+import com.sameerasw.essentials.services.NotificationDeliveryGate
 
 class ConversationNotificationTest {
     private val first = ActiveNotificationAlert(
@@ -32,6 +33,33 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun removedNotificationCannotBeDeliveredAfterExtraction() {
+        val gate = NotificationDeliveryGate()
+        val messenger = gate.begin(first.key)
+        val other = gate.begin("other")
+        gate.invalidate(first.key)
+        assertFalse(gate.finish(first.key, messenger))
+        assertTrue(gate.finish("other", other))
+    }
+
+    @Test fun reusedNotificationKeyAcceptsOnlyNewPendingWorkAfterRemoval() {
+        val gate = NotificationDeliveryGate()
+        val stale = gate.begin(first.key)
+        gate.invalidate(first.key)
+        val fresh = gate.begin(first.key)
+        assertFalse(gate.finish(first.key, stale))
+        assertTrue(gate.finish(first.key, fresh))
+        assertFalse(gate.finish(first.key, fresh))
+    }
+
+    @Test fun multiplePendingMessagesKeepTheirIndependentDeliveries() {
+        val gate = NotificationDeliveryGate()
+        val firstMessage = gate.begin(first.key)
+        val secondMessage = gate.begin(first.key)
+        assertTrue(gate.finish(first.key, firstMessage))
+        assertTrue(gate.finish(first.key, secondMessage))
+    }
 
     @Test fun panelClearsOnlyRequestedDismissibleNotificationsStillVisible() {
         val other = first.copy(key = "other")

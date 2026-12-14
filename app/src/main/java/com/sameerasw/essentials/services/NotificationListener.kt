@@ -1120,10 +1120,11 @@ class NotificationListener : NotificationListenerService() {
 
         val bubble = bubbleDisposition(sbn)
         if (isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
+            alertDeliveries.invalidate(sbn.key)
             // Checked before the repost filter: opening a bubble only flips a flag, so the update looks like an unchanged repost
             notifyAlertRemoved(sbn.key)
         } else if (update != NotificationRepostFilter.Update.REPOST && bubble == BubbleDisposition.SHOW && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
-            runOffMain {
+            deliverAlertAsync(sbn.key) {
                 val alert = extractNotificationAlert(sbn)?.copy(
                     editOnly = update == NotificationRepostFilter.Update.EDIT,
                     isSilent = isSilentNotification(sbn, rankingMap),
@@ -1132,12 +1133,10 @@ class NotificationListener : NotificationListenerService() {
                     isConversation = isConversationNotification(sbn, rankingMap),
                 )
                 val callHidden = CallNotificationParser.isCall(sbn) && !SettingsRepository(applicationContext).isIslandShowCallsEnabled()
-                if (alert != null && !callHidden && isStillActive(sbn.key)) {
-                    alertHandler.post { notifyAlertPosted(alert) }
-                }
+                alert?.takeUnless { callHidden }
             }
         } else if (!isRepost && isHubEnabled()) {
-            runOffMain { hubAlertOf(sbn, rankingMap)?.takeIf { isStillActive(sbn.key) }?.let { alert -> alertHandler.post { notifyAlertPosted(alert) } } }
+            deliverAlertAsync(sbn.key) { hubAlertOf(sbn, rankingMap) }
         }
 
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -1523,6 +1522,7 @@ class NotificationListener : NotificationListenerService() {
 
     override fun onNotificationRemoved(sbn: StatusBarNotification) {
         if (LiveUpdateSnoozer.isSnoozedByUs(sbn.key)) return
+        alertDeliveries.invalidate(sbn.key)
         if (isFakeLiveUpdate(sbn)) scheduleProgressRefresh()
         NotificationRepostFilter.forget(sbn.key)
         HilightProgressTracker.onRemoved(sbn.key)
@@ -1971,6 +1971,7 @@ class NotificationListener : NotificationListenerService() {
     @Volatile
     private var progressDestroyed = false
     private val alertHandler = Handler(Looper.getMainLooper())
+    private val alertDeliveries = NotificationDeliveryGate()
     private val dndRerankRunnable = Runnable { notifyAlertsInvalidated() }
 
     // Rankings are recomputed shortly after the filter changes
@@ -2212,6 +2213,25 @@ class NotificationListener : NotificationListenerService() {
     }
 
     private fun isStillActive(key: String): Boolean = safeActiveNotifications()?.any { it.key == key } != false
+
+    // Listener callbacks and delivery run on the main looper. A removal must also
+    // invalidate work that already passed the background active-notification check.
+    private fun deliverAlertAsync(key: String, extract: () -> ActiveNotificationAlert?) {
+        val ticket = alertDeliveries.begin(key)
+        runOffMain {
+            var alert: ActiveNotificationAlert? = null
+            try {
+                alert = extract()?.takeIf { isStillActive(key) }
+            } finally {
+                val result = alert
+                alertHandler.post {
+                    if (alertDeliveries.finish(key, ticket) && result != null && !progressDestroyed) {
+                        notifyAlertPosted(result)
+                    }
+                }
+            }
+        }
+    }
 
     private fun runOffMain(task: () -> Unit) {
         if (progressDestroyed || alertExecutor.isShutdown) return
