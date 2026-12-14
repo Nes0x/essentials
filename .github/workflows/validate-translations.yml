@@ -3,7 +3,6 @@ name: Essentials · Documentation & Validation
 on:
   pull_request:
     branches:
-      - develop
       - main
   push:
     branches: [main]
@@ -11,6 +10,8 @@ on:
       - '**/*.md'
       - 'app/src/main/res/**'
       - 'scripts/**'
+      - 'config/**'
+      - '.agents/**'
       - '.github/workflows/validate-translations.yml'
   workflow_dispatch:
 
@@ -37,5 +38,6 @@ jobs:
       - name: Run Translation Strings Validator
         run: |
           python3 scripts/check_fork.py
+          python3 scripts/check_ecosystem.py
           python3 scripts/validate_strings.py --strict
           python3 scripts/release_notes.py >> "$GITHUB_STEP_SUMMARY"

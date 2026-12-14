@@ -1,34 +1,39 @@
-"""Generate a bounded list of first-parent changes for the signed APK."""
+"""Generate bounded first-parent release notes from project configuration."""
+from pathlib import Path
 import re
 from subprocess import check_output
+import tomllib
+
+ROOT = Path(__file__).resolve().parents[1]
+CONFIG = tomllib.loads((ROOT / "config/release-notes.toml").read_text())
 
 
 def git(*args):
-    return check_output(["git", *args], text=True).strip()
+    return check_output(["git", *args], cwd=ROOT, text=True).strip()
 
 
 def notes():
     head = git("rev-parse", "HEAD")
-    previous = git("describe", "--tags", "--first-parent", "--match", "fork-v*-build.*",
-                   "--abbrev=0", "--always", "HEAD^")
-    if re.fullmatch(r"fork-v[0-9][0-9A-Za-z.-]*-build[.]\d+", previous):
+    overview = CONFIG.get("overview")
+    if overview:
+        print("## Overview\n")
+        print(overview + "\n")
+    previous = ""
+    if len(git("rev-list", "--parents", "-1", "HEAD").split()) > 1:
+        previous = git("describe", "--tags", "--first-parent", "--match",
+                       CONFIG["tag_pattern"], "--abbrev=0", "--always", "HEAD^")
+    if re.fullmatch(CONFIG["tag_regex"], previous):
         span = f"{previous}..{head}"
         print(f"## Changes since {previous}\n")
-        print(f"[Full comparison](https://github.com/Nes0x/essentials/compare/{previous}...{head})\n")
+        print(f"[Full comparison](https://github.com/{CONFIG['repository']}/compare/{previous}...{head})\n")
     else:
         span = head
         print("## Recent changes\n")
-    translations = {
-        '1216182af': 'feat(island): add visibility exceptions and rule previews (#4)',
-        'b067650ad': 'fix(island): remove notification pulsing and flashing (#3)',
-        'fe76892f7': 'fix(island): prevent notification icons from flickering or disappearing when switching apps (#2)',
-        '484b47e2b': 'feat(island): add app and screen-mode rules and handle message edits (#1)',
-    }
     for line in git("log", "--first-parent", "-12", "--format=%h %s", span).splitlines():
-        sha = line.split(' ', 1)[0]
-        if sha in translations:
-            line = f'{sha} {translations[sha]}'
-        # Keep other commit subjects literal, including mentions and Markdown.
+        sha = line.split(" ", 1)[0]
+        replacement = CONFIG.get("translations", {}).get(sha)
+        if replacement:
+            line = f"{sha} {replacement}"
         print("- `" + line[:180].replace("`", "'") + "`")
 
 

@@ -30,3 +30,5 @@ wysyłania zmian do oryginału znajdziesz w [Development Guide](docs/DEVELOPMENT
 - Nowe commity i opisy wydań po angielsku (Conventional Commits). Publikacja wyłącznie po zgodzie właściciela; domyślny tryb build nie publikuje APK. Zachowuj klucze podpisujące i historię Git. Zobacz docs/RELEASING.md.
 
 - Przy nowym lub nieaktualnym środowisku Codex skorzystaj z [instrukcji środowiska](docs/CODEX_ENVIRONMENT.md). Dla forka stosuj zasady weryfikacji powyżej; dla zmian wysyłanych do upstream obowiązują też jego instrukcje. Używaj `bash scripts/verify.sh` tylko we właściwym trybie. Wykorzystuj przygotowane zależności; nie czyść cache Gradle bez powodu.
+
+- Stosuj [wspólne standardy ekosystemu](docs/ECOSYSTEM_STANDARDS.md). PR do main uruchamia Android CI & Release APK bez publikacji.

@@ -63,7 +63,10 @@ jobs:
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
       - name: Verify fork settings
-        run: python3 scripts/check_fork.py
+        run: |
+          python3 scripts/check_fork.py
+          python3 scripts/check_release_hygiene.py
+          python3 scripts/check_ecosystem.py
 
       - name: Validate translations
         run: python3 scripts/validate_strings.py --strict
