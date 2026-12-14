@@ -49,6 +49,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.blur
+import com.sameerasw.essentials.ui.theme.LocalBlurEnabled
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.toArgb
@@ -140,11 +141,16 @@ fun FeatureCard(
     }
 
     val isBlurred = menuState.activeId != null && menuState.activeId != title
-    val blurRadius by animateDpAsState(
-        targetValue = if (isBlurred) 10.dp else 0.dp,
-        animationSpec = tween(durationMillis = 500),
-        label = "blur",
-    )
+    val blurRadius = if (LocalBlurEnabled.current) {
+        val radius by animateDpAsState(
+            targetValue = if (isBlurred) 10.dp else 0.dp,
+            animationSpec = tween(durationMillis = 500),
+            label = "blur",
+        )
+        radius
+    } else {
+        0.dp
+    }
     val alpha by animateFloatAsState(
         targetValue = if (isBlurred) 0.5f else 1f,
         animationSpec = tween(durationMillis = 500),
@@ -190,7 +196,7 @@ fun FeatureCard(
         modifier =
             modifier
                 .alpha(alpha)
-                .blur(blurRadius)
+                .then(if (blurRadius > 0.dp) Modifier.blur(blurRadius) else Modifier)
                 .then(if (whatsNewId != null) Modifier.whatsNewFeature(whatsNewId) else Modifier),
         leadingContent =
             if (iconPainter != null || iconRes != null) {

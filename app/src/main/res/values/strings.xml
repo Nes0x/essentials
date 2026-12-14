@@ -4447,4 +4447,8 @@
     <string name="bubble_show_desc">Show previews even when a bubble is open.</string>
     <string name="bubble_open_desc">Hide notifications that Android suppresses while the conversation bubble is open.</string>
     <string name="bubble_all_desc">While the phone is unlocked, closed bubbles can still appear in the notification hub without a preview. Open suppressed bubbles stay hidden.</string>
+    <string name="label_new_feature_glow">New feature highlights</string>
+    <string name="desc_new_feature_glow">Show a glow on new features and settings.</string>
+    <string name="label_animated_new_feature_glow">Animate new feature highlights</string>
+    <string name="desc_animated_new_feature_glow">Use a moving glow instead of a static highlight.</string>
 </resources>

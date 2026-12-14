@@ -158,3 +158,7 @@ Po migracji sprawdź `gh workflow list --all -R Nes0x/essentials`, szczególnie 
 dodał lub przemianował workflow. Ustawienia aktywności nie przenoszą się z klonem.
 
 CI najpierw używa standardowego adresu Maven Central, aby zachować tożsamość cache Gradle. Przy rozpoznanym przejściowym błędzie zależności `scripts/ci_gradle.py` przełącza na udokumentowane lustro Maven Central w Google Cloud, także dla osobnego mechanizmu pobierania Robolectric, a potem wykonuje ostatnią próbę pod pierwotnym adresem. Release i Debug korzystają z tej samej polityki i zachowują cache Gradle oraz Robolectric. Cache wewnętrznych PR jest ograniczony do ich gałęzi scalania; zewnętrzne forki mają tylko odczyt. Rzeczywiste błędy kompilacji i testów nie są ponawiane. Zasady podpisywania i publikacji pozostają bez zmian.
+
+## Wydajność efektów wizualnych
+
+W ustawieniach aplikacji można niezależnie wyłączyć poświatę nowych funkcji i jej animację (domyślnie obie są włączone). Wyłączenie animacji pozostawia statyczne wyróżnienie, a wyłączenie poświaty usuwa dodatkową warstwę renderowania bez zmiany dostępności funkcji i wyróżniania wyników wyszukiwania. Dotychczasowe ustawienie rozmycia obejmuje także rozmycie kart podczas otwierania menu. Wyspa przekazuje do systemu jedynie zmienione parametry rozmycia tła; wybrany promień pozostaje bez zmian. Na urządzeniu należy sprawdzić rozwijanie i zwijanie, niesymetryczne narożniki, ukrywanie, ponowne dołączenie oraz przewijanie z rozmyciem i bez.
