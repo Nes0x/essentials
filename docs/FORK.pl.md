@@ -128,6 +128,10 @@ nie potwierdza działania usług na urządzeniu.
 | [Documentation & Validation](../.github/workflows/validate-translations.yml) | Sprawdzenie zgodności kluczy z tabelą, dziedziczenia pl-PL oraz tłumaczeń na PR i zmianach dokumentacji |
 | [Release APK](../.github/workflows/fork-release.yml) | Ręczny build, szkic lub jawnie zatwierdzona publikacja |
 
+Scalaj zmiany kodu przez commit scalający. CI przechowuje niepodpisany APK przez siedem dni. Ręczne uruchomienie na main sprawdza drugiego rodzica commitu. Wykorzystuje APK z PR w tym samym repozytorium tylko przy zgodności drzewa Git i ustawień wersji, dostępności pliku oraz po udanych testach jednostkowych i teście emulatora Androida 14. Wydanie zachowuje numer pierwotnej kompilacji. Brak pliku, jego wygaśnięcie lub bezpośrednia zmiana na main wymagają nowej kompilacji i testów. Niezgodność sumy kontrolnej zatrzymuje podpisywanie. Źródła i opis wydania zawsze pochodzą z main. PR dotyczący tylko konfiguracji procesu wydawania przechodzi kontrole konfiguracji bez kompilacji Androida.
+
+Przy kolejnej kompilacji tej samej wersji bazowej zachowaj versionName i versionCode. Aktualizator porównuje FORK_BUILD. Numer kompilacji musi być wyższy od opublikowanego. Nie obniżaj versionCode. Zmiany wersji bazowej sprawdź w tym samym PR co aktualizację.
+
 Release buduje niepodpisany APK i sprawdza ustawienia oraz tłumaczenia. Równolegle osobne zadanie uruchamia testy jednostkowe i buduje wariant Debug. Po jego sukcesie rusza test na emulatorze Androida 14. Podpisanie wymaga powodzenia zarówno zadania Release, jak i testu na emulatorze. Podpisywanie na main używa dotychczasowego klucza. Domyślny tryb build nie publikuje; jawny tryb wydania najpierw tworzy i weryfikuje szkic. Brak sekretów blokuje podpis i publikację. Zobacz [zasady wydawania](RELEASING.md). Numer przebiegu identyfikuje kompilację, a możliwość aktualizacji zależy od podpisu i `versionCode`.
 
 Przed ponowieniem sprawdź wszystkie typy zdarzeń dla commita:

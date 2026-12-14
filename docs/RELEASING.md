@@ -6,6 +6,10 @@ Run Android CI & Release APK on main with release_mode = build (default, signed 
 
 Use English Conventional Commits and release notes; keep historical SHAs intact. Update English and Polish documentation together. Test SDK compatibility with TaskerIslandIntegration before SDK changes are released.
 
+Merge code PRs with a merge commit. CI retains the unsigned APK for seven days. A manual run on main looks up the second parent and reuses a successful same-repository PR build only when the Git tree and version inputs match, unit tests and the Android 14 emulator check passed, and the artifact is available. The release keeps the original build number. Missing or expired candidates and direct main changes require a fresh build and tests. A checksum mismatch stops signing. Source archives and release notes always come from main. Workflow-only PRs run configuration checks without compiling Android.
+
+For another fork build of the same upstream version, keep versionName and versionCode. The updater compares FORK_BUILD. Ensure it exceeds the published build number and never lower versionCode. Review upstream version changes in the original PR.
+
 ## Historical descriptions
 
 Run `python3 scripts/translate_release_notes.py` with authenticated GitHub CLI to preview the exact English-only changes to existing releases. After reviewing the diff, `python3 scripts/translate_release_notes.py --apply` changes only release bodies; it refuses to overwrite a body changed since the plan was recorded. No tag or APK is replaced. Historical commit SHAs remain unchanged.
