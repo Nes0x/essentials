@@ -34,4 +34,9 @@
     <string name="island_rule_hint">Icons can still be opened manually. Items without the requested view stay compact.</string>
     <string name="island_rule_remote">External integrations</string>
     <string name="island_other_pulse_title">Pulse for other Island items (except notifications)</string>
+    <string name="island_rule_icon_location">Notification icon placement</string>
+    <string name="island_rule_auto_bubble">Use the secondary bubble when enabled</string>
+    <string name="island_rule_inline">Always on the island</string>
+    <string name="island_notif_section_messages">Conversations and repeats</string>
+    <string name="island_notif_section_queue">Queue and timing</string>
 </resources>

@@ -159,6 +159,46 @@ class ConversationNotificationTest {
         assertEquals(listOf(edited, reply), next.withConversationHistory(old, false).conversationMessages)
     }
 
+    @Test fun restampedEditReplacesOnlyTheChangedMessageWithoutReopening() {
+        val anchor = ConversationMessage("When?", 10L, "Bob")
+        val original = ConversationMessage("15", 20L, "Alice")
+        val old = first.copy(latestMessageTimestamp = 20L, conversationMessages = listOf(anchor, original))
+        val edited = original.copy(text = "20", timestamp = 30L)
+        val next = old.copy(text = "20", latestMessageTimestamp = 30L, conversationMessages = listOf(anchor, edited))
+        assertFalse(next.shouldReopenAfter(old, wasShown = true, allowRepeat = false))
+        for (append in listOf(false, true)) {
+            val merged = next.withConversationHistory(old, append)
+            assertEquals(listOf(anchor, edited), merged.conversationMessages)
+            assertEquals(merged, next.withConversationHistory(merged, append))
+        }
+        val sliding = next.copy(conversationMessages = listOf(original, edited))
+        assertTrue(sliding.isNewConversationMessageAfter(old))
+        assertEquals(listOf(anchor, original, edited), sliding.withConversationHistory(old, true).conversationMessages)
+    }
+
+    @Test fun restampedEarlierMessageIsNotAppendedAgainWithTheNextReply() {
+        val original = ConversationMessage("15", 10L, "Alice")
+        val reply = ConversationMessage("OK", 20L, "Bob")
+        val old = first.copy(conversationMessages = listOf(original, reply), latestMessageTimestamp = 20L)
+        val edited = original.copy(text = "20", timestamp = 30L)
+        val correction = old.copy(conversationMessages = listOf(edited, reply), latestMessageTimestamp = 30L)
+        val merged = correction.withConversationHistory(old, false)
+        assertEquals(correction, merged)
+        val next = correction.copy(
+            conversationMessages = listOf(edited, reply, ConversationMessage("Thanks", 40L, "Bob")),
+            latestMessageTimestamp = 40L,
+        )
+        assertEquals(next, next.withConversationHistory(merged, true))
+    }
+
+    @Test fun editCanDisambiguateTwoMessagesFromOneSenderInTheSameTick() {
+        val a = ConversationMessage("One", 10L, "Alice")
+        val b = a.copy(text = "Twp")
+        val old = first.copy(conversationMessages = listOf(a, b), latestMessageTimestamp = 10L)
+        val next = old.copy(conversationMessages = listOf(a, b.copy(text = "Two")))
+        assertEquals(next, next.withConversationHistory(old, false))
+    }
+
     @Test fun nativeWindowWithoutTimestampsCanReplaceLastMessage() {
         val old = first.copy(conversationMessages = listOf(ConversationMessage("Hi"), ConversationMessage("15")))
         val next = old.copy(text = "20", conversationMessages = listOf(ConversationMessage("Hi"), ConversationMessage("20")))

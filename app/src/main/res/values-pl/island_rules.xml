@@ -34,4 +34,9 @@
     <string name="island_rule_hint">Ikony nadal można rozwinąć ręcznie. Elementy bez wybranego widoku pozostaną zwinięte.</string>
     <string name="island_rule_remote">Integracje zewnętrzne</string>
     <string name="island_other_pulse_title">Pulsowanie pozostałych elementów wyspy (bez powiadomień)</string>
+    <string name="island_rule_icon_location">Położenie ikon powiadomień</string>
+    <string name="island_rule_auto_bubble">W dodatkowym dymku, gdy jest włączony</string>
+    <string name="island_rule_inline">Zawsze na wyspie</string>
+    <string name="island_notif_section_messages">Konwersacje i powtórzenia</string>
+    <string name="island_notif_section_queue">Kolejka i czas wyświetlania</string>
 </resources>
