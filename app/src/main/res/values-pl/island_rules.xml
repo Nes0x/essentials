@@ -69,4 +69,8 @@
     <string name="island_rule_exception_all">Zaznacz wszystkie</string>
     <string name="island_rule_exception_clear">Odznacz wszystkie</string>
     <string name="island_rule_exception_summary">Wyjątki: %1$s</string>
+    <string name="island_rule_multi_help">Zaznacz jedną lub kilka opcji. Brak zaznaczonych pozycji oznacza wszystkie. Warunki z różnych pól muszą pasować jednocześnie.</string>
+    <string name="island_rule_more_selected">%1$s i %2$d więcej</string>
+    <string name="island_rule_selected_count">Wybrano: %1$d</string>
+    <string name="island_rule_selection_done">Gotowe</string>
 </resources>
