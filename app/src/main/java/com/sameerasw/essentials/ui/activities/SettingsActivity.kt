@@ -749,106 +749,6 @@ fun SettingsContent(
                 modifier = Modifier.settingRow(AppSettingsRegistry.TOOLBAR, highlightSetting),
             )
 
-            val isBlurProblematic = remember { DeviceUtils.isBlurProblematicDevice() }
-            val presetLabels = mapOf(
-                VisualPerformancePreset.QUALITY to stringResource(R.string.visual_preset_quality),
-                VisualPerformancePreset.BALANCED to stringResource(R.string.visual_preset_balanced),
-                VisualPerformancePreset.PERFORMANCE to stringResource(R.string.visual_preset_performance),
-            )
-            Column(
-                modifier = Modifier.settingRow(AppSettingsRegistry.VISUAL_PRESETS, highlightSetting)
-                    .fillMaxWidth()
-                    .background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall)
-                    .padding(12.dp),
-            ) {
-                Text(stringResource(R.string.label_visual_presets), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.desc_visual_presets), style = MaterialTheme.typography.bodySmall)
-                VisualPerformancePreset.entries.forEach { preset ->
-                    TextButton(onClick = { viewModel.applyVisualPreset(preset, context) }, modifier = Modifier.fillMaxWidth()) {
-                        Text(presetLabels.getValue(preset))
-                    }
-                }
-            }
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_settings_motion_mode_24,
-                title = stringResource(R.string.label_reduced_visual_cost),
-                description = stringResource(R.string.desc_reduced_visual_cost),
-                modifier = Modifier.settingRow(AppSettingsRegistry.REDUCED_VISUAL_COST, highlightSetting),
-                isChecked = viewModel.isReducedVisualCost.value,
-                onCheckedChange = { viewModel.setReducedVisualCost(it) },
-            )
-
-            if (android.os.Build.VERSION.SDK_INT >= 29) {
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_settings_motion_mode_24,
-                    title = stringResource(R.string.label_adaptive_visual_quality),
-                    description = stringResource(R.string.desc_adaptive_visual_quality),
-                    modifier = Modifier.settingRow(AppSettingsRegistry.ADAPTIVE_VISUAL_QUALITY, highlightSetting),
-                    isChecked = viewModel.isAdaptiveVisualQuality.value,
-                    onCheckedChange = { viewModel.setAdaptiveVisualQuality(it) },
-                )
-            }
-
-            VisualDiagnosticsCard(Modifier.settingRow(AppSettingsRegistry.VISUAL_DIAGNOSTICS, highlightSetting))
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_blur_on_24,
-                title = stringResource(R.string.label_use_blur),
-                modifier = Modifier.settingRow(AppSettingsRegistry.BLUR, highlightSetting),
-                description =
-                    if (isBlurProblematic) {
-                        stringResource(R.string.msg_blur_compatibility_error)
-                    } else {
-                        null
-                    },
-                isChecked = viewModel.isBlurSettingEnabled.value,
-                onCheckedChange = { viewModel.setBlurEnabled(it, context) },
-                enabled = !isBlurProblematic,
-            )
-
-            if (viewModel.isBlurSettingEnabled.value && !isBlurProblematic) {
-                ConfigSliderItem(
-                    iconRes = R.drawable.rounded_blur_on_24,
-                    title = stringResource(R.string.label_app_blur_scale),
-                    value = viewModel.appBlurScale.floatValue,
-                    onValueChange = { viewModel.setAppBlurScale(it) },
-                    valueRange = 0.25f..1f,
-                    increment = 0.25f,
-                    valueFormatter = { "%d%%".format((it * 100).toInt()) },
-                    modifier = Modifier.settingRow(AppSettingsRegistry.APP_BLUR_SCALE, highlightSetting),
-                )
-            }
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_blur_linear_24,
-                title = stringResource(R.string.label_app_light_edge_effect),
-                description = stringResource(R.string.desc_app_light_edge_effect),
-                modifier = Modifier.settingRow(AppSettingsRegistry.APP_LIGHT_EDGE_EFFECT, highlightSetting),
-                isChecked = viewModel.isAppLightEdgeEffect.value,
-                enabled = viewModel.isBlurSettingEnabled.value && !isBlurProblematic,
-                onCheckedChange = { viewModel.setAppLightEdgeEffect(it) },
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_styler_24,
-                title = stringResource(R.string.label_new_feature_glow),
-                description = stringResource(R.string.desc_new_feature_glow),
-                modifier = Modifier.settingRow(AppSettingsRegistry.NEW_FEATURE_GLOW, highlightSetting),
-                isChecked = viewModel.isNewFeatureGlowEnabled.value,
-                onCheckedChange = { viewModel.setNewFeatureGlowEnabled(it) },
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_settings_motion_mode_24,
-                title = stringResource(R.string.label_animated_new_feature_glow),
-                description = stringResource(R.string.desc_animated_new_feature_glow),
-                modifier = Modifier.settingRow(AppSettingsRegistry.ANIMATED_NEW_FEATURE_GLOW, highlightSetting),
-                isChecked = viewModel.isAnimatedNewFeatureGlowEnabled.value,
-                onCheckedChange = { viewModel.setAnimatedNewFeatureGlowEnabled(it) },
-                enabled = viewModel.isNewFeatureGlowEnabled.value,
-            )
-
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_linear_24,
                 title = stringResource(R.string.label_ripple_animation),
@@ -861,27 +761,6 @@ fun SettingsContent(
                     }
                 },
             )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_settings_motion_mode_24,
-                title = stringResource(R.string.label_motion_blur),
-                modifier = Modifier.settingRow(AppSettingsRegistry.MOTION_BLUR, highlightSetting),
-                isChecked = viewModel.isMotionBlurSettingEnabled.value,
-                onCheckedChange = { viewModel.setMotionBlurEnabled(it, context) },
-            )
-
-            if (viewModel.isMotionBlurSettingEnabled.value) {
-                ConfigSliderItem(
-                    iconRes = R.drawable.rounded_settings_motion_mode_24,
-                    title = stringResource(R.string.label_motion_blur_amount),
-                    modifier = Modifier.settingRow(AppSettingsRegistry.MOTION_BLUR_AMOUNT, highlightSetting),
-                    value = viewModel.motionBlurScale.floatValue,
-                    onValueChange = { viewModel.setMotionBlurScale(it, context) },
-                    valueRange = 0.5f..2.5f,
-                    increment = 0.1f,
-                    showValue = false,
-                )
-            }
 
             ConfigSliderItem(
                 iconRes = R.drawable.rounded_speed_24,
@@ -935,6 +814,192 @@ fun SettingsContent(
                 onLanguageSelected = { viewModel.setAppLanguage(it) },
                 modifier = Modifier.settingRow(AppSettingsRegistry.LANGUAGE, highlightSetting),
             )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        TranslatableText(
+            stringResId = R.string.settings_section_visual_performance,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        RoundedCardContainer {
+            val presetLabels = mapOf(
+                VisualPerformancePreset.QUALITY to stringResource(R.string.visual_preset_quality),
+                VisualPerformancePreset.BALANCED to stringResource(R.string.visual_preset_balanced),
+                VisualPerformancePreset.PERFORMANCE to stringResource(R.string.visual_preset_performance),
+            )
+            val presetDescriptions = mapOf(
+                VisualPerformancePreset.QUALITY to stringResource(R.string.visual_preset_quality_detail),
+                VisualPerformancePreset.BALANCED to stringResource(R.string.visual_preset_balanced_detail),
+                VisualPerformancePreset.PERFORMANCE to stringResource(R.string.visual_preset_performance_detail),
+            )
+            val currentPreset = VisualPerformancePreset.fromSettings(
+                viewModel.appBlurScale.floatValue,
+                viewModel.isAppLightEdgeEffect.value,
+                viewModel.isReducedVisualCost.value,
+                viewModel.isAnimatedNewFeatureGlowEnabled.value,
+                viewModel.isIslandExactProgressiveBlur.value,
+            )
+            ConfigPickerItem(
+                title = stringResource(R.string.label_visual_presets),
+                iconRes = R.drawable.rounded_speed_24,
+                selectedValue = currentPreset?.let { presetLabels.getValue(it) }
+                    ?: stringResource(R.string.visual_preset_custom),
+                infoText = stringResource(R.string.desc_visual_presets),
+                modifier = Modifier.settingRow(AppSettingsRegistry.VISUAL_PRESETS, highlightSetting),
+            ) {
+                VisualPerformancePreset.entries.forEach { preset ->
+                    SegmentedDropdownMenuItem(
+                        text = {
+                            Column {
+                                Text(presetLabels.getValue(preset))
+                                Text(
+                                    presetDescriptions.getValue(preset),
+                                    style = MaterialTheme.typography.bodySmall,
+                                )
+                            }
+                        },
+                        onClick = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.applyVisualPreset(preset, context)
+                        },
+                    )
+                }
+            }
+
+            if (android.os.Build.VERSION.SDK_INT >= 29) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_settings_motion_mode_24,
+                    title = stringResource(R.string.label_adaptive_visual_quality),
+                    description = stringResource(R.string.desc_adaptive_visual_quality),
+                    modifier = Modifier.settingRow(AppSettingsRegistry.ADAPTIVE_VISUAL_QUALITY, highlightSetting),
+                    isChecked = viewModel.isAdaptiveVisualQuality.value,
+                    onCheckedChange = { viewModel.setAdaptiveVisualQuality(it) },
+                )
+            }
+
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        TranslatableText(
+            stringResId = R.string.settings_section_app_blur,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        RoundedCardContainer {
+            val isBlurProblematic = remember { DeviceUtils.isBlurProblematicDevice() }
+            IconToggleItem(
+                iconRes = R.drawable.rounded_blur_on_24,
+                title = stringResource(R.string.label_use_blur),
+                modifier = Modifier.settingRow(AppSettingsRegistry.BLUR, highlightSetting),
+                description =
+                    if (isBlurProblematic) {
+                        stringResource(R.string.msg_blur_compatibility_error)
+                    } else {
+                        stringResource(R.string.desc_app_blur_scope)
+                    },
+                isChecked = viewModel.isBlurSettingEnabled.value,
+                onCheckedChange = { viewModel.setBlurEnabled(it, context) },
+                enabled = !isBlurProblematic,
+            )
+
+            if (viewModel.isBlurSettingEnabled.value && !isBlurProblematic) {
+                ConfigSliderItem(
+                    iconRes = R.drawable.rounded_blur_on_24,
+                    title = stringResource(R.string.label_app_blur_scale),
+                    value = viewModel.appBlurScale.floatValue,
+                    onValueChange = { viewModel.setAppBlurScale(it) },
+                    valueRange = 0.25f..1f,
+                    increment = 0.25f,
+                    valueFormatter = { "%d%%".format((it * 100).toInt()) },
+                    modifier = Modifier.settingRow(AppSettingsRegistry.APP_BLUR_SCALE, highlightSetting),
+                )
+            }
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_blur_linear_24,
+                title = stringResource(R.string.label_app_light_edge_effect),
+                description = stringResource(R.string.desc_app_light_edge_effect),
+                modifier = Modifier.settingRow(AppSettingsRegistry.APP_LIGHT_EDGE_EFFECT, highlightSetting),
+                isChecked = viewModel.isAppLightEdgeEffect.value,
+                enabled = viewModel.isBlurSettingEnabled.value && !isBlurProblematic,
+                onCheckedChange = { viewModel.setAppLightEdgeEffect(it) },
+            )
+
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        TranslatableText(
+            stringResId = R.string.settings_section_visual_animations,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        RoundedCardContainer {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_settings_motion_mode_24,
+                title = stringResource(R.string.label_reduced_visual_cost),
+                description = stringResource(R.string.desc_reduced_visual_cost),
+                modifier = Modifier.settingRow(AppSettingsRegistry.REDUCED_VISUAL_COST, highlightSetting),
+                isChecked = viewModel.isReducedVisualCost.value,
+                onCheckedChange = { viewModel.setReducedVisualCost(it) },
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_settings_motion_mode_24,
+                title = stringResource(R.string.label_motion_blur),
+                description = stringResource(R.string.desc_motion_blur_scope),
+                modifier = Modifier.settingRow(AppSettingsRegistry.MOTION_BLUR, highlightSetting),
+                isChecked = viewModel.isMotionBlurSettingEnabled.value,
+                onCheckedChange = { viewModel.setMotionBlurEnabled(it, context) },
+            )
+
+            if (viewModel.isMotionBlurSettingEnabled.value) {
+                ConfigSliderItem(
+                    iconRes = R.drawable.rounded_settings_motion_mode_24,
+                    title = stringResource(R.string.label_motion_blur_amount),
+                    modifier = Modifier.settingRow(AppSettingsRegistry.MOTION_BLUR_AMOUNT, highlightSetting),
+                    value = viewModel.motionBlurScale.floatValue,
+                    onValueChange = { viewModel.setMotionBlurScale(it, context) },
+                    valueRange = 0.5f..2.5f,
+                    increment = 0.1f,
+                    showValue = false,
+                )
+            }
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_styler_24,
+                title = stringResource(R.string.label_new_feature_glow),
+                description = stringResource(R.string.desc_new_feature_glow),
+                modifier = Modifier.settingRow(AppSettingsRegistry.NEW_FEATURE_GLOW, highlightSetting),
+                isChecked = viewModel.isNewFeatureGlowEnabled.value,
+                onCheckedChange = { viewModel.setNewFeatureGlowEnabled(it) },
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_settings_motion_mode_24,
+                title = stringResource(R.string.label_animated_new_feature_glow),
+                description = stringResource(R.string.desc_animated_new_feature_glow),
+                modifier = Modifier.settingRow(AppSettingsRegistry.ANIMATED_NEW_FEATURE_GLOW, highlightSetting),
+                isChecked = viewModel.isAnimatedNewFeatureGlowEnabled.value,
+                onCheckedChange = { viewModel.setAnimatedNewFeatureGlowEnabled(it) },
+                enabled = viewModel.isNewFeatureGlowEnabled.value,
+            )
+
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+        TranslatableText(
+            stringResId = R.string.settings_section_visual_diagnostics,
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.padding(start = 16.dp, top = 16.dp, bottom = 8.dp),
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        RoundedCardContainer {
+            VisualDiagnosticsCard(Modifier.settingRow(AppSettingsRegistry.VISUAL_DIAGNOSTICS, highlightSetting))
+
         }
 
         Spacer(modifier = Modifier.height(8.dp))

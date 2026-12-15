@@ -4546,4 +4546,14 @@
     <string name="island_expanded_bubbles_title">Expanded secondary bubbles</string>
     <string name="island_expanded_bubbles_info">Shows media, live updates and other activities in more detail in a wider bubble.</string>
     <string name="island_chips_title">Island chips</string>
+    <string name="settings_section_visual_performance">Visual performance</string>
+    <string name="settings_section_app_blur">App blur</string>
+    <string name="settings_section_visual_animations">Animations and highlights</string>
+    <string name="settings_section_visual_diagnostics">Performance diagnostics</string>
+    <string name="visual_preset_custom">Custom</string>
+    <string name="visual_preset_quality_detail">Full app blur, full decorative effects, precise Island pulse.</string>
+    <string name="visual_preset_balanced_detail" formatted="false">Half app blur, lighter animations and Island pulse.</string>
+    <string name="visual_preset_performance_detail" formatted="false">25% app blur, gradient edges, lighter animations and static highlights.</string>
+    <string name="desc_app_blur_scope">Blurs app bars and menus. Does not change the Island background.</string>
+    <string name="desc_motion_blur_scope">Adds blur when scrolling. Independent of app background blur.</string>
 </resources>
