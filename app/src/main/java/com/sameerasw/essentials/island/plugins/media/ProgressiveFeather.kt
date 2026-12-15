@@ -33,9 +33,9 @@ internal object ProgressiveFeather {
         return radius(min(maxPx, min(width * 0.25f, height * 0.35f)), pulse)
     }
 
-    fun ringAlpha(target: Int, strength: Float, pulse: Float): Int {
+    fun ringAlpha(target: Int, intensity: Float, pulse: Float): Int {
         val activation = if (pulse.isFinite()) pulse.coerceIn(0f, 1f) else 0f
-        return (255f - (255 - target.coerceIn(0, 255)) * strength(strength) * activation)
+        return (255f - (255 - target.coerceIn(0, 255)) * strength(intensity) * activation)
             .roundToInt().coerceIn(0, 255)
     }
 }

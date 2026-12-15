@@ -439,9 +439,11 @@ private fun IslandRootContent(
     // A manually opened layered card must also demonstrate the light effect.
     // Keep this pulse separate from the original pulse, particles and notification timing.
     val lightOpeningPulse = remember { Animatable(0f) }
-    LaunchedEffect(layeredSurface, state.focusedKey, spec.progressiveBlur, spec.exactProgressiveBlur) {
+    val lightPulseEnabled = layeredSurface && spec.progressiveBlur && !spec.exactProgressiveBlur &&
+        spec.progressiveBlurStrength > 0f
+    LaunchedEffect(lightPulseEnabled, state.focusedKey) {
         lightOpeningPulse.snapTo(0f)
-        if (layeredSurface && spec.progressiveBlur && !spec.exactProgressiveBlur) {
+        if (lightPulseEnabled) {
             lightOpeningPulse.animateTo(1f, motionTween(250, easing = LinearEasing))
             lightOpeningPulse.animateTo(0f, motionTween(SURFACE_PULSE_DURATION_MS - 250, easing = LinearEasing))
         }

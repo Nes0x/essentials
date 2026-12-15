@@ -35,10 +35,13 @@ internal fun ProgressiveFeatherPreview(
 ) {
     val pulse = remember { Animatable(1f) }
     var replay by remember { mutableIntStateOf(0) }
+    val lastReplay = remember { intArrayOf(0) }
     // Slider changes return the preview to peak intensity. Replaying a pulse
     // uses the same renderer, then restores the static sample for comparison.
     LaunchedEffect(replay, strength, reachDp, transparencyIntensity) {
-        if (replay > 0) {
+        val shouldReplay = replay != lastReplay[0]
+        lastReplay[0] = replay
+        if (shouldReplay) {
             pulse.snapTo(0f)
             pulse.animateTo(1f, tween(250, easing = LinearEasing))
             pulse.animateTo(0f, tween(1200, easing = LinearEasing))
