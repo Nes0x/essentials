@@ -16,6 +16,25 @@ class VisualPerformanceTest {
         assertFalse(VisualPerformancePreset.PERFORMANCE.animatedGlow)
     }
 
+    @Test fun presetDisplayReflectsSavedPreferencesAndCustomChanges() {
+        VisualPerformancePreset.entries.forEach { preset ->
+            assertEquals(
+                preset,
+                VisualPerformancePreset.fromSettings(
+                    preset.blurScale, preset.lightEdges, preset.reducedCost,
+                    preset.animatedGlow, preset.exactIslandBlur,
+                ),
+            )
+            assertEquals(
+                null,
+                VisualPerformancePreset.fromSettings(
+                    0.75f, preset.lightEdges, preset.reducedCost,
+                    preset.animatedGlow, preset.exactIslandBlur,
+                ),
+            )
+        }
+    }
+
     @Test fun frameGateAcceptsThirtyUpdatesPerSecondOn120Hz() {
         val gate = VisualFrameGate(30)
         val accepted = (0 until 120).count { gate.accept(it * 8_333_333L) }

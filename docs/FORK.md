@@ -37,7 +37,7 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 
 | Key | Type/default |
 | --- | --- |
-| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; optional SHOW allows all three visibility exceptions; SHOW_LANDSCAPE, SHOW_FULLSCREEN and SHOW_OWNER select them independently. OFF pauses a rule. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. |
+| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; each of the first four fields can contain comma-separated alternatives (empty group/app fields are unrestricted). Single-value rules retain the original encoding. Older versions do not support multi-value fields; optional SHOW allows all three visibility exceptions; SHOW_LANDSCAPE, SHOW_FULLSCREEN and SHOW_OWNER select them independently. OFF pauses a rule. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. |
 | `island_bubbles` | String, show; alternatives open and all. |
 | `island_notif_touch_pause` | Boolean, true. |
 | `island_notif_conversations` | Boolean, false. |

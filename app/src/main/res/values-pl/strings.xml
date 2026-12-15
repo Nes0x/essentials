@@ -4398,6 +4398,16 @@
     <string name="diy_external_unsupported">Aplikacja nie zwróciła prawidłowego skrótu</string>
     <string name="island_section_compact_layout">Układ kompaktowy</string>
     <string name="island_chips_title">Kapsułki wyspy</string>
+    <string name="settings_section_visual_performance">Wydajność wizualna</string>
+    <string name="settings_section_app_blur">Rozmycie aplikacji</string>
+    <string name="settings_section_visual_animations">Animacje i poświaty</string>
+    <string name="settings_section_visual_diagnostics">Diagnostyka wydajności</string>
+    <string name="visual_preset_custom">Własny</string>
+    <string name="visual_preset_quality_detail">Pełne rozmycie aplikacji, pełne efekty dekoracyjne, dokładne rozmycie wyspy podczas pulsowania.</string>
+    <string name="visual_preset_balanced_detail" formatted="false">Rozmycie aplikacji na 50%, lżejsze animacje i efekt pulsowania wyspy.</string>
+    <string name="visual_preset_performance_detail" formatted="false">Rozmycie aplikacji na 25%, gradient na krawędziach, lżejsze animacje i statyczne poświaty.</string>
+    <string name="desc_app_blur_scope">Rozmywa paski i menu aplikacji. Nie zmienia rozmycia tła wyspy.</string>
+    <string name="desc_motion_blur_scope">Rozmywa treść podczas przewijania. Działa niezależnie od rozmycia tła aplikacji.</string>
     <string name="modules_title">Moduły aplikacji</string>
     <string name="modules_desc">Wstrzymuj nieużywane automatyzacje lub ukrywaj sekcje z menu.</string>
     <string name="modules_intro">Wybierz, czego potrzebujesz. Konfiguracje pozostają zapisane i wrócą po ponownym włączeniu sekcji.</string>

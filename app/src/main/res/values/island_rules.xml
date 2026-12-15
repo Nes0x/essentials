@@ -69,4 +69,8 @@
     <string name="island_rule_exception_all">Select all</string>
     <string name="island_rule_exception_clear">Clear all</string>
     <string name="island_rule_exception_summary">Exceptions: %1$s</string>
+    <string name="island_rule_multi_help">Select one or more options. No individual selection means all. Across fields, every condition must match.</string>
+    <string name="island_rule_more_selected">%1$s + %2$d more</string>
+    <string name="island_rule_selected_count">Selected: %1$d</string>
+    <string name="island_rule_selection_done">Done</string>
 </resources>
