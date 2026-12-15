@@ -1120,8 +1120,6 @@
     <string name="diy_sound_mode_desc">Бұл әрекет триггерлерге негізделген Дыбыс, Дірілдеу және Үнсіз режимдері арасында ауысуға мүмкіндік береді. Мазаламау режиміне кіруді талап етеді.</string>
 
     <!-- About Section -->
-    <string name="app_developer_name">Самира Виджератна</string>
-    <string name="app_description">Pixel және Android үшін әмбебап құралдар жинағы</string>
 
     <!-- Edge Lighting -->
     <string name="color_mode_system">Жүйе</string>
@@ -1360,18 +1358,6 @@
     <!-- QS / Activities -->
 
     <!-- About Section -->
-    <string name="developed_by_format">Жасақтаған %1$s
-c ❤\uFE0F ішінен \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">Веб-сайт</string>
-    <string name="action_contact">Байланыс</string>
-    <string name="action_telegram">Telegram</string>
-    <string name="action_support">Сақтау</string>
-    <string name="label_other_apps">Басқа қолданбалар</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Кенеп</string>
-    <string name="app_tasks">Тапсырмалар</string>
-    <string name="app_zero">Нөл</string>
 
     <!-- Help & Guides -->
     <string name="help_guides_title">Анықтама және нұсқаулықтар</string>
@@ -2340,7 +2326,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="about_desc_back_gesture">Жүйенің артқа қимылын дәл баптаңыз.
 
 Сол және оң жақ қимыл аймақтары үшін жиек ендерін реттеңіз және әр қолданба үшін кері қимыл әрекетін орнатыңыз. Қауіпсіз параметрлерге рұқсат қажет.</string>
-    <string name="island_chips_title">«Арал» стилі</string>
     <string name="island_calendar_compact_time_title">Ықшам уақыт</string>
     <string name="island_calendar_hide_now_title">«Қазір» жазуын жасыру</string>
     <string name="feat_aod_wallpaper_compat_title">Үйлесімділік режимі</string>
@@ -2377,7 +2362,7 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="settings_reset_all_info_desc">Essentials қолданбасының барлық баптаулары мен деректері бастапқы күйге қайтады. Жүйе баптаулары, рұқсаттар және қолданба құрылғыда жасаған өзгерістер сол күйінде қалады.</string>
     <string name="island_prefer_still_title">Қимылсыз аралға басымдық беру</string>
     <string name="island_prefer_still_info">Бірнеше секунд әрекет болмаса, арал анимациялары тоқтайды. Экран жаңарту жиілігін азайтып, қуатты үнемдейді. Медиа визуализаторы, секунд санағыш және басқа қайталанатын анимациялар аралды қайта пайдаланғанша кідіреді.</string>
-    <string name="island_pulse_shadow_title">Жаңа хабарландыру келгенде жарқылдату</string>
+    <string name="island_pulse_shadow_title">Ескертулер үшін жарқылдату</string>
     <string name="island_statusbar_aware_width_info">Бұл мүмкіндік кейбір құрылғыларда жұмыс істемеуі мүмкін. Pixel құрылғыларында және күй жолағы AOSP жүйесіндегідей құрылғыларда жақсы жұмыс істейді.</string>
     <string name="island_statusbar_aware_width_info_tip">Аралға көбірек орын беру үшін күй жолағындағы көрінетін белгішелер санын азайтыңыз.</string>
     <string name="island_dismiss_direction_title">Жасыру үшін сырғыту бағыты</string>
@@ -2408,7 +2393,7 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="island_section_interactions">Өзара әрекет</string>
     <string name="island_section_gestures">Қимылдар</string>
     <string name="island_section_expanded">Кеңейтілген арал</string>
-    <string name="island_section_landscape">Көлденең бағдар</string>
+    <string name="island_section_landscape">Көлденең бағдар және ойық</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -2489,6 +2474,16 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">Белгішелер</string>
     <string name="config_share_section_smart">Ақылды ауыстыру</string>
@@ -3226,7 +3221,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
         <item>көмекші</item>
         <item>қуат мәзірі</item>
     </string-array>
-    <string name="app_overcast">Бұлтты</string>
     <string name="island_providers_title">Арал қолданбалары</string>
     <string name="island_provider_pair_title">Аралда %1$s рұқсат бересіз бе?</string>
     <string name="island_provider_pair_subtitle">%1$s оның мазмұнын сіздің аралыңызда көрсеткісі келеді.</string>
@@ -3237,7 +3231,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="island_provider_allow">Рұқсат етіңіз</string>
     <string name="island_provider_deny">Бас тарту</string>
     <string name="island_provider_pair_failed">Қолданбаға\'қосылу мүмкін болмады</string>
-    <string name="label_top_contributors">Үздік салымшылар</string>
     <string name="label_feature_credits">Үлес қосқан</string>
     <string name="contributions_count_format">%1$d жарналар</string>
     <string name="smart_pixels_disable_on_cast_title">Экранды тарату кезінде өшіру</string>
@@ -3422,12 +3415,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="watchface_clock_outline_title">Тек контур</string>
     <string name="watchface_clock_outline_desc">Мәтінді толтырудың орнына тек қаріп контурларын көрсетіңіз</string>
     <string name="watchface_clock_outline_thickness">Контурдың қалыңдығы</string>
-    <string name="app_medrop">MeDrop</string>
-    <string name="action_licenses_and_credits">Лицензиялар</string>
-    <string name="licenses_credits_title">Лицензиялар және несиелер</string>
-    <string name="licenses_credits_subtitle">Essentials-ті қуаттандыратын ашық бастапқы жобалар</string>
-    <string name="action_license">Лицензия</string>
-    <string name="action_source_code">Бастапқы код</string>
     <string name="watch_complications_title">Виджеттер</string>
     <string name="watch_complications_desc">Сағат беті виджеттерін орнату</string>
     <string name="glance_complication_label">Бір қарағанда</string>
@@ -3815,6 +3802,7 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="island_catch_up_timeout_title">Уақытты ұстаңыз</string>
     <string name="island_expanded_scale_title">Кеңейтілген масштаб</string>
     <string name="island_expanded_scale_desc">Бүктелген аралды барлық жағынан біркелкі үлкейтіңіз</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
     <string name="island_camera_position_title">Камераның орны</string>
     <string name="island_calendar_priority_title">Жақын кезде басымдық</string>
     <string name="island_calendar_priority_disabled">Өшірілген</string>
@@ -3926,12 +3914,11 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="island_live_updates_title">Тікелей жаңартулар</string>
     <string name="island_secondary_bubbles_count_title">Қосымша көпіршіктер саны</string>
     <string name="island_secondary_bubble_side_title">Қосымша көпіршіктің орны</string>
-    <string name="island_secondary_bubble_split_title">Екі жаққа бөлу</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">Көпіршікте көрсету</string>
     <string name="island_brief_only_title">Тек шолуда көрсету</string>
     <string name="island_swipe_switch_bubbles_title">Көпіршіктерді сырғытып ауыстыру</string>
-    <string name="island_expanded_bubbles_title">Кеңейтілген қосымша көпіршіктер</string>
-    <string name="island_expanded_bubbles_info">Медиа, тікелей жаңартулар және басқа әрекеттерді кеңірек көпіршікте толығырақ көрсетеді.</string>
     <string name="island_progress_open">Ашық</string>
     <string name="island_travel_pause">Кідірту</string>
     <string name="island_travel_resume">Резюме</string>
@@ -3972,8 +3959,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="island_call_speaker">Спикер</string>
     <string name="island_calendar_view_event">Оқиғаны көру</string>
     <string name="island_calendar_all_day">Күні бойы</string>
-    <string name="island_line_peek_title">Сызықты қарау</string>
-    <string name="island_line_peek_desc">Арал бойынша жаңартуларды қысқаша көрсетіңіз, содан кейін ықшамға оралыңыз</string>
     <string name="island_action_hide">Жасыру</string>
     <string name="island_notif_queue_title">Хабарландыру кезегі</string>
     <string name="island_notification_options_title">Хабарландыру опциялары</string>
@@ -4025,6 +4010,7 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="face_unlock_light_tint_title">Ашық көлеңке</string>
     <string name="island_notif_skip_silent_title">Үнсіз хабарландыруларды өткізіп жіберу</string>
     <string name="island_notif_filter_apps_title">Қолданбаны сүзу</string>
+    <string name="island_notif_expand_apps_title">Әрқашан кеңейтілетіндер</string>
     <string name="island_notif_condensed_info_title">Пик стилі</string>
     <string name="island_notif_peek_style_compact">Ықшам</string>
     <string name="island_notif_peek_style_full">Кең</string>
@@ -4091,6 +4077,13 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="watchface_promo_step3_desc">Орнату үшін Play Store тізімін тікелей сағатыңыздан ашыңыз</string>
     <string name="watchface_promo_step3_action">Watch қолданбасында ашыңыз</string>
     <string name="island_media_show_like_title">Жолды ұнату түймешігін көрсету</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
     <string name="widget_stack_label">Виджет стегі</string>
     <string name="widget_stack_description">Бірнеше виджетті бір жерге жинап, олардың арасында ауысыңыз</string>
     <string name="widget_stack_empty">Осы стекке виджеттер қосу үшін түртіңіз</string>
@@ -4169,9 +4162,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="keyboard_key_backspace">Артқа өшіру</string>
     <string name="keyboard_key_return">Енгізу</string>
     <string name="content_desc_developer_avatar">Әзірлеуші аватары</string>
-    <string name="license_emojis_desc">Кіріктірілген пернетақтада қолданылатын эмодзи жинағы мен санаттары.</string>
-    <string name="license_watch_esim_desc">Сағатқа eSIM орнату кезінде профильді Pixel Watch құрылғысына жіберу және белсендіру кодын талдау.</string>
-    <string name="license_kaomoji_desc">Пернетақтадағы каомодзи жинағы және Юникод таңбаларының тіркестері.</string>
     <string name="permission_required_for">Мына мүмкіндіктерге қажет:</string>
     <string name="translation_menu_translate_instructions">Нұсқауларды аудару (%1$s)</string>
     <string name="maps_power_saving_detection_channels">Анықталатын арналар</string>
@@ -4206,7 +4196,6 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="user_dictionary_empty">Үйренген сөздер әлі жоқ.</string>
     <string name="user_dictionary_reset_desc">Үйренген сөздердің бәрін сөздіктен жою</string>
     <string name="content_desc_subreddit_avatar">Reddit қауымдастығының аватары</string>
-    <string name="subreddit_description">Essentials пен менің басқа қолданбаларымды талқылайтын жер. Қауымдастыққа қосылып, жобаларға үлес қосыңыз, көмек алыңыз және жаңа нәрсе үйреніңіз. ( ´ ▽ ` )ﾉ</string>
     <string name="content_desc_app_icon">Қолданба белгішесі</string>
     <string name="content_desc_pinned">Бекітілген</string>
     <string name="link_no_apps_share">Бөлісуге арналған қолданба табылмады</string>
@@ -4382,9 +4371,8 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="label_feature_settings">Мүмкіндік баптаулары</string>
     <string name="label_open_link">Сілтемені ашу</string>
     <string name="dream_ambience_label">Атмосфера</string>
-    <string name="app_minus">Minus</string>
     <string name="island_bond_scale_title">Камера ойығына жалғасқан арал өлшемі</string>
-    <string name="island_always_bond_title">Камера ойығымен үнемі біріктіру</string>
+    <string name="island_always_bond_title">Тік ойық</string>
     <string name="island_bond_keep_gap_title">Камера ойығының айналасындағы аралықты сақтау</string>
     <string name="island_battery_status_icon_title">Күй белгішесін көрсету</string>
     <string name="island_call_ring_shake_title">Қоңырау соғылғанда шайқау</string>
@@ -4446,4 +4434,11 @@ SIM карталарын ажырату немесе сізге ұнамайты
     <string name="wear_update_installing">Сағатқа орнатылуда…</string>
     <string name="wear_update_done">Сағат жаңартылды</string>
     <string name="wear_update_failed">Сағатты жаңарту сәтсіз аяқталды</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
 </resources>

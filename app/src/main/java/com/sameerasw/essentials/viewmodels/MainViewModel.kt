@@ -299,6 +299,7 @@ class MainViewModel : ViewModel() {
     val isIslandHideLiveUpdates = mutableStateOf(false)
     val isIslandHideStatusBarInsets = mutableStateOf(false)
     val islandExpandedScale = mutableFloatStateOf(1f)
+    val islandCarouselScale = mutableFloatStateOf(1f)
     val islandCameraPosition = mutableStateOf(SettingsRepository.ISLAND_CAMERA_POSITION_CENTER)
     val isIslandShowCalls = mutableStateOf(true)
     val isIslandShowTimers = mutableStateOf(true)
@@ -2766,6 +2767,7 @@ class MainViewModel : ViewModel() {
         isIslandHideLiveUpdates.value = settingsRepository.isIslandHideLiveUpdatesEnabled()
         isIslandHideStatusBarInsets.value = settingsRepository.isIslandHideStatusBarInsetsEnabled()
         islandExpandedScale.floatValue = settingsRepository.getIslandExpandedScale()
+        islandCarouselScale.floatValue = settingsRepository.getIslandCarouselScale()
         islandCameraPosition.value = settingsRepository.getIslandCameraPosition()
         isIslandShowCalls.value = settingsRepository.isIslandShowCallsEnabled()
         isIslandShowTimers.value = settingsRepository.isIslandShowTimersEnabled()
@@ -5906,6 +5908,7 @@ class MainViewModel : ViewModel() {
         islandExpandedOffsetY.floatValue = settingsRepository.getIslandExpandedOffsetY()
         islandExpandedBottomPadding.floatValue = settingsRepository.getIslandExpandedBottomPadding()
         islandExpandedScale.floatValue = settingsRepository.getIslandExpandedScale()
+        islandCarouselScale.floatValue = settingsRepository.getIslandCarouselScale()
         islandFontScale.floatValue = settingsRepository.getIslandFontScale()
         islandLandscapeTopSpacing.floatValue = settingsRepository.getIslandLandscapeTopSpacing()
         islandBorderOutlineThickness.floatValue = settingsRepository.getIslandBorderOutlineThickness()
@@ -6404,6 +6407,11 @@ class MainViewModel : ViewModel() {
         settingsRepository.setIslandCameraPosition(value)
     }
 
+    fun setIslandCarouselScale(value: Float) {
+        islandCarouselScale.floatValue = value
+        settingsRepository.setIslandCarouselScale(value)
+    }
+
     fun setIslandExpandedScale(value: Float) {
         islandExpandedScale.floatValue = value
         settingsRepository.setIslandExpandedScale(value)
@@ -6692,11 +6700,6 @@ class MainViewModel : ViewModel() {
         settingsRepository.setIslandTimeoutMs(value)
     }
 
-    fun setIslandLineStageEnabled(enabled: Boolean) {
-        isIslandLineStageEnabled.value = enabled
-        settingsRepository.setIslandLineStageEnabled(enabled)
-    }
-
     fun setIslandMediaPeekSongChange(enabled: Boolean) {
         isIslandMediaPeekSongChange.value = enabled
         settingsRepository.setIslandMediaPeekSongChangeEnabled(enabled)
@@ -6812,8 +6815,12 @@ class MainViewModel : ViewModel() {
     }
 
 
+    fun setIslandLineStageEnabled(enabled: Boolean) {
+        isIslandLineStageEnabled.value = enabled
+        settingsRepository.setIslandLineStageEnabled(enabled)
+    }
+
     fun setIslandSecondaryBubbleSplit(enabled: Boolean) {
-        if (enabled) setIslandSecondaryBubbleSide(SettingsRepository.ISLAND_CAMERA_POSITION_LEFT)
         isIslandSecondaryBubbleSplit.value = enabled
         settingsRepository.setIslandSecondaryBubbleSplitEnabled(enabled)
     }
@@ -6842,6 +6849,16 @@ class MainViewModel : ViewModel() {
     fun setIslandNotifFilterApps(enabled: Boolean) {
         isIslandNotifFilterApps.value = enabled
         settingsRepository.setIslandNotifFilterAppsEnabled(enabled)
+    }
+
+    fun loadIslandNotifExpandApps(): List<AppSelection> = settingsRepository.loadIslandNotifExpandApps()
+
+    fun saveIslandNotifExpandApps(apps: List<AppSelection>) {
+        settingsRepository.saveIslandNotifExpandApps(apps)
+    }
+
+    fun updateIslandNotifExpandApp(packageName: String, enabled: Boolean) {
+        settingsRepository.updateIslandNotifExpandAppSelection(packageName, enabled)
     }
 
     fun loadIslandNotifFilterApps(): List<AppSelection> = settingsRepository.loadIslandNotifFilterApps()

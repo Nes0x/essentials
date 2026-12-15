@@ -65,6 +65,7 @@ import com.sameerasw.essentials.ui.core.sheets.SoundModeSettingsSheet
 import com.sameerasw.essentials.ui.features.audio.sheets.SetModeSettingsSheet
 import com.sameerasw.essentials.ui.features.apps.sheets.KeyboardSelectionSheet
 import com.sameerasw.essentials.ui.features.audio.sheets.SetVolumeSettingsSheet
+import com.sameerasw.essentials.ui.features.automation.sheets.ExternalAppSettingsSheet
 import com.sameerasw.essentials.ui.features.display.sheets.StatusGlanceBatteryOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.StatusGlanceCalendarOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.system.LikeSongSettingsSheet
@@ -93,8 +94,8 @@ fun StatusGlanceSettingsUI(
 
     var requestingPermissionsFor by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
     var showMediaAppSelectionSheet by remember { mutableStateOf(false) }
-    var showBatteryOptionsSheet by remember { mutableStateOf(false) }
-    var showCalendarOptionsSheet by remember { mutableStateOf(false) }
+    var showBatteryOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_battery_options_") == true) }
+    var showCalendarOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_calendar_options_") == true || highlightSetting?.startsWith("island_visibility_calendar_") == true) }
 
     var pickingActionForGesture by remember { mutableStateOf<String?>(null) }
     var activeConfigGesture by remember { mutableStateOf<String?>(null) }
@@ -110,6 +111,7 @@ fun StatusGlanceSettingsUI(
     var showSometimesEssentialsSettings by remember { mutableStateOf(false) }
     var showFreezeTagSettings by remember { mutableStateOf(false) }
     var showOpenAppSettings by remember { mutableStateOf(false) }
+    var showExternalAppSettings by remember { mutableStateOf(false) }
     var showOpenActivitySettings by remember { mutableStateOf(false) }
     var showFreezeAppsSettings by remember { mutableStateOf(false) }
     var temporarySelectedAppsForAction by remember { mutableStateOf<List<String>>(emptyList()) }
@@ -233,12 +235,14 @@ fun StatusGlanceSettingsUI(
                             iconRes = R.drawable.rounded_center_focus_strong_24,
                             isChecked = viewModel.isStatusGlanceOrientationProfiles.value,
                             onCheckedChange = { viewModel.setStatusGlanceOrientationProfiles(it) },
+                            modifier = Modifier.highlight("foldable_orientation_profiles_title_3", highlightSetting),
                         )
                         IconToggleItem(
                             title = stringResource(R.string.foldable_hide_current_orientation_title),
                             iconRes = R.drawable.rounded_visibility_off_24,
                             isChecked = viewModel.isStatusGlanceHiddenInCurrentOrientation.value,
                             onCheckedChange = { viewModel.setStatusGlanceHiddenInCurrentOrientation(it) },
+                            modifier = Modifier.highlight("foldable_hide_current_orientation_title_3", highlightSetting),
                         )
                     }
                     IconToggleItem(
@@ -264,6 +268,7 @@ fun StatusGlanceSettingsUI(
                         increment = 1f,
                         iconRes = R.drawable.rounded_border_left_24,
                         valueFormatter = { "${it.toInt()}%" },
+                        modifier = Modifier.highlight("status_glance_offset_x_title", highlightSetting),
                     )
 
                     ConfigSliderItem(
@@ -277,6 +282,7 @@ fun StatusGlanceSettingsUI(
                         increment = 0.5f,
                         iconRes = R.drawable.rounded_border_top_24,
                         valueFormatter = { "%.1f%%".format(it) },
+                        modifier = Modifier.highlight("status_glance_offset_y_title", highlightSetting),
                     )
 
                     ConfigSliderItem(
@@ -290,6 +296,7 @@ fun StatusGlanceSettingsUI(
                         increment = 10f,
                         iconRes = R.drawable.rounded_arrows_outward_24,
                         valueFormatter = { "${it.toInt()} dp" },
+                        modifier = Modifier.highlight("status_glance_max_width_title", highlightSetting),
                     )
 
                     ConfigSliderItem(
@@ -303,6 +310,7 @@ fun StatusGlanceSettingsUI(
                         increment = 1f,
                         iconRes = R.drawable.rounded_mobile_text_24,
                         valueFormatter = { "${it.toInt()} sp" },
+                        modifier = Modifier.highlight("status_glance_font_size_title_2", highlightSetting),
                     )
                 }
 
@@ -465,6 +473,7 @@ fun StatusGlanceSettingsUI(
                         title = stringResource(R.string.status_glance_action_swipe_right_title),
                         description = stringResource(R.string.status_glance_action_swipe_right_desc),
                         showToggle = false,
+                        modifier = Modifier.highlight("status_glance_action_swipe_right_title", highlightSetting),
                     )
                 }
 
@@ -648,7 +657,8 @@ fun StatusGlanceSettingsUI(
                             val missing = getMissingPermissionsHelper(resolvedAction)
                             val needsTarget =
                                 (resolvedAction is Action.OpenActivity && resolvedAction.className.isBlank()) ||
-                                    (resolvedAction is Action.OpenApp && resolvedAction.packageName.isBlank())
+                                    (resolvedAction is Action.OpenApp && resolvedAction.packageName.isBlank()) ||
+                                    (resolvedAction is Action.ExternalApp && !resolvedAction.isSet)
 
                             fun showMissingPermissionSheet() {
                                 permissionKeysToShow = missing
@@ -668,7 +678,11 @@ fun StatusGlanceSettingsUI(
                                         activeConfigGesture = currentGesture
                                         configAction = resolvedAction
                                         pickingActionForGesture = null
-                                        if (resolvedAction is Action.OpenActivity) showOpenActivitySettings = true else showOpenAppSettings = true
+                                        when (resolvedAction) {
+                                            is Action.OpenActivity -> showOpenActivitySettings = true
+                                            is Action.ExternalApp -> showExternalAppSettings = true
+                                            else -> showOpenAppSettings = true
+                                        }
                                         return@RemapActionItem
                                     }
                                     applyActionForGesture(currentGesture, resolvedAction)
@@ -701,6 +715,7 @@ fun StatusGlanceSettingsUI(
                                         is Action.SetMode -> showSetModeSettings = true
                                         is Action.SometimesEssentials -> showSometimesEssentialsSettings = true
                                         is Action.FreezeTag -> showFreezeTagSettings = true
+                                        is Action.ExternalApp -> showExternalAppSettings = true
                                         is Action.OpenApp -> showOpenAppSettings = true
                                         is Action.OpenActivity -> showOpenActivitySettings = true
                                         is Action.FreezeApps -> {
@@ -759,6 +774,7 @@ fun StatusGlanceSettingsUI(
                         description = stringResource(R.string.flashlight_fade_desc),
                         isChecked = viewModel.isFlashlightFadeEnabled.value,
                         onCheckedChange = { viewModel.setFlashlightFadeEnabled(it, context) },
+                        modifier = Modifier.highlight("flashlight_fade_title_2", highlightSetting),
                     )
 
                     IconToggleItem(
@@ -769,6 +785,7 @@ fun StatusGlanceSettingsUI(
                         onCheckedChange = {
                             viewModel.setFlashlightAlwaysTurnOffEnabled(it, context)
                         },
+                        modifier = Modifier.highlight("flashlight_always_off_title_2", highlightSetting),
                     )
                 }
 
@@ -892,6 +909,18 @@ fun StatusGlanceSettingsUI(
             onDismiss = { showFreezeTagSettings = false },
             onSave = { newAction ->
                 showFreezeTagSettings = false
+                applyActionForGesture(activeConfigGesture, newAction)
+                configAction = null
+            },
+        )
+    }
+
+    if (showExternalAppSettings && configAction is Action.ExternalApp) {
+        ExternalAppSettingsSheet(
+            initialAction = configAction as Action.ExternalApp,
+            onDismiss = { showExternalAppSettings = false },
+            onSave = { newAction ->
+                showExternalAppSettings = false
                 applyActionForGesture(activeConfigGesture, newAction)
                 configAction = null
             },

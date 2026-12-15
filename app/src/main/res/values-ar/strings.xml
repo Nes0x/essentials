@@ -1104,8 +1104,6 @@
     <string name="diy_custom_settings_value_label">القيمة</string>
 
     <!-- About Section -->
-    <string name="app_developer_name">Sameera Wijerathna</string>
-    <string name="app_description">صندوق الأدوات الشامل لجهاز Pixel وأجهزة أندرويد</string>
 
     <!-- Edge Lighting -->
     <string name="color_mode_system">النظام</string>
@@ -1335,17 +1333,6 @@
     <string name="feature_flashlight_brightness_title">سطوع المصباح</string>
 
     <!-- About Section -->
-    <string name="developed_by_format">تم التطوير بواسطة %1$s\nبـ ❤\uFE0F من \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">الموقع الإلكتروني</string>
-    <string name="action_contact">اتصال</string>
-    <string name="action_telegram">تيليجرام</string>
-    <string name="action_support">ادعمنا</string>
-    <string name="label_other_apps">تطبيقات أخرى</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Canvas</string>
-    <string name="app_tasks">Tasks</string>
-    <string name="app_zero">Zero</string>
 
     <!-- Help & Guides -->
     <string name="help_guides_title">المساعدة والأدلة</string>
@@ -2318,7 +2305,6 @@
     <string name="about_desc_call_sync">زامن حالة المكالمات بين هاتفك وساعتك.\n\nيُستخدم هذا للمشغّل فقط وليس معالجًا كاملًا للمكالمات.</string>
     <string name="about_desc_mono_audio_tile">بلاطة في الإعدادات السريعة لتبديل الصوت الأحادي.\n\nيشغّل الصوت الأحادي الصوت نفسه في الأذنين، ما يساعد عند استخدام سماعة أذن واحدة أو عند وجود صعوبة سمع في أذن واحدة.</string>
     <string name="about_desc_back_gesture">اضبط إيماءة الرجوع في النظام بدقة.\n\nعدّل عرض منطقتي الإيماءات اليسرى واليمنى، واضبط سلوك الرجوع لكل تطبيق. يتطلب إذن الإعدادات الآمنة.</string>
-    <string name="island_chips_title">شرائح الجزيرة</string>
     <string name="island_calendar_compact_time_title">وقت مختصر</string>
     <string name="island_calendar_hide_now_title">إخفاء «الآن»</string>
     <string name="feat_aod_wallpaper_compat_title">وضع التوافق</string>
@@ -2352,7 +2338,7 @@
     <string name="settings_reset_all_info_desc">يعيد ضبط جميع إعدادات Essentials وبياناته إلى حالة البداية. لا تُستعاد إعدادات النظام والصلاحيات وأي شيء غيّره Essentials على جهازك، مثل الإعدادات الآمنة.</string>
     <string name="island_prefer_still_title">تفضيل جزيرة ساكنة</string>
     <string name="island_prefer_still_info">يوقف رسوم الجزيرة المتحركة بعد بضع ثوانٍ دون تفاعل، حتى يمكن للشاشة خفض معدل التحديث وتوفير البطارية. تتوقف مرئيات الوسائط والعدادات الثانية والرسوم المتحركة المتكررة الأخرى حتى تتفاعل مع الجزيرة مرة أخرى.</string>
-    <string name="island_pulse_shadow_title">النبض عند الإشعارات الجديدة</string>
+    <string name="island_pulse_shadow_title">النبض عند التنبيهات</string>
     <string name="island_statusbar_aware_width_info">قد لا يعمل هذا على جميع الأجهزة. يعمل بشكل أفضل على أجهزة Pixel والأجهزة التي يكون شريط حالتها قريبًا من AOSP.</string>
     <string name="island_statusbar_aware_width_info_tip">حتى على تلك الأجهزة، جرّب تقليل عدد أيقونات شريط الحالة الظاهرة لإعطاء الجزيرة مساحة أكبر.</string>
     <string name="island_dismiss_direction_title">سحبة الإغلاق</string>
@@ -2383,7 +2369,7 @@
     <string name="island_section_interactions">التفاعلات</string>
     <string name="island_section_gestures">الإيماءات</string>
     <string name="island_section_expanded">الجزيرة الموسّعة</string>
-    <string name="island_section_landscape">الوضع الأفقي</string>
+    <string name="island_section_landscape">الوضع الأفقي والنوتش</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -2464,6 +2450,16 @@
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">الأيقونات</string>
     <string name="config_share_section_smart">التبديل الذكي</string>
@@ -3148,7 +3144,6 @@
     <string name="automation_failed_text">%1$s: %2$s</string>
     <string name="automation_failed_missing">صلاحية مفقودة: %1$s</string>
     <string name="automation_failed_apps">تعذّر التغيير: %1$s</string>
-    <string name="app_overcast">Overcast</string>
     <string name="island_providers_title">تطبيقات الجزيرة</string>
     <string name="island_provider_pair_title">السماح لـ %1$s على الجزيرة؟</string>
     <string name="island_provider_pair_subtitle">يريد %1$s عرض محتواه على جزيرتك.</string>
@@ -3159,7 +3154,6 @@
     <string name="island_provider_allow">السماح</string>
     <string name="island_provider_deny">الرفض</string>
     <string name="island_provider_pair_failed">تعذّر الاتصال بالتطبيق</string>
-    <string name="label_top_contributors">أفضل المساهمين</string>
     <string name="label_feature_credits">ساهم في تطويره</string>
     <string name="contributions_count_format">%1$d مساهمة</string>
     <string name="action_save_report">حفظ التقرير</string>
@@ -3299,12 +3293,6 @@
     <string name="watchface_category_clock">الساعة</string>
     <string name="watchface_clock_font_size">حجم الخط</string>
     <string name="watchface_clock_outline_thickness">سماكة الحدود</string>
-    <string name="app_medrop">MeDrop</string>
-    <string name="action_licenses_and_credits">التراخيص</string>
-    <string name="licenses_credits_title">التراخيص والاعتمادات</string>
-    <string name="licenses_credits_subtitle">مشاريع مفتوحة المصدر تشغّل Essentials</string>
-    <string name="action_license">الترخيص</string>
-    <string name="action_source_code">الشفرة المصدرية</string>
     <string name="glance_complication_label">لمحة سريعة</string>
     <string name="feat_aod_wallpaper_section_title">خلفية الشاشة</string>
     <string name="feat_aod_wallpaper_desc">باستخدام تراكب</string>
@@ -3614,6 +3602,7 @@
     <string name="island_catch_up_timeout_title">مدة الاستدراك</string>
     <string name="island_expanded_scale_title">مقياس التوسيع</string>
     <string name="island_expanded_scale_desc">تكبير الجزيرة الموسّعة بالتساوي من كل جانب</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
     <string name="island_camera_position_title">موضع الكاميرا</string>
     <string name="island_calendar_priority_title">الأولوية عند الاقتراب</string>
     <string name="island_calendar_priority_disabled">معطّل</string>
@@ -3721,12 +3710,11 @@
     <string name="island_live_updates_title">التحديثات المباشرة</string>
     <string name="island_secondary_bubbles_count_title">عدد الفقاعات الثانوية</string>
     <string name="island_secondary_bubble_side_title">موضع الفقاعة الثانوية</string>
-    <string name="island_secondary_bubble_split_title">تقسيم على الجانبين</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">العرض في فقاعة</string>
     <string name="island_brief_only_title">العرض في الملخص فقط</string>
     <string name="island_swipe_switch_bubbles_title">اسحب للتبديل بين الفقاعات</string>
-    <string name="island_expanded_bubbles_title">فقاعات ثانوية موسّعة</string>
-    <string name="island_expanded_bubbles_info">تعرض الوسائط والتحديثات المباشرة والأنشطة الأخرى بتفاصيل أكثر في فقاعة أعرض.</string>
     <string name="island_progress_open">فتح</string>
     <string name="island_travel_pause">إيقاف مؤقت</string>
     <string name="island_travel_resume">استئناف</string>
@@ -3767,8 +3755,6 @@
     <string name="island_call_speaker">مكبر الصوت</string>
     <string name="island_calendar_view_event">عرض الحدث</string>
     <string name="island_calendar_all_day">طوال اليوم</string>
-    <string name="island_line_peek_title">نظرة سريعة على السطر</string>
-    <string name="island_line_peek_desc">إظهار التحديثات لفترة وجيزة عبر الجزيرة، ثم العودة إلى الوضع المدمج</string>
     <string name="island_action_hide">إخفاء</string>
     <string name="island_notif_queue_title">قائمة الإشعارات</string>
     <string name="island_notification_options_title">خيارات الإشعارات</string>
@@ -3812,6 +3798,7 @@
     <string name="face_unlock_light_tint_title">لون الإضاءة</string>
     <string name="island_notif_skip_silent_title">تخطي الإشعارات الصامتة</string>
     <string name="island_notif_filter_apps_title">تصفية التطبيقات</string>
+    <string name="island_notif_expand_apps_title">التوسيع دائمًا لـ</string>
     <string name="island_notif_condensed_info_title">نمط النظرة السريعة</string>
     <string name="island_notif_peek_style_compact">مدمج</string>
     <string name="island_notif_peek_style_full">عريض</string>
@@ -3883,6 +3870,13 @@
     <string name="whats_new_previous_updates">من التحديثات السابقة</string>
     <string name="whats_new_feature_tags_title">جديد: وسوم الميزات ومعانيها</string>
     <string name="island_media_show_like_title">إظهار زر الإعجاب بالمقطع</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
     <string name="widget_stack_label">مكدّس الأدوات</string>
     <string name="widget_stack_description">ركّب عدة أدوات في مكان واحد وبدّل بينها</string>
     <string name="widget_stack_empty">انقر لإضافة أدوات إلى هذا المكدّس</string>
@@ -3961,9 +3955,6 @@
     <string name="keyboard_key_backspace">Backspace</string>
     <string name="keyboard_key_return">Return</string>
     <string name="content_desc_developer_avatar">صورة المطوّر</string>
-    <string name="license_emojis_desc">مجموعة إيموجي شاملة وتصنيف مستخدم في لوحة المفاتيح المدمجة.</string>
-    <string name="license_watch_esim_desc">تسليم eSIM في Pixel Watch وتحليل رمز التنشيط المستخدم في مثبّت eSIM للساعة.</string>
-    <string name="license_kaomoji_desc">مجموعة كاوموجي وتركيبات أحرف يونيكود لكاوموجي لوحة المفاتيح.</string>
     <string name="permission_required_for">مطلوب لـ:</string>
     <string name="translation_menu_translate_instructions">ترجمة التعليمات (%1$s)</string>
     <string name="maps_power_saving_detection_channels">قنوات الاكتشاف</string>
@@ -3998,7 +3989,6 @@
     <string name="user_dictionary_empty">لم يتم تعلّم أي كلمات بعد.</string>
     <string name="user_dictionary_reset_desc">حذف جميع الكلمات المتعلّمة من القاموس</string>
     <string name="content_desc_subreddit_avatar">صورة subreddit</string>
-    <string name="subreddit_description">مكان لمناقشة Essentials والتطبيقات الأخرى التي أصنعها. انضم إلى المجتمع وساهم في المشاريع، واحصل على المساعدة وتعلّم شيئًا أو اثنين. ( ´ ▽ ` )ﾉ</string>
     <string name="content_desc_app_icon">أيقونة التطبيق</string>
     <string name="content_desc_pinned">مثبّت</string>
     <string name="link_no_apps_share">لم يتم العثور على تطبيقات للمشاركة معها</string>
@@ -4229,4 +4219,11 @@
     <string name="wear_update_installing">جارٍ التثبيت على الساعة…</string>
     <string name="wear_update_done">تم تحديث الساعة</string>
     <string name="wear_update_failed">تعذّر تحديث الساعة</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
 </resources>

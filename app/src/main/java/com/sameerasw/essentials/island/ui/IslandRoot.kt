@@ -81,6 +81,7 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import com.sameerasw.essentials.island.plugins.media.MediaPlugin
 import com.sameerasw.essentials.island.ui.components.LocalIslandIconColor
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.LaunchedEffect
@@ -201,7 +202,8 @@ fun IslandRoot(
     val iconBase = if (targetSpec.iconMaterialYou) primary else Color.White
     fun iconFor(accent: Color?): Color =
         readableOnDark(if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
-    val compactAccent = state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
+    val compactAccent = state.items[MediaPlugin.ITEM_KEY]?.accent
+        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
     if (IslandColorBridge.enabled) {
         val bridgedColor = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent)
         LaunchedEffect(bridgedColor) { IslandColorBridge.publish(bridgedColor.toArgb()) }
@@ -319,7 +321,8 @@ private fun IslandRootContent(
     val pulseBlur = remember(spec.pulseBlur, density) {
         with(density) { spec.pulseBlur.toPx() }.takeIf { it > 0f }?.let { BlurMaskFilter(it * 0.866f, BlurMaskFilter.Blur.NORMAL) }
     }
-    val compactOutline = state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.let { it.outlineAccent ?: it.accent } }
+    val compactOutline = state.items[MediaPlugin.ITEM_KEY]?.accent
+        ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.let { it.outlineAccent ?: it.accent } }
     val dynamicOutline: Color? = if (spec.outlineDynamic) {
         val focused = state.items[state.focusedKey]
         (focused?.outlineAccent ?: focused?.accent) ?: compactOutline
@@ -1318,22 +1321,25 @@ private fun IslandRootContent(
                     modifier = queueModifier,
                     bond = queueBond,
                 )
-                IslandStackPill(
-                    icons = if (queueShown) fullStack else lastFullStack,
-                    iconSize = 30.dp,
-                    interactive = stage == IslandStage.Expanded && !IslandExpandedQueue.hidden,
-                    outlineColor = outlineFor(1f),
-                    outlineThickness = spec.outlineThickness,
-                    accent = focusedItem?.queueAccent,
-                    reversed = if (queueShown) stackReversed else lastStackReversed,
-                    preserveNotificationOrder = if (queueShown) notificationStack else lastNotificationStack,
-                    onClearAll = if (foreignStack.isNotEmpty()) foreignStackOwner?.onClearAll else focusedItem?.onClearAll,
-                    onSnoozeAll = if (foreignStack.isNotEmpty()) null else focusedItem?.onSnoozeAll,
-                    onInteraction = actions::onInteraction,
-                    modifier = Modifier
-                        .queueSlot(0.5f, 1f, slides = true) { k -> ((k - 0.3f) / 0.7f).coerceIn(0f, 1f) }
-                        .onSizeChanged { pillSize = it },
-                )
+                val baseDensity = LocalDensity.current
+                CompositionLocalProvider(LocalDensity provides Density(baseDensity.density * spec.carouselScale, baseDensity.fontScale)) {
+                    IslandStackPill(
+                        icons = if (queueShown) fullStack else lastFullStack,
+                        iconSize = 30.dp,
+                        interactive = stage == IslandStage.Expanded && !IslandExpandedQueue.hidden,
+                        outlineColor = outlineFor(1f),
+                        outlineThickness = spec.outlineThickness,
+                        accent = focusedItem?.queueAccent,
+                        reversed = if (queueShown) stackReversed else lastStackReversed,
+                        preserveNotificationOrder = if (queueShown) notificationStack else lastNotificationStack,
+                        onClearAll = if (foreignStack.isNotEmpty()) foreignStackOwner?.onClearAll else focusedItem?.onClearAll,
+                        onSnoozeAll = if (foreignStack.isNotEmpty()) null else focusedItem?.onSnoozeAll,
+                        onInteraction = actions::onInteraction,
+                        modifier = Modifier
+                            .queueSlot(0.5f, 1f, slides = true) { k -> ((k - 0.3f) / 0.7f).coerceIn(0f, 1f) }
+                            .onSizeChanged { pillSize = it },
+                    )
+                }
             }
         }
         val attachmentGlow by animateColorAsState(
@@ -1521,7 +1527,7 @@ private fun IslandRootContent(
                                         val fromCamera = if (slot.right) start.x else size.width - start.x
                                         val frontFactor = icons.firstOrNull()?.widthFactor ?: 1f
                                         val liveWidth = frontFactor + 0.55f * (liveBubble.liveCount - 1)
-                                        onWide = frontFactor > 1f && fromCamera <= frontFactor * size.height
+                                        onWide = liveBubble.liveCount > 1 && frontFactor > 1f && fromCamera <= frontFactor * size.height
                                         onLive = liveBubble.onCycle != null && fromCamera <= liveWidth * size.height
                                         cycling = null
                                         tracker.resetTracking()
@@ -2381,6 +2387,24 @@ private fun IslandRootContent(
                     center = Offset(size.width / 2f, spec.surfaceTop.toPx() + radius),
                     style = Stroke(width = stroke),
                 )
+                val centerX = size.width / 2f
+                val top = spec.surfaceTop.toPx()
+                val bottom = top + spec.compactHeight.toPx()
+                val widths = listOf(
+                    spec.lineWidth.toPx() to 1f,
+                    spec.peekWidth.toPx() to 0.6f,
+                    spec.expandedWidth.toPx() * spec.expandedScale to 0.35f,
+                )
+                widths.forEach { (width, alpha) ->
+                    listOf(centerX - width / 2f, centerX + width / 2f).forEach { x ->
+                        drawLine(
+                            color = ringColor.copy(alpha = alpha),
+                            start = Offset(x, top),
+                            end = Offset(x, bottom),
+                            strokeWidth = stroke / 2f,
+                        )
+                    }
+                }
             }
         }
     }

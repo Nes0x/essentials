@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -28,6 +29,7 @@ import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
 import com.sameerasw.essentials.ui.features.display.ProviderAppIcon
+import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 
@@ -44,11 +46,10 @@ fun IslandAppOptionsBottomSheet(
     var showOnUpdate by remember { mutableStateOf(packageName in store.showOnUpdate()) }
     var chip by remember { mutableStateOf(packageName in store.chipped()) }
     var attachments by remember { mutableStateOf(packageName !in store.attachmentsBlocked()) }
-    val chipsAvailable = remember { SettingsRepository(context).getBoolean(SettingsRepository.KEY_ISLAND_CHIPS, false) }
     val providerOptions by RemoteProviderOptions.options.collectAsState()
     val ownOptions = providerOptions[packageName].orEmpty()
 
-    EssentialsBottomSheet(onDismissRequest = onDismissRequest) {
+    EssentialsBottomSheet(onDismissRequest = onDismissRequest, scrollState = rememberScrollState()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -75,11 +76,12 @@ fun IslandAppOptionsBottomSheet(
                         showOnUpdate = it
                         store.setShowOnUpdate(packageName, it)
                     },
+                    modifier = Modifier.highlight("island_app_options_island_show_on_update_title"),
                 )
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
                     IconToggleItem(
                         iconRes = R.drawable.rounded_link_24,
-                        modifier = Modifier.whatsNewSetting("island_provider_attachments", "Island"),
+                        modifier = Modifier.whatsNewSetting("island_provider_attachments", "Island").highlight("island_app_options_island_provider_attachments_title"),
                         title = stringResource(R.string.island_provider_attachments_title),
                         isChecked = attachments,
                         onCheckedChange = {
@@ -89,18 +91,17 @@ fun IslandAppOptionsBottomSheet(
                         },
                     )
                 }
-                if (chipsAvailable) {
-                    IconToggleItem(
-                        iconRes = R.drawable.rounded_palette_24,
-                        title = stringResource(R.string.island_provider_chip_title),
-                        isChecked = chip,
-                        onCheckedChange = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            chip = it
-                            store.setChip(packageName, it)
-                        },
-                    )
-                }
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_palette_24,
+                    title = stringResource(R.string.island_provider_chip_title),
+                    isChecked = chip,
+                    onCheckedChange = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        chip = it
+                        store.setChip(packageName, it)
+                    },
+                    modifier = Modifier.highlight("island_app_options_island_provider_chip_title"),
+                )
             }
 
             if (ownOptions.isNotEmpty()) {

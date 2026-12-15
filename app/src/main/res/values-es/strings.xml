@@ -902,8 +902,6 @@ Cuando llegue un mensaje o alerta de una aplicación seleccionada, la Pantalla s
     <string name="diy_action_sound_mode">Modo de sonido</string>
     <string name="diy_sound_mode_desc">Esta acción permite cambiar entre los modos Sonido, Vibración y Silencio según los desencadenantes. Requiere acceso a No molestar.</string>
     <!-- About Section -->
-    <string name="app_developer_name">Sameera Wijerathna</string>
-    <string name="app_description">La caja de herramientas todo en uno para tu Pixel y tus Android</string>
     <!-- Edge Lighting -->
     <string name="color_mode_system">Sistema</string>
     <string name="color_mode_custom">Personalizado</string>
@@ -1116,17 +1114,6 @@ Cuando llegue un mensaje o alerta de una aplicación seleccionada, la Pantalla s
     <string name="feature_flashlight_brightness_title">Brillo de la linterna</string>
     <!-- QS / Activities -->
     <!-- About Section -->
-    <string name="developed_by_format">Desarrollado por %1$s\ncon ❤\uFE0F de \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">Sitio web</string>
-    <string name="action_contact">Contacto</string>
-    <string name="action_telegram">Telegram</string>
-    <string name="action_support">Apoyar</string>
-    <string name="label_other_apps">Otras aplicaciones</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Canvas</string>
-    <string name="app_tasks">Tasks</string>
-    <string name="app_zero">Zero</string>
     <!-- Help & Guides -->
     <string name="help_guides_title">Ayuda y guías</string>
     <string name="need_more_support_reach_out">¿Necesitas más ayuda? Ponte en contacto,</string>
@@ -1866,7 +1853,7 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="island_section_interactions">Interactions</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Isla expandida</string>
-    <string name="island_section_landscape">Horizontal (Paisaje)</string>
+    <string name="island_section_landscape">Horizontal y notch</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -1899,7 +1886,6 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="island_show_when_unlocked">Desbloquear</string>
     <string name="island_show_when_screen_on">Activar Pantalla</string>
     <string name="island_show_when_always">Siempre</string>
-    <string name="island_line_peek_desc">Vista breve de la notificación en la Isla después regresa a forma compacta</string>
     <string name="island_expanded_scale_title">Escala Expandida</string>
     <string name="island_font_scale_title">Tamaño de Fuente</string>
     <string name="island_expanded_roundness_title">Radio de las Esquinas Expandida</string>
@@ -1915,7 +1901,7 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="settings_reset_all_info_desc">Resets all Essentials settings and data to a fresh start. System settings, permissions and anything Essentials changed on your device, such as secure settings, are not reverted.</string>
     <string name="island_prefer_still_title">Prefer still island</string>
     <string name="island_prefer_still_info">Stops the island\'s animations after a few seconds without interaction, so the display can drop to a low refresh rate and save battery. Media visualizers, second by second counters and other looping animations pause until you interact with the island again.</string>
-    <string name="island_pulse_shadow_title">Mostrar animación de pulso en la notificación</string>
+    <string name="island_pulse_shadow_title">Pulso para alertas</string>
     <string name="island_timeout_title">Duración de la Ventana</string>
     <string name="island_expanded_timeout_title">Tiempo de espera expandido</string>
     <string name="island_always_gestures_title">Gestos siempre disponibles</string>
@@ -1946,7 +1932,6 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="duo_outline_thickness_title">Outline thickness</string>
     <string name="duo_outline_opacity_title">Outline opacity</string>
     <string name="duo_arc_thickness_title">Grosor del Anillo</string>
-    <string name="island_line_peek_title">Vista Previa</string>
     <string name="island_expanded_timeout_desc">Duración antes de volver a la notificación compacta (0 para infinito)</string>
     <string name="island_call_show_peek">Compacta</string>
     <string name="island_preview_ring_title">Mostrar sugerencia de alineación</string>
@@ -1957,6 +1942,7 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="island_padding_around_title">Relleno alrededor</string>
     <string name="island_keep_on_landscape_title">Mantener Horizontal</string>
     <string name="island_expanded_scale_desc">Expandir la isla de manera uniforme en todos los lados</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
     <string name="island_expanded_padding_title">Márgen Expandido</string>
     <string name="island_expanded_top_padding_title">Márgen superior expandido</string>
     <string name="island_expanded_bottom_padding_title">Márgen bajo expandido</string>
@@ -2047,7 +2033,6 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="about_desc_call_sync">Sync call status between your phone and your watch.\n\nThis is only used for the launcher and is not a full call handler.</string>
     <string name="about_desc_mono_audio_tile">Quick Settings tile to toggle mono audio.\n\nMono audio plays the same sound in both ears, which helps when using a single earbud or if you have hearing difficulty in one ear.</string>
     <string name="about_desc_back_gesture">Fine tune the system back gesture.\n\nAdjust the edge widths for the left and right gesture areas and set up per-app back gesture behavior. Requires secure settings permission.</string>
-    <string name="island_chips_title">Tarjetas de la Isla</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Hide \"Now\"</string>
     <string name="feat_aod_wallpaper_compat_title">Modo de compatibilidad</string>
@@ -2070,7 +2055,7 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="watch_esim_install_desc">En regiones insoportadas</string>
     <string name="island_bond_edge_title">Union con la Isla si esta inactuva</string>
     <string name="island_bond_scale_title">Bonded island scale</string>
-    <string name="island_always_bond_title">Siempre unir con el notch</string>
+    <string name="island_always_bond_title">Notch en vertical</string>
     <string name="island_bond_keep_gap_title">Dejar el espacio de la cámara</string>
     <string name="island_navigation_on_new_title">Nueva instrucción</string>
     <string name="feat_screenshots_title">Limpieza de capturas de pantalla</string>
@@ -2086,6 +2071,13 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="island_media_keep_when_paused_title">Mantener en espera cuando se pausa</string>
     <string name="island_media_show_previous_title">Botón de canción anterior</string>
     <string name="island_media_show_like_title">Botón de \"me gusta\"</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
     <string name="island_media_use_art_color_title">Usar color del album</string>
     <string name="island_media_player_style_title">Player style</string>
     <string name="island_hide_in_fullscreen_title">Ocultar en pantalla completa</string>
@@ -2131,17 +2123,17 @@ Requiere permiso de administrador del dispositivo si se utiliza el bloqueo.</str
     <string name="shut_up_how_to_use">1. Grant Write secure settings and Usage access from the permissions prompt. Shizuku is needed for freezing apps.\n\n2. Tap Select Apps and pick the apps that refuse to run with developer options, debugging or accessibility turned on, such as banking or payment apps.\n\n3. Tap an app to choose what gets hidden for it: Developer Options, USB Debugging, Wireless Debugging and Accessibility Services. You can also turn on Auto Freeze to freeze the app after you leave it, and Restore keyboard to switch back to your keyboard afterwards.\n\n4. Tap Create shortcut for each app and add it to your home screen. Always open the app from this shortcut, never from its normal icon, so the settings are turned off before the app starts and can check them.\n\n5. When you leave the app, Shut-Up! waits for the Restoration Delay and then shows a notification. Tap it to turn everything back on. Set Restore mode to Auto if you would rather have the settings restored on their own.\n\nTips: if wireless debugging was turned off, Shizuku may stop working, so enable Attempt Shizuku restart. Use the Keyboard option to pick the keyboard to restore, or leave it on Skip. With Auto Freeze, a notification counts down and lets you freeze now or abort.</string>
     <string name="island_secondary_bubbles_count_title">Numero de burbujas secundarias</string>
     <string name="island_secondary_bubble_side_title">Espacio de la burbuja secundaria</string>
-    <string name="island_secondary_bubble_split_title">Dividir en lados</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">Mostrar en una burbuja</string>
     <string name="island_brief_only_title">Mostrar solo en el resumen</string>
     <string name="island_swipe_switch_bubbles_title">Deslizar para cambiar de burbuja</string>
-    <string name="island_expanded_bubbles_title">Burbujas secundarias ampliadas</string>
-    <string name="island_expanded_bubbles_info">Muestra contenido multimedia, actualizaciones en directo y otras actividades con más detalle en una burbuja más ancha.</string>
     <string name="island_live_updates_title">Actualizaciones en vivo</string>
     <string name="island_notif_hub_title">Hub de notificaciones</string>
     <string name="island_notif_hub_group_apps">Agrupar por aplicaciones</string>
     <string name="island_notif_hub_include_silent">Incluir notificaciones silenciosas</string>
     <string name="island_notif_filter_apps_title">Filtrar aplicaciones</string>
+    <string name="island_notif_expand_apps_title">Expandir siempre para</string>
     <string name="island_notif_skip_silent_title">Saltar notificaciones silenciosas</string>
     <string name="island_notif_skip_silent_desc">Ignorar notificaciones que no tienen sonido</string>
     <string name="island_notif_follow_dnd_title">Seguir el modo No Molestar</string>
@@ -2199,8 +2191,6 @@ Consejos: Las palabras clave solo se expanden al comienzo de una palabra, por lo
     <string name="btn_export_config">Exportar configuración</string>
     <string name="auto_backup_title">Copias de seguridad automaticas</string>
     <string name="btn_grant_all_permissions">Otorgar todos los permisos </string>
-    <string name="subreddit_description">Un lugar para hablar sobre Essentials y otras aplicaciones mías. Únete a la comunidad y contribuye a los proyectos, obtén ayuda y aprende un par de cosas. ( ´ ▽ ` )ﾉ</string>
-    <string name="action_licenses_and_credits">Licencias</string>
     <string name="btn_reset_onboarding">Reiniciar inicio</string>
     <string name="btn_reset_update_note">Reiniciar nota de actualización</string>
     <string name="btn_clear_search_history">Borrar historial de búsqueda</string>
@@ -2279,6 +2269,16 @@ Consejos: Las palabras clave solo se expanden al comienzo de una palabra, por lo
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">Icons</string>
     <string name="config_share_section_smart">Smart switching</string>
@@ -2316,7 +2316,6 @@ Consejos: Las palabras clave solo se expanden al comienzo de una palabra, por lo
     <string name="tour_design_switch">Prefer the Material Expressive design? Switch in settings</string>
     <string name="action_reset_tour">Reset tour</string>
     <string name="tour_reset_toast">Tour reset</string>
-    <string name="label_top_contributors">Contribuidores, Gracias! </string>
     <string name="label_haptics_title">Hápticos</string>
     <string name="external_control_token_title">Token de control externo</string>
     <string name="settings_translations_section">Traducciones</string>
@@ -2605,4 +2604,11 @@ Se requiere accesibilidad para dibujar la superposición y se requiere acceso al
     <string name="wear_update_installing">Instalando en el reloj…</string>
     <string name="wear_update_done">Reloj actualizado</string>
     <string name="wear_update_failed">Error al actualizar el reloj</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
 </resources>

@@ -116,8 +116,8 @@ android {
         applicationId = "com.sameerasw.essentials"
         minSdk = 26
         targetSdk = 37
-        versionCode = 80
-        versionName = "23.0-beta.1"
+        versionCode = 81
+        versionName = "23.0-beta.2"
 
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())

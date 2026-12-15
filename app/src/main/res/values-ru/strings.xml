@@ -29,7 +29,7 @@
     <string name="tab_modes">Режимы </string>
     <string name="modes_active_count">%1$d активно</string>
     <string name="modes_empty">Ещё нет режимов</string>
-    <string name="modes_unsupported">Modes need Android 15 or newer</string>
+    <string name="modes_unsupported">Для режимов нужен Android 15 или новее</string>
     <string name="action_new_mode">Новый режим</string>
     <string name="mode_editor_edit_title">Редактировать режим </string>
     <string name="mode_name_hint">Название режима</string>
@@ -770,7 +770,7 @@
     <string name="unit_minute">1 минута</string>
     <string name="unit_minutes">%d минут</string>
     <string name="action_restart_systemui">Перезапустить SystemUI</string>
-    <string name="action_remove_device_admin">Remove device admin</string>
+    <string name="action_remove_device_admin">Удалить администратора устройства</string>
     <string name="toast_device_admin_removed">Device admin removed</string>
     <string name="desc_restart_systemui">Завершает и перезапускает процесс SystemUI, чтобы немедленно применить некоторые изменения</string>
     <string name="msg_error_load_release_notes">Не удалось загрузить примечание к выпуску</string>
@@ -908,8 +908,6 @@
     <string name="diy_action_sound_mode">Звуковой режим</string>
     <string name="diy_sound_mode_desc">Это действие позволяет переключаться между режимами «Звук», «Вибрация» и «Без звука» на основе триггеров. Требуется доступ к режиму «Не беспокоить».</string>
     <!-- About Section -->
-    <string name="app_developer_name">Sameera Wijerathna</string>
-    <string name="app_description">Универсальный набор инструментов для вашего Pixel и Android</string>
     <!-- Edge Lighting -->
     <string name="color_mode_system">Система</string>
     <string name="color_mode_custom">Кастомный</string>
@@ -1122,17 +1120,6 @@
     <string name="feature_flashlight_brightness_title">Яркость фонарика</string>
     <!-- QS / Activities -->
     <!-- About Section -->
-    <string name="developed_by_format">Разработано %1$s\nс ❤\uFE0F из \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">Веб-сайт</string>
-    <string name="action_contact">Контакт</string>
-    <string name="action_telegram">Телеграм</string>
-    <string name="action_support">Поддерживать</string>
-    <string name="label_other_apps">Другие приложения</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Canvas</string>
-    <string name="app_tasks">Tasks</string>
-    <string name="app_zero">Zero</string>
     <!-- Help & Guides -->
     <string name="help_guides_title">Помощь и руководства</string>
     <string name="need_more_support_reach_out">Нужна дополнительная помощь? Обратитесь к нам,</string>
@@ -1715,7 +1702,7 @@
     <string name="duo_ring_radius_title">Радиус кольца</string>
     <string name="duo_arc_thickness_title">Толщина кольца</string>
     <string name="duo_dot_size_title">Размер индикатора статуса</string>
-    <string name="duo_outline_title">Outline</string>
+    <string name="duo_outline_title">Контур </string>
     <string name="duo_outline_thickness_title">Outline thickness</string>
     <string name="duo_outline_opacity_title">Outline opacity</string>
     <string name="duo_show_battery_title">Батарея</string>
@@ -1725,7 +1712,7 @@
     <string name="duo_show_media_title">Воспроизведение медиа</string>
     <string name="duo_show_progress_title">Индикация прогресса </string>
     <string name="duo_show_flashlight_title">Фонарик</string>
-    <string name="duo_match_island_colors_title">Match island colors</string>
+    <string name="duo_match_island_colors_title">Повторять цвета островка</string>
     <string name="duo_adaptive_contrast_title">Адаптивный контраст</string>
     <string name="duo_adaptive_contrast_info">Кольцо Duo обычно следует светлой или тёмной теме системы, поэтому может сливаться с приложением за ним. Адаптивный контраст выбирает светлый или тёмный цвет по тому, что действительно находится за кольцом.\n\nAndroid измеряет только среднюю яркость этой области, как для панели навигации. Снимок экрана не делается, и содержимое экрана не попадает в приложение.\n\nНужен Android 12 или новее и Shizuku, Porter или root (не Dhizuku). Обновляется не чаще раза в секунду, приостанавливается при выключенном экране и не действует, когда включён контур Duo.</string>
     <string name="duo_material_you_title">Использовать цвета  Material You</string>
@@ -1841,12 +1828,11 @@
     <string name="island_live_updates_title">Живые уведомления</string>
     <string name="island_secondary_bubbles_count_title">Количество пузырьков</string>
     <string name="island_secondary_bubble_side_title">Размещение второго  пузырька</string>
-    <string name="island_secondary_bubble_split_title">Разделить по сторонам</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">Показывать в пузырьке</string>
     <string name="island_brief_only_title">Показывать только в сводке</string>
     <string name="island_swipe_switch_bubbles_title">Смахивание для смены пузырьков</string>
-    <string name="island_expanded_bubbles_title">Расширенные дополнительные пузырьки</string>
-    <string name="island_expanded_bubbles_info">Показывает медиа, обновления в реальном времени и другие активности подробнее в более широком пузырьке.</string>
     <string name="island_catch_up_title">Удержание</string>
     <string name="island_catch_up_desc">Держать последнее уведомление в острове дольше</string>
     <string name="island_catch_up_timeout_title">Время удержания </string>
@@ -1863,8 +1849,6 @@
     <string name="settings_reset_all_info_desc">Позволяет заново выполнить сброс всех настроек и данных Essentials. Системные настройки, разрешения и все, что было изменено в Essentials на вашем устройстве, например настройки безопасности, не восстанавливаются.</string>
     <string name="island_prefer_still_title">Предпочитать меньше анимаций у острова</string>
     <string name="island_prefer_still_info">Stops the island\'s animations after a few seconds without interaction, so the display can drop to a low refresh rate and save battery. Media visualizers, second by second counters and other looping animations pause until you interact with the island again.</string>
-    <string name="island_line_peek_desc">Уведомления отображаются в свёрнутом виде, затем остров возвращается в компактный вид</string>
-    <string name="island_line_peek_title">Уведомления в свёрнутом виде</string>
     <string name="island_hide_in_owner_app_title">Скрыть виджет внутри приложения </string>
     <string name="island_hide_media_in_owner_app_title">Скрыть медиаплеер внутри приложения</string>
     <string name="island_tap_to_open_expanded_title">Нажмите, чтобы открыть когда остров развернут</string>
@@ -1964,6 +1948,7 @@
     <string name="island_padding_around_title">Padding around</string>
     <string name="island_expanded_scale_title">Масштаб в развёрнутом виде</string>
     <string name="island_expanded_scale_desc">Равномерно увеличивать развёрнутый остров со всех сторон</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
     <string name="island_expanded_roundness_title">Радиус скругления в развёрнутом виде</string>
     <string name="island_expanded_padding_title">Внутренний отступ в развёрнутом виде</string>
     <string name="island_expanded_top_padding_title">Отступ сверху в развёрнутом виде</string>
@@ -2079,7 +2064,6 @@
     <string name="about_desc_call_sync">Sync call status between your phone and your watch.\n\nThis is only used for the launcher and is not a full call handler.</string>
     <string name="about_desc_mono_audio_tile">Quick Settings tile to toggle mono audio.\n\nMono audio plays the same sound in both ears, which helps when using a single earbud or if you have hearing difficulty in one ear.</string>
     <string name="about_desc_back_gesture">Fine tune the system back gesture.\n\nAdjust the edge widths for the left and right gesture areas and set up per-app back gesture behavior. Requires secure settings permission.</string>
-    <string name="island_chips_title">Чипы островка</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Hide \"Now\"</string>
     <string name="feat_aod_wallpaper_compat_title">Режим совместимости</string>
@@ -2177,6 +2161,7 @@
     <string name="island_notif_hub_title">Центр уведомлений </string>
     <string name="island_notif_hub_desc">Замените значки уведомлений на панели статуса островом </string>
     <string name="island_notif_filter_apps_title">Фильтрация приложений </string>
+    <string name="island_notif_expand_apps_title">Всегда разворачивать для</string>
     <string name="island_notif_filter_apps_desc">Показ уведомлений только из приложений, которые вы выбираете </string>
     <string name="island_notif_skip_silent_title">Пропускать уведомления без звука</string>
     <string name="island_notif_skip_silent_desc">Игнорируйте уведомления, которые приходят без звука </string>
@@ -2202,7 +2187,6 @@
     <string name="label_adjust_brightness_factor">Фактор корректировки яркости </string>
     <string name="about_desc_haptics">Переключите вибрацию системы и сенсорную обратную связь вместе. Требуется разрешение на изменение настроек системы. </string>
     <string name="tile_haptics">Вибрация</string>
-    <string name="app_overcast">Overcast</string>
     <string name="island_media_use_art_color_title">Акцентный цвет обложки альбома</string>
     <string name="island_media_player_style_title">Стиль плеера</string>
     <string name="debug_ui_margin_overlay_title">Отладочное наложение полей пользовательского интерфейса</string>
@@ -2228,6 +2212,13 @@
     <string name="island_media_keep_when_paused_title">Держать пока медиа на паузе</string>
     <string name="island_media_show_previous_title">Показать кнопку для возврата на прошлый трек</string>
     <string name="island_media_show_like_title">Показать кнопку \"Нравится\"</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
     <string name="island_calendar_priority_title">Приоритет при закрытии </string>
     <string name="island_calendar_show_ongoing_title">Покажите текущие события </string>
     <string name="island_caffeinate_show_time_title">Показывать время</string>
@@ -2336,12 +2327,10 @@
     <string name="shizuku_auth_token_help">В сидзуку, в разделе «Контролирование Shizuku с приложениями автоматизации», откройте «Просмотр интенсивно», скопируйте и вставьте токен авторства из раздела «Дополнительные услуги». Это позволяет Essentials автоматизировать и перезапускать Сидзуку по требованию в таких функциях, как Shut-Up</string>
     <string name="shizuku_auth_token_title">Токен Shizuku</string>
     <string name="external_control_token_title">Токен внешнего управления</string>
-    <string name="btn_import_config">Импортировать Конфиг </string>
-    <string name="btn_export_config">Экспортировать Конфиг </string>
+    <string name="btn_import_config">Импорт Конфига</string>
+    <string name="btn_export_config">Экспорт Конфига</string>
     <string name="settings_translations_section">Переводы</string>
     <string name="translation_logged_in_as">Вход в систему как %1$s</string>
-    <string name="subreddit_description">Это место для обсуждения Essentials и других моих приложений. Присоединяйтесь к сообществу, вносите свой вклад в проекты, получайте помощь и узнавайте что-нибудь новое. ( ´ ▽ ` )ﾉ</string>
-    <string name="label_top_contributors">Лучшие авторы</string>
     <string name="label_notify_new_updates">Уведомлять о новых обновлениях </string>
     <string name="settings_section_customizations">Кастомизация</string>
     <string name="settings_section_permissions">Разрешения </string>
@@ -2478,7 +2467,6 @@
     <string name="island_brief_options_title">Краткие варианты</string>
     <string name="status_glance_section_position">Позиция</string>
     <string name="status_glance_section_what_to_show">Что показать</string>
-    <string name="action_licenses_and_credits">Лицензии</string>
     <string name="label_developer_options">Параметры разработчика</string>
     <string name="setting_show_whats_new_title">Indicate what\'s new for a day</string>
     <string name="btn_grant_all_permissions">Предоставить все разрешения</string>
@@ -2558,6 +2546,16 @@
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">Icons</string>
     <string name="config_share_section_smart">Smart switching</string>
@@ -2731,7 +2729,7 @@
     <string name="live_updates_starlink_only_offline_title">Only show when offline</string>
     <string name="live_updates_marquee_title">Scroll long chip text</string>
     <string name="hide_clock_on_launcher_title">Hide time on launcher</string>
-    <string name="island_dismissible_title">Dismissible island</string>
+    <string name="island_dismissible_title">Разводимый остров</string>
     <string name="duo_show_when_island_dismissed_title">Show when island dismissed</string>
     <string name="deep_link_unsupported">This link isn\'t supported by this version of Essentials</string>
     <string name="action_copy_link">Copy link</string>
@@ -2761,4 +2759,29 @@
     <string name="wear_update_installing">Установка на часы…</string>
     <string name="wear_update_done">Часы обновлены</string>
     <string name="wear_update_failed">Не удалось обновить часы</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
+    <string name="app_developer_name">Sameera Wijerathna</string>
+    <string name="app_description">Универсальный набор инструментов для вашего Pixel и Android</string>
+    <string name="developed_by_format">Разработано Sameera
+с ❤️ из 🇱🇰</string>
+    <string name="action_website">Веб-сайт</string>
+    <string name="action_contact">Контакт</string>
+    <string name="action_telegram">Телеграм</string>
+    <string name="action_support">Поддерживать</string>
+    <string name="label_other_apps">Другие приложения</string>
+    <string name="app_airsync">AirSync</string>
+    <string name="app_zenzero">ZenZero</string>
+    <string name="app_canvas">Canvas</string>
+    <string name="app_tasks">Tasks</string>
+    <string name="app_zero">Zero</string>
+    <string name="app_overcast">Overcast</string>
+    <string name="subreddit_description">Это место для обсуждения Essentials и других моих приложений. Присоединяйтесь к сообществу, вносите свой вклад в проекты, получайте помощь и узнавайте что-нибудь новое. ( ´ ▽ ` )ﾉ</string>
+    <string name="label_top_contributors">Лучшие авторы</string>
+    <string name="action_licenses_and_credits">Лицензии</string>
 </resources>

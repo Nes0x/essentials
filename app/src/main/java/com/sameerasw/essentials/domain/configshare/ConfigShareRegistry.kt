@@ -23,6 +23,7 @@ object ConfigShareRegistry {
             "media_excluded_apps",
             "timers_selected_apps",
             "notif_filter_apps_list",
+            "notif_expand_apps_list",
             "devices_battery_order",
             "calendar_hidden_events",
             "calendar_icons",
@@ -51,7 +52,7 @@ object ConfigShareRegistry {
         listOf(
             "show_glow", "glow_", "border_outline_", "pulse_shadow_", "transparency", "backdrop_blur",
             "progressive_blur", "themed_", "icon_color_", "icon_material_you", "neural_expressive",
-            "battery_idle_color", "expanded_roundness", "expanded_scale",
+            "battery_idle_color", "expanded_roundness", "expanded_scale", "carousel_scale",
         )
 
     private val islandVisuals =

@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -26,6 +27,7 @@ import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
+import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
@@ -40,6 +42,7 @@ fun DuoTimeOptionsBottomSheet(
 
     EssentialsBottomSheet(
         onDismissRequest = onDismissRequest,
+        scrollState = rememberScrollState(),
     ) {
         Column(
             modifier =
@@ -71,10 +74,11 @@ fun DuoTimeOptionsBottomSheet(
                     increment = 0.05f,
                     iconRes = R.drawable.rounded_format_size_24,
                     valueFormatter = { "%.2fx".format(it) },
+                    modifier = Modifier.highlight("duo_time_options_island_font_scale_title"),
                 )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_home_24,
-                    modifier = Modifier.whatsNewSetting("duo_hide_time_on_launcher"),
+                    modifier = Modifier.whatsNewSetting("duo_hide_time_on_launcher").highlight("duo_time_options_hide_clock_on_launcher_title"),
                     title = stringResource(R.string.hide_clock_on_launcher_title),
                     isChecked = viewModel.isDuoHideTimeOnLauncher.value,
                     onCheckedChange = { checked ->

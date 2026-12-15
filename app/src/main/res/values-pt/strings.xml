@@ -900,8 +900,6 @@ Leve em mente que nem sempre os cálculos de tempo e distância serão precisos.
     <string name="diy_action_sound_mode">Modo de Som</string>
     <string name="diy_sound_mode_desc">Esta ação permite alternar entre os modos Som, Vibrar e Silencioso com base nos gatilhos. Requer acesso ao Não Perturbe.</string>
     <!-- About Section -->
-    <string name="app_developer_name">Sameera Wijerathna</string>
-    <string name="app_description">A caixa de ferramentas completa para Pixel e Androids</string>
     <!-- Edge Lighting -->
     <string name="color_mode_system">Sistema</string>
     <string name="color_mode_custom">Personalizado</string>
@@ -1114,17 +1112,6 @@ Leve em mente que nem sempre os cálculos de tempo e distância serão precisos.
     <string name="feature_flashlight_brightness_title">Brilho da lanterna</string>
     <!-- QS / Activities -->
     <!-- About Section -->
-    <string name="developed_by_format">Desenvolvido por %1$s\ncom ❤\uFE0F de \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">Site</string>
-    <string name="action_contact">Contato</string>
-    <string name="action_telegram">Telegrama</string>
-    <string name="action_support">Apoiar</string>
-    <string name="label_other_apps">Outros aplicativos</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Tela</string>
-    <string name="app_tasks">Tarefas</string>
-    <string name="app_zero">Zero</string>
     <!-- Help & Guides -->
     <string name="help_guides_title">Ajuda e guias</string>
     <string name="need_more_support_reach_out">Precisa de mais suporte? Estenda a mão,</string>
@@ -1691,12 +1678,11 @@ Use os atalhos customizados para ter certeza de que as configurações serão oc
     <string name="island_live_updates_title">Live updates</string>
     <string name="island_secondary_bubbles_count_title">Secondary bubbles count</string>
     <string name="island_secondary_bubble_side_title">Secondary bubble placement</string>
-    <string name="island_secondary_bubble_split_title">Dividir pelos lados</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">Mostrar numa bolha</string>
     <string name="island_brief_only_title">Mostrar apenas no resumo</string>
     <string name="island_swipe_switch_bubbles_title">Deslizar para trocar de bolha</string>
-    <string name="island_expanded_bubbles_title">Bolhas secundárias expandidas</string>
-    <string name="island_expanded_bubbles_info">Mostra multimédia, atualizações em direto e outras atividades com mais detalhe numa bolha mais larga.</string>
     <string name="button_remap_pause_on_volume_dialog_title">Desativa remapeamento de tecla temporáriamente quando a caixa de diálogo do volume é aberta</string>
     <string name="screen_locked_disable_notification_interactions_title">desativar interações de notificações </string>
     <string name="screen_locked_disable_notification_interactions_desc">Impeça que a barra de notificações e as Configurações Rápidas sejam exibidas enquanto o dispositivo estiver bloqueado.</string>
@@ -1753,7 +1739,7 @@ Use os atalhos customizados para ter certeza de que as configurações serão oc
     <string name="island_section_interactions">Interactions</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Ilha expandida</string>
-    <string name="island_section_landscape">Paisagem</string>
+    <string name="island_section_landscape">Paisagem e notch</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -1836,7 +1822,7 @@ Use os atalhos customizados para ter certeza de que as configurações serão oc
     <string name="island_landscape_top_spacing_title">Espaçamento superior da paisagem</string>
     <string name="island_bond_edge_title">Conecte com o entalhe quando inativo</string>
     <string name="island_bond_scale_title">Bonded island scale</string>
-    <string name="island_always_bond_title">Always bond with notch</string>
+    <string name="island_always_bond_title">Portrait notch</string>
     <string name="island_bond_keep_gap_title">Keep camera gap</string>
     <string name="island_expanded_timeout_title">Tempo limite expandido</string>
     <string name="island_expanded_timeout_desc">Duração antes de retornar ao estado de comprimido colapsado (0 para infinito)</string>
@@ -1848,10 +1834,10 @@ Use os atalhos customizados para ter certeza de que as configurações serão oc
     <string name="island_expanded_top_padding_title">Acolchoamento superior expandido</string>
     <string name="island_border_outline_title">Contorno da borda</string>
     <string name="island_border_outline_desc">Desenha um contorno fino ao redor da ilha.</string>
-    <string name="island_pulse_shadow_title">Exibir sombra de pulso na notificação</string>
+    <string name="island_pulse_shadow_title">Pulso para alertas</string>
     <string name="island_pulse_shadow_desc">Brilha brevemente atrás da ilha na cor do aplicativo.</string>
     <string name="island_expanded_scale_desc">Expanda a ilha uniformemente em todos os lados.</string>
-    <string name="island_line_peek_title">Espiada na linha</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
     <string name="island_show_when_title">Mostrar quando</string>
     <string name="island_show_when_unlocked">Desbloqueado</string>
     <string name="island_show_when_always">Sempre</string>
@@ -1939,7 +1925,6 @@ Ela também pode acionar o desbloqueio para você. É necessário fornecer a per
     <string name="about_desc_call_sync">Sync call status between your phone and your watch.\n\nThis is only used for the launcher and is not a full call handler.</string>
     <string name="about_desc_mono_audio_tile">Quick Settings tile to toggle mono audio.\n\nMono audio plays the same sound in both ears, which helps when using a single earbud or if you have hearing difficulty in one ear.</string>
     <string name="about_desc_back_gesture">Fine tune the system back gesture.\n\nAdjust the edge widths for the left and right gesture areas and set up per-app back gesture behavior. Requires secure settings permission.</string>
-    <string name="island_chips_title">Island chips</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Hide \"Now\"</string>
     <string name="feat_aod_wallpaper_compat_title">Compatibility mode</string>
@@ -2107,6 +2092,16 @@ Dicas: Se a depuração sem fio estava desativada, o Shizuku pode parar de funci
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">Icons</string>
     <string name="config_share_section_smart">Smart switching</string>
@@ -2277,15 +2272,12 @@ Dicas: Se a depuração sem fio estava desativada, o Shizuku pode parar de funci
     <string name="diy_no_automations">Nenhuma automação por enquanto</string>
     <string name="label_reset_battery_stats_title">Redefinir Estatísticas de Bateria</string>
     <string name="action_reset_battery_stats">Redefinir estatísticas</string>
-    <string name="action_licenses_and_credits">Licenças </string>
     <string name="btn_export_config">Exportar Configs</string>
     <string name="btn_import_config">Importar Configs</string>
     <string name="device_api_patch">API %1$s • Atualização de segurança: %2$s</string>
     <string name="device_build">Versão: %1$s</string>
     <string name="tile_lockdown_mode">Bloqueio</string>
     <string name="watch_call_sync_title">Chamadas</string>
-    <string name="subreddit_description">Um espaço para conversar sobre o Essentials e outros aplicativos desenvolvidos por mim. Participe da comunidade e contribua com os projetos, obtenha ajuda e aprenda algumas coisas novas. ( ´ ▽ ` )ﾉ</string>
-    <string name="label_top_contributors">Top Contribuidores, muito obrigado!</string>
     <string name="translation_logged_in_as">Logado como %1$s</string>
     <string name="setting_hidden_debugging_help_1">No Android 17 QPR1, A Google introduziu uma mudança onde o status das Opções do Desenvolvedor e das opções da Depuração USB ficam escondidos para aplicativos de terceiros e sempre reportam 0.</string>
     <string name="setting_hidden_debugging_help_2">Isso ajuda a evitar o salvamento de lixo e de outros aplicativos que tem medidas protetivas horríveis, que também evitamos com a função Calado!</string>
@@ -2570,4 +2562,19 @@ Se o Remapeamento de botão tem uma ação de longo pressionamento para uma tecl
     <string name="wear_update_installing">A instalar no relógio…</string>
     <string name="wear_update_done">Relógio atualizado</string>
     <string name="wear_update_failed">Falha ao atualizar o relógio</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
+    <string name="island_notif_expand_apps_title">Always expand for</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
 </resources>

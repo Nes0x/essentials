@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -28,6 +29,7 @@ import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenuItem
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
+import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 
@@ -46,7 +48,6 @@ fun IslandVisibilityOptions(
     var lockMode by remember(entryId) { mutableStateOf(settings.getIslandLockMode(entryId)) }
     var launcherMode by remember(entryId) { mutableStateOf(settings.getIslandLauncherMode(entryId)) }
     var rotationMode by remember(entryId) { mutableStateOf(settings.getIslandRotationMode(entryId)) }
-    val chipsAvailable = remember { settings.getBoolean(SettingsRepository.KEY_ISLAND_CHIPS, false) }
     var chip by remember(entryId) {
         mutableStateOf(settings.getIslandChipOverride(entryId) ?: (entryChipGroup(entryId) in IslandChips.items))
     }
@@ -112,6 +113,7 @@ fun IslandVisibilityOptions(
                     briefOnly = it
                     settings.setIslandBriefOnly(entryId, it)
                 },
+                modifier = Modifier.highlight("island_visibility_${entryId}_island_brief_only_title"),
             )
         }
         val bubbleSource = entryChipGroup(entryId)
@@ -127,9 +129,10 @@ fun IslandVisibilityOptions(
                     bubbled = it
                     settings.setIslandShowInBubble(bubbleSource, it)
                 },
+                modifier = Modifier.highlight("island_visibility_${entryId}_island_show_in_bubble_title"),
             )
         }
-        if (showChip && chipsAvailable) {
+        if (showChip) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_palette_24,
                 title = stringResource(R.string.island_time_chip_title),
@@ -139,6 +142,7 @@ fun IslandVisibilityOptions(
                     chip = it
                     settings.setIslandChip(entryId, it)
                 },
+                modifier = Modifier.highlight("island_visibility_${entryId}_island_time_chip_title"),
             )
         }
     }
@@ -152,7 +156,7 @@ fun IslandEntryOptionsBottomSheet(
     onMoreSettings: (() -> Unit)? = null,
 ) {
     val view = LocalView.current
-    EssentialsBottomSheet(onDismissRequest = onDismissRequest) {
+    EssentialsBottomSheet(onDismissRequest = onDismissRequest, scrollState = rememberScrollState()) {
         Column(
             modifier =
                 Modifier

@@ -84,7 +84,19 @@ fun LiveUpdatesSettingsUI(
     )
 
     var promotionAllowed by remember { mutableStateOf(LiveUpdatesNotifier.canPostPromoted(context)) }
-    var optionsFor by remember { mutableStateOf<String?>(null) }
+    var optionsFor by remember {
+        mutableStateOf(
+            when {
+                highlightSetting?.startsWith("live_updates_media_options_") == true -> LiveUpdatesPlugins.MEDIA
+                highlightSetting?.startsWith("live_updates_battery_options_") == true -> LiveUpdatesPlugins.BATTERY
+                highlightSetting?.startsWith("live_updates_sound_mode_options_") == true -> LiveUpdatesPlugins.SOUND_MODE
+                highlightSetting?.startsWith("live_updates_devices_options_") == true -> LiveUpdatesPlugins.DEVICES
+                highlightSetting?.startsWith("live_updates_starlink_options_") == true -> LiveUpdatesPlugins.STARLINK
+                highlightSetting?.startsWith("live_updates_calendar_options_") == true -> LiveUpdatesPlugins.CALENDAR
+                else -> null
+            },
+        )
+    }
     var pairing by remember { mutableStateOf<ProviderInfo?>(null) }
     var providerVersion by remember { mutableIntStateOf(0) }
     val weatherPaired = remember(providerVersion) { ProviderTrustStore(settings).isVerified(context, OvercastLink.PACKAGE) }
@@ -174,6 +186,7 @@ fun LiveUpdatesSettingsUI(
                         } catch (_: Exception) {
                         }
                     },
+                    modifier = Modifier.highlight("live_updates_promotion_blocked_title", highlightSetting),
                 )
             }
         }
@@ -295,7 +308,7 @@ fun LiveUpdatesSettingsUI(
                     },
                     labelProvider = { context.getString(R.string.live_updates_seconds, it) },
                     title = R.string.live_updates_temporary_duration_title,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.fillMaxWidth().highlight("live_updates_temporary_duration_title_picker", highlightSetting),
                 )
             }
         }
