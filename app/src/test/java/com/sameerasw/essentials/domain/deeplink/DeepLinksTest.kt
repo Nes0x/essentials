@@ -29,6 +29,26 @@ class DeepLinksTest {
     }
 
     @Test
+    fun legacyIslandSettingsOpenTheirCurrentScreens() {
+        val moves = listOf(
+            Triple("island", "Island media", "island_media_peek_song_change"),
+            Triple("island", "Island media", "island_media_show_previous"),
+            Triple("island", "Island media", "island_media_show_like"),
+            Triple("island-behavior", "Island placement", "island_secondary_bubble"),
+            Triple("island-behavior", "Island placement", "island_secondary_bubble_split"),
+            Triple("island-behavior", "Island placement", "island_expanded_bubbles"),
+            Triple("island-behavior", "Island interactions", "island_swipe_switch_bubbles"),
+            Triple("island-interactions", "Island", "island_brief_app_search"),
+        )
+        for ((slug, screen, key) in moves) {
+            assertEquals(
+                DeepLinkTarget.Feature(screen, key),
+                DeepLinks.parseSegments(listOf(DeepLinks.HOST, slug, key)),
+            )
+        }
+    }
+
+    @Test
     fun everyFeatureAndSettingRoundTrips() {
         features.forEach { feature ->
             val slug = DeepLinks.slug(feature.id)

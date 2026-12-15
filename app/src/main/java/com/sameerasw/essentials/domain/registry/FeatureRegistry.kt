@@ -1133,11 +1133,6 @@ object FeatureRegistry {
                             R.string.island_rule_icon_location,
                             "island_display_rules",
                         ),
-                        SearchSetting(
-                            R.string.island_swipe_switch_bubbles_title,
-                            R.string.island_secondary_bubble_title,
-                            "island_swipe_switch_bubbles",
-                        ),
                     ),
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true
@@ -1159,6 +1154,11 @@ object FeatureRegistry {
                 isVisibleInMain = false,
                 searchableSettings =
                     listOf(
+                        SearchSetting(
+                            R.string.island_swipe_switch_bubbles_title,
+                            R.string.island_secondary_bubble_title,
+                            "island_swipe_switch_bubbles",
+                        ),
                         SearchSetting(
                             R.string.island_dismissible_title,
                             R.string.island_section_interactions,
@@ -1205,6 +1205,11 @@ object FeatureRegistry {
                 isVisibleInMain = false,
                 searchableSettings =
                     listOf(
+                        SearchSetting(
+                            R.string.island_media_bubble_wide_title,
+                            R.string.island_media_bubble_title,
+                            "island_media_bubble_wide",
+                        ),
                         SearchSetting(
                             R.string.island_media_player_style_title,
                             R.string.duo_show_media_title,
