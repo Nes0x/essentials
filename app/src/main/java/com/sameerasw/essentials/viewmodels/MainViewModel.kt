@@ -234,6 +234,7 @@ class MainViewModel : ViewModel() {
     val isDuoHideWhenLocked = mutableStateOf(false)
     val isDuoUseMaterialYou = mutableStateOf(true)
     val isDuoMatchIslandColors = mutableStateOf(false)
+    val isDuoAdaptiveContrast = mutableStateOf(false)
     val duoCustomColor = mutableStateOf("#FFFFFF")
     val duoTapAction = mutableStateOf<Action?>(null)
     val duoDoubleTapAction = mutableStateOf<Action?>(null)
@@ -288,8 +289,12 @@ class MainViewModel : ViewModel() {
     val islandMaxItems = mutableStateOf(2)
     val isIslandAlwaysGestures = mutableStateOf(false)
     val isIslandDismissible = mutableStateOf(true)
+    val isIslandSwipeSwitchBubbles = mutableStateOf(true)
+    val isIslandExpandedBubbles = mutableStateOf(false)
+    val isIslandNotifKeepProgress = mutableStateOf(true)
     val islandLandscapeTopSpacing = mutableFloatStateOf(0f)
     val isIslandDismissOnOutside = mutableStateOf(false)
+    val isIslandBriefAppSearch = mutableStateOf(false)
     val isIslandGestureHints = mutableStateOf(true)
     val isIslandHideLiveUpdates = mutableStateOf(false)
     val isIslandHideStatusBarInsets = mutableStateOf(false)
@@ -346,9 +351,9 @@ class MainViewModel : ViewModel() {
     val isIslandMediaShowLike = mutableStateOf(true)
     val isIslandAttachments = mutableStateOf(true)
     val islandNotifPeekStyle = mutableStateOf(SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_FULL)
-    val isIslandNotifKeepProgress = mutableStateOf(true)
     val isIslandNotifQueue = mutableStateOf(true)
     val islandSecondaryBubbleSide = mutableStateOf(SettingsRepository.ISLAND_CAMERA_POSITION_LEFT)
+    val isIslandSecondaryBubbleSplit = mutableStateOf(false)
     val isIslandNotifSkipSilent = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
@@ -998,6 +1003,9 @@ class MainViewModel : ViewModel() {
                     SettingsRepository.KEY_DUO_MATCH_ISLAND_COLORS ->
                         isDuoMatchIslandColors.value = settingsRepository.isDuoMatchIslandColorsEnabled()
 
+                    SettingsRepository.KEY_DUO_ADAPTIVE_CONTRAST ->
+                        isDuoAdaptiveContrast.value = settingsRepository.isDuoAdaptiveContrastEnabled()
+
                     SettingsRepository.KEY_DUO_CUSTOM_COLOR ->
                         duoCustomColor.value = settingsRepository.getDuoCustomColor()
 
@@ -1099,6 +1107,12 @@ class MainViewModel : ViewModel() {
 
                     SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SIDE ->
                         islandSecondaryBubbleSide.value = settingsRepository.getIslandSecondaryBubbleSide()
+
+                    SettingsRepository.KEY_ISLAND_SWIPE_SWITCH_BUBBLES ->
+                        isIslandSwipeSwitchBubbles.value = settingsRepository.isIslandSwipeSwitchBubblesEnabled()
+
+                    SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SPLIT ->
+                        isIslandSecondaryBubbleSplit.value = settingsRepository.isIslandSecondaryBubbleSplitEnabled()
 
                     SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SILENT ->
                         isIslandNotifSkipSilent.value = settingsRepository.isIslandNotifSkipSilentEnabled()
@@ -2690,6 +2704,7 @@ class MainViewModel : ViewModel() {
         isDuoHideWhenLocked.value = settingsRepository.isDuoHideWhenLockedEnabled()
         isDuoUseMaterialYou.value = settingsRepository.isDuoUseMaterialYouEnabled()
         isDuoMatchIslandColors.value = settingsRepository.isDuoMatchIslandColorsEnabled()
+        isDuoAdaptiveContrast.value = settingsRepository.isDuoAdaptiveContrastEnabled()
         duoCustomColor.value = settingsRepository.getDuoCustomColor()
         duoTapAction.value = settingsRepository.getDuoTapAction()
         duoDoubleTapAction.value = settingsRepository.getDuoDoubleTapAction()
@@ -2741,8 +2756,12 @@ class MainViewModel : ViewModel() {
         islandMaxItems.value = settingsRepository.getIslandMaxItems()
         isIslandAlwaysGestures.value = settingsRepository.isIslandAlwaysGesturesEnabled()
         isIslandDismissible.value = settingsRepository.isIslandDismissibleEnabled()
+        isIslandSwipeSwitchBubbles.value = settingsRepository.isIslandSwipeSwitchBubblesEnabled()
+        isIslandExpandedBubbles.value = settingsRepository.isIslandLiveUpdatesExpandedEnabled()
+        isIslandNotifKeepProgress.value = settingsRepository.isIslandNotifKeepProgressEnabled()
         islandLandscapeTopSpacing.floatValue = settingsRepository.getIslandLandscapeTopSpacing()
         isIslandDismissOnOutside.value = settingsRepository.isIslandDismissOnOutsideEnabled()
+        isIslandBriefAppSearch.value = settingsRepository.isIslandBriefAppSearchEnabled()
         isIslandGestureHints.value = settingsRepository.isIslandGestureHintsEnabled()
         isIslandHideLiveUpdates.value = settingsRepository.isIslandHideLiveUpdatesEnabled()
         isIslandHideStatusBarInsets.value = settingsRepository.isIslandHideStatusBarInsetsEnabled()
@@ -2813,9 +2832,9 @@ class MainViewModel : ViewModel() {
         isIslandMediaShowLike.value = settingsRepository.isIslandMediaShowLikeEnabled()
         isIslandAttachments.value = settingsRepository.isIslandAttachmentsEnabled()
         islandNotifPeekStyle.value = settingsRepository.getIslandNotifPeekStyle()
-        isIslandNotifKeepProgress.value = settingsRepository.isIslandNotifKeepProgressEnabled()
         isIslandNotifQueue.value = settingsRepository.isIslandNotifQueueEnabled()
         islandSecondaryBubbleSide.value = settingsRepository.getIslandSecondaryBubbleSide()
+        isIslandSecondaryBubbleSplit.value = settingsRepository.isIslandSecondaryBubbleSplitEnabled()
         isIslandNotifSkipSilent.value = settingsRepository.isIslandNotifSkipSilentEnabled()
         isIslandNotifFollowDnd.value = settingsRepository.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settingsRepository.isIslandNotifFilterAppsEnabled()
@@ -3864,6 +3883,10 @@ class MainViewModel : ViewModel() {
     ) {
         motionBlurScale.floatValue = scale
         settingsRepository.putFloat(SettingsRepository.KEY_MOTION_BLUR_SCALE, scale)
+    }
+
+    fun setMarqueeSpeed(multiplier: Float) {
+        settingsRepository.putFloat(SettingsRepository.KEY_MARQUEE_SPEED, multiplier)
     }
 
     fun setOnlineHelpMediaEnabled(
@@ -6409,6 +6432,11 @@ class MainViewModel : ViewModel() {
         settingsRepository.setIslandDismissOnOutsideEnabled(enabled)
     }
 
+    fun setIslandBriefAppSearch(enabled: Boolean) {
+        isIslandBriefAppSearch.value = enabled
+        settingsRepository.setIslandBriefAppSearchEnabled(enabled)
+    }
+
     fun setIslandGestureHints(enabled: Boolean) {
         isIslandGestureHints.value = enabled
         settingsRepository.setIslandGestureHintsEnabled(enabled)
@@ -6427,6 +6455,26 @@ class MainViewModel : ViewModel() {
     fun setIslandLandscapeTopSpacing(value: Float) {
         islandLandscapeTopSpacing.floatValue = value
         settingsRepository.setIslandLandscapeTopSpacing(value)
+    }
+
+    fun setIslandSwipeSwitchBubbles(enabled: Boolean) {
+        isIslandSwipeSwitchBubbles.value = enabled
+        settingsRepository.setIslandSwipeSwitchBubblesEnabled(enabled)
+    }
+
+    fun setIslandNotifKeepProgress(enabled: Boolean) {
+        isIslandNotifKeepProgress.value = enabled
+        settingsRepository.setIslandNotifKeepProgressEnabled(enabled)
+        if (enabled && combinedActive()) {
+            isDuoShowProgress.value = false
+            settingsRepository.setDuoShowProgressEnabled(false)
+        }
+    }
+
+    fun setIslandExpandedBubbles(enabled: Boolean) {
+        isIslandExpandedBubbles.value = enabled
+        settingsRepository.setIslandLiveUpdatesExpandedEnabled(enabled)
+        isIslandMediaBubbleWide.value = settingsRepository.isIslandMediaBubbleWideEnabled()
     }
 
     fun setIslandDismissible(enabled: Boolean) {
@@ -6764,6 +6812,12 @@ class MainViewModel : ViewModel() {
     }
 
 
+    fun setIslandSecondaryBubbleSplit(enabled: Boolean) {
+        if (enabled) setIslandSecondaryBubbleSide(SettingsRepository.ISLAND_CAMERA_POSITION_LEFT)
+        isIslandSecondaryBubbleSplit.value = enabled
+        settingsRepository.setIslandSecondaryBubbleSplitEnabled(enabled)
+    }
+
     fun setIslandSecondaryBubbleSide(side: String) {
         islandSecondaryBubbleSide.value = side
         settingsRepository.setIslandSecondaryBubbleSide(side)
@@ -6803,15 +6857,6 @@ class MainViewModel : ViewModel() {
     fun setIslandTapToOpenExpanded(enabled: Boolean) {
         isIslandTapToOpenExpanded.value = enabled
         settingsRepository.setIslandTapToOpenExpandedEnabled(enabled)
-    }
-
-    fun setIslandNotifKeepProgress(enabled: Boolean) {
-        isIslandNotifKeepProgress.value = enabled
-        settingsRepository.setIslandNotifKeepProgressEnabled(enabled)
-        if (enabled && combinedActive()) {
-            isDuoShowProgress.value = false
-            settingsRepository.setDuoShowProgressEnabled(false)
-        }
     }
 
     fun setIslandNotifPeekStyle(style: String) {
@@ -7069,6 +7114,11 @@ class MainViewModel : ViewModel() {
     fun setDuoHideWhenLocked(enabled: Boolean) {
         isDuoHideWhenLocked.value = enabled
         settingsRepository.setDuoHideWhenLockedEnabled(enabled)
+    }
+
+    fun setDuoAdaptiveContrast(enabled: Boolean) {
+        isDuoAdaptiveContrast.value = enabled
+        settingsRepository.setDuoAdaptiveContrastEnabled(enabled)
     }
 
     fun setDuoMatchIslandColors(enabled: Boolean) {

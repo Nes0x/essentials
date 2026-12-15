@@ -80,6 +80,10 @@ import com.sameerasw.essentials.island.ui.squareFit
 import com.sameerasw.essentials.utils.AppIconUtil
 import kotlinx.coroutines.delay
 import kotlin.random.Random
+import androidx.compose.runtime.State
+import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.graphics.PathMeasure
 
 @Composable
 fun NotificationGlyph(
@@ -216,7 +220,7 @@ fun IslandIcon(res: Int, tint: Color = Color.White, size: Dp = 20.dp, modifier: 
 fun islandStill(): Boolean = IslandStillness.still.collectAsState().value
 
 @Composable
-fun rememberLoopValue(active: Boolean, target: Float, durationMs: Int): Float {
+fun rememberLoopValue(active: Boolean, target: Float, durationMs: Int): State<Float> {
     val value = remember { Animatable(0f) }
     LaunchedEffect(active) {
         if (!active) return@LaunchedEffect
@@ -225,7 +229,7 @@ fun rememberLoopValue(active: Boolean, target: Float, durationMs: Int): Float {
             value.snapTo(0f)
         }
     }
-    return value.value
+    return value.asState()
 }
 
 @Composable
@@ -257,12 +261,12 @@ fun EqualizerBars(
         }
     }
     val animated = levels.mapIndexed { i, level ->
-        animateFloatAsState(level, IslandMotion.float(), label = "eq$i").value
+        animateFloatAsState(level, IslandMotion.float(), label = "eq$i")
     }
     Canvas(modifier.squareFit(size)) {
         val barWidth = this.size.width / 5f
         animated.forEachIndexed { i, level ->
-            val h = this.size.height * level
+            val h = this.size.height * level.value
             if (outline != null) {
                 val pad = barWidth * 0.3f
                 drawRoundRect(
@@ -481,5 +485,31 @@ private fun BatteryGlyphPreview() {
         BatteryGlyph(80, Color(0xFF3DDC84), limited = true)
         BatteryGlyph(100, Color(0xFF3DDC84), charging = true)
         BatteryGlyph(15, Color(0xFFFF5252), showLevel = false, charging = true)
+    }
+}
+
+fun Modifier.pillProgressOutline(color: Color, drawSegments: (PathMeasure, Path) -> Unit): Modifier = drawWithCache {
+    val width = size.height * 0.1f
+    val inset = width / 2f
+    val w = size.width - width
+    val h = size.height - width
+    val r = h / 2f
+    val path = Path().apply {
+        moveTo(inset + w / 2f, inset)
+        lineTo(inset + w - r, inset)
+        arcTo(Rect(inset + w - 2 * r, inset, inset + w, inset + h), -90f, 180f, false)
+        lineTo(inset + r, inset + h)
+        arcTo(Rect(inset, inset, inset + 2 * r, inset + h), 90f, 180f, false)
+        close()
+    }
+    val measure = PathMeasure().apply { setPath(path, false) }
+    val segment = Path()
+    val track = Stroke(width)
+    val stroke = Stroke(width, cap = StrokeCap.Round)
+    onDrawBehind {
+        drawPath(path, color.copy(alpha = 0.25f), style = track)
+        segment.reset()
+        drawSegments(measure, segment)
+        drawPath(segment, color, style = stroke)
     }
 }

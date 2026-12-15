@@ -17,6 +17,7 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.data.repository.UpdateRepository
 import com.sameerasw.essentials.utils.UpdateNotificationHelper
 import com.sameerasw.essentials.viewmodels.MainViewModel
+import com.sameerasw.essentials.utils.WearUpdateManager
 
 class AppUpdateWorker(
     appContext: Context,
@@ -55,6 +56,13 @@ class AppUpdateWorker(
                     updateInfo.versionName,
                     updateInfo.downloadUrl,
                 )
+            }
+
+            val watchUpdate = WearUpdateManager.refresh(context)
+            if (watchUpdate?.isUpdateAvailable == true &&
+                settingsRepository.getBoolean(SettingsRepository.KEY_UPDATE_NOTIFICATION_ENABLED, true)
+            ) {
+                UpdateNotificationHelper.showWearUpdateNotification(context, watchUpdate.versionName)
             }
 
             settingsRepository.putLong(

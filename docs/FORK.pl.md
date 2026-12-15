@@ -172,3 +172,11 @@ Profile jakości atomowo zmieniają tylko pięć ustawień jakości efektów, be
 Opcjonalna adaptacyjna jakość (Android 10+) tymczasowo używa lekkich krawędzi, ogranicza rozmycie aplikacji i liczbę próbek dekoracji oraz wybiera lekki efekt stopniowy wyspy przy dużym obciążeniu termicznym. Zapisane ustawienia i rozmycie tła nie są zmieniane. Diagnostyka klatek trwa 10 sekund i mierzy tylko okno aplikacji; nie jest pomiarem FPS nakładki.
 
 Lekkie stopniowe rozmycie zmiękcza właściwe krawędzie w sześciu ograniczonych warstwach, najmocniej u dołu, zamiast rysować ledwo widoczny zewnętrzny obrys. Intensywność (0–100%, domyślnie 85%) i zasięg (6–32 dp, domyślnie 18 dp) są niezależne od rozmycia tła i zapisywane z wyglądem wyspy. Otwarcie warstwowej karty uruchamia lekki puls; lokalny podgląd używa tego samego mechanizmu rysowania. Dokładne rozmycie i czasy powiadomień pozostają bez zmian. Porównaj podgląd i wyspę na jasnym i ciemnym tle, sprawdzając obszar aparatu.
+
+## Migracja do v23.0-beta.1
+
+Telefon używa versionCode 80. Także w wersji beta wymaga wyższego numeru kompilacji Nes0x i pasującego APK. Zegarek pobiera aktualizacje z osobnego repozytorium. SDK wyspy i identyfikator pakietu integracji z Taskerem pozostają bez zmian.
+
+Elementy dostępne tylko w podsumowaniu można otwierać ręcznie. Sprawdź kolejność powiadomień z multimediami po obu stronach, rozdzielone dymki i zwijanie z włączonym oraz wyłączonym równoważeniem. Ustawienie szerokości multimediów ma pierwszeństwo przed nowym ustawieniem rozszerzonych dymków. Aktualizacje na żywo zachowują limit od 1 do 3.
+
+Plik konfiguracji wyspy zachowuje reguły wyświetlania i czasy dla aplikacji. Oba ustawienia mogą zawierać nazwy pakietów, więc aplikacja pomija je przy wysyłaniu do publicznej galerii. Sprawdź oddzielnie import pliku i pełną kopię zapasową. Na urządzeniu sprawdź siłę i zasięg wygładzania, dokładne rozmycie oraz tryb ograniczający obciążenie przy przegrzaniu.
