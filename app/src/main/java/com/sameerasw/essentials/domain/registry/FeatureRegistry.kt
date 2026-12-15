@@ -1056,6 +1056,10 @@ object FeatureRegistry {
                             R.string.island_section_visuals,
                             "island_persistent_order",
                         ),
+                        SearchSetting(R.string.island_progressive_blur_title, R.string.island_progressive_blur_light_desc, "island_progressive_blur"),
+                        SearchSetting(R.string.island_progressive_blur_exact_title, R.string.island_progressive_blur_exact_desc, "island_progressive_blur_exact"),
+                        SearchSetting(R.string.island_progressive_blur_strength_title, R.string.island_progressive_blur_light_desc, "island_progressive_blur_strength"),
+                        SearchSetting(R.string.island_progressive_blur_reach_title, R.string.island_progressive_blur_light_desc, "island_progressive_blur_reach"),
                     ),
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true

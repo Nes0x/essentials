@@ -279,6 +279,8 @@ class MainViewModel : ViewModel() {
     val islandBackdropBlurRadius = mutableFloatStateOf(40f)
     val isIslandProgressiveBlur = mutableStateOf(true)
     val isIslandExactProgressiveBlur = mutableStateOf(false)
+    val islandProgressiveBlurStrength = mutableFloatStateOf(0.85f)
+    val islandProgressiveBlurReach = mutableFloatStateOf(18f)
     val isIslandStatusBarAwareWidth = mutableStateOf(false)
     val isIslandStatusBarIgnoreNotifications = mutableStateOf(true)
     val isDebugUiMarginOverlay = mutableStateOf(false)
@@ -1669,8 +1671,20 @@ class MainViewModel : ViewModel() {
                         appContext?.let { updateBlurState(it) }
                     }
 
+                    SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR -> {
+                        isIslandProgressiveBlur.value = settingsRepository.isIslandProgressiveBlurEnabled()
+                    }
+
                     SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_EXACT -> {
                         isIslandExactProgressiveBlur.value = settingsRepository.isIslandExactProgressiveBlurEnabled()
+                    }
+
+                    SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_STRENGTH -> {
+                        islandProgressiveBlurStrength.floatValue = settingsRepository.getIslandProgressiveBlurStrength()
+                    }
+
+                    SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_REACH -> {
+                        islandProgressiveBlurReach.floatValue = settingsRepository.getIslandProgressiveBlurReach()
                     }
 
                     SettingsRepository.KEY_NEW_FEATURE_GLOW,
@@ -2718,6 +2732,8 @@ class MainViewModel : ViewModel() {
         islandBackdropBlurRadius.floatValue = settingsRepository.getIslandBackdropBlurRadius()
         isIslandProgressiveBlur.value = settingsRepository.isIslandProgressiveBlurEnabled()
         isIslandExactProgressiveBlur.value = settingsRepository.isIslandExactProgressiveBlurEnabled()
+        islandProgressiveBlurStrength.floatValue = settingsRepository.getIslandProgressiveBlurStrength()
+        islandProgressiveBlurReach.floatValue = settingsRepository.getIslandProgressiveBlurReach()
         isIslandStatusBarAwareWidth.value = settingsRepository.isIslandStatusBarAwareWidthEnabled()
         isIslandStatusBarIgnoreNotifications.value = settingsRepository.isIslandStatusBarIgnoreNotificationsEnabled()
         isDebugUiMarginOverlay.value = settingsRepository.isDebugUiMarginOverlayEnabled()
@@ -6461,6 +6477,16 @@ class MainViewModel : ViewModel() {
     fun setIslandExactProgressiveBlur(enabled: Boolean) {
         settingsRepository.setIslandExactProgressiveBlurEnabled(enabled)
         isIslandExactProgressiveBlur.value = enabled
+    }
+
+    fun setIslandProgressiveBlurStrength(value: Float) {
+        settingsRepository.setIslandProgressiveBlurStrength(value)
+        islandProgressiveBlurStrength.floatValue = settingsRepository.getIslandProgressiveBlurStrength()
+    }
+
+    fun setIslandProgressiveBlurReach(value: Float) {
+        settingsRepository.setIslandProgressiveBlurReach(value)
+        islandProgressiveBlurReach.floatValue = settingsRepository.getIslandProgressiveBlurReach()
     }
 
     fun setIslandBackdropBlurRadius(value: Float) {

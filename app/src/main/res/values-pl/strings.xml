@@ -4306,7 +4306,7 @@
     <string name="label_app_blur_scale">Intensywność rozmycia aplikacji</string>
     <string name="label_app_light_edge_effect">Lekki efekt krawędzi</string>
     <string name="desc_app_light_edge_effect">Zastępuje rozmycie pod górnym i dolnym paskiem gradientem. Pozostałe efekty rozmycia nie zmieniają się.</string>
-    <string name="island_progressive_blur_light_desc">Zmiękcza obrys podczas pulsowania. Używa lekkiego efektu, chyba że włączysz dokładne rozmycie.</string>
+    <string name="island_progressive_blur_light_desc">Zmiękcza krawędzie podczas otwierania rozwiniętej karty i pulsowania. Używa lekkiego efektu, chyba że włączysz dokładne rozmycie.</string>
     <string name="island_progressive_blur_exact_title">Dokładne stopniowe rozmycie</string>
     <string name="island_progressive_blur_exact_desc">Rozmywa powierzchnię i poświatę podczas pulsowania. Może zmniejszać płynność.</string>
     <string name="label_visual_presets">Profile jakości efektów</string>
@@ -4329,4 +4329,9 @@
     <string name="visual_diagnostics_deadlines">Klatki przekraczające limit czasu: %1$d / %2$d</string>
     <string name="visual_diagnostics_no_deadlines">Limity czasu klatek są niedostępne.</string>
     <string name="visual_diagnostics_omitted">Brakujące próbki: %1$d</string>
+    <string name="island_progressive_blur_strength_title">Intensywność miękkich krawędzi</string>
+    <string name="island_progressive_blur_reach_title">Zasięg miękkich krawędzi</string>
+    <string name="island_progressive_blur_preview">Podgląd lekkiego efektu</string>
+    <string name="island_progressive_blur_preview_desc">Zmieniaj suwaki, aby zobaczyć efekt w jego najsilniejszej fazie na przykładowym tle.</string>
+    <string name="island_progressive_blur_replay">Odtwórz puls</string>
 </resources>

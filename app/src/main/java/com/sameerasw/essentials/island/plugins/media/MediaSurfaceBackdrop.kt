@@ -7,7 +7,6 @@ import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.graphics.luminance
 import kotlin.math.abs
 import android.graphics.Matrix
-import android.graphics.LinearGradient
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
@@ -107,6 +106,8 @@ fun MediaSurface(
     exactProgressiveBlur: Boolean = false,
     reducedVisualCost: Boolean = false,
     surfaceVisible: () -> Boolean = { true },
+    featherStrength: Float = ProgressiveFeather.DEFAULT_STRENGTH,
+    featherReachDp: Float = ProgressiveFeather.DEFAULT_REACH_DP,
 ) {
     val accentState = rememberUpdatedState(accent)
     var viewportHeight by remember { mutableIntStateOf(1) }
@@ -176,38 +177,51 @@ fun MediaSurface(
                         })
                     }
                 }
-                // A feathered outline approximates the pulse without a viewport-wide
-                // RenderEffect, a second texture or any pixel sampling. The actual
-                // cross-window backdrop blur is independent of this decoration.
-                val featherPaint = if (transparent && progressiveBlur && !exactProgressiveBlur &&
-                    rect.width > 0f && rect.height > 0f
-                ) {
-                    Paint(Paint.ANTI_ALIAS_FLAG).apply {
-                        style = Paint.Style.STROKE
-                        strokeJoin = Paint.Join.ROUND
-                        shader = LinearGradient(
-                            rect.left, rect.top, rect.left, rect.bottom,
-                            0x22000000, 0xFF000000.toInt(), Shader.TileMode.CLAMP,
-                        )
-                    }
-                } else {
-                    null
+                // Fade the silhouette itself, not just a faint outline beyond it.
+                // Disjoint rings preserve the radial fill's original transparency
+                // without stacking alpha or filtering a viewport-sized texture.
+                val featherEnabled = transparent && progressiveBlur && !exactProgressiveBlur
+                val strength = ProgressiveFeather.strength(featherStrength)
+                val featherMaxPx = ProgressiveFeather.reachDp(featherReachDp).dp.toPx()
+                val ringPath = android.graphics.Path()
+                val radii = FloatArray(8)
+                fun addInsetShape(path: android.graphics.Path, depth: Float) {
+                    val side = depth * ProgressiveFeather.SIDE_INSET_RATIO
+                    val top = depth * ProgressiveFeather.TOP_INSET_RATIO
+                    val left = rect.left + side
+                    val right = rect.right - side
+                    val upper = rect.top + top
+                    val lower = rect.bottom - depth
+                    val limit = minOf(right - left, lower - upper).coerceAtLeast(0f) / 2f
+                    val topRadius = (cornerPx - top).coerceIn(0f, limit)
+                    val lowerRadius = (bottomPx - depth * 0.55f).coerceIn(0f, limit)
+                    for (i in 0..3) radii[i] = topRadius
+                    for (i in 4..7) radii[i] = lowerRadius
+                    path.addRoundRect(left, upper, right, lower, radii, android.graphics.Path.Direction.CW)
                 }
-                val featherMaxPx = 16.dp.toPx()
                 onDrawBehind {
-                    if (rect.width > 0f && rect.height > 0f) {
-                        val canvas = drawContext.canvas.nativeCanvas
-                        if (featherPaint != null) {
-                            val radius = ProgressiveFeather.radius(featherMaxPx, currentPulse.value())
-                            if (radius > 0f) {
-                                for (layer in ProgressiveFeather.layers) {
-                                    featherPaint.strokeWidth = radius * 2f * layer.widthFraction
-                                    featherPaint.alpha = layer.alpha
-                                    canvas.drawPath(fillPath, featherPaint)
-                                }
-                            }
-                        }
+                    if (rect.width <= 0f || rect.height <= 0f) return@onDrawBehind
+                    val canvas = drawContext.canvas.nativeCanvas
+                    val activation = if (featherEnabled && strength > 0f) currentPulse.value() else 0f
+                    val depth = ProgressiveFeather.depth(featherMaxPx, activation, rect.width, rect.height)
+                    if (depth < 0.5f) {
+                        paint.alpha = 255
                         canvas.drawPath(fillPath, paint)
+                    } else {
+                        val count = ProgressiveFeather.ringAlphas.size
+                        for (i in 0 until count) {
+                            ringPath.rewind()
+                            ringPath.fillType = android.graphics.Path.FillType.EVEN_ODD
+                            addInsetShape(ringPath, depth * i / count)
+                            addInsetShape(ringPath, depth * (i + 1) / count)
+                            paint.alpha = ProgressiveFeather.ringAlpha(ProgressiveFeather.ringAlphas[i], strength, activation)
+                            canvas.drawPath(ringPath, paint)
+                        }
+                        ringPath.rewind()
+                        ringPath.fillType = android.graphics.Path.FillType.WINDING
+                        addInsetShape(ringPath, depth)
+                        paint.alpha = 255
+                        canvas.drawPath(ringPath, paint)
                     }
                 }
             })
