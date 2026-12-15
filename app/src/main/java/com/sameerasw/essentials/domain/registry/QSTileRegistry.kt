@@ -427,7 +427,8 @@ object QSTileRegistry {
         if ("Quick settings tiles" in hidden) return emptyList()
         val excludedTitles = FeatureRegistry.ALL_FEATURES.filter { it.id in hidden }.map { it.title }.toSet()
         val tiles = getAllTiles(context, isUseUsageStats).filter { tile ->
-            tile.titleRes !in excludedTitles && (includeUnsupported || tile.isSupported(context))
+            val batteryHidden = "Batteries" in hidden && tile.titleRes == R.string.tile_battery_info
+            !batteryHidden && tile.titleRes !in excludedTitles && (includeUnsupported || tile.isSupported(context))
         }
 
         return tiles.filter { tile ->

@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services.tiles
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Intent
 import android.graphics.drawable.Icon
 import android.os.Build
@@ -23,6 +25,7 @@ class BatteryNotificationTileService : BaseTileService() {
     private val settingsRepository by lazy { SettingsRepository(this) }
 
     override fun onTileClick() {
+        if (!ModuleManager.available(ModuleRegistry.BATTERIES)) return
         val newState = !settingsRepository.isBatteryNotificationEnabled()
         settingsRepository.setBatteryNotificationEnabled(newState)
 
@@ -44,7 +47,11 @@ class BatteryNotificationTileService : BaseTileService() {
 
     override fun hasFeaturePermission(): Boolean = true
 
-    override fun getTileState(): Int = if (settingsRepository.isBatteryNotificationEnabled()) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE
+    override fun getTileState(): Int = when {
+        !ModuleManager.available(ModuleRegistry.BATTERIES) -> Tile.STATE_UNAVAILABLE
+        settingsRepository.isBatteryNotificationEnabled() -> Tile.STATE_ACTIVE
+        else -> Tile.STATE_INACTIVE
+    }
 
     override fun getTileIcon(): Icon = Icon.createWithResource(this, R.drawable.rounded_battery_android_frame_6_24)
 }

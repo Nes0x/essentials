@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.utils
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -148,6 +150,11 @@ object ServiceUtils {
         }
     }
 
+    fun refreshBatteryNotification(context: Context) {
+        startBatteryNotificationServiceIfNeeded(context, SettingsRepository(context))
+    }
+
+    @Synchronized
     private fun startBatteryNotificationServiceIfNeeded(
         context: Context,
         settingsRepository: SettingsRepository,
@@ -155,7 +162,9 @@ object ServiceUtils {
         val isBatteryNotificationEnabled = settingsRepository.isBatteryNotificationEnabled()
 
         val intent = Intent(context, BatteryNotificationService::class.java)
-        if (isBatteryNotificationEnabled) {
+        if (!ModuleManager.available(ModuleRegistry.BATTERIES)) {
+            context.stopService(intent)
+        } else if (isBatteryNotificationEnabled) {
             try {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
                     context.startForegroundService(intent)

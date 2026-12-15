@@ -31,7 +31,7 @@ object CalendarSyncManager {
 
     @Volatile private var isSyncEnabled = false
     private var listener: (() -> Unit)? = null
-    val subscribed get() = listener != null
+    val subscribed get() = listener != null && CalendarRepository.observing
 
     // SharedPreferences stores weak references. Keep the control listener alive.
     private var preferencesListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
@@ -71,8 +71,10 @@ object CalendarSyncManager {
         }
     }
 
+    @Synchronized
     private fun startSync(context: Context) {
         if (listener != null) return
+        syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "calendar-sync") }
         syncEvents(context)
         val onChanged: () -> Unit = {
             Log.d(TAG, "Calendar content changed, syncing...")
@@ -82,15 +84,19 @@ object CalendarSyncManager {
         CalendarRepository.addListener(context, onChanged)
     }
 
+    @Synchronized
     private fun stopSync() {
         listener?.let(CalendarRepository::removeListener)
         listener = null
+        syncExecutor?.shutdownNow()
+        syncExecutor = null
     }
 
-    private val syncExecutor by lazy { java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "calendar-sync") } }
+    private var syncExecutor: java.util.concurrent.ExecutorService? = null
 
+    @Synchronized
     private fun syncEvents(context: Context) {
-        syncExecutor.execute { syncEventsBlocking(context) }
+        syncExecutor?.execute { syncEventsBlocking(context) }
     }
 
     private fun syncEventsBlocking(context: Context) {
@@ -110,6 +116,7 @@ object CalendarSyncManager {
             val selectedIds = repo.getCalendarSyncSelectedCalendars().mapNotNull { it.toLongOrNull() }.toSet()
 
             CalendarRepository.queryCalendars(context).forEach { calendar ->
+                if (!isSyncEnabled || Thread.currentThread().isInterrupted) return
                 val calId = calendar.id
                 val accountName = calendar.accountName
                 val accountType = calendar.accountType
@@ -194,7 +201,9 @@ object CalendarSyncManager {
             TAG,
             "Found ${events.size} upcoming events across all calendars, colors: P=$primaryColor, S=$secondaryColor, T=$tertiaryColor",
         )
-        sendToWearable(context, events, primaryColor, secondaryColor, tertiaryColor)
+        if (isSyncEnabled && !Thread.currentThread().isInterrupted) {
+            sendToWearable(context, events, primaryColor, secondaryColor, tertiaryColor)
+        }
     }
 
     // The watch expects the provider's own all-day convention, so this keeps the raw times

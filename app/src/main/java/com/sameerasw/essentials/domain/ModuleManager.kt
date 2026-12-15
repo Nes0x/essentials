@@ -16,7 +16,9 @@ object ModuleRegistry {
     const val WALLPAPER = "Daily Wallpaper"
     const val WATCH = "Watch"
     const val WIFI = "Stay on weak Wi-Fi"
-    val managed = setOf(WATCH, WIFI, POCKET, CALENDAR, WALLPAPER)
+    const val BATTERIES = "Batteries"
+    const val STATUS = "Statusbar icons"
+    val managed = setOf(STATUS, BATTERIES, WATCH, WIFI, POCKET, CALENDAR, WALLPAPER)
     val features by lazy { FeatureRegistry.ALL_FEATURES.associateBy { it.id } }
     // Resource integers can change between builds. Keep stable category keys in preferences.
     private val categories by lazy {
@@ -92,6 +94,10 @@ object ModuleManager {
         val next = state.value
         val app = context.applicationContext
         fun changed(id: String) = (id in previous) != (id in next)
+        if (changed(ModuleRegistry.BATTERIES)) {
+            com.sameerasw.essentials.utils.ServiceUtils.refreshBatteryNotification(app)
+        }
+        if (changed(ModuleRegistry.STATUS)) ScreenOffAccessibilityService.instance?.refreshOptionalHandlers()
         if (changed(ModuleRegistry.WATCH)) com.sameerasw.essentials.services.DeviceInfoSyncManager.reconcile(app)
         if (changed(ModuleRegistry.WIFI)) com.sameerasw.essentials.utils.network.WeakWifiKeeper.refresh()
         if (changed(ModuleRegistry.POCKET)) ScreenOffAccessibilityService.instance?.refreshPocketModule()

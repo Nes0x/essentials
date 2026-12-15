@@ -100,6 +100,7 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
         val active = removed.filter { id ->
             val feature = ModuleRegistry.features.getValue(id)
             when (id) {
+                ModuleRegistry.BATTERIES -> viewModel.isBatteryNotificationEnabled.value
                 ModuleRegistry.WALLPAPER -> viewModel.isDailyWallpaperAutoUpdateEnabled.value
                 ModuleRegistry.WATCH -> DeviceInfoSyncManager.isInitialized
                 else -> feature.showToggle && feature.isEnabled(viewModel)
@@ -142,6 +143,9 @@ private fun ActivityDialog(close: () -> Unit) {
     LaunchedEffect(Unit) {
         while (true) {
             listeners = mapOf(
+                R.string.feat_batteries_title to com.sameerasw.essentials.services.BatteryNotificationService.running,
+                R.string.feat_statusbar_icons_title to (ScreenOffAccessibilityService.instance?.statusListenersActive == true),
+                R.string.feat_screenshots_title to (ScreenOffAccessibilityService.instance?.screenshotObserverActive == true),
                 R.string.feat_watch_title to DeviceInfoSyncManager.isInitialized,
                 R.string.feat_calendar_sync_title to CalendarSyncManager.subscribed,
                 R.string.feat_stay_on_weak_wifi_title to WeakWifiKeeper.subscribed,

@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -35,6 +37,11 @@ import com.sameerasw.essentials.utils.BluetoothDeviceIcons
 import com.sameerasw.essentials.utils.BluetoothDeviceOrder
 
 class BatteryNotificationService : Service() {
+    companion object {
+        var running = false
+            private set
+    }
+
     private lateinit var settingsRepository: SettingsRepository
     private val NOTIF_ID = 8822
     private val CHANNEL_ID = "battery_notification_channel"
@@ -61,11 +68,16 @@ class BatteryNotificationService : Service() {
     override fun onCreate() {
         super.onCreate()
         settingsRepository = SettingsRepository(this)
+        if (!ModuleManager.available(ModuleRegistry.BATTERIES)) {
+            stopSelf()
+            return
+        }
         createNotificationChannel()
         settingsRepository.registerOnSharedPreferenceChangeListener(preferenceChangeListener)
 
         if (!safeStartForeground(buildBaseNotification(getString(R.string.feat_batteries_title), ""))) return
 
+        running = true
         updateNotification()
     }
 
@@ -74,6 +86,10 @@ class BatteryNotificationService : Service() {
         flags: Int,
         startId: Int,
     ): Int {
+        if (!ModuleManager.available(ModuleRegistry.BATTERIES)) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
         if (!safeStartForeground(buildBaseNotification(getString(R.string.feat_batteries_title), ""))) {
             return START_NOT_STICKY
         }
@@ -82,6 +98,7 @@ class BatteryNotificationService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         try {
             settingsRepository.unregisterOnSharedPreferenceChangeListener(preferenceChangeListener)
         } catch (_: Exception) {
