@@ -770,6 +770,8 @@ class SettingsRepository(
         const val KEY_ISLAND_BACKDROP_BLUR_RADIUS = "island_backdrop_blur_radius"
         const val KEY_ISLAND_PROGRESSIVE_BLUR = "island_progressive_blur"
         const val KEY_ISLAND_PROGRESSIVE_BLUR_EXACT = "island_progressive_blur_exact"
+        const val KEY_ISLAND_PROGRESSIVE_BLUR_STRENGTH = "island_progressive_blur_strength"
+        const val KEY_ISLAND_PROGRESSIVE_BLUR_REACH = "island_progressive_blur_reach"
         const val KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width_v2"
         private const val LEGACY_KEY_ISLAND_STATUSBAR_AWARE_WIDTH = "island_statusbar_aware_width"
         private const val LEGACY_KEY_ISLAND_STATUSBAR_AWARE_WIDTH_RESET_V1 = "island_statusbar_aware_width_reset_v1"
@@ -5188,6 +5190,18 @@ class SettingsRepository(
     fun isIslandExactProgressiveBlurEnabled(): Boolean = getBoolean(KEY_ISLAND_PROGRESSIVE_BLUR_EXACT, false)
 
     fun setIslandExactProgressiveBlurEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_PROGRESSIVE_BLUR_EXACT, enabled)
+
+    fun getIslandProgressiveBlurStrength(): Float =
+        com.sameerasw.essentials.island.plugins.media.ProgressiveFeather.strength(getFloat(KEY_ISLAND_PROGRESSIVE_BLUR_STRENGTH, 0.85f))
+
+    fun setIslandProgressiveBlurStrength(value: Float) =
+        putFloat(KEY_ISLAND_PROGRESSIVE_BLUR_STRENGTH, com.sameerasw.essentials.island.plugins.media.ProgressiveFeather.strength(value))
+
+    fun getIslandProgressiveBlurReach(): Float =
+        com.sameerasw.essentials.island.plugins.media.ProgressiveFeather.reachDp(getFloat(KEY_ISLAND_PROGRESSIVE_BLUR_REACH, 18f))
+
+    fun setIslandProgressiveBlurReach(value: Float) =
+        putFloat(KEY_ISLAND_PROGRESSIVE_BLUR_REACH, com.sameerasw.essentials.island.plugins.media.ProgressiveFeather.reachDp(value))
 
     fun setIslandTransparencyEnabled(enabled: Boolean) = putBoolean(KEY_ISLAND_TRANSPARENCY, enabled)
 

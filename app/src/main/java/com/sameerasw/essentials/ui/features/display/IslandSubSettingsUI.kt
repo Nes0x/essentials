@@ -943,6 +943,36 @@ fun IslandVisualsSettingsUI(
                 modifier = Modifier.highlight("island_progressive_blur_exact", highlightSetting),
             )
 
+            if (viewModel.isIslandTransparency.value && viewModel.isIslandProgressiveBlur.value &&
+                !viewModel.isIslandExactProgressiveBlur.value
+            ) {
+                ConfigSliderItem(
+                    title = stringResource(R.string.island_progressive_blur_strength_title),
+                    value = viewModel.islandProgressiveBlurStrength.floatValue,
+                    onValueChange = { viewModel.setIslandProgressiveBlurStrength(it) },
+                    valueRange = 0f..1f,
+                    increment = 0.05f,
+                    valueFormatter = { "%d%%".format((it * 100).roundToInt()) },
+                    iconRes = R.drawable.rounded_blur_on_24,
+                    modifier = Modifier.highlight("island_progressive_blur_strength", highlightSetting),
+                )
+                ConfigSliderItem(
+                    title = stringResource(R.string.island_progressive_blur_reach_title),
+                    value = viewModel.islandProgressiveBlurReach.floatValue,
+                    onValueChange = { viewModel.setIslandProgressiveBlurReach(it) },
+                    valueRange = 6f..32f,
+                    increment = 2f,
+                    valueFormatter = { "%d dp".format(it.roundToInt()) },
+                    iconRes = R.drawable.rounded_blur_on_24,
+                    modifier = Modifier.highlight("island_progressive_blur_reach", highlightSetting),
+                )
+                ProgressiveFeatherPreview(
+                    strength = viewModel.islandProgressiveBlurStrength.floatValue,
+                    reachDp = viewModel.islandProgressiveBlurReach.floatValue,
+                    transparencyIntensity = viewModel.islandTransparencyIntensity.floatValue,
+                )
+            }
+
             IconToggleItem(
                 iconRes = R.drawable.rounded_grain_24,
                 title = stringResource(R.string.island_neural_expressive_title),

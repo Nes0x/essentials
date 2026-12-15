@@ -1053,6 +1053,8 @@ class IslandCoordinator(
             transparencyIntensity = settings.getIslandTransparencyIntensity().coerceIn(0.25f, 5f),
             progressiveBlur = transparent && !powerSaving && settings.isIslandProgressiveBlurEnabled(),
             exactProgressiveBlur = settings.isIslandExactProgressiveBlurEnabled() && !thermalReduction,
+            progressiveBlurStrength = settings.getIslandProgressiveBlurStrength(),
+            progressiveBlurReachDp = settings.getIslandProgressiveBlurReach(),
             reducedVisualCost = settings.isReducedVisualCostEnabled() || thermalReduction,
             maxExpandedHeight = if (isLandscape) ((geo.screenHeight - geo.surfaceTop) / density - 12f).dp else Dp.Unspecified,
             outlineColor = if (settings.isIslandBorderOutlineEnabled()) {
@@ -1401,6 +1403,8 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_BACKDROP_BLUR_RADIUS,
             SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR,
             SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_EXACT,
+            SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_STRENGTH,
+            SettingsRepository.KEY_ISLAND_PROGRESSIVE_BLUR_REACH,
             SettingsRepository.KEY_REDUCED_VISUAL_COST,
             SettingsRepository.KEY_ISLAND_SHOW_GLOW,
             SettingsRepository.KEY_ISLAND_GLOW_INTENSITY,

@@ -4454,7 +4454,7 @@
     <string name="label_app_blur_scale">App blur intensity</string>
     <string name="label_app_light_edge_effect">Lightweight edge effect</string>
     <string name="desc_app_light_edge_effect">Use a gradient instead of blur behind the top and bottom bars. Other blur effects are unchanged.</string>
-    <string name="island_progressive_blur_light_desc">Softens the outline during pulses. Uses a lightweight effect unless precise blur is enabled.</string>
+    <string name="island_progressive_blur_light_desc">Softens the surface edges when opening a layered card and during pulses. Uses a lightweight effect unless precise blur is enabled.</string>
     <string name="island_progressive_blur_exact_title">Precise progressive blur</string>
     <string name="island_progressive_blur_exact_desc">Blurs the surface and glow during pulses. May reduce performance.</string>
     <string name="label_visual_presets">Visual quality presets</string>
@@ -4477,4 +4477,9 @@
     <string name="visual_diagnostics_deadlines">Missed frame deadlines: %1$d / %2$d</string>
     <string name="visual_diagnostics_no_deadlines">Frame deadlines not available.</string>
     <string name="visual_diagnostics_omitted">Missing samples: %1$d</string>
+    <string name="island_progressive_blur_strength_title">Soft edge strength</string>
+    <string name="island_progressive_blur_reach_title">Soft edge reach</string>
+    <string name="island_progressive_blur_preview">Light effect preview</string>
+    <string name="island_progressive_blur_preview_desc">Adjust the sliders to see the effect at its peak on a sample background.</string>
+    <string name="island_progressive_blur_replay">Play pulse</string>
 </resources>

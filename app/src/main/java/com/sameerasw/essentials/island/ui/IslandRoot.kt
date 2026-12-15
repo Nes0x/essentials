@@ -436,6 +436,18 @@ private fun IslandRootContent(
     val backdropSlot = remember { IslandBackdropSlot() }
     val backdropSink = remember { IslandBackdropSlot() }
     val layeredSurface = stage == IslandStage.Expanded && focusedLayered
+    // A manually opened layered card must also demonstrate the light effect.
+    // Keep this pulse separate from the original pulse, particles and notification timing.
+    val lightOpeningPulse = remember { Animatable(0f) }
+    val lightPulseEnabled = layeredSurface && spec.progressiveBlur && !spec.exactProgressiveBlur &&
+        spec.progressiveBlurStrength > 0f
+    LaunchedEffect(lightPulseEnabled, state.focusedKey) {
+        lightOpeningPulse.snapTo(0f)
+        if (lightPulseEnabled) {
+            lightOpeningPulse.animateTo(1f, motionTween(250, easing = LinearEasing))
+            lightOpeningPulse.animateTo(0f, motionTween(SURFACE_PULSE_DURATION_MS - 250, easing = LinearEasing))
+        }
+    }
     var visualRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
     var visualBounds by remember { mutableStateOf(Rect.Zero) }
     var visualExpandedSize by remember { mutableStateOf(IntSize.Zero) }
@@ -1137,7 +1149,27 @@ private fun IslandRootContent(
                 if (spec.backdropBlur) {
                     IslandBackdropBlur({ visualFrame() }, with(density) { spec.backdropBlurRadius.toPx() }, Modifier.matchParentSize())
                 }
-                MediaSurface(glow, spec.expandedCorner, { visualFrame().pulse }, geometry, camera, Modifier.matchParentSize(), transparent = spec.transparency, transparencyIntensity = spec.transparencyIntensity, progressiveBlur = spec.progressiveBlur, glowIntensity = spec.glowIntensity, glowSize = spec.glowSize, glowRim = spec.glowRim, exactProgressiveBlur = spec.exactProgressiveBlur, reducedVisualCost = spec.reducedVisualCost, surfaceVisible = { visualFrame().alpha > 0f })
+                MediaSurface(
+                    glow, spec.expandedCorner,
+                    {
+                        val original = visualFrame().pulse
+                        if (layeredSurface && spec.progressiveBlur && !spec.exactProgressiveBlur) {
+                            maxOf(original, lightOpeningPulse.value)
+                        } else original
+                    },
+                    geometry, camera, Modifier.matchParentSize(),
+                    transparent = spec.transparency,
+                    transparencyIntensity = spec.transparencyIntensity,
+                    progressiveBlur = spec.progressiveBlur,
+                    glowIntensity = spec.glowIntensity,
+                    glowSize = spec.glowSize,
+                    glowRim = spec.glowRim,
+                    exactProgressiveBlur = spec.exactProgressiveBlur,
+                    reducedVisualCost = spec.reducedVisualCost,
+                    surfaceVisible = { visualFrame().alpha > 0f },
+                    featherStrength = spec.progressiveBlurStrength,
+                    featherReachDp = spec.progressiveBlurReachDp,
+                )
                 if (spec.neuralExpressive && (spec.neuralExpressiveAlways || ownerItem?.expandedParticles == true)) {
                     GeminiParticlePill(
                         modifier = Modifier.matchParentSize(),
