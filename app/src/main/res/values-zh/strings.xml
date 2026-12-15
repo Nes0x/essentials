@@ -899,8 +899,6 @@
     <string name="diy_action_sound_mode">声音模式</string>
     <string name="diy_sound_mode_desc">此操作允许根据触发器在声音、振动和静音模式之间切换。需要勿扰权限。</string>
     <!-- About Section -->
-    <string name="app_developer_name">Sameera Wijerathna</string>
-    <string name="app_description">适用于Pixel和Android设备的一体化工具箱</string>
     <!-- Edge Lighting -->
     <string name="color_mode_system">系统</string>
     <string name="color_mode_custom">自定义</string>
@@ -1113,17 +1111,6 @@
     <string name="feature_flashlight_brightness_title">手电筒亮度</string>
     <!-- QS / Activities -->
     <!-- About Section -->
-    <string name="developed_by_format">由 %1$s 开发\n带着 ❤\uFE0F 来自 \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">网站</string>
-    <string name="action_contact">联系</string>
-    <string name="action_telegram">Telegram</string>
-    <string name="action_support">支持</string>
-    <string name="label_other_apps">其他应用</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Canvas</string>
-    <string name="app_tasks">Tasks</string>
-    <string name="app_zero">Zero</string>
     <!-- Help & Guides -->
     <string name="help_guides_title">協助與指南</string>
     <string name="need_more_support_reach_out">需要更多支持？请联系，</string>
@@ -1719,7 +1706,7 @@
     <string name="tile_data_sim">SIM卡数据</string>
     <string name="label_apply_after_reboot">重新開機後套用</string>
     <string name="diy_volume_channel_alarm">鬧鐘</string>
-    <string name="island_pulse_shadow_title">Pulse for new notifications</string>
+    <string name="island_pulse_shadow_title">Pulse for alerts</string>
     <string name="island_pulse_shadow_desc">在灵动岛上短暂显示应用主题颜色的光影</string>
     <string name="island_battery_style_title">电池样式</string>
     <string name="island_section_placement">位置</string>
@@ -1728,7 +1715,7 @@
     <string name="island_section_interactions">互動</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape</string>
+    <string name="island_section_landscape">Landscape and Notch</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -1803,15 +1790,12 @@
     <string name="island_brief_title">日曆</string>
     <string name="island_brief_desc">顯示當前發生的事</string>
     <string name="island_like_while_playing_title">播放时点赞</string>
-    <string name="island_line_peek_title">短暂显示</string>
-    <string name="island_line_peek_desc">短暂在灵动岛显示更新，然后恢复紧凑状态</string>
     <string name="island_secondary_bubble_title">次级气泡（消息环）</string>
-    <string name="island_secondary_bubble_split_title">分列两侧</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">在气泡中显示</string>
     <string name="island_brief_only_title">仅在简报中显示</string>
     <string name="island_swipe_switch_bubbles_title">滑动切换气泡</string>
-    <string name="island_expanded_bubbles_title">展开次要气泡</string>
-    <string name="island_expanded_bubbles_info">在更宽的气泡中更详细地显示媒体、实时动态和其他活动。</string>
     <string name="island_balance_compact_title">视觉上居中对齐</string>
     <string name="island_neural_expressive_title">Neural Expressive expanded animations</string>
     <string name="island_neural_expressive_always_title">Always show on expansion</string>
@@ -1923,7 +1907,6 @@
     <string name="about_desc_call_sync">Sync call status between your phone and your watch.\n\nThis is only used for the launcher and is not a full call handler.</string>
     <string name="about_desc_mono_audio_tile">Quick Settings tile to toggle mono audio.\n\nMono audio plays the same sound in both ears, which helps when using a single earbud or if you have hearing difficulty in one ear.</string>
     <string name="about_desc_back_gesture">Fine tune the system back gesture.\n\nAdjust the edge widths for the left and right gesture areas and set up per-app back gesture behavior. Requires secure settings permission.</string>
-    <string name="island_chips_title">Island chips</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Hide \"Now\"</string>
     <string name="feat_aod_wallpaper_compat_title">Compatibility mode</string>
@@ -1942,13 +1925,14 @@
     <string name="island_hide_icons_title">动态隐藏状态栏图标</string>
     <string name="island_bond_edge_title">置顶并已刘海屏显示</string>
     <string name="island_bond_scale_title">Bonded island scale</string>
-    <string name="island_always_bond_title">Always bond with notch</string>
+    <string name="island_always_bond_title">Portrait notch</string>
     <string name="island_bond_keep_gap_title">Keep camera gap</string>
     <string name="island_call_options_title">電話</string>
     <string name="tile_lockdown_mode">一鍵鎖定</string>
     <string name="feat_screenshots_title">截圖清理</string>
     <string name="feat_screenshots_desc">自動清理已分享或舊的截圖</string>
     <string name="island_notif_filter_apps_title">筛选应用</string>
+    <string name="island_notif_expand_apps_title">始终展开的应用</string>
     <string name="island_notif_skip_silent_title">跳过静音通知</string>
     <string name="island_notif_follow_dnd_title">跟随勿扰模式</string>
     <string name="island_media_use_art_color_title">Advertise album art color</string>
@@ -2066,7 +2050,6 @@
     <string name="btn_export_config">导出配置</string>
     <string name="btn_import_config">导入配置</string>
     <string name="translation_logged_in_as">以 %1$s 身份登入</string>
-    <string name="subreddit_description">這裡是討論 Essentials 和我開發的其他應用的地方。加入社區，為專案貢獻，獲取幫助，還能學到一些東西。 ( ´ ▽ ` )ﾉ</string>
     <string name="label_developer_options">開發人員選項</string>
     <string name="setting_show_whats_new_title">Indicate what\'s new for a day</string>
     <string name="auto_backup_title">自動備份配置</string>
@@ -2171,6 +2154,16 @@
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">Icons</string>
     <string name="config_share_section_smart">Smart switching</string>
@@ -2398,4 +2391,19 @@
     <string name="wear_update_installing">正在手表上安装…</string>
     <string name="wear_update_done">手表已更新</string>
     <string name="wear_update_failed">手表更新失败</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
 </resources>

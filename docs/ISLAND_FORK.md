@@ -2,6 +2,14 @@
 
 [English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
 
+## Upgrading to 23.0-beta.2
+
+In **Placement**, split sides and expanded bubbles still have separate switches. Enabling split sides keeps your chosen side. Open **Media** to adjust the wider pill and artwork. Existing links to these settings still work. Line peek and Island chips keep their saved values and default to off.
+
+With line peek enabled, use **Always expand for** to select apps that should skip the line preview. Explicit display rules take priority. The app list stays local when you share an Island configuration. Before submitting a gallery update, check the preview for private content.
+
+The CI debug APK is for a separate test device or emulator. Keep your installed release and its data. An in-place update requires an APK signed with the same release certificate.
+
 ## Display rules
 
 In Island settings, open **Display rules**. The three steps are What (item and source app), When (screen mode and app you are using), and How (standard, expanded, line, icons only, or hidden). Choose any screen, orientation, full-screen state, or an exact combination. Pause a rule with its switch without deleting it. Saving the same target replaces its rule.

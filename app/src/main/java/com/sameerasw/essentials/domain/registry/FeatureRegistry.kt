@@ -12,6 +12,7 @@ package com.sameerasw.essentials.domain.registry
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_MEDIA_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_VISUALS_FEATURE_ID
@@ -917,6 +918,11 @@ object FeatureRegistry {
                             "island_brief_enabled",
                         ),
                         SearchSetting(
+                            R.string.island_brief_app_search_title,
+                            R.string.island_brief_options_title,
+                            "island_brief_app_search",
+                        ),
+                        SearchSetting(
                             R.string.island_show_devices_title,
                             R.string.island_devices_connected,
                             "island_show_devices",
@@ -950,21 +956,6 @@ object FeatureRegistry {
                             R.string.island_show_calls_title,
                             R.string.island_call_incoming,
                             "island_show_calls",
-                        ),
-                        SearchSetting(
-                            R.string.island_media_peek_song_change_title,
-                            R.string.island_media_peek_song_change_desc,
-                            "island_media_peek_song_change",
-                        ),
-                        SearchSetting(
-                            R.string.island_media_show_previous_title,
-                            R.string.duo_show_media_title,
-                            "island_media_show_previous",
-                        ),
-                        SearchSetting(
-                            R.string.island_media_show_like_title,
-                            R.string.duo_show_media_title,
-                            "island_media_show_like",
                         ),
                         SearchSetting(
                             R.string.island_show_on_update_title,
@@ -1024,6 +1015,26 @@ object FeatureRegistry {
                             R.string.island_expanded_scale_title,
                             R.string.island_expanded_scale_desc,
                             "island_expanded_scale",
+                        ),
+                        SearchSetting(
+                            R.string.island_carousel_scale_title,
+                            R.string.island_carousel_scale_title,
+                            "island_carousel_scale",
+                        ),
+                        SearchSetting(
+                            R.string.island_secondary_bubble_title,
+                            R.string.island_section_placement,
+                            "island_secondary_bubble",
+                        ),
+                        SearchSetting(
+                            R.string.island_secondary_bubble_split_title,
+                            R.string.island_secondary_bubble_title,
+                            "island_secondary_bubble_split",
+                        ),
+                        SearchSetting(
+                            R.string.island_expanded_bubbles_title,
+                            R.string.island_secondary_bubble_title,
+                            "island_expanded_bubbles",
                         ),
                     ),
             ) {
@@ -1122,26 +1133,6 @@ object FeatureRegistry {
                             R.string.island_rule_icon_location,
                             "island_display_rules",
                         ),
-                        SearchSetting(
-                            R.string.island_secondary_bubble_title,
-                            R.string.island_section_behavior,
-                            "island_secondary_bubble",
-                        ),
-                        SearchSetting(
-                            R.string.island_secondary_bubble_split_title,
-                            R.string.island_secondary_bubble_title,
-                            "island_secondary_bubble_split",
-                        ),
-                        SearchSetting(
-                            R.string.island_swipe_switch_bubbles_title,
-                            R.string.island_secondary_bubble_title,
-                            "island_swipe_switch_bubbles",
-                        ),
-                        SearchSetting(
-                            R.string.island_expanded_bubbles_title,
-                            R.string.island_secondary_bubble_title,
-                            "island_expanded_bubbles",
-                        ),
                     ),
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true
@@ -1163,6 +1154,11 @@ object FeatureRegistry {
                 isVisibleInMain = false,
                 searchableSettings =
                     listOf(
+                        SearchSetting(
+                            R.string.island_swipe_switch_bubbles_title,
+                            R.string.island_secondary_bubble_title,
+                            "island_swipe_switch_bubbles",
+                        ),
                         SearchSetting(
                             R.string.island_dismissible_title,
                             R.string.island_section_interactions,
@@ -1188,10 +1184,96 @@ object FeatureRegistry {
                             R.string.island_section_interactions,
                             "island_gesture_hints",
                         ),
+                    ),
+            ) {
+                override fun isEnabled(viewModel: MainViewModel) = true
+
+                override fun onToggle(
+                    viewModel: MainViewModel,
+                    context: Context,
+                    enabled: Boolean,
+                ) {}
+            },
+            object : Feature(
+                id = ISLAND_MEDIA_FEATURE_ID,
+                title = R.string.duo_show_media_title,
+                iconRes = R.drawable.rounded_motion_play_24,
+                category = R.string.cat_interface,
+                description = R.string.duo_show_media_title,
+                showToggle = false,
+                parentFeatureId = "Island",
+                isVisibleInMain = false,
+                searchableSettings =
+                    listOf(
                         SearchSetting(
-                            R.string.island_brief_app_search_title,
-                            R.string.island_section_interactions,
-                            "island_brief_app_search",
+                            R.string.island_media_bubble_wide_title,
+                            R.string.island_media_bubble_title,
+                            "island_media_bubble_wide",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_player_style_title,
+                            R.string.duo_show_media_title,
+                            "island_media_player_style",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_peek_song_change_title,
+                            R.string.duo_show_media_title,
+                            "island_media_peek_song_change",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_keep_when_paused_title,
+                            R.string.duo_show_media_title,
+                            "island_media_keep_when_paused",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_use_art_color_title,
+                            R.string.duo_show_media_title,
+                            "island_media_use_art_color",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_keep_expanded_title,
+                            R.string.duo_show_media_title,
+                            "island_media_keep_expanded",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_show_previous_title,
+                            R.string.duo_show_media_title,
+                            "island_media_show_previous",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_show_like_title,
+                            R.string.duo_show_media_title,
+                            "island_media_show_like",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_button_shuffle_title,
+                            R.string.duo_show_media_title,
+                            "island_media_button_shuffle",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_button_repeat_title,
+                            R.string.duo_show_media_title,
+                            "island_media_button_repeat",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_button_dislike_title,
+                            R.string.duo_show_media_title,
+                            "island_media_button_dislike",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_button_playlist_title,
+                            R.string.duo_show_media_title,
+                            "island_media_button_playlist",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_button_radio_title,
+                            R.string.duo_show_media_title,
+                            "island_media_button_radio",
+                        ),
+                        SearchSetting(
+                            R.string.island_media_show_other_actions_title,
+                            R.string.duo_show_media_title,
+                            "island_media_show_other_actions",
                         ),
                     ),
             ) {
@@ -1239,6 +1321,11 @@ object FeatureRegistry {
                             R.string.island_notif_conversations_title,
                             R.string.island_notif_conversations_desc,
                             "island_notif_conversations",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_expand_apps_title,
+                            R.string.island_notif_condensed_info_title,
+                            "island_notif_expand_apps",
                         ),
                         SearchSetting(
                             R.string.island_notif_queue_title,

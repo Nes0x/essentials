@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -24,6 +25,7 @@ import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
+import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.utils.HapticUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -39,7 +41,7 @@ fun IslandCallOptionsBottomSheet(onDismissRequest: () -> Unit) {
         )
     }
     var sticky by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_CALL_STICKY, false)) }
-    EssentialsBottomSheet(onDismissRequest = onDismissRequest) {
+    EssentialsBottomSheet(onDismissRequest = onDismissRequest, scrollState = rememberScrollState()) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -86,7 +88,7 @@ fun IslandCallOptionsBottomSheet(onDismissRequest: () -> Unit) {
                         },
                         labelProvider = { labels[it].orEmpty() },
                         title = R.string.island_call_show_mode_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().highlight("island_call_options_island_call_show_compact_picker"),
                     )
                 }
 
@@ -100,6 +102,7 @@ fun IslandCallOptionsBottomSheet(onDismissRequest: () -> Unit) {
                             sticky = it
                             settings.putBoolean(SettingsRepository.KEY_ISLAND_CALL_STICKY, it)
                         },
+                        modifier = Modifier.highlight("island_call_options_island_call_sticky_title"),
                     )
                 }
 

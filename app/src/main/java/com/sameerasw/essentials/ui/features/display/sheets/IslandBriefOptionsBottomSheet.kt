@@ -90,8 +90,19 @@ fun IslandBriefOptionsBottomSheet(
                     title = stringResource(R.string.island_time_show_seconds_title),
                 )
 
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_search_24,
+                    title = stringResource(R.string.island_brief_app_search_title),
+                    isChecked = viewModel.isIslandBriefAppSearch.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandBriefAppSearch(checked)
+                    },
+                    modifier = Modifier.highlight("island_brief_app_search", highlightSetting),
+                )
+
                 ConfigSliderItem(
-                    modifier = Modifier.whatsNewSetting("island_brief_event_count"),
+                    modifier = Modifier.whatsNewSetting("island_brief_event_count").highlight("island_brief_event_count_title", highlightSetting),
                     title = stringResource(R.string.island_brief_event_count_title),
                     value = viewModel.islandBriefEventCount.intValue.toFloat(),
                     onValueChange = {

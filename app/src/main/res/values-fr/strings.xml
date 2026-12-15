@@ -898,8 +898,6 @@ Tu peux personnaliser le style de l\'animation, les couleurs et le comportement.
     <string name="diy_action_sound_mode">Mode de sonnerie</string>
     <string name="diy_sound_mode_desc">Cette action permet de changer entre les modes Son, Vibreur et Silencieux en fonction des déclencheurs. Cela nécessite l\'accès au mode \"Ne pas déranger\".</string>
     <!-- About Section -->
-    <string name="app_developer_name">Sameera Wijerathna</string>
-    <string name="app_description">L\'outil tout-en-un pour votre Pixel ou vos appareils Android</string>
     <!-- Edge Lighting -->
     <string name="color_mode_system">Système</string>
     <string name="color_mode_custom">Personnalisé</string>
@@ -1112,17 +1110,6 @@ Tu peux personnaliser le style de l\'animation, les couleurs et le comportement.
     <string name="feature_flashlight_brightness_title">Luminosité de la lampe-torche</string>
     <!-- QS / Activities -->
     <!-- About Section -->
-    <string name="developed_by_format">Développé par %1$s\n avec ❤\uFE0F du \uD83C\uDDF1\uD83C\uDDF0</string>
-    <string name="action_website">Site web</string>
-    <string name="action_contact">Contact</string>
-    <string name="action_telegram">Telegram</string>
-    <string name="action_support">Support</string>
-    <string name="label_other_apps">Autres Applis</string>
-    <string name="app_airsync">AirSync</string>
-    <string name="app_zenzero">ZenZero</string>
-    <string name="app_canvas">Canvas</string>
-    <string name="app_tasks">Tasks</string>
-    <string name="app_zero">Zero</string>
     <!-- Help & Guides -->
     <string name="help_guides_title">Aide &amp; Guides</string>
     <string name="need_more_support_reach_out">Besoin de plus d\'aide ? Contactez-nous :</string>
@@ -1812,7 +1799,7 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="island_section_interactions">Interactions</string>
     <string name="island_section_gestures">Gestures</string>
     <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape</string>
+    <string name="island_section_landscape">Landscape and Notch</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -1878,7 +1865,6 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="about_desc_call_sync">Sync call status between your phone and your watch.\n\nThis is only used for the launcher and is not a full call handler.</string>
     <string name="about_desc_mono_audio_tile">Quick Settings tile to toggle mono audio.\n\nMono audio plays the same sound in both ears, which helps when using a single earbud or if you have hearing difficulty in one ear.</string>
     <string name="about_desc_back_gesture">Fine tune the system back gesture.\n\nAdjust the edge widths for the left and right gesture areas and set up per-app back gesture behavior. Requires secure settings permission.</string>
-    <string name="island_chips_title">Island chips</string>
     <string name="island_calendar_compact_time_title">Compact time</string>
     <string name="island_calendar_hide_now_title">Hide \"Now\"</string>
     <string name="feat_aod_wallpaper_compat_title">Compatibility mode</string>
@@ -1939,7 +1925,7 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="settings_reset_all_info_desc">Resets all Essentials settings and data to a fresh start. System settings, permissions and anything Essentials changed on your device, such as secure settings, are not reverted.</string>
     <string name="island_prefer_still_title">Prefer still island</string>
     <string name="island_prefer_still_info">Stops the island\'s animations after a few seconds without interaction, so the display can drop to a low refresh rate and save battery. Media visualizers, second by second counters and other looping animations pause until you interact with the island again.</string>
-    <string name="island_pulse_shadow_title">Pulse for new notifications</string>
+    <string name="island_pulse_shadow_title">Pulse for alerts</string>
     <string name="island_statusbar_aware_width_info">This may not work on all devices. It works best on Pixels and devices with a status bar close to AOSP.</string>
     <string name="island_statusbar_aware_width_info_tip">Even on those devices, try reducing the number of visible status bar icons to give the island more space.</string>
     <string name="island_dismiss_direction_title">Dismiss swipe</string>
@@ -2049,6 +2035,16 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="config_publish_failed">Couldn\'t publish this config. Check your connection and try again.</string>
     <string name="config_publish_done_title">Submitted</string>
     <string name="config_publish_done_desc">It\'s added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_choose_title">Publish or update</string>
+    <string name="config_publish_choose_desc">You can update a config you already published, or publish a new one.</string>
+    <string name="config_publish_new">Publish as new</string>
+    <string name="config_publish_update_title">Update config</string>
+    <string name="config_publish_update_desc">This replaces your published config with your current settings. You can change its title, description and screenshot too. It\'s updated in the gallery after a review.</string>
+    <string name="config_publish_update_action">Update</string>
+    <string name="config_publish_update_done_desc">The update is added to the gallery after a review. To use a GIF as the preview, edit the issue on GitHub and attach it under Preview.</string>
+    <string name="config_publish_item_meta">Essentials %1$s · %2$s</string>
+    <string name="config_publish_capture">Capture my Island</string>
+    <string name="config_publish_capture_failed">Couldn\'t capture the Island. Make sure it\'s turned on, or pick a screenshot instead.</string>
     <string name="config_gallery_load_failed">Couldn\'t load this config. Check your connection and try again.</string>
     <string name="config_share_section_icons">Icons</string>
     <string name="config_share_section_smart">Smart switching</string>
@@ -2121,7 +2117,6 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="translation_logged_in_as">Connecté en tant que %1$s</string>
     <string name="settings_genai_automation_title">Activé et utilisé GenAI</string>
     <string name="settings_genai_automation_desc">Utilisé sur votre smartphone Gemini Nano pour vous aidez à créé des automatismes selon les descriptions.</string>
-    <string name="subreddit_description">Un lieu d\'échange sur Essentials et mes autres applications. Rejoignez la communauté, contribuez aux projets, obtenez de l\'aide et apprenez plein de choses ! ( ´ ▽ ` )ﾉ</string>
     <string name="perm_local_network_desc">Android 17 empêche les applications de communiquer avec des appareils présents sur votre réseau Wi-Fi, sauf si vous les y autorisez. Essentials a besoin de cette autorisation pour interagir avec votre montre via le réseau local.</string>
     <string name="feat_stay_on_weak_wifi_title">Stay on weak Wi-Fi</string>
     <string name="feat_stay_on_weak_wifi_desc">Keep Wi-Fi preferred over mobile data when the signal is weak</string>
@@ -2140,7 +2135,6 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="app_sort_install_time">Date d’installation</string>
     <string name="island_peek_width_title">Peek width</string>
     <string name="island_brief_event_count_title">Calendar events</string>
-    <string name="label_top_contributors">Meilleurs Contributeurs</string>
     <string name="settings_permissions_all">Toutes les permissions</string>
     <string name="feat_live_updates_desc">Your info in the status bar chip</string>
     <string name="live_updates_enable_title">Enable Live updates</string>
@@ -2178,12 +2172,11 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="button_remap_idle_actions_title">Other actions when nothing is playing</string>
     <string name="island_still_hide_media_icon_title">Hide media playback icon</string>
     <string name="island_navigation_hide_in_app_title">Hide while the app is open</string>
-    <string name="island_secondary_bubble_split_title">Répartir des deux côtés</string>
+    <string name="island_move_live_activities_title">Move live activities to %1$s</string>
+    <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">Afficher dans une bulle</string>
     <string name="island_brief_only_title">Afficher uniquement dans le résumé</string>
     <string name="island_swipe_switch_bubbles_title">Balayer pour changer de bulle</string>
-    <string name="island_expanded_bubbles_title">Bulles secondaires étendues</string>
-    <string name="island_expanded_bubbles_info">Affiche les médias, les activités en direct et d’autres contenus avec plus de détails dans une bulle plus large.</string>
     <string name="island_brief_app_search_title">Balayer le résumé vers le bas pour rechercher des applis</string>
     <string name="island_brief_app_search_hint">Rechercher des applis</string>
     <string name="island_available_when_title">Available when</string>
@@ -2197,4 +2190,20 @@ Les effets de la LED HiLight peuvent être aussi utilisés comme une action dans
     <string name="wear_update_installing">Installation sur la montre…</string>
     <string name="wear_update_done">Montre mise à jour</string>
     <string name="wear_update_failed">Échec de la mise à jour de la montre</string>
+    <string name="island_media_show_other_actions_title">Other</string>
+    <string name="island_media_buttons_title">Buttons</string>
+    <string name="island_media_button_shuffle_title">Shuffle</string>
+    <string name="island_media_button_repeat_title">Repeat</string>
+    <string name="island_media_button_dislike_title">Dislike</string>
+    <string name="island_media_button_playlist_title">Add to playlist</string>
+    <string name="island_media_button_radio_title">Start radio</string>
+    <string name="island_carousel_scale_title">Carousel scale</string>
+    <string name="island_notif_expand_apps_title">Always expand for</string>
+    <string name="diy_action_external_app">External app</string>
+    <string name="diy_external_shortcut">Shortcut</string>
+    <string name="diy_external_broadcast">Broadcast</string>
+    <string name="diy_external_broadcast_action">Intent action</string>
+    <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
+    <string name="island_section_compact_layout">Compact layout</string>
 </resources>

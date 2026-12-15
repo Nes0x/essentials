@@ -86,6 +86,8 @@ object DeepLinks {
     ): String =
         if (featureId == AppSettingsRegistry.FEATURE_KEY) {
             build(DeepLinkTarget.Settings(settingKey))
+        } else if (DIYTabs.entries.any { "tab_" + it.name.lowercase() == featureId }) {
+            build(DIYTabs.entries.first { "tab_" + it.name.lowercase() == featureId })
         } else {
             webUrl(listOfNotNull(slug(featureId), settingKey))
         }
@@ -156,7 +158,21 @@ object DeepLinks {
         }
 
         val featureId = findFeatureId(first) ?: return null
-        return DeepLinkTarget.Feature(featureId, second)
+        // Preserve links shared before the Island settings were reorganized.
+        val destination = when (featureId) {
+            "Island" -> when (second) {
+                "island_media_peek_song_change", "island_media_show_previous", "island_media_show_like" -> "Island media"
+                else -> featureId
+            }
+            "Island behavior" -> when (second) {
+                "island_secondary_bubble", "island_secondary_bubble_split", "island_expanded_bubbles" -> "Island placement"
+                "island_swipe_switch_bubbles" -> "Island interactions"
+                else -> featureId
+            }
+            "Island interactions" -> if (second == "island_brief_app_search") "Island" else featureId
+            else -> featureId
+        }
+        return DeepLinkTarget.Feature(destination, second)
     }
 
     fun findFeatureId(segment: String): String? {

@@ -25,9 +25,10 @@ import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
+import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.utils.HapticUtil
 
-private val LEAD_MINUTES = listOf(15, 30, 60, 120, 0)
+private val LEAD_MINUTES = listOf(SettingsRepository.LIVE_UPDATES_CALENDAR_LEAD_NOW, 15, 30, 60, 120, 0)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -79,26 +80,30 @@ fun LiveUpdatesCalendarOptionsBottomSheet(
                         },
                         labelProvider = {
                             when {
+                                it == SettingsRepository.LIVE_UPDATES_CALENDAR_LEAD_NOW -> context.getString(R.string.status_glance_calendar_event_now)
                                 it == 0 -> context.getString(R.string.live_updates_any_time)
                                 it >= 60 -> context.getString(R.string.island_calendar_priority_hours, it / 60)
                                 else -> context.getString(R.string.island_calendar_priority_minutes, it)
                             }
                         },
                         title = R.string.live_updates_calendar_lead_title,
-                        modifier = Modifier.fillMaxWidth(),
+                        modifier = Modifier.fillMaxWidth().highlight("live_updates_calendar_options_live_updates_calendar_lead_title_picker"),
                     )
                 }
 
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_schedule_24,
-                    title = stringResource(R.string.island_calendar_show_ongoing_title),
-                    isChecked = ongoing,
-                    onCheckedChange = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        ongoing = it
-                        settings.putBoolean(SettingsRepository.KEY_LIVE_UPDATES_CALENDAR_ONGOING, it)
-                    },
-                )
+                if (lead != SettingsRepository.LIVE_UPDATES_CALENDAR_LEAD_NOW) {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_schedule_24,
+                        title = stringResource(R.string.island_calendar_show_ongoing_title),
+                        isChecked = ongoing,
+                        onCheckedChange = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            ongoing = it
+                            settings.putBoolean(SettingsRepository.KEY_LIVE_UPDATES_CALENDAR_ONGOING, it)
+                        },
+                        modifier = Modifier.highlight("live_updates_calendar_options_island_calendar_show_ongoing_title"),
+                    )
+                }
             }
 
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
@@ -110,6 +115,7 @@ fun LiveUpdatesCalendarOptionsBottomSheet(
                         HapticUtil.performVirtualKeyHaptic(view)
                         onOpenCalendars()
                     },
+                    modifier = Modifier.highlight("live_updates_calendar_options_status_glance_calendar_options_title"),
                 )
             }
         }

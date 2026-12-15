@@ -1327,6 +1327,8 @@ class ScreenOffAccessibilityService :
 
         var instance: ScreenOffAccessibilityService? = null
 
+        fun duoCameraCenterX(): Float? = instance?.takeIf { it::duoOverlayHandler.isInitialized }?.duoOverlayHandler?.cameraCenterX()
+
         fun updateSmartPixelsState() {
             instance?.smartPixelsHandler?.updateState()
         }

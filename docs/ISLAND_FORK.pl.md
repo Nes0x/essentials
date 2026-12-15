@@ -2,6 +2,14 @@
 
 [English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Architektura (EN)](ISLAND.md) · [Utrzymanie](FORK.pl.md)
 
+## Aktualizacja do 23.0-beta.2
+
+W ustawieniach położenia nadal można osobno rozdzielić dymki na strony i włączyć rozszerzone dymki. Włączenie podziału zachowuje wybraną stronę. Szerokość dymka i okładkę ustawisz w sekcji multimediów. Dotychczasowe linki do tych opcji nadal działają. Podgląd w jednym wierszu i kapsułki wyspy zachowują zapisane wartości. Domyślnie obie opcje są wyłączone.
+
+Po włączeniu podglądu w jednym wierszu użyj opcji **Zawsze rozwijaj dla**, aby wybrać aplikacje pomijające ten podgląd. Jawne reguły wyświetlania mają pierwszeństwo. Udostępniana konfiguracja wyspy nie zawiera listy aplikacji. Przed przesłaniem aktualizacji do galerii sprawdź, czy podgląd zawiera prywatne informacje.
+
+Testowy APK debug z CI uruchom na osobnym urządzeniu lub emulatorze. Zachowaj zainstalowane wydanie i jego dane. Aktualizacja na miejscu wymaga APK podpisanego tym samym certyfikatem wydania.
+
 ## Reguły wyświetlania
 
 W ustawieniach Island otwórz **Reguły wyświetlania**. Kreator prowadzi przez trzy kroki: Co (element i aplikacja, która go dostarcza), Kiedy (tryb ekranu i aktualnie używana aplikacja) oraz Jak (standard, rozwinięcie, jedna linia, same ikony lub ukrycie). Wybierz dowolny ekran, orientację, stan pełnego ekranu lub ich dokładne połączenie. Przełącznik pozwala wstrzymać regułę bez jej usuwania. Zapis tego samego zestawu warunków zastępuje regułę.
