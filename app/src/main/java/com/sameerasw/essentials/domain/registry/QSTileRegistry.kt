@@ -423,8 +423,11 @@ object QSTileRegistry {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return emptyList()
 
+        val hidden = com.sameerasw.essentials.domain.ModuleManager.unavailable.value
+        if ("Quick settings tiles" in hidden) return emptyList()
+        val excludedTitles = FeatureRegistry.ALL_FEATURES.filter { it.id in hidden }.map { it.title }.toSet()
         val tiles = getAllTiles(context, isUseUsageStats).filter { tile ->
-            includeUnsupported || tile.isSupported(context)
+            tile.titleRes !in excludedTitles && (includeUnsupported || tile.isSupported(context))
         }
 
         return tiles.filter { tile ->

@@ -338,7 +338,7 @@ fun NetworksSettingsUI(
                     ),
             )
 
-            IconToggleItem(
+            if (com.sameerasw.essentials.domain.ModuleManager.available("Stay on weak Wi-Fi")) IconToggleItem(
                 title = stringResource(R.string.feat_stay_on_weak_wifi_title),
                 isChecked = viewModel.isStayOnWeakWifiEnabled.value,
                 onCheckedChange = { enabled ->

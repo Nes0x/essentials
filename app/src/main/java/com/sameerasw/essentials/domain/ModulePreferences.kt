@@ -30,6 +30,10 @@ object ModulePreferences {
         val updated = if (enabled) _disabledTabs.value - tab else _disabledTabs.value + tab
         prefs?.edit()?.putStringSet(KEY, updated.map { it.name }.toSet())?.apply()
         _disabledTabs.value = updated
+        if (tab == DIYTabs.FREEZE) {
+            ModuleManager.refreshVisibility()
+            ModuleManager.refreshFavorites(context.applicationContext)
+        }
         if (tab == DIYTabs.DIY) {
             DIYRepository.init(context)
             DIYRepository.refreshModuleState()

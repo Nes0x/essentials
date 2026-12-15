@@ -130,7 +130,8 @@ fun SetupFeatures(
     viewModel.isDynamicNightLightEnabled.value
 
     viewModel.isScreenLockedSecurityEnabled.value
-    val pinnedFeatureKeys by viewModel.pinnedFeatureKeys
+    val hidden by com.sameerasw.essentials.domain.ModuleManager.unavailable.collectAsState()
+    val pinnedFeatureKeys = viewModel.pinnedFeatureKeys.value.filterNot { it in hidden }
     val toolbarTabs by viewModel.toolbarTabs
     val disabledModules by ModulePreferences.disabledTabs.collectAsState()
     val context = LocalContext.current
@@ -907,11 +908,11 @@ fun SetupFeatures(
             viewModel.isShowLegacyFeatures.value,
         )
 
-    val searchResults = viewModel.searchResults.value
+    val searchResults = viewModel.searchResults.value.filterNot { it.featureKey in hidden }
     val isSearchingViewModel = viewModel.isSearching.value
     val recentSearches by viewModel.recentSearches
     val matchingTiles =
-        remember(searchQuery, viewModel.isEnableUnsupportedFeatures.value, viewModel.isUseUsageAccess.value) {
+        remember(hidden, searchQuery, viewModel.isEnableUnsupportedFeatures.value, viewModel.isUseUsageAccess.value) {
             QSTileRegistry.searchTiles(
                 context = context,
                 query = searchQuery,
@@ -930,8 +931,8 @@ fun SetupFeatures(
         }
     val freezePickedApps by viewModel.freezePickedApps
     val matchingFrozenApps =
-        remember(searchQuery, freezePickedApps) {
-            if (searchQuery.isBlank()) {
+        remember(hidden, searchQuery, freezePickedApps) {
+            if (searchQuery.isBlank() || "Freeze" in hidden) {
                 emptyList()
             } else {
                 freezePickedApps.filter { app ->
@@ -1351,13 +1352,6 @@ private fun RecentSearchesSection(
                 }
             }
 
-        LaunchedEffect(recentSearches.size, validSearches.size) {
-            if (recentSearches.isNotEmpty() && validSearches.size != recentSearches.size) {
-                // If any corrupted/invalid feature IDs were found in history, clean them up
-                viewModel.clearRecentSearches()
-            }
-        }
-
         RoundedCardContainer(
             modifier = Modifier.padding(horizontal = 16.dp),
         ) {
@@ -1402,9 +1396,10 @@ private fun SearchResultsSection(
     viewModel: MainViewModel,
     onNavigateToTab: ((com.sameerasw.essentials.domain.DIYTabs) -> Unit)? = null,
 ) {
+    val hidden by com.sameerasw.essentials.domain.ModuleManager.unavailable.collectAsState()
     val query = viewModel.searchQuery.value
     val matchingTiles =
-        remember(query, viewModel.isEnableUnsupportedFeatures.value, viewModel.isUseUsageAccess.value) {
+        remember(hidden, query, viewModel.isEnableUnsupportedFeatures.value, viewModel.isUseUsageAccess.value) {
             QSTileRegistry.searchTiles(
                 context = context,
                 query = query,
@@ -1423,8 +1418,8 @@ private fun SearchResultsSection(
         }
     val freezePickedApps by viewModel.freezePickedApps
     val matchingFrozenApps =
-        remember(query, freezePickedApps) {
-            if (query.isBlank()) {
+        remember(hidden, query, freezePickedApps) {
+            if (query.isBlank() || "Freeze" in hidden) {
                 emptyList()
             } else {
                 freezePickedApps.filter { app ->

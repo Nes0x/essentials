@@ -135,6 +135,7 @@ object SearchRegistry {
         }
 
         return allItems
+            .filter { com.sameerasw.essentials.domain.ModuleManager.available(it.featureKey) }
             .filter { item ->
                 item.title.lowercase().contains(q) ||
                     item.description.lowercase().contains(q) ||

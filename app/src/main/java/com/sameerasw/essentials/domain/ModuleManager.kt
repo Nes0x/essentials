@@ -55,7 +55,12 @@ object ModuleManager {
     fun init(context: Context) {
         ModulePreferences.init(context)
         disabled = prefs(context).getStringSet(KEY, emptySet()).orEmpty().toSet()
-        state.value = ModuleRegistry.unavailable(disabled)
+        refreshVisibility()
+    }
+
+    internal fun refreshVisibility() {
+        val excluded = if (DIYTabs.FREEZE in ModulePreferences.disabledTabs.value) disabled + "Freeze" else disabled
+        state.value = ModuleRegistry.unavailable(excluded)
     }
 
     fun available(id: String) = id !in state.value
@@ -64,8 +69,8 @@ object ModuleManager {
         prefs(context).edit().putStringSet(KEY, selection).apply()
         disabled = selection
         val previous = state.value
-        val next = ModuleRegistry.unavailable(selection)
-        state.value = next
+        refreshVisibility()
+        val next = state.value
         val app = context.applicationContext
         fun changed(id: String) = (id in previous) != (id in next)
         if (changed(ModuleRegistry.WATCH)) com.sameerasw.essentials.services.DeviceInfoSyncManager.reconcile(app)
@@ -73,5 +78,12 @@ object ModuleManager {
         if (changed(ModuleRegistry.POCKET)) ScreenOffAccessibilityService.instance?.refreshPocketModule()
         if (changed(ModuleRegistry.CALENDAR)) CalendarSyncManager.reconcile(app)
         if (changed(ModuleRegistry.WALLPAPER)) DailyWallpaperWorker.reconcile(app)
+        refreshFavorites(app)
+    }
+
+    internal fun refreshFavorites(app: Context) {
+        app.sendBroadcast(android.content.Intent("com.sameerasw.essentials.action.FAVORITES_WIDGET_UPDATE").setPackage(app.packageName))
+        runCatching { com.sameerasw.essentials.utils.ShortcutUtil.updateLauncherDynamicShortcuts(app) }
+            .onFailure { android.util.Log.w("ModuleManager", "Unable to update shortcuts", it) }
     }
 }

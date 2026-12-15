@@ -35,6 +35,9 @@ object Destinations {
         featureId: String,
         highlightKey: String? = null,
     ): AppRoute {
+        if (!com.sameerasw.essentials.domain.ModuleManager.available(featureId)) {
+            return AppRoute.HomeTab(DIYTabs.SETTINGS, highlightSetting = AppSettingsRegistry.OPTIONAL_MODULES)
+        }
         if (featureId == AppSettingsRegistry.FEATURE_KEY) {
             return AppRoute.HomeTab(DIYTabs.SETTINGS, highlightSetting = highlightKey)
         }
