@@ -64,6 +64,19 @@ class IslandControllerTest {
 
     private val stage get() = controller.state.value.stage
 
+    @Test fun briefOnlyNotificationRequiresManualExpansion() {
+        val manual = mutableListOf<String>()
+        controller.onManualExpand = { manual += it }
+        controller.setBriefOnlySources(setOf("notifications"))
+        controller.setItems("notifications", listOf(item("chat")))
+        controller.handle(PluginRequest.Expand("chat"))
+        assertEquals(IslandStage.Hidden, stage)
+        assertTrue(controller.canExpand("chat"))
+        controller.handle(PluginRequest.Expand("chat", manual = true))
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals(listOf("chat"), manual)
+    }
+
     @Test fun mediaJoiningAndLeavingDoesNotReplaceNotificationBubble() {
         fun bubble(key: String, priority: Int) = IslandItem(
             key = key,
@@ -78,6 +91,11 @@ class IslandControllerTest {
         controller.setItems("media", listOf(bubble("player", SideBubblePriority.MEDIA)))
         assertEquals("chat", controller.state.value.sideBubbleKey)
         assertEquals(listOf("player", "chat"), controller.state.value.sideBubble?.icons?.map { it.key })
+        controller.splitBubbles = true
+        controller.refreshPresentation()
+        assertEquals("chat", controller.state.value.sideBubbleKey)
+        assertEquals(listOf("chat"), controller.state.value.sideBubble?.icons?.map { it.key })
+        assertEquals(listOf("player"), controller.state.value.splitBubble?.icons?.map { it.key })
         controller.setItems("media", emptyList())
         assertEquals("chat", controller.state.value.sideBubbleKey)
         assertEquals(IslandStage.Compact, stage)

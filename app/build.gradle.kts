@@ -21,6 +21,7 @@ sentry {
     projectName.set("essentials")
     authToken.set(sentryAuthToken)
 
+    ignoredBuildTypes.set(setOf("debug"))
     includeProguardMapping.set(true)
     autoUploadProguardMapping.set(sentryAuthToken != null)
     includeSourceContext.set(false)
@@ -115,25 +116,31 @@ android {
         applicationId = "com.sameerasw.essentials"
         minSdk = 26
         targetSdk = 37
-        versionCode = 79
-        versionName = "22.1"
+        versionCode = 80
+        versionName = "23.0-beta.1"
 
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())
 
         val whatsNewCounter = 10
         buildConfigField("int", "WHATS_NEW_COUNTER", whatsNewCounter.toString())
-        buildConfigField("int", "REQUIRED_WEAR_VERSION_CODE", "9")
+        buildConfigField("int", "REQUIRED_WEAR_VERSION_CODE", "10")
+        buildConfigField("boolean", "DEV_BUILD", "false")
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
+        debug {
+            buildConfigField("boolean", "DEV_BUILD", "true")
+        }
+
 //        optimized dev build
 //           debug {
 //              isMinifyEnabled = true
 //              isShrinkResources = true
 //              isDebuggable = false
+//              buildConfigField("boolean", "DEV_BUILD", "false")
 //              proguardFiles(
 //                  getDefaultProguardFile("proguard-android-optimize.txt"),
 //                  "proguard-rules.pro"
@@ -218,6 +225,7 @@ dependencies {
 
     // Hidden API Bypass
     implementation(libs.hiddenapibypass)
+    implementation(libs.libsu.service)
 
     // Gson for JSON serialization
     implementation(libs.gson.v2140)
@@ -249,7 +257,6 @@ dependencies {
 
     // Watermark dependencies
     implementation(libs.androidx.exifinterface)
-    implementation(libs.androidx.compose.material.icons.extended) // Compatible with Compose BOM
 
     // GSMArena Parsing
     implementation(libs.jsoup)

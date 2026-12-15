@@ -123,3 +123,11 @@ Visual quality presets atomically adjust only the five decoration quality prefer
 Opt-in adaptive visual quality (Android 10+) temporarily uses light edges, caps app blur, reduces decorative samples and selects lightweight Island progressive blur when thermal severity is severe. The saved settings and backdrop blur are not changed. The 10-second frame timing diagnostic records the app window only and is removed automatically; it is not an overlay FPS measurement.
 
 Light progressive blur now fades the actual silhouette in six bounded rings, strongest at the bottom, instead of drawing a faint external outline. Strength (0–100%, default 85%) and reach (6–32 dp, default 18 dp) are independent of backdrop blur and stored with Island visual preferences. Opening a layered card triggers the light pulse; a local settings preview uses the same renderer. Exact blur and notification timing are unchanged. Compare the preview and real Island over bright and dark backgrounds, including camera clearance.
+
+## Migration to v23.0-beta.1
+
+The phone uses versionCode 80 and still requires a higher Nes0x build with a matching APK, even on beta. Wear updates use the separate watch repository. The Island SDK and Tasker package identifier are unchanged.
+
+Brief-only items can be opened manually. Check notification order with media on both sides, split bubbles, and collapse with balancing on and off. The media width preference overrides the new expanded bubble default. Live updates retain the 1–3 limit.
+
+Island file sharing keeps display rules and app-specific durations. Both may contain package names and are omitted when submitting to the public gallery. Test file import and full backup separately. Check feather strength and reach, exact blur and thermal fallback on hardware.

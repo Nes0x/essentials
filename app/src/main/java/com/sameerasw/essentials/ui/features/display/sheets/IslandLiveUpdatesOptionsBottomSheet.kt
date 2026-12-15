@@ -10,18 +10,15 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
-import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.translation.TranslatableText
-import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
@@ -34,7 +31,6 @@ fun IslandLiveUpdatesOptionsBottomSheet(onDismissRequest: () -> Unit) {
     val view = LocalView.current
     val settings = remember { SettingsRepository(context) }
     var count by remember { mutableIntStateOf(settings.getIslandLiveUpdatesCount()) }
-    var expanded by remember { mutableStateOf(settings.isIslandLiveUpdatesExpandedEnabled()) }
 
     EssentialsBottomSheet(onDismissRequest = onDismissRequest) {
         Column(
@@ -77,17 +73,6 @@ fun IslandLiveUpdatesOptionsBottomSheet(onDismissRequest: () -> Unit) {
                         modifier = Modifier.fillMaxWidth(),
                     )
                 }
-
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_downloading_24,
-                    title = stringResource(R.string.island_live_updates_expanded_title),
-                    isChecked = expanded,
-                    onCheckedChange = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        expanded = it
-                        settings.setIslandLiveUpdatesExpandedEnabled(it)
-                    },
-                )
             }
             IslandVisibilityOptions("live_updates")
         }
