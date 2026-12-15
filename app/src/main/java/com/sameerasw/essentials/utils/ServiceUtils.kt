@@ -92,6 +92,13 @@ object ServiceUtils {
         }
     }
 
+    fun refreshAppDetection(context: Context) {
+        CoroutineScope(Dispatchers.IO).launch {
+            startAppDetectionServiceIfNeeded(context, SettingsRepository(context))
+        }
+    }
+
+    @Synchronized
     private fun startAppDetectionServiceIfNeeded(
         context: Context,
         settingsRepository: SettingsRepository,

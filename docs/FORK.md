@@ -131,3 +131,11 @@ The phone uses versionCode 80 and still requires a higher Nes0x build with a mat
 Brief-only items can be opened manually. Check notification order with media on both sides, split bubbles, and collapse with balancing on and off. The media width preference overrides the new expanded bubble default. Live updates retain the 1–3 limit.
 
 Island file sharing keeps display rules and app-specific durations. Both may contain package names and are omitted when submitting to the public gallery. Test file import and full backup separately. Check feather strength and reach, exact blur and thermal fallback on hardware.
+
+## Optional modules
+
+Open Settings → Optional modules. Tap a category name to see its features. Its switch preserves individual exclusions. Turning on a child restores its required parents. The three feature profiles replace the feature selection and leave toolbar sections and DIY rules alone. Choices are local to the device and separate from settings backups.
+
+DIY pauses new rule execution. Modes may still need automation components. Watch device data, watch calendar sync, Pocket mode, Stay on weak Wi-Fi and Daily Wallpaper support runtime suspension. A live wallpaper can still need image downloads, and the flashlight can still need proximity. Other switches control discovery only. Existing system changes, security controls, watch commands, Island providers and backups may remain active.
+
+Background activity shows registered components and scheduled work, not CPU use. On a device, test pause, process restart and resume with saved rules, overlapping Modes, flashlight use and a live wallpaper. Check that shortcuts and favorites return and that a paused calendar does not schedule another sync.

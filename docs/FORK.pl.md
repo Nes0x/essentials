@@ -180,3 +180,11 @@ Telefon używa versionCode 80. Także w wersji beta wymaga wyższego numeru komp
 Elementy dostępne tylko w podsumowaniu można otwierać ręcznie. Sprawdź kolejność powiadomień z multimediami po obu stronach, rozdzielone dymki i zwijanie z włączonym oraz wyłączonym równoważeniem. Ustawienie szerokości multimediów ma pierwszeństwo przed nowym ustawieniem rozszerzonych dymków. Aktualizacje na żywo zachowują limit od 1 do 3.
 
 Plik konfiguracji wyspy zachowuje reguły wyświetlania i czasy dla aplikacji. Oba ustawienia mogą zawierać nazwy pakietów, więc aplikacja pomija je przy wysyłaniu do publicznej galerii. Sprawdź oddzielnie import pliku i pełną kopię zapasową. Na urządzeniu sprawdź siłę i zasięg wygładzania, dokładne rozmycie oraz tryb ograniczający obciążenie przy przegrzaniu.
+
+## Moduły aplikacji
+
+Otwórz Ustawienia → Moduły aplikacji. Dotknij nazwy kategorii, aby zobaczyć jej funkcje. Przełącznik kategorii zachowuje indywidualne wyłączenia. Włączenie funkcji przywraca wymagane funkcje nadrzędne. Trzy profile zastępują wybór funkcji i pozostawiają sekcje paska oraz reguły DIY bez zmian. Wybór jest lokalny dla urządzenia i niezależny od kopii zapasowych ustawień.
+
+Wstrzymanie DIY blokuje nowe uruchomienia reguł. Tryby mogą nadal potrzebować komponentów automatyzacji. Można wstrzymać synchronizację danych telefonu i kalendarza z zegarkiem, tryb kieszonkowy, utrzymywanie słabego połączenia Wi-Fi i codzienną tapetę. Tapeta animowana może nadal potrzebować pobierania obrazów, a latarka czujnika zbliżeniowego. Pozostałe przełączniki sterują widocznością. Wprowadzone zmiany systemowe, zabezpieczenia, polecenia zegarka, dostawcy wyspy i kopie zapasowe mogą pozostać aktywne.
+
+Ekran aktywności w tle pokazuje zarejestrowane komponenty i zaplanowane zadania. Nie mierzy użycia procesora. Na urządzeniu sprawdź wstrzymanie, ponowne uruchomienie procesu i wznowienie z zapisanymi regułami, aktywnymi trybami, latarką i tapetą animowaną. Sprawdź powrót skrótów i ulubionych oraz brak kolejnych zaplanowanych synchronizacji wstrzymanego kalendarza.

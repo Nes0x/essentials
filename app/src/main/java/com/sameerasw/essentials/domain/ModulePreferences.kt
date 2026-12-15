@@ -37,6 +37,7 @@ object ModulePreferences {
         if (tab == DIYTabs.DIY) {
             DIYRepository.init(context)
             DIYRepository.refreshModuleState()
+            com.sameerasw.essentials.utils.ServiceUtils.refreshAppDetection(context.applicationContext)
         }
     }
 

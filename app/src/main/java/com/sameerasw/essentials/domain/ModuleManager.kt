@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.domain
 
 import android.content.Context
+import com.sameerasw.essentials.R
 import com.sameerasw.essentials.services.CalendarSyncManager
 import com.sameerasw.essentials.services.DailyWallpaperWorker
 import com.sameerasw.essentials.services.tiles.ScreenOffAccessibilityService
@@ -17,9 +18,27 @@ object ModuleRegistry {
     const val WIFI = "Stay on weak Wi-Fi"
     val managed = setOf(WATCH, WIFI, POCKET, CALENDAR, WALLPAPER)
     val features by lazy { FeatureRegistry.ALL_FEATURES.associateBy { it.id } }
+    // Resource integers can change between builds. Keep stable category keys in preferences.
+    private val categories by lazy {
+        mapOf(
+            R.string.cat_connectivity to "@connectivity",
+            R.string.cat_display to "@display",
+            R.string.cat_interaction to "@interaction",
+            R.string.cat_interface to "@interface",
+            R.string.cat_protection to "@protection",
+            R.string.cat_system to "@system",
+            R.string.cat_tools to "@tools",
+        )
+    }
+
+    fun categoryKey(category: Int) = categories[category]
+    fun profile(saved: Set<String>, exclusions: Set<String>) =
+        (saved - features.keys - categories.values.toSet()) + exclusions
+
     private val parents by lazy {
         features.mapValues { (_, feature) ->
-            listOfNotNull(feature.parentFeatureId, feature.searchTargetFeatureId).toSet()
+            val category = if (feature.id == "Freeze") null else categoryKey(feature.category)
+            listOfNotNull(feature.parentFeatureId, feature.searchTargetFeatureId, category).toSet()
         }
     }
 
@@ -37,7 +56,7 @@ object ModuleRegistry {
             .groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
     }
 
-    fun unavailable(disabled: Set<String>) = if (disabled.isEmpty()) emptySet() else closure(disabled, children)
+    fun unavailable(disabled: Set<String>) = if (disabled.isEmpty()) emptySet() else closure(disabled, children).intersect(features.keys)
 
     fun change(disabled: Set<String>, ids: Set<String>, enabled: Boolean) =
         if (enabled) disabled - closure(ids, parents) else disabled + ids

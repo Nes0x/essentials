@@ -58,21 +58,22 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
         R.string.modules_light to ModuleRegistry.managed,
     )
     profiles.forEach { (label, exclusions) ->
-        TextButton(onClick = { pending = (ModuleManager.disabled - ModuleRegistry.features.keys) + exclusions }) {
+        TextButton(onClick = { pending = ModuleRegistry.profile(ModuleManager.disabled, exclusions) }) {
             Text(stringResource(label))
         }
     }
 
     Text(stringResource(R.string.modules_features), style = MaterialTheme.typography.titleMedium)
     groups.forEach { (category, features) ->
+        val key = ModuleRegistry.categoryKey(category)
         val count = features.count { it.id !in hidden }
         RoundedCardContainer {
             IconToggleItem(
                 iconRes = features.first().iconRes,
                 title = stringResource(category),
                 description = stringResource(R.string.modules_expand, count, features.size),
-                isChecked = count > 0,
-                onCheckedChange = { select(features.map { it.id }.toSet(), it) },
+                isChecked = if (key == null) count > 0 else key !in ModuleManager.disabled,
+                onCheckedChange = { select(if (key == null) features.map { it.id }.toSet() else setOf(key), it) },
                 onClick = { expanded = if (expanded == category) null else category },
             )
             if (expanded == category) {
