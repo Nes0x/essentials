@@ -229,7 +229,7 @@ class MediaPlugin : BaseIslandPlugin() {
             revivedShown = false
             render()
         }
-        c.request(PluginRequest.Expand(ITEM_KEY))
+        c.request(PluginRequest.Expand(ITEM_KEY, manual = true))
     }
 
     private fun hasMedia(controller: MediaController): Boolean {

@@ -1058,18 +1058,6 @@ fun IslandVisualsSettingsUI(
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,
-                title = stringResource(R.string.island_pulse_shadow_title),
-                isChecked = viewModel.isIslandPulseShadow.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandPulseShadow(checked)
-                },
-                onSettingsClick = { showPulseShadowSheet = true },
-                modifier = Modifier.highlight("island_pulse_shadow_on_notification", highlightSetting),
-            )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.island_progressive_blur_title),
                 description = stringResource(R.string.island_progressive_blur_light_desc),
                 isChecked = viewModel.isIslandProgressiveBlur.value,
