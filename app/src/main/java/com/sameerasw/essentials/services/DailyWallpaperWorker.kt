@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.app.WallpaperManager
 import android.content.ComponentName
 import android.content.Context
@@ -31,6 +33,7 @@ class DailyWallpaperWorker(
         Log.d("DailyWallpaperWorker", "Executing daily wallpaper sync")
         val context = applicationContext
         val settingsRepository = SettingsRepository(context)
+        if (!shouldRun(context, settingsRepository)) return Result.success()
         val wallpaperRepository = WallpaperRepository()
 
         return try {
@@ -174,7 +177,18 @@ class DailyWallpaperWorker(
             settingsRepository: SettingsRepository,
         ): Boolean = !LiveWallpaperService.isUsingCustomImage(context, settingsRepository) && isDailyLiveWallpaperActive(context, settingsRepository)
 
+        private fun shouldRun(context: Context, repo: SettingsRepository = SettingsRepository(context)) =
+            ModuleManager.available(ModuleRegistry.WALLPAPER) || isDailyLiveSourceActive(context, repo)
+
+        fun reconcile(context: Context) {
+            val repo = SettingsRepository(context)
+            if (isDailyLiveSourceActive(context, repo) ||
+                (ModuleManager.available(ModuleRegistry.WALLPAPER) && repo.getBoolean(SettingsRepository.KEY_DAILY_WALLPAPER_AUTO_UPDATE, false))
+            ) ensurePeriodic(context) else cancel(context)
+        }
+
         fun schedulePeriodic(context: Context) {
+            if (!shouldRun(context)) return
             val workRequest =
                 PeriodicWorkRequestBuilder<DailyWallpaperWorker>(24, TimeUnit.HOURS).build()
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
@@ -185,6 +199,7 @@ class DailyWallpaperWorker(
         }
 
         fun ensurePeriodic(context: Context) {
+            if (!shouldRun(context)) return
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 PERIODIC_WORK_NAME,
                 ExistingPeriodicWorkPolicy.KEEP,

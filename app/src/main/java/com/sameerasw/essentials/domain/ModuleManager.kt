@@ -1,6 +1,9 @@
 package com.sameerasw.essentials.domain
 
 import android.content.Context
+import com.sameerasw.essentials.services.CalendarSyncManager
+import com.sameerasw.essentials.services.DailyWallpaperWorker
+import com.sameerasw.essentials.services.tiles.ScreenOffAccessibilityService
 import com.sameerasw.essentials.domain.registry.FeatureRegistry
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -10,7 +13,9 @@ object ModuleRegistry {
     const val POCKET = "Pocket mode"
     const val CALENDAR = "Calendar Sync"
     const val WALLPAPER = "Daily Wallpaper"
-    val managed = setOf(POCKET, CALENDAR, WALLPAPER)
+    const val WATCH = "Watch"
+    const val WIFI = "Stay on weak Wi-Fi"
+    val managed = setOf(WATCH, WIFI, POCKET, CALENDAR, WALLPAPER)
     val features by lazy { FeatureRegistry.ALL_FEATURES.associateBy { it.id } }
     private val parents by lazy {
         features.mapValues { (_, feature) ->
@@ -58,6 +63,15 @@ object ModuleManager {
     fun applySelection(context: Context, selection: Set<String>) {
         prefs(context).edit().putStringSet(KEY, selection).apply()
         disabled = selection
-        state.value = ModuleRegistry.unavailable(selection)
+        val previous = state.value
+        val next = ModuleRegistry.unavailable(selection)
+        state.value = next
+        val app = context.applicationContext
+        fun changed(id: String) = (id in previous) != (id in next)
+        if (changed(ModuleRegistry.WATCH)) com.sameerasw.essentials.services.DeviceInfoSyncManager.reconcile(app)
+        if (changed(ModuleRegistry.WIFI)) com.sameerasw.essentials.utils.network.WeakWifiKeeper.refresh()
+        if (changed(ModuleRegistry.POCKET)) ScreenOffAccessibilityService.instance?.refreshPocketModule()
+        if (changed(ModuleRegistry.CALENDAR)) CalendarSyncManager.reconcile(app)
+        if (changed(ModuleRegistry.WALLPAPER)) DailyWallpaperWorker.reconcile(app)
     }
 }

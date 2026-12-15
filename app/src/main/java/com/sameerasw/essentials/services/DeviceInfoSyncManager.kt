@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
@@ -25,7 +27,12 @@ object DeviceInfoSyncManager {
     private const val TAG = "DeviceInfoSyncManager"
     private const val SYNC_PATH = "/device_info"
     private val handler = Handler(Looper.getMainLooper())
-    private var isInitialized = false
+    @Volatile var isInitialized = false
+        private set
+    private var torchRegistered = false
+    private val receiver = object : android.content.BroadcastReceiver() {
+        override fun onReceive(context: Context, intent: Intent) = syncDeviceInfo(context)
+    }
 
     private var isTorchOn = false
     private var torchLevel = 1
@@ -91,7 +98,32 @@ object DeviceInfoSyncManager {
     private var aodContentObserver: android.database.ContentObserver? = null
     private var tapToWakeContentObserver: android.database.ContentObserver? = null
 
-    fun init(context: Context) {
+    @Synchronized
+    fun reconcile(context: Context) {
+        if (ModuleManager.available(ModuleRegistry.WATCH)) {
+            init(context)
+            return
+        }
+        if (!isInitialized) return
+        isInitialized = false
+        currentContext = null
+        handler.removeCallbacks(syncRunnable)
+        handler.removeCallbacks(syncDebouncer)
+        context.unregisterReceiver(receiver)
+        if (torchRegistered) {
+            context.getSystemService(CameraManager::class.java)?.unregisterTorchCallback(torchCallback)
+            torchRegistered = false
+        }
+        aodContentObserver?.let(context.contentResolver::unregisterContentObserver)
+        tapToWakeContentObserver?.let(context.contentResolver::unregisterContentObserver)
+        aodContentObserver = null
+        tapToWakeContentObserver = null
+        context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
+            .unregisterOnSharedPreferenceChangeListener(prefChangeListener)
+        prefChangeListener = null
+    }
+
+    private fun init(context: Context) {
         if (isInitialized) return
         currentContext = context.applicationContext
         isInitialized = true
@@ -102,36 +134,15 @@ object DeviceInfoSyncManager {
         // Start periodic sync
         handler.postDelayed(syncRunnable, 5 * 60 * 1000)
 
-        // Sync on battery change
-        context.registerReceiver(
-            object : android.content.BroadcastReceiver() {
-                override fun onReceive(
-                    context: Context,
-                    intent: Intent,
-                ) {
-                    syncDeviceInfo(context)
-                }
-            },
-            IntentFilter(Intent.ACTION_BATTERY_CHANGED),
-        )
-
-        // Sync on ringer mode change
-        context.registerReceiver(
-            object : android.content.BroadcastReceiver() {
-                override fun onReceive(
-                    context: Context,
-                    intent: Intent,
-                ) {
-                    syncDeviceInfo(context)
-                }
-            },
-            IntentFilter(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION),
-        )
+        context.registerReceiver(receiver, IntentFilter(Intent.ACTION_BATTERY_CHANGED).apply {
+            addAction(android.media.AudioManager.RINGER_MODE_CHANGED_ACTION)
+        })
 
         // Sync on flashlight change
         if (!com.sameerasw.essentials.utils.DeviceUtils.isTorchAccessRestricted()) {
             val cameraManager = context.getSystemService(Context.CAMERA_SERVICE) as CameraManager
             cameraManager.registerTorchCallback(torchCallback, handler)
+            torchRegistered = true
         }
 
         // Sync on AOD change
@@ -185,6 +196,7 @@ object DeviceInfoSyncManager {
         }
 
     private fun syncDeviceInfo(context: Context) {
+        if (!isInitialized) return
         handler.removeCallbacks(syncDebouncer)
         handler.postDelayed(syncDebouncer, 250L)
     }
@@ -195,7 +207,7 @@ object DeviceInfoSyncManager {
     }
 
     private fun performSync(context: Context) {
-        if (!PlayServices.isAvailable(context)) return
+        if (!ModuleManager.available(ModuleRegistry.WATCH) || !PlayServices.isAvailable(context)) return
         val batteryStatus: Intent? =
             IntentFilter(Intent.ACTION_BATTERY_CHANGED).let { ifilter ->
                 context.registerReceiver(null, ifilter)

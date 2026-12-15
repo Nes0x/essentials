@@ -91,7 +91,7 @@ class EssentialsApp : Application() {
             .init(this)
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             com.sameerasw.essentials.services.DeviceInfoSyncManager
-                .init(this@EssentialsApp)
+                .reconcile(this@EssentialsApp)
         }
         com.sameerasw.essentials.utils.ServiceUtils
             .startRequiredServices(this)

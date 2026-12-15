@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services.tiles
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.KeyguardManager
@@ -306,8 +308,7 @@ class ScreenOffAccessibilityService :
                     proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
                 }
                 proximitySensor?.let {
-                    sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
-                    isProximityRegistered = true
+                    isProximityRegistered = sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
                     android.util.Log.d("ScreenOffService", "Registered proximity sensor listener")
                 }
             }
@@ -967,9 +968,18 @@ class ScreenOffAccessibilityService :
         if (::volumeStepsHandler.isInitialized) volumeStepsHandler.stop()
     }
 
+    val pocketSensorsActive: Boolean
+        get() = isLightSensorRegistered || (isProximityRegisteredForPocket && isProximityRegistered)
+
+    fun refreshPocketModule() {
+        if (!::pocketModeHandler.isInitialized) return
+        if (!ModuleManager.available(ModuleRegistry.POCKET)) pocketModeHandler.onScreenOff()
+        updatePocketModeSensors()
+    }
+
     private fun updatePocketModeSensors() {
         val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
-        val pocketModeEnabled = prefs.getBoolean("pocket_mode_enabled", false)
+        val pocketModeEnabled = ModuleManager.available(ModuleRegistry.POCKET) && prefs.getBoolean("pocket_mode_enabled", false)
         val useLightSensor = prefs.getBoolean("pocket_mode_use_light_sensor", false)
 
         val shouldRegisterLight = pocketModeEnabled && useLightSensor && isScreenOn
@@ -980,8 +990,7 @@ class ScreenOffAccessibilityService :
                 lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
             }
             if (lightSensor != null && !isLightSensorRegistered) {
-                sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_NORMAL)
-                isLightSensorRegistered = true
+                isLightSensorRegistered = sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_NORMAL)
                 android.util.Log.d("ScreenOffService", "Registered light sensor for pocket mode")
             }
         } else {
@@ -1009,7 +1018,7 @@ class ScreenOffAccessibilityService :
         if (event.sensor.type == Sensor.TYPE_LIGHT) {
             lightSensorLux = event.values[0]
             val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
-            val pocketModeEnabled = prefs.getBoolean("pocket_mode_enabled", false)
+            val pocketModeEnabled = ModuleManager.available(ModuleRegistry.POCKET) && prefs.getBoolean("pocket_mode_enabled", false)
             val useLightSensor = prefs.getBoolean("pocket_mode_use_light_sensor", false)
             val triggerDelayMs = (prefs.getFloat("pocket_mode_trigger_delay", 3f) * 1000).toLong()
             val lockScreenOnly = prefs.getBoolean("pocket_mode_lock_screen_only", false)
@@ -1050,7 +1059,7 @@ class ScreenOffAccessibilityService :
                 cancelPocketFlashlightTurnOff()
             }
 
-            val pocketModeEnabled = prefs.getBoolean("pocket_mode_enabled", false)
+            val pocketModeEnabled = ModuleManager.available(ModuleRegistry.POCKET) && prefs.getBoolean("pocket_mode_enabled", false)
             val useLightSensor = prefs.getBoolean("pocket_mode_use_light_sensor", false)
             val triggerDelayMs = (prefs.getFloat("pocket_mode_trigger_delay", 3f) * 1000).toLong()
             val lockScreenOnly = prefs.getBoolean("pocket_mode_lock_screen_only", false)
