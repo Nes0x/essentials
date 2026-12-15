@@ -57,6 +57,7 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
         ) {
             Text(stringResource(R.string.modules_title), style = MaterialTheme.typography.titleLarge)
             Text(stringResource(R.string.modules_intro), style = MaterialTheme.typography.bodyMedium)
+            ModuleCatalog(viewModel)
             Text(stringResource(R.string.modules_runtime_section), style = MaterialTheme.typography.titleMedium)
             RoundedCardContainer {
                 IconToggleItem(

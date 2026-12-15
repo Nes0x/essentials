@@ -4416,4 +4416,24 @@
     <string name="modules_pause">Wstrzymaj i ukryj</string>
     <string name="modules_hide">Ukryj sekcję</string>
     <string name="modules_hidden_notice">Ta sekcja jest ukryta. Włącz ją w Ustawieniach → Moduły aplikacji.</string>
+    <string name="modules_profiles">Profile funkcji</string>
+    <string name="modules_all">Wszystkie funkcje</string>
+    <string name="modules_phone">Tylko telefon</string>
+    <string name="modules_light">Mniej zadań w tle</string>
+    <string name="modules_features">Kategorie i funkcje</string>
+    <string name="modules_expand">Wybierz funkcje · dostępne %1$d z %2$d</string>
+    <string name="modules_managed">Wstrzymuje działanie w tle. Inne funkcje nadal mogą korzystać ze wspólnych zasobów.</string>
+    <string name="modules_changes">Zastosować zmiany?</string>
+    <string name="modules_impact">Liczba ukrytych funkcji wzrośnie o %1$d. Działanie w tle zostanie wstrzymane dla %2$s. Pozostałe funkcje mogą nadal działać. Zapisane ustawienia zostaną zachowane.</string>
+    <string name="modules_hide_only">Liczba ukrytych funkcji wzrośnie o %1$d. Ich działanie w tle i zapisane ustawienia pozostaną bez zmian.</string>
+    <string name="modules_active">Włączone lub skonfigurowane funkcje — %1$s</string>
+    <string name="modules_restore">Ponownie widoczne funkcje wraz z wymaganymi funkcjami nadrzędnymi — %1$s</string>
+    <string name="modules_diagnostics">Aktywność w tle</string>
+    <string name="modules_engine">Komponenty używane przez automatyzacje i tryby — %1$d</string>
+    <string name="modules_listening">Nasłuchuje</string>
+    <string name="modules_idle">Bezczynne</string>
+    <string name="modules_queued">Zaplanowano</string>
+    <string name="modules_working">W trakcie</string>
+    <string name="modules_work">Zadania okresowe</string>
+    <string name="modules_watch_note">Możesz wstrzymać synchronizację danych telefonu i kalendarza z zegarkiem. Polecenia zegarka i inne integracje pozostaną dostępne. Aktywna tapeta animowana może nadal pobierać obrazy dnia.</string>
 </resources>

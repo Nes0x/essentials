@@ -4564,4 +4564,24 @@
     <string name="modules_pause">Pause and hide</string>
     <string name="modules_hide">Hide section</string>
     <string name="modules_hidden_notice">This section is hidden. Enable it in Settings → Optional modules.</string>
+    <string name="modules_profiles">Feature profiles</string>
+    <string name="modules_all">All features</string>
+    <string name="modules_phone">Phone only</string>
+    <string name="modules_light">Fewer background tasks</string>
+    <string name="modules_features">Categories and features</string>
+    <string name="modules_expand">Choose features · %1$d of %2$d available</string>
+    <string name="modules_managed">Pauses background activity. Shared resources stay available to other features.</string>
+    <string name="modules_changes">Apply changes?</string>
+    <string name="modules_impact">This will hide %1$d features. Background activity will pause for %2$s. Other features may continue to run. Saved settings will be kept.</string>
+    <string name="modules_hide_only">This will hide %1$d features. Their background activity and saved settings will stay unchanged.</string>
+    <string name="modules_active">Currently enabled or configured — %1$s</string>
+    <string name="modules_restore">Features to show again, including required parents — %1$s</string>
+    <string name="modules_diagnostics">Background activity</string>
+    <string name="modules_engine">Automation components in use by DIY and Modes — %1$d</string>
+    <string name="modules_listening">Listening</string>
+    <string name="modules_idle">Idle</string>
+    <string name="modules_queued">Scheduled</string>
+    <string name="modules_working">Running</string>
+    <string name="modules_work">Periodic tasks</string>
+    <string name="modules_watch_note">Watch device data and calendar sync can pause. Watch commands and other integrations remain available. An active live wallpaper can still fetch daily images.</string>
 </resources>
