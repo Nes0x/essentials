@@ -104,6 +104,7 @@ class DIYViewModel(
      * @param automation [Automation] Target automation.
      */
     fun testAutomation(automation: Automation) {
+        if (DIYRepository.getAutomation(automation.id) == null) return
         val context = getApplication<Application>().applicationContext
         val actionsToTest =
             if (automation.type == Automation.Type.STATE || automation.type == Automation.Type.APP) {

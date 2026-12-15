@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.ui.activities
 
+import androidx.compose.runtime.collectAsState
+import com.sameerasw.essentials.domain.ModulePreferences
 import androidx.compose.ui.platform.LocalContext
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.navigation.findFragmentActivity
@@ -128,6 +130,11 @@ fun AutomationEditorScreen(
 
     val appContext = LocalContext.current.applicationContext
     remember(appContext) { DIYRepository.init(appContext) }
+    val disabledModules by ModulePreferences.disabledTabs.collectAsState()
+    if (com.sameerasw.essentials.domain.DIYTabs.DIY in disabledModules) {
+        LaunchedEffect(Unit) { onBack() }
+        return
+    }
 
     val automationId = route.automationId
     val automationTypeStr = route.automationType

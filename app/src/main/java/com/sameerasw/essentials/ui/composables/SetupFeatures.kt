@@ -9,6 +9,7 @@
 
 package com.sameerasw.essentials.ui.composables
 
+import com.sameerasw.essentials.domain.ModulePreferences
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.domain.registry.AppSettingsRegistry
@@ -131,6 +132,7 @@ fun SetupFeatures(
     viewModel.isScreenLockedSecurityEnabled.value
     val pinnedFeatureKeys by viewModel.pinnedFeatureKeys
     val toolbarTabs by viewModel.toolbarTabs
+    val disabledModules by ModulePreferences.disabledTabs.collectAsState()
     val context = LocalContext.current
 
     var showSheet by remember { mutableStateOf(false) }
@@ -1190,7 +1192,7 @@ fun SetupFeatures(
                         }
                     }
 
-                    val hiddenTabs = DIYTabs.MOVABLE.filter { it !in toolbarTabs }
+                    val hiddenTabs = DIYTabs.MOVABLE.filter { it !in toolbarTabs && it !in disabledModules }
                     if (hiddenTabs.isNotEmpty()) {
                         item {
                             RoundedCardContainer(

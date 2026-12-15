@@ -4398,4 +4398,22 @@
     <string name="diy_external_unsupported">Aplikacja nie zwróciła prawidłowego skrótu</string>
     <string name="island_section_compact_layout">Układ kompaktowy</string>
     <string name="island_chips_title">Kapsułki wyspy</string>
+    <string name="modules_title">Moduły aplikacji</string>
+    <string name="modules_desc">Wstrzymuj nieużywane automatyzacje lub ukrywaj sekcje z menu.</string>
+    <string name="modules_intro">Wybierz, czego potrzebujesz. Konfiguracje pozostają zapisane i wrócą po ponownym włączeniu sekcji.</string>
+    <string name="modules_runtime_section">Dostępność i działanie</string>
+    <string name="modules_menu_section">Tylko widoczność w menu</string>
+    <string name="modules_menu_desc">Te sekcje można ukryć bez zmiany ustawień Androida i bez zatrzymywania ich działania w tle.</string>
+    <string name="modules_diy_summary">Włączone: %1$d · zapisane: %2$d. Wyłączenie wstrzymuje automatyzacje i ukrywa zakładkę.</string>
+    <string name="modules_freeze_summary">Wybrane aplikacje: %1$d. Ukrycie nie odmraża aplikacji.</string>
+    <string name="modules_modes_summary">Aktywne: %1$d · zapisane tryby: %2$d. Ukrycie ich nie wyłącza.</string>
+    <string name="modules_menu_only">Ukryj tę sekcję bez zatrzymywania działania w tle.</string>
+    <string name="modules_confirm_title">Wyłączyć dostęp do sekcji %1$s?</string>
+    <string name="modules_diy_confirm">Masz %1$d włączonych i %2$d zapisanych automatyzacji. Nowe wyzwalacze i skróty nie będą działać podczas wstrzymania. Rozpoczęte akcje mogą się zakończyć, a wcześniejsze zmiany systemowe mogą pozostać. Reguły i ich indywidualne przełączniki zostaną zachowane. Tryby Androida pozostaną bez zmian.</string>
+    <string name="modules_freeze_confirm">Masz %1$d wybranych aplikacji. Ukrycie sekcji nie zmienia ich stanu zamrożenia ani działania zamrażania w tle. Włącz sekcję ponownie, aby nimi zarządzać.</string>
+    <string name="modules_modes_confirm">Masz %1$d aktywnych i %2$d zapisanych trybów. Ich warunki i reguły systemowe nadal będą działać. Włącz sekcję ponownie, aby nimi zarządzać.</string>
+    <string name="modules_menu_confirm">To tylko ukryje sekcję. Dotychczasowe działanie w tle i konfiguracja pozostaną bez zmian.</string>
+    <string name="modules_pause">Wstrzymaj i ukryj</string>
+    <string name="modules_hide">Ukryj sekcję</string>
+    <string name="modules_hidden_notice">Ta sekcja jest ukryta. Włącz ją w Ustawieniach → Moduły aplikacji.</string>
 </resources>

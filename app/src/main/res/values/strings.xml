@@ -4546,4 +4546,22 @@
     <string name="island_expanded_bubbles_title">Expanded secondary bubbles</string>
     <string name="island_expanded_bubbles_info">Shows media, live updates and other activities in more detail in a wider bubble.</string>
     <string name="island_chips_title">Island chips</string>
+    <string name="modules_title">Optional modules</string>
+    <string name="modules_desc">Pause unused automations or hide sections from the menu.</string>
+    <string name="modules_intro">Choose what you need. Saved configurations are retained and can be restored by enabling a section again.</string>
+    <string name="modules_runtime_section">Availability and activity</string>
+    <string name="modules_menu_section">Menu visibility only</string>
+    <string name="modules_menu_desc">These sections can be hidden without changing existing Android settings or stopping their background behavior.</string>
+    <string name="modules_diy_summary">%1$d enabled · %2$d saved. Turning off pauses automations and hides the tab.</string>
+    <string name="modules_freeze_summary">%1$d selected apps. Hiding does not unfreeze apps.</string>
+    <string name="modules_modes_summary">%1$d active · %2$d saved modes. Hiding does not deactivate them.</string>
+    <string name="modules_menu_only">Hide this section without stopping background behavior.</string>
+    <string name="modules_confirm_title">Disable access to %1$s?</string>
+    <string name="modules_diy_confirm">You have %1$d enabled and %2$d saved automations. New triggers and shortcuts will not run while paused. Existing actions may finish and previous system changes may remain. Saved rules and their individual switches are preserved. Android Modes are unaffected.</string>
+    <string name="modules_freeze_confirm">You have %1$d selected apps. Their freeze state and any background freeze behavior are not changed by hiding the section. Show it again to manage them.</string>
+    <string name="modules_modes_confirm">You have %1$d active and %2$d saved modes. Their conditions and system rules will remain active. Show the section again to manage them.</string>
+    <string name="modules_menu_confirm">This only hides the section. Existing background activity and configuration are unchanged.</string>
+    <string name="modules_pause">Pause and hide</string>
+    <string name="modules_hide">Hide section</string>
+    <string name="modules_hidden_notice">This section is hidden. Enable it in Settings → Optional modules.</string>
 </resources>

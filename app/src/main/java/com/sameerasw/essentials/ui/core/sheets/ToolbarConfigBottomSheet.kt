@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.ui.core.sheets
 
+import androidx.compose.runtime.collectAsState
+import com.sameerasw.essentials.domain.ModulePreferences
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -93,13 +95,14 @@ fun ToolbarConfigBottomSheet(
     val view = LocalView.current
     val lazyListState = rememberLazyListState()
 
+    val disabledModules by ModulePreferences.disabledTabs.collectAsState()
     val entries =
-        remember {
-            val visible = viewModel.toolbarTabs.value
+        remember(disabledModules) {
+            val visible = viewModel.toolbarTabs.value.filterNot { it in disabledModules }
             mutableStateListOf<Any>().apply {
                 addAll(visible)
                 add(HIDDEN_DIVIDER)
-                addAll(DIYTabs.MOVABLE.filter { it !in visible })
+                addAll(DIYTabs.MOVABLE.filter { it !in visible && it !in disabledModules })
             }
         }
 
@@ -123,7 +126,9 @@ fun ToolbarConfigBottomSheet(
 
     fun commit() {
         val index = entries.indexOf(HIDDEN_DIVIDER)
-        viewModel.setToolbarTabs(entries.subList(0, index).filterIsInstance<DIYTabs>())
+        val visible = entries.subList(0, index).filterIsInstance<DIYTabs>()
+        // Preserve toolbar membership of unavailable modules for re-enabling.
+        viewModel.setToolbarTabs(visible + viewModel.toolbarTabs.value.filter { it in disabledModules })
     }
 
     fun moveAcrossDivider(tab: DIYTabs) {

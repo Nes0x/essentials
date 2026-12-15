@@ -9,6 +9,7 @@
 
 package com.sameerasw.essentials.domain.diy
 
+import com.sameerasw.essentials.domain.ModulePreferences
 import android.content.Context
 import android.content.SharedPreferences
 import com.google.gson.GsonBuilder
@@ -27,7 +28,10 @@ object DIYRepository {
     private const val KEY_AUTOMATIONS = "saved_automations"
 
     private val _automations = MutableStateFlow<List<Automation>>(emptyList())
-    val automations = _automations.asStateFlow()
+    val savedAutomations = _automations.asStateFlow()
+    private val _runtimeAutomations = MutableStateFlow<List<Automation>>(emptyList())
+    // Existing execution paths only see available automations.
+    val automations = _runtimeAutomations.asStateFlow()
 
     private var prefs: SharedPreferences? = null
     private val gson =
@@ -77,6 +81,7 @@ object DIYRepository {
     private var appContext: Context? = null
 
     fun init(context: Context) {
+        ModulePreferences.init(context)
         DIYRuntimeStore.init(context)
         appContext = context.applicationContext
         if (prefs != null) return
@@ -98,7 +103,7 @@ object DIYRepository {
                 emptyList()
             }
         _automations.value = loadedList
-        updateActionShortcutLauncherState()
+        refreshModuleState()
     }
 
     private fun saveToPrefs() {
@@ -111,7 +116,7 @@ object DIYRepository {
         current.add(automation)
         _automations.value = current
         saveToPrefs()
-        updateActionShortcutLauncherState()
+        refreshModuleState()
     }
 
     fun updateAutomation(automation: Automation) {
@@ -121,7 +126,7 @@ object DIYRepository {
             current[index] = automation
             _automations.value = current
             saveToPrefs()
-            updateActionShortcutLauncherState()
+            refreshModuleState()
         }
     }
 
@@ -130,10 +135,15 @@ object DIYRepository {
         current.removeAll { it.id == id }
         _automations.value = current
         saveToPrefs()
-        updateActionShortcutLauncherState()
+        refreshModuleState()
     }
 
-    fun getAutomation(id: String): Automation? = _automations.value.find { it.id == id }
+    fun getAutomation(id: String): Automation? = _runtimeAutomations.value.find { it.id == id }
+
+    internal fun refreshModuleState() {
+        _runtimeAutomations.value = ModulePreferences.runtimeAutomations(_automations.value, ModulePreferences.disabledTabs.value)
+        updateActionShortcutLauncherState()
+    }
 
     fun automationToJson(automation: Automation): JsonElement = gson.toJsonTree(automation)
 
@@ -148,7 +158,7 @@ object DIYRepository {
         val context = appContext ?: return
         ShortcutServiceVisibility.sync(context)
         val showLauncher =
-            _automations.value.any { it.type == Automation.Type.ACTION_SHORTCUT && it.isEnabled }
+            _runtimeAutomations.value.any { it.type == Automation.Type.ACTION_SHORTCUT && it.isEnabled }
         val componentName =
             android.content.ComponentName(
                 context,
