@@ -93,7 +93,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     fun styleLabel(style: Presentation, group: String): String {
         if (style !in locations) return styles.getValue(style)
         val label = styles.getValue(Presentation.COMPACT)
-        return if (group.isEmpty() || group == "notifications") "$label · ${locations[style]}" else label
+        return if (group.isEmpty() || "notifications" in group.ruleValues()) "$label · ${locations[style]}" else label
     }
     val exceptionLabels = mapOf(
         VisibilityException.LANDSCAPE to stringResource(R.string.island_rule_exception_landscape),
@@ -138,10 +138,10 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
             policy.ordered.forEach { rule ->
                 val t = rule.target
                 val summary = listOfNotNull(
-                    groups[t.group] ?: t.group,
-                    modes[t.mode],
-                    t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${apps[it] ?: it}" },
-                    t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${apps[it] ?: it}" },
+                    if (t.group.isEmpty()) groups.getValue("") else ruleSelectionSummary(t.group.ruleValues(), groups, ""),
+                    ruleSelectionSummary(t.screenModes - ScreenMode.ALWAYS, modes, ScreenMode.ALWAYS),
+                    t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${ruleSelectionSummary(it.ruleValues(), apps + ("" to ""), "")}" },
+                    t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${ruleSelectionSummary(it.ruleValues(), apps + ("" to ""), "")}" },
                     if (rule.presentation != Presentation.HIDDEN && rule.exceptions.isNotEmpty()) {
                         val selected = VisibilityException.entries.filter { it in rule.exceptions }
                             .joinToString(", ") { exceptionLabels.getValue(it) }
@@ -235,7 +235,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     var location by remember(editing) {
         mutableStateOf(editing?.presentation?.takeIf { it in locations } ?: Presentation.COMPACT)
     }
-    val showLocation = style == Presentation.COMPACT && (target.group.isEmpty() || target.group == "notifications")
+    val showLocation = style == Presentation.COMPACT && (target.group.isEmpty() || "notifications" in target.group.ruleValues())
     var exceptions by remember(editing) { mutableStateOf(editing?.exceptions.orEmpty()) }
     var step by remember(editing) { mutableIntStateOf(0) }
     val stepTitles = listOf(
@@ -268,14 +268,22 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                 when (step) {
                     0 -> {
                         Text(stringResource(R.string.island_rule_content_help), style = MaterialTheme.typography.bodyMedium)
-                        RuleChoice(stringResource(R.string.island_rule_group), groups, target.group, icon = R.drawable.rounded_notifications_24) { target = target.copy(group = it) }
-                        RuleChoice(sourceLabel, choices, target.source, true, R.drawable.rounded_apps_24) { target = target.copy(source = it) }
+                        RuleMultiChoice(stringResource(R.string.island_rule_group), groups, "", target.group.ruleValues(), icon = R.drawable.rounded_notifications_24) {
+                            target = target.copy(group = it.encodeRuleValues())
+                        }
+                        RuleMultiChoice(sourceLabel, choices, "", target.source.ruleValues(), true, R.drawable.rounded_apps_24) {
+                            target = target.copy(source = it.encodeRuleValues())
+                        }
                         Text(stringResource(R.string.island_rule_source_help), style = MaterialTheme.typography.bodySmall)
                     }
                     1 -> {
                         Text(stringResource(R.string.island_rule_when_help), style = MaterialTheme.typography.bodyMedium)
-                        RuleChoice(stringResource(R.string.island_rule_mode), modes, target.mode, icon = R.drawable.rounded_fullscreen_portrait_24) { target = target.copy(mode = it) }
-                        RuleChoice(foregroundLabel, choices, target.foreground, true, R.drawable.rounded_smartphone_24) { target = target.copy(foreground = it) }
+                        RuleMultiChoice(stringResource(R.string.island_rule_mode), modes, ScreenMode.ALWAYS, target.screenModes - ScreenMode.ALWAYS, icon = R.drawable.rounded_fullscreen_portrait_24) {
+                            target = target.withScreenModes(it)
+                        }
+                        RuleMultiChoice(foregroundLabel, choices, "", target.foreground.ruleValues(), true, R.drawable.rounded_smartphone_24) {
+                            target = target.copy(foreground = it.encodeRuleValues())
+                        }
                         Text(stringResource(R.string.island_rule_foreground_help), style = MaterialTheme.typography.bodySmall)
                     }
                     else -> {
@@ -449,5 +457,122 @@ private fun <T : Any> RuleChoice(
             }
         },
         confirmButton = { TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.cancel)) } },
+    )
+}
+
+/** A small summary stays readable even when many apps are selected. */
+@Composable
+private fun <T : Any> ruleSelectionSummary(
+    selected: Set<T>,
+    choices: Map<T, String>,
+    allKey: T,
+): String {
+    if (selected.isEmpty()) return choices.getValue(allKey)
+    val labels = selected.map { choices[it] ?: it.toString() }
+    val first = labels.take(3).joinToString(", ")
+    return if (labels.size <= 3) first else stringResource(R.string.island_rule_more_selected, first, labels.size - 3)
+}
+
+/** The unrestricted choice is exclusive. A draft is only committed on Done. */
+@Composable
+private fun <T : Any> RuleMultiChoice(
+    title: String,
+    choices: Map<T, String>,
+    allKey: T,
+    selected: Set<T>,
+    searchable: Boolean = false,
+    icon: Int = R.drawable.rounded_filter_alt_24,
+    onSelect: (Set<T>) -> Unit,
+) {
+    var open by remember { mutableStateOf(false) }
+    val view = LocalView.current
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        onClick = { HapticUtil.performVirtualKeyHaptic(view); open = true },
+    ) {
+        Row(
+            Modifier.fillMaxWidth().padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            RuleIcon(icon)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.labelMedium)
+                Text(ruleSelectionSummary(selected, choices, allKey), color = MaterialTheme.colorScheme.primary)
+            }
+            RuleIcon(R.drawable.rounded_arrow_forward_24)
+        }
+    }
+    if (!open) return
+    var draft by remember { mutableStateOf(selected) }
+    var query by remember { mutableStateOf("") }
+    // Preserve uninstalled apps / unknown IDs so existing rules can still be edited.
+    val available = choices + selected.filterNot { it in choices }.associateWith { it.toString() }
+    val filtered = available.entries.filter {
+        it.key != allKey && (it.value.contains(query, true) || it.key.toString().contains(query, true))
+    }
+    AlertDialog(
+        onDismissRequest = { open = false },
+        title = { Text(title) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.island_rule_multi_help), style = MaterialTheme.typography.bodySmall)
+                if (searchable) {
+                    OutlinedTextField(
+                        value = query,
+                        onValueChange = { query = it },
+                        singleLine = true,
+                        label = { Text(stringResource(R.string.island_rule_search)) },
+                    )
+                }
+                Row(
+                    Modifier.fillMaxWidth().clickable {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        draft = emptySet()
+                    }.padding(vertical = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Checkbox(checked = draft.isEmpty(), onCheckedChange = null)
+                    Spacer(Modifier.width(12.dp))
+                    Text(choices.getValue(allKey), Modifier.weight(1f))
+                }
+                HorizontalDivider()
+                if (draft.isNotEmpty()) {
+                    Text(stringResource(R.string.island_rule_selected_count, draft.size), style = MaterialTheme.typography.labelMedium)
+                }
+                LazyColumn(Modifier.heightIn(max = 300.dp)) {
+                    items(filtered, key = { it.key.toString() }) { entry ->
+                        val checked = entry.key in draft
+                        Row(
+                            Modifier.fillMaxWidth().toggleable(
+                                value = checked,
+                                role = Role.Checkbox,
+                                onValueChange = {
+                                    HapticUtil.performVirtualKeyHaptic(view)
+                                    draft = if (it) draft + entry.key else draft - entry.key
+                                },
+                            ).padding(vertical = 10.dp),
+                            verticalAlignment = Alignment.CenterVertically,
+                        ) {
+                            Checkbox(checked = checked, onCheckedChange = null)
+                            Spacer(Modifier.width(12.dp))
+                            Column(Modifier.weight(1f)) {
+                                Text(entry.value)
+                                if (searchable) Text(entry.key.toString(), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            TextButton(onClick = {
+                HapticUtil.performVirtualKeyHaptic(view)
+                onSelect(draft)
+                open = false
+            }) { Text(stringResource(R.string.island_rule_selection_done)) }
+        },
+        dismissButton = { TextButton(onClick = { open = false }) { Text(stringResource(android.R.string.cancel)) } },
     )
 }

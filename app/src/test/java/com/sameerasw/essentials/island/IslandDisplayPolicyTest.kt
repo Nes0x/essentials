@@ -13,6 +13,74 @@ class IslandDisplayPolicyTest {
         DisplayRule(RuleTarget(ScreenMode.BOTH, "notifications", "chat", "game"), Presentation.NORMAL),
     )
 
+    @Test fun multipleSelectionsMatchAnyValueWithinEachFieldAndAllFieldsTogether() {
+        val target = RuleTarget(
+            ScreenMode.PORTRAIT,
+            group = setOf("notifications", "media").encodeRuleValues(),
+            source = setOf("chat", "mail").encodeRuleValues(),
+            foreground = setOf("game", "video").encodeRuleValues(),
+        ).withScreenModes(setOf(ScreenMode.PORTRAIT, ScreenMode.BOTH))
+        val rule = DisplayRule(target, Presentation.COMPACT_INLINE, setOf(VisibilityException.OWNER))
+        assertEquals(listOf(rule), DisplayRule.read(rule.encode()))
+        val policy = IslandDisplayPolicy(listOf(rule))
+        for (group in listOf("notifications", "media", "timer")) {
+            for (source in listOf("chat", "mail", "other", null)) {
+                for (foreground in listOf("game", "video", "other", null)) {
+                    for (landscape in listOf(false, true)) {
+                        for (fullscreen in listOf(false, true)) {
+                            val matches = group in listOf("notifications", "media") &&
+                                source in listOf("chat", "mail") && foreground in listOf("game", "video") &&
+                                (!landscape || fullscreen)
+                            assertEquals(
+                                if (matches) Presentation.COMPACT_INLINE else Presentation.NORMAL,
+                                policy.resolve(group, source, foreground, landscape, fullscreen),
+                            )
+                        }
+                    }
+                }
+            }
+        }
+        assertEquals(listOf(rule.copy(enabled = false)), DisplayRule.read(rule.copy(enabled = false).encode()))
+    }
+
+    @Test fun priorityUsesOnlyTheMatchingScreenAlternativeAndStableSavedOrder() {
+        val multi = DisplayRule(
+            RuleTarget(ScreenMode.PORTRAIT, source = "chat,mail").withScreenModes(setOf(ScreenMode.PORTRAIT, ScreenMode.BOTH)),
+            Presentation.LINE,
+        )
+        val full = DisplayRule(RuleTarget(ScreenMode.FULLSCREEN, source = "chat"), Presentation.EXPANDED)
+        val policy = IslandDisplayPolicy(listOf(multi, full))
+        assertEquals(Presentation.EXPANDED, policy.resolve("notifications", "chat", null, false, true))
+        assertEquals(Presentation.LINE, policy.resolve("notifications", "chat", null, true, true))
+        val first = DisplayRule(RuleTarget(ScreenMode.PORTRAIT, source = "chat"), Presentation.HIDDEN)
+        assertEquals(Presentation.HIDDEN, IslandDisplayPolicy(listOf(first, multi)).resolve("notifications", "chat", null, false, false))
+    }
+
+    @Test fun groupedRulesRoundTripCanonicalSelectionsAndRejectMalformedWildcards() {
+        val raw = "BOTH,PORTRAIT|notifications,media|mail,chat|video,game|LINE|SHOW_OWNER|OFF"
+        val rule = DisplayRule.read(raw).single()
+        assertEquals("PORTRAIT,BOTH|media,notifications|chat,mail|game,video|LINE|SHOW_OWNER|OFF", rule.encode())
+        assertEquals(listOf(rule), DisplayRule.read(raw + "\n" + rule.encode()))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read("ALWAYS,PORTRAIT||||LINE"))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read("ALWAYS||chat,||LINE"))
+        assertEquals("ALWAYS||||LINE", DisplayRule(RuleTarget(ScreenMode.ALWAYS).withScreenModes(emptySet()), Presentation.LINE).encode())
+    }
+
+    @Test fun multiForegroundExceptionsKeepHostOnlyForMatchingAppsAndScreens() {
+        val rule = DisplayRule(
+            RuleTarget(ScreenMode.ALWAYS, foreground = "game,video").withScreenModes(setOf(ScreenMode.LANDSCAPE, ScreenMode.FULL_PORTRAIT)),
+            Presentation.EXPANDED, setOf(VisibilityException.LANDSCAPE, VisibilityException.FULLSCREEN),
+        )
+        val hiding = IslandHiding(landscape = true, fullscreen = true)
+        val policy = IslandDisplayPolicy(listOf(rule))
+        assertEquals(true, policy.canShowException("video", true, false, hiding))
+        assertEquals(true, policy.canShowException("game", false, true, hiding))
+        assertEquals(false, policy.canShowException("other", true, false, hiding))
+        assertEquals(false, policy.canShowException(null, false, true, hiding))
+        assertEquals(Presentation.HIDDEN, policy.resolve("notifications", "chat", "other", true, false, hiding))
+        assertEquals(Presentation.EXPANDED, policy.resolve("notifications", "chat", "video", true, false, hiding))
+    }
+
     @Test fun iconPlacementFollowsTheSecondaryBubbleUnlessPinnedToTheIsland() {
         val legacy = DisplayRule.read("ALWAYS|notifications|||COMPACT|SHOW").single()
         assertEquals(true, legacy.presentation.useNotificationBubble(true))
