@@ -4557,8 +4557,8 @@
     <string name="desc_app_blur_scope">Blurs app bars and menus. Does not change the Island background.</string>
     <string name="desc_motion_blur_scope">Adds blur when scrolling. Independent of app background blur.</string>
     <string name="modules_title">Optional modules</string>
-    <string name="modules_desc">Pause unused automations or hide sections from the menu.</string>
-    <string name="modules_intro">Choose what you need. Saved configurations are retained and can be restored by enabling a section again.</string>
+    <string name="modules_desc">Choose available features, pause automations or hide sections.</string>
+    <string name="modules_intro">Tap a category name to see its features. Switching a category off keeps individual choices. Profiles replace feature selections.</string>
     <string name="modules_runtime_section">Availability and activity</string>
     <string name="modules_menu_section">Menu visibility only</string>
     <string name="modules_menu_desc">These sections can be hidden without changing existing Android settings or stopping their background behavior.</string>
@@ -4593,5 +4593,6 @@
     <string name="modules_queued">Scheduled</string>
     <string name="modules_working">Running</string>
     <string name="modules_work">Periodic tasks</string>
-    <string name="modules_watch_note">Watch device data and calendar sync can pause. Watch commands and other integrations remain available. An active live wallpaper can still fetch daily images.</string>
+    <string name="modules_watch_note">Watch commands and other integrations remain available.</string>
+    <string name="modules_wallpaper_note">An active live wallpaper can still fetch daily images.</string>
 </resources>

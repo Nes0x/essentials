@@ -29,6 +29,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Island plugins | CalendarPlugin, FlashlightPlugin, TimerPlugin, NavigationPlugin | On-device availability, update and disappearance |
 | SDK/Tasker | IslandPayload, PayloadValidator, RemoteItemMapper | Older payloads; expandedTimeoutMs, onExpandedTimeout and onDismiss |
 | Remote surfaces | RemoteSurfaceSession, RemoteSurfaceLifetime | RemoteSurfaceLifetimeTest; provider disconnect/reconnect, stale callbacks, bounded retries, resize and release |
+| Optional modules | ModulePreferences, ModuleRegistry, ModuleCatalog | ModulePreferencesTest, ModuleRegistryTest. Toggle one tab with unknown IDs saved, restore a category with exclusions and check the confirmation for each profile. |
 | Text/search | values/strings.xml, values-pl/strings.xml, FeatureRegistry | Validator, DeepLinksTest, search and Polish number forms |
 
 ## Island preferences
@@ -134,7 +135,7 @@ Island file sharing keeps display rules and app-specific durations. Both may con
 
 ## Optional modules
 
-Open Settings → Optional modules. Tap a category name to see its features. Its switch preserves individual exclusions. Turning on a child restores its required parents. The three feature profiles replace the feature selection and leave toolbar sections and DIY rules alone. Choices are local to the device and separate from settings backups.
+Open Settings → Optional modules. Tap a category name to see its features. Its switch preserves individual exclusions. Turning on a child restores its required parents. The three feature profiles replace the feature selection and leave toolbar sections and DIY rules alone. Choices are local to the device and separate from settings backups. Changing a tab preserves unknown tab IDs. The confirmation shows watch and live wallpaper exceptions only when the corresponding features become unavailable.
 
 DIY pauses new rule execution. Modes may still need automation components. Watch device data, watch calendar sync, Pocket mode, dynamic status bar icons, the battery notification, Stay on weak Wi-Fi and Daily Wallpaper support runtime suspension. A live wallpaper can still need image downloads, and the flashlight can still need proximity. Other switches control discovery only. Existing system changes, security controls, watch commands, Island providers and backups may remain active.
 

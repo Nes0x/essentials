@@ -6,6 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ModulePreferencesTest {
+    @Test fun changingOneTabPreservesUnknownIdsAndFixedTabs() {
+        val saved = setOf("FUTURE_TAB", DIYTabs.MODES.name)
+        val paused = ModulePreferences.updateNames(saved, DIYTabs.DIY, false)
+        assertEquals(saved + DIYTabs.DIY.name, paused)
+        assertEquals(saved, ModulePreferences.updateNames(paused, DIYTabs.DIY, true))
+        assertEquals(saved, ModulePreferences.updateNames(saved, DIYTabs.SETTINGS, false))
+    }
+
     @Test fun pausedAutomationsAreUnavailableWithoutMutatingSavedRules() {
         val saved = listOf(
             Automation("enabled", Automation.Type.TRIGGER),
