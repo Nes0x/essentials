@@ -106,7 +106,7 @@ jobs:
 
       - name: Review changes since the previous release
         if: github.event_name == 'workflow_dispatch'
-        run: python3 scripts/release_notes.py --review >> "$GITHUB_STEP_SUMMARY"
+        run: python3 scripts/release_notes.py --review --require-previous-release >> "$GITHUB_STEP_SUMMARY"
 
       - name: Validate curated release notes
         if: github.event_name == 'workflow_dispatch' && inputs.release_mode != 'build'
