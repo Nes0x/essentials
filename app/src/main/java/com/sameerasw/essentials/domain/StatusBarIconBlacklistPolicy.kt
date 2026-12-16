@@ -1,6 +1,18 @@
 package com.sameerasw.essentials.domain
 
 object StatusBarIconBlacklistPolicy {
+    fun shouldHideMotorolaIms(
+        iconControlEnabled: Boolean,
+        hideRequested: Boolean,
+        wasPresentBeforeEssentials: Boolean,
+        hideOverride: Boolean? = null,
+    ): Boolean =
+        when {
+            !iconControlEnabled -> wasPresentBeforeEssentials
+            hideOverride == false -> wasPresentBeforeEssentials
+            else -> hideOverride ?: hideRequested
+        }
+
     fun reconcile(
         currentBlacklist: String?,
         managedNames: Set<String>,

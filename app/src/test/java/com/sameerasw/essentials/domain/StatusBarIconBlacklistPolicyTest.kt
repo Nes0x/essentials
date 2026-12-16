@@ -55,4 +55,38 @@ class StatusBarIconBlacklistPolicyTest {
         assertTrue("ims" in managedWithIms)
         assertFalse("ims" in managedNames)
     }
+
+    @Test
+    fun motorolaImsToggleRestoresItsOriginalExternalState() {
+        assertTrue(
+            StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                iconControlEnabled = true,
+                hideRequested = false,
+                wasPresentBeforeEssentials = true,
+                hideOverride = false,
+            ),
+        )
+        assertFalse(
+            StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                iconControlEnabled = true,
+                hideRequested = false,
+                wasPresentBeforeEssentials = false,
+                hideOverride = false,
+            ),
+        )
+        assertTrue(
+            StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                iconControlEnabled = false,
+                hideRequested = true,
+                wasPresentBeforeEssentials = true,
+            ),
+        )
+        assertFalse(
+            StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                iconControlEnabled = false,
+                hideRequested = true,
+                wasPresentBeforeEssentials = false,
+            ),
+        )
+    }
 }

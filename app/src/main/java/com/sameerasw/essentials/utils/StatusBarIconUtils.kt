@@ -62,7 +62,7 @@ fun updateIconBlacklistSetting(
     context: Context,
     blacklistNames: Set<String>,
     motorolaImsHiddenOverride: Boolean? = null,
-) {
+): Boolean {
     val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
     val isEnabled =
         prefs.getBoolean(SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED, false)
@@ -86,15 +86,16 @@ fun updateIconBlacklistSetting(
             val preservePreexistingIms =
                 prefs.getBoolean(StatusBarIconViewModel.PREF_MOTOROLA_IMS_PREEXISTING, false)
             val shouldHideIms =
-                if (motorolaImsHiddenOverride == false) {
-                    preservePreexistingIms
-                } else {
-                    isEnabled && (motorolaImsHiddenOverride ?: motorolaImsEnabled)
-                }
+                StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                    iconControlEnabled = isEnabled,
+                    hideRequested = motorolaImsEnabled,
+                    wasPresentBeforeEssentials = preservePreexistingIms,
+                    hideOverride = motorolaImsHiddenOverride,
+                )
             if (managesMotorolaIms && shouldHideIms) add(MOTOROLA_IMS_ICON)
         }
     val current = readIconBlacklistSetting(context)
-    if (!current.succeeded) return
+    if (!current.succeeded) return false
 
     val updated =
         StatusBarIconBlacklistPolicy.reconcile(
@@ -102,9 +103,9 @@ fun updateIconBlacklistSetting(
             managedNames = managedNames,
             desiredNames = desiredNames,
         )
-    if (updated == current.value) return
+    if (updated == current.value) return true
 
-    writeSecureSetting(
+    return writeSecureSetting(
         context,
         ICON_BLACKLIST_KEY,
         updated,
@@ -148,7 +149,7 @@ private fun readIconBlacklistSetting(context: Context): SecureSettingRead {
             context,
             "settings get secure $ICON_BLACKLIST_KEY",
             notifyOnError = false,
-        ) ?: return SecureSettingRead(succeeded = false, value = null)
+        )?.takeIf { it.isNotBlank() } ?: return SecureSettingRead(succeeded = false, value = null)
     return SecureSettingRead(
         succeeded = true,
         value = value.takeUnless { it == "null" },

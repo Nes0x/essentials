@@ -26,7 +26,6 @@ import androidx.core.content.edit
 import androidx.lifecycle.ViewModel
 import com.sameerasw.essentials.domain.StatusBarIconRegistry
 import com.sameerasw.essentials.utils.ShellUtils
-import com.sameerasw.essentials.utils.writeSecureSetting
 import com.sameerasw.essentials.ui.core.pickers.NetworkType
 import com.sameerasw.essentials.utils.resetAllIconVisibilities
 import com.sameerasw.essentials.utils.updateIconBlacklistSetting
@@ -191,11 +190,13 @@ class StatusBarIconViewModel : ViewModel() {
             isMotorolaImsHidden.value = true
             updateIconBlacklist(context)
         } else {
-            updateIconBlacklistSetting(
+            val updateSucceeded =
+                updateIconBlacklistSetting(
                 context = context,
                 blacklistNames = StatusBarIconRegistry.getBlacklistNames(getIconVisibilities()),
                 motorolaImsHiddenOverride = false,
             )
+            if (!updateSucceeded) return
             prefs.edit {
                 putBoolean(PREF_MOTOROLA_IMS_HIDDEN, false)
                 remove(PREF_MOTOROLA_IMS_PREEXISTING)
