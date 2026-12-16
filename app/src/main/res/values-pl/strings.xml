@@ -4452,4 +4452,13 @@
     <string name="modules_work">Zadania okresowe</string>
     <string name="modules_watch_note">Polecenia zegarka i inne integracje pozostaną dostępne.</string>
     <string name="modules_wallpaper_note">Aktywna tapeta animowana może nadal pobierać obrazy dnia.</string>
+    <string name="modules_news_title">Co nowego w modułach?</string>
+    <string name="modules_news_label">Nowości</string>
+    <string name="modules_news_summary">Nieprzeczytane zmiany: %1$d</string>
+    <string name="modules_news_explanation">Twoje ustawienia modułów pozostają bez zmian. Tutaj możesz przeczytać o ulepszeniach, nawet jeśli moduł jest ukryty.</string>
+    <string name="modules_news_hidden">Obecnie niedostępny</string>
+    <string name="modules_news_read">Oznacz jako przeczytane</string>
+    <string name="modules_news_battery">Ukrycie tej funkcji może teraz wstrzymać usługę powiadomień o baterii.</string>
+    <string name="modules_news_calendar">Synchronizacja kalendarza jest teraz wstrzymywana, gdy moduł jest niedostępny.</string>
+    <string name="modules_news_diy">Wstrzymanie automatyzacji zachowuje reguły i zapobiega uruchamianiu kolejnych. Inne funkcje mogą nadal korzystać ze wspólnych komponentów.</string>
 </resources>

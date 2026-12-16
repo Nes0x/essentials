@@ -4600,4 +4600,13 @@
     <string name="modules_work">Periodic tasks</string>
     <string name="modules_watch_note">Watch commands and other integrations remain available.</string>
     <string name="modules_wallpaper_note">An active live wallpaper can still fetch daily images.</string>
+    <string name="modules_news_title">What’s new in modules</string>
+    <string name="modules_news_label">New</string>
+    <string name="modules_news_summary">Unread changes: %1$d</string>
+    <string name="modules_news_explanation">Your module choices stay unchanged. Read about improvements here, even if a module is hidden.</string>
+    <string name="modules_news_hidden">Currently unavailable</string>
+    <string name="modules_news_read">Mark as read</string>
+    <string name="modules_news_battery">Hiding this feature can now pause its battery notification service.</string>
+    <string name="modules_news_calendar">Calendar synchronization now stops when this module is unavailable.</string>
+    <string name="modules_news_diy">Pausing automations preserves your rules and prevents new rule execution. Other features may still use shared components.</string>
 </resources>
