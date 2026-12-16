@@ -76,8 +76,6 @@ class EssentialsApp : Application() {
             .initialize(this)
         com.sameerasw.essentials.utils.LogManager
             .init(this)
-        com.sameerasw.essentials.utils.network.WeakWifiKeeper
-            .init(this)
 
         // Init Automation
         com.sameerasw.essentials.domain.diy.DIYRepository
@@ -85,11 +83,15 @@ class EssentialsApp : Application() {
         ModesRepository.init(this)
         com.sameerasw.essentials.services.automation.AutomationManager
             .init(this)
-        ModesController.startWatching(this)
+        CoroutineScope(Dispatchers.IO).launch {
+            ModesController.startWatching(this@EssentialsApp)
+            com.sameerasw.essentials.utils.network.WeakWifiKeeper
+                .init(this@EssentialsApp)
+            com.sameerasw.essentials.services.CalendarSyncManager
+                .init(this@EssentialsApp)
+        }
         CoroutineScope(Dispatchers.IO).launch { ModesController.sync(this@EssentialsApp) }
-        com.sameerasw.essentials.services.CalendarSyncManager
-            .init(this)
-        kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+        CoroutineScope(Dispatchers.IO).launch {
             com.sameerasw.essentials.services.DeviceInfoSyncManager
                 .reconcile(this@EssentialsApp)
         }
@@ -141,7 +143,7 @@ class EssentialsApp : Application() {
 
         SentryAndroid.init(this) { options ->
             options.dsn =
-                "https://e105699467efe3a43a16bfbad3a63b33@o4510996760887296.ingest.de.sentry.io/4510996763312208"
+                "https://QZqCXF2RBsEL1ti5vV3cgKKp@s2978356.ap-sng-8.betterstackdata.com/2978356"
             options.isEnabled = true
 
             options.setBeforeSend { event, hint ->

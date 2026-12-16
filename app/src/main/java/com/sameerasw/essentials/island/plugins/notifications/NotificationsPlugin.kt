@@ -23,6 +23,9 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.domain.model.isSameConversation
+import com.sameerasw.essentials.domain.model.isConversationEditOf
+import com.sameerasw.essentials.domain.model.isOlderPostThan
+import com.sameerasw.essentials.domain.model.quietReplacement
 import com.sameerasw.essentials.domain.model.withConversationHistory
 import com.sameerasw.essentials.domain.model.readableNotificationText
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
@@ -487,7 +490,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val liveConversations = if (grouped) live.filter { it.isConversation && !it.ongoing }.mapNotNullTo(HashSet()) { it.conversationId } else emptySet()
         val stale = alerts.filter { stored ->
             !stored.key.startsWith("simulated_") && stored.key !in liveKeys &&
-                !(stored.key in eligibleKeys && stored.isConversation && !stored.ongoing && stored.conversationId in liveConversations)
+                !(stored.key in eligibleKeys && stored.isConversation && !stored.ongoing && stored.conversationId in liveConversations) &&
+                !(grouped && live.any { it.isConversationEditOf(stored) && !it.isOlderPostThan(stored) })
         }
         stale.forEach { removeQuietly(it.key) }
         live.forEach { alert ->
@@ -495,7 +499,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
             if (index >= 0) {
                 val previous = alerts[index]
                 // Leave fresh updates to the live event so it can also restart the timer.
-                if (previous.hubOnly || (previous.key == alert.key && !alert.hasNewPopupContentAfter(previous))) {
+                if (previous.hubOnly || alert.isConversationEditOf(previous) ||
+                    (previous.key == alert.key && !alert.hasNewPopupContentAfter(previous))) {
                     replaceQuietly(index, quietUpdate(alert, previous))
                 }
             } else {
@@ -561,12 +566,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun conversationsEnabled() = settings.isIslandNotifConversationsEnabled()
 
-    private fun quietUpdate(alert: ActiveNotificationAlert, previous: ActiveNotificationAlert): ActiveNotificationAlert {
-        val updated = alert.copy(hubOnly = previous.hubOnly)
-        return if (conversationsEnabled()) {
-            updated.withConversationHistory(previous, append = !updated.editOnly && updated.hasNewPopupContentAfter(previous))
-        } else updated
-    }
+    private fun quietUpdate(alert: ActiveNotificationAlert, previous: ActiveNotificationAlert) =
+        alert.quietReplacement(previous, conversationsEnabled())
 
     override fun onSuppressionChanged(suppressed: Boolean) {
         val c = ctx ?: return
@@ -657,12 +658,17 @@ class NotificationsPlugin : BaseIslandPlugin() {
         var alert = incoming
         val c = ctx ?: return
         if (!settings.isIslandShowNotificationsEnabled()) return
-        if (alert.editOnly) {
-            deferred.updateEdit(alert) { previous -> quietUpdate(alert, previous).copy(editOnly = false) }
+        val groupConversations = conversationsEnabled()
+        val existing = alerts.indexOfFirst { it.key == alert.key || groupConversations && alert.isSameConversation(it) }
+        val visible = alerts.getOrNull(existing)
+        val pending = deferred.find(alert, groupConversations)
+        val latest = pending ?: visible
+        if (latest != null && alert.isOlderPostThan(latest)) return
+        if (alert.editOnly || latest != null && alert.isConversationEditOf(latest)) {
+            deferred.updateEdit(alert, groupConversations) { quietUpdate(alert, it) }
             resumeDeferred()
-            val index = alerts.indexOfFirst { it.key == alert.key && it.isSameConversation(alert) }
-            if (index >= 0 && passesFilters(alert, forHub = hub())) {
-                replaceQuietly(index, quietUpdate(alert, alerts[index]).copy(editOnly = false))
+            if (visible != null && alert.isSameConversation(visible) && passesFilters(alert, forHub = hub())) {
+                replaceQuietly(existing, quietUpdate(alert, visible))
                 render()
             }
             return
@@ -692,9 +698,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             return
         }
         deferred.removeMatching(alert, conversationsEnabled())
-        val groupConversations = conversationsEnabled()
-        val existing = alerts.indexOfFirst { it.key == alert.key || groupConversations && alert.isSameConversation(it) }
-        val previous = alerts.getOrNull(existing)
+        val previous = visible
         // A hub snapshot may already contain the new text before its live alert arrives.
         val shouldReopen = previous != null &&
             alert.shouldReopenAfter(

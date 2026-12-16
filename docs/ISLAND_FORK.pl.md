@@ -29,6 +29,8 @@ Przykłady:
 
 W sekcji **Konwersacje i powtórzenia** włącz **Łącz wiadomości w rozmowy**. Rozpoznana edycja zastępuje poprzednią treść w tym samym miejscu. Gdy komunikator zmienia czas wiadomości, wyspa sprawdza nadawcę i sąsiednie wiadomości. Pojedyncza wiadomość z nowym czasem bez pasującej historii może nadal pojawić się jako nowa. Sekcja **Kolejka i czas wyświetlania** zawiera pauzę przy dotyku, czas dla aplikacji i ustawienia zaległych powiadomień. Filtr dymków Androida znajdziesz w sekcji **Źródła powiadomień**.
 
+Przy włączonym grupowaniu wyspa rozpoznaje korektę po zmianie klucza powiadomienia, jeśli aplikacja podaje ten sam skrót rozmowy. Edycja zachowuje pozycję w centrum i kolejce oczekujących powiadomień. Jeśli razem z edycją przyjdzie nowa odpowiedź, tylko ona zostanie dopisana. Starsze powiadomienie Androida nie nadpisze nowszej korekty.
+
 W opcjach centrum powiadomień włącz **Panel powiadomień** (domyślnie wyłączony). Przytrzymaj ikonę powiadomienia na wyspie. Przewijaj listę, dotknij tytułu, by zobaczyć szczegóły, lub strzałki, by zwinąć panel. Krzyżyk usuwa powiadomienie także z Androida. „Wyczyść wszystko” obejmuje tylko usuwalne wpisy z listy, również poza ekranem. Panel jest niedostępny przy ukrytej treści na blokadzie.
 
 W ustawieniach powiadomień wyspy można zmienić poniższe opcje. Fork rozdziela czas życia kolejki od widoczności. Ukryte wpisy mogą wrócić po zmianie warunków. Kolejność ikon pozostaje stabilna przy otwartej karcie; kolejka preferuje usuwanie zarchiwizowanych wpisów zamiast oczekujących wiadomości lub otwartej karty.
