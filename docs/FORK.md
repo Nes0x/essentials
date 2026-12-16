@@ -21,6 +21,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Area | Code | Regression checks |
 | --- | --- | --- |
 | Updates | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, stable and prerelease channels, independent outages. Only a higher fork build with its matching APK can trigger a download. The upstream version is informational. |
+| Status bar icons | StatusBarIconRegistry, StatusBarIconUtils, StatusBarIconHandler, StatusBarIconViewModel | StatusBarIconBlacklistPolicyTest: preserve entries from SystemUI Tuner/other tools across setting changes, reset and network updates; verify optional Motorola `ims` hiding persists across process/device restart without disabling IMS. |
 | Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
 | Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; messages sharing a timestamp, restamped edits and subsequent replies, stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
