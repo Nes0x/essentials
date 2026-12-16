@@ -26,7 +26,4 @@ if [[ ! -x /workspace/corretto21/bin/javac ]]; then
     tar -xzf "$tmp/jdk.tar.gz" --strip-components=1 -C "$tmp/jdk"
     mv -T "$tmp/jdk" /workspace/corretto21
 fi
-# Keep Gradle and Kotlin within one heap on 8 GiB Cloud workers.
-gradle_args=(--max-workers=2 -Pkotlin.compiler.execution.strategy=in-process)
-bash scripts/setup.sh "${gradle_args[@]}"
-bash scripts/verify.sh full --offline "${gradle_args[@]}"
+bash scripts/setup.sh --build-cache

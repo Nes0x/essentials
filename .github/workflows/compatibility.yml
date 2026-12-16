@@ -35,6 +35,9 @@ jobs:
         tasker_ref:
           - ${{ inputs.tasker_ref || 'main' }}
           - '758f3050c21147284cee8c52e91e198529a2b576'
+        # Tasker's daily workflow already tests main against main.
+        exclude:
+          - tasker_ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -75,7 +78,7 @@ jobs:
           curl --fail --silent --show-error --location --retry 3 \
             https://dl.google.com/android/repository/commandlinetools-linux-17093898_latest.zip \
             --output "$archive"
-          printf '%s  %s\n' 004febf4fc1c08a429c3a8bb9811ce5b48c69652 "$archive" | sha1sum --check
+          printf '%s  %s\n' c71a5ad028f8cd0ed744b0876beb0007f93d082a7ba3e215685bb2b6420da9d3 "$archive" | sha256sum --check
           unzip -q "$archive" -d "$cli"
           printf 'y\n' | "$cli/cmdline-tools/bin/sdkmanager" --sdk_root="$ANDROID_HOME" \
             'platforms;android-37.1' 'build-tools;36.0.0' 'platform-tools'

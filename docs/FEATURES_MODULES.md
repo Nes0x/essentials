@@ -1,6 +1,6 @@
 # Feature Modules & UI Composable Guide
 
-This document describes selected feature modules in `ui/features/`. The current package directories are apps, audio, automation, battery, consciousgate, display, freeze, hardware, lighting, liveupdates, location, modes, network, permissions, power, security, system, tiles, wallpaper, watch, watermark and widgets. See [Polish technical overview](TECHNICAL.pl.md).
+This document describes selected feature modules in `ui/features/`. The current package directories are apps, audio, automation, battery, consciousgate, display, freeze, hardware, lighting, liveupdates, location, modes, network, permissions, power, security, system, tiles, wallpaper, watch, watermark and widgets.
 
 ---
 

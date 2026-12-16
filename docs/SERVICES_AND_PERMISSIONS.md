@@ -1,6 +1,6 @@
 # Services, QS Tiles & Permissions Matrix
 
-> For Island, accessibility access hosts the overlay; notification listener access feeds notification/clock/navigation data, and calendar access is required for calendar events. Availability is source/device-dependent. See [Island troubleshooting](ISLAND_FORK.md#troubleshooting) and [PL overview](TECHNICAL.pl.md).
+> For Island, accessibility access hosts the overlay; notification listener access feeds notification/clock/navigation data, and calendar access is required for calendar events. Availability is source/device-dependent. See [Island troubleshooting](ISLAND_FORK.md#troubleshooting).
 
 This document outlines background services, Quick Settings tiles, and system permission requirements across the Essentials app.
 

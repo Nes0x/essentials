@@ -42,11 +42,7 @@ local.properties
 # Sentry auth token for mapping uploads
 sentry.properties
 
-
-
 .claude/
-
-.DS_Store
 
 # Python validation scripts
 __pycache__/

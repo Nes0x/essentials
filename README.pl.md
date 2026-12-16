@@ -23,12 +23,12 @@ Zachowuje funkcje oryginalnej aplikacji. Poniższe zestawienie dotyczy zmian for
 | Polski język | Rozbudowane tłumaczenia, poprawki odmiany, formatowania i wyszukiwania; jeden główny katalog polskich zasobów. |
 | Utrzymanie | Własny proces publikacji podpisanego APK, gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
 
-Szczegóły działania i przykłady: [przewodnik Island](docs/ISLAND_FORK.pl.md). Utrzymanie, klucze preferencji, migracje i testy: [przewodnik forka](docs/FORK.pl.md).
+Szczegóły działania i przykłady: [przewodnik Island (EN)](docs/ISLAND_FORK.md). Efekty wizualne i moduły aplikacji: [przewodnik forka (EN)](docs/FORK.md).
 
 ## Instalacja
 
 - Pobierz podpisany APK z [wydań tego forka](https://github.com/Nes0x/essentials/releases). Lista obejmuje wersje testowe; aby otrzymywać je w aplikacji, włącz sprawdzanie dostępności wersji testowych.
-- Minimalna wersja aplikacji to Android 8.0 (API 26). Poszczególne funkcje mogą wymagać nowszego Androida, zgodnego sprzętu lub dodatkowych uprawnień. Wersja w aktualnym kodzie to 23.0-beta.1 (versionCode 80); wydania forka mają osobne numery kompilacji.
+- Minimalna wersja aplikacji to Android 8.0 (API 26). Poszczególne funkcje mogą wymagać nowszego Androida, zgodnego sprzętu lub dodatkowych uprawnień. Wersję źródłową znajdziesz w [konfiguracji](app/build.gradle.kts). Wydania forka mają osobne numery kompilacji.
 - Nazwa pakietu nadal brzmi `com.sameerasw.essentials`. Aktualizacja w miejscu wymaga zgodnego podpisu i odpowiedniego versionCode. Przy przejściu z oryginału lub kompilacji podpisanej innym kluczem najpierw wyeksportuj ustawienia, a w razie potrzeby odinstaluj starą aplikację i zainstaluj fork. Odinstalowanie może usunąć dane. Po odtworzeniu sprawdź ustawienia i uprawnienia.
 - Instaluj wyłącznie zaufany APK. Porównaj SHA-256 z opisem wydania. Android może ograniczać dostęp aplikacji spoza sklepu do usług dostępności i powiadomień. Zapoznaj się z ostrzeżeniami i przyznaj jedynie potrzebne uprawnienia. Nie wyłączaj zabezpieczeń bez potrzeby.
 - Włącz Island i przyznaj wymagany dostęp do ułatwień dostępu. Powiadomienia, kalendarz i funkcje uprzywilejowane wymagają właściwych im uprawnień.
@@ -60,7 +60,7 @@ Poniższe obrazy przedstawiają oryginalne Essentials, a nie gwarantowany aktual
 
 ## Dokumentacja i rozwój
 
-Zacznij od [polskiego spisu dokumentacji](docs/README.pl.md) lub [angielskiego](docs/README.md). Instrukcje kompilacji: [przewodnik forka](docs/FORK.pl.md). Błędy forka zgłaszaj w [Issues](https://github.com/Nes0x/essentials/issues). Zasady udziału: [CONTRIBUTING.pl.md](CONTRIBUTING.pl.md).
+Zacznij od [spisu dokumentacji (EN)](docs/README.md). [Instrukcje kompilacji (EN)](docs/DEVELOPMENT_GUIDE.md#environment-setup). Błędy forka zgłaszaj w [Issues](https://github.com/Nes0x/essentials/issues). Zasady udziału: [Współtworzenie (EN)](CONTRIBUTING.md).
 
 ## O forku i tworzeniu z pomocą AI
 

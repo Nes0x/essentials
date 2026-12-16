@@ -1,6 +1,6 @@
 # Project Directory & Package Structure
 
-> This is a package overview, not an exhaustive tree. Additional major packages are `island/` (model, plugins, remote, service, state, ui) and `external/` (external-control routing). Root Gradle modules include `app`, `island-sdk`, `island-sdk-compose` and `stub`. See [Island](ISLAND.md) and [Polish technical overview](TECHNICAL.pl.md).
+> This is a package overview, not an exhaustive tree. Additional major packages are `island/` (model, plugins, remote, service, state, ui) and `external/` (external-control routing). Root Gradle modules include `app`, `island-sdk`, `island-sdk-compose` and `stub`. See [Island](ISLAND.md).
 
 This document outlines the package layout and file organization of the Essentials Android app following the **Feature-Modular Architecture** refactor.
 

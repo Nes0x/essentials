@@ -12,8 +12,9 @@ on:
       - '*.gradle.kts'
       - 'gradle.properties'
       - 'gradlew*'
-      - 'scripts/**'
-      - 'config/**'
+      - 'scripts/ci_gradle.py'
+      - 'scripts/test_emulator.sh'
+      - 'scripts/summarize_tests.py'
   workflow_dispatch:
     inputs:
       release_mode:
@@ -98,14 +99,8 @@ jobs:
           [[ "$version" =~ ^[0-9][0-9A-Za-z.-]*$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
-      - name: Verify fork settings
-        run: |
-          python3 scripts/check_fork.py
-          python3 scripts/check_release_hygiene.py
-          python3 scripts/check_ecosystem.py
-
-      - name: Validate translations
-        run: python3 scripts/validate_strings.py --strict
+      - name: Check fork settings, translations and release hygiene
+        run: bash scripts/verify.sh static
 
       - name: Build unsigned Release APK
         if: needs.plan.outputs.artifact == ''

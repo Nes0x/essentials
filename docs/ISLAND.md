@@ -1,6 +1,6 @@
 # Island
 
-> **Nes0x fork:** Read [Island fork behavior](ISLAND_FORK.md) ([PL](ISLAND_FORK.pl.md)) for display-policy precedence, per-notification visibility, queue and countdown changes. The original host architecture below still applies; automatic requests and visibility are additionally evaluated by IslandDisplayPolicy.
+> **Nes0x fork:** Read [Island fork behavior](ISLAND_FORK.md) for display-policy precedence, per-notification visibility, queue and countdown changes. The original host architecture below still applies; automatic requests and visibility are additionally evaluated by IslandDisplayPolicy.
 
 The Island is the camera-cutout overlay that shows live content (notifications, media, calls, timers, calendar, and more) inside a single black surface around the front camera. It is built as a small host plus a set of plugins: the host owns the window, the surface, every animation and every gesture; plugins only describe what to show.
 

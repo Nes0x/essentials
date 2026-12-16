@@ -1,6 +1,6 @@
 # Island in the Nes0x fork
 
-[English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
+[Host architecture](ISLAND.md) · [Maintenance](FORK.md)
 
 ## Upgrading to 23.0-beta.2
 
@@ -58,7 +58,7 @@ Items published by Tasker Island Integration stay visible while the app is open,
 
 If Island is missing, verify accessibility service, source permission, enabled source, screen state and display rule preview. For notifications check notification listener access, app filters, bubbles and conversation settings. For Tasker verify provider approval, that the provider publishes an item and that rules do not hide external integrations. Report Android version, device, fork build, reproduction and relevant settings; redact personal notification data.
 
-Source: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCountdown.kt, ForkNotificationSettings.kt, BubblePolicy.kt, ChronometerRepository.kt, IslandPayload.kt. Regression tests are listed in [FORK.md](FORK.md).
+See the [fork regression map](FORK.md#fork-regression-map).
 
 ### Finding Island settings
 

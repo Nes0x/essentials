@@ -1,19 +1,11 @@
-## Purpose / Cel
+## Change
 
-<!-- Describe the change and link the relevant issue. -->
+<!-- Explain user impact, related issues and compatibility risks. -->
 
-## Compatibility / Kompatybilność
+## Verification
 
-<!-- Existing users, settings, SDK clients, Tasker profiles; upstream impact if applicable. -->
+<!-- List local checks, CI for the PR head, relevant SDK and device results, and remaining gaps. Include screenshots for UI changes. -->
 
-## Verification / Weryfikacja
+## Release impact
 
-- [ ] Static checks pass; exact PR head CI checked.
-- [ ] Unit tests and release compilation verified for code changes.
-- [ ] Relevant SDK compatibility checks pass.
-- [ ] Device/emulator results or reason not tested are recorded; screenshots attached for UI changes.
-- [ ] English and Polish documentation/resources updated as needed.
-- [ ] Release impact, package identity and signing compatibility reviewed.
-- [ ] No secrets or personal data included; untested scenarios listed.
-
-<!-- Keep PRs focused. Do not publish without explicit owner approval. -->
+<!-- Note any changes to the root READMEs (EN/PL), dependencies, licenses, package identity or signing compatibility. -->

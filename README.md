@@ -28,7 +28,7 @@ For setup examples and exact behavior, read [Island guide](docs/ISLAND_FORK.md).
 ## Installation
 
 - Download a signed APK from **[this fork's releases](https://github.com/Nes0x/essentials/releases)**. The list includes prereleases; enable prerelease checks in the app if you want to receive those builds.
-- Android 8.0 (API 26) is the application's minimum SDK. Individual features require newer Android versions, compatible hardware or additional permissions. The current source version is 23.0-beta.1 (versionCode 80); the published fork builds have their own build numbers.
+- Android 8.0 (API 26) is the application's minimum SDK. Individual features require newer Android versions, compatible hardware or additional permissions. See [build settings](app/build.gradle.kts) for the source version. Published fork builds have separate build numbers.
 - The package is still `com.sameerasw.essentials`. Android requires a matching signing certificate and an acceptable version code for in-place updates. If switching from upstream or another build with a different signature, export your settings first, then uninstall the old app and install the fork if necessary. Uninstalling can erase app data. Restore and check permissions/settings afterward.
 - Install only an APK you trust. Compare its SHA-256 with the value in its release notes. Android may restrict sideloaded apps' Accessibility or Notification Listener access. Review the system warnings and grant only the permissions needed. Do not disable protections indiscriminately.
 - Enable Island in Essentials and grant the requested accessibility access; notification, calendar or privileged functions require their respective permissions. Use the app's permission screen for setup.
@@ -59,7 +59,7 @@ The following images show upstream Essentials, not a guarantee of the fork's cur
 
 ## Documentation and development
 
-Start with the [documentation index](docs/README.md) or [Polish index](docs/README.pl.md). For build instructions, see [Fork guide](docs/FORK.md) and [Development guide](docs/DEVELOPMENT_GUIDE.md). Report fork bugs in [fork Issues](https://github.com/Nes0x/essentials/issues); use [Contributing](CONTRIBUTING.md) to choose the correct target repository.
+Start with the [documentation index](docs/README.md). For build instructions, see [Fork guide](docs/FORK.md) and [Development guide](docs/DEVELOPMENT_GUIDE.md). Report fork bugs in [fork Issues](https://github.com/Nes0x/essentials/issues); use [Contributing](CONTRIBUTING.md) to choose the correct target repository.
 
 ## About this fork and AI-assisted development
 
