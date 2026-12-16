@@ -260,6 +260,21 @@ fun StatusBarIconSettingsUI(
                                             highlightSetting == context.getString(icon.displayNameRes),
                                     ),
                             )
+                            if (
+                                icon.id == "volte" &&
+                                Build.MANUFACTURER.contains("motorola", ignoreCase = true)
+                            ) {
+                                IconToggleItem(
+                                    iconRes = R.drawable.rounded_wifi_calling_bar_3_24,
+                                    title = stringResource(R.string.icon_motorola_ims),
+                                    description = stringResource(R.string.icon_motorola_ims_desc),
+                                    isChecked = viewModel.isMotorolaImsHidden.value,
+                                    onCheckedChange = { checked ->
+                                        viewModel.setMotorolaImsHidden(checked, context)
+                                    },
+                                    enabled = isPermissionGranted,
+                                )
+                            }
                         }
                     }
                 }

@@ -45,6 +45,7 @@ class StatusBarIconViewModel : ViewModel() {
     val batteryPercentageMode = mutableStateOf(0) // 0: Hide, 1: Always, 2: Charging
     val isPrivacyChipEnabled = mutableStateOf(true)
     val isWriteSettingsEnabled = mutableStateOf(false)
+    val isMotorolaImsHidden = mutableStateOf(false)
 
     val isHideSystemIconsEnabled = mutableStateOf(false)
     val isHideSystemIconsLockedOnlyEnabled = mutableStateOf(false)
@@ -71,6 +72,8 @@ class StatusBarIconViewModel : ViewModel() {
         const val PREF_SELECTED_NETWORK_TYPES = "selected_network_types"
         const val PREF_BATTERY_PERCENT_MODE = "battery_percent_mode"
         const val PREF_CLOCK_POSITION = "clock_position"
+        const val PREF_MOTOROLA_IMS_HIDDEN = "motorola_ims_icon_hidden"
+        const val PREF_MOTOROLA_IMS_PREEXISTING = "motorola_ims_icon_preexisting"
         const val PREF_HIDE_SYSTEM_ICONS = "hide_system_icons"
         const val PREF_HIDE_SYSTEM_ICONS_LOCKED_ONLY = "hide_system_icons_locked_only"
         const val PREF_HIDE_CLOCK = "hide_clock"
@@ -130,6 +133,7 @@ class StatusBarIconViewModel : ViewModel() {
         loadIconVisibilityState(context)
         loadSmartWiFiPref(context)
         loadSmartDataPref(context)
+        loadMotorolaImsPref(context)
         loadSelectedNetworkTypes(context)
         isWriteSettingsEnabled.value =
             com.sameerasw.essentials.utils.PermissionUtils
@@ -166,6 +170,38 @@ class StatusBarIconViewModel : ViewModel() {
         }
 
         updateIconBlacklist(context)
+    }
+
+    fun setMotorolaImsHidden(
+        hidden: Boolean,
+        context: Context,
+    ) {
+        val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
+        val wasHidden = prefs.getBoolean(PREF_MOTOROLA_IMS_HIDDEN, false)
+        if (hidden == wasHidden) return
+
+        if (hidden) {
+            prefs.edit {
+                putBoolean(
+                    PREF_MOTOROLA_IMS_PREEXISTING,
+                    com.sameerasw.essentials.utils.isIconBlacklistEntryPresent(context, "ims"),
+                )
+                putBoolean(PREF_MOTOROLA_IMS_HIDDEN, true)
+            }
+            isMotorolaImsHidden.value = true
+            updateIconBlacklist(context)
+        } else {
+            updateIconBlacklistSetting(
+                context = context,
+                blacklistNames = StatusBarIconRegistry.getBlacklistNames(getIconVisibilities()),
+                motorolaImsHiddenOverride = false,
+            )
+            prefs.edit {
+                putBoolean(PREF_MOTOROLA_IMS_HIDDEN, false)
+                remove(PREF_MOTOROLA_IMS_PREEXISTING)
+            }
+            isMotorolaImsHidden.value = false
+        }
     }
 
     // Backward compatibility methods
@@ -405,7 +441,7 @@ class StatusBarIconViewModel : ViewModel() {
      * Uses efficient Set-based operations through StatusBarIconRegistry
      */
     private fun updateIconBlacklist(context: Context) {
-        if (!isWriteSecureSettingsEnabled.value) return
+        if (!isWriteSecureSettingsEnabled.value && !isShellPermissionGranted.value) return
 
         val blacklistNames = StatusBarIconRegistry.getBlacklistNames(getIconVisibilities())
         updateIconBlacklistSetting(context, blacklistNames)
@@ -441,6 +477,11 @@ class StatusBarIconViewModel : ViewModel() {
         isSmartDataEnabled.value = prefs.getBoolean(PREF_SMART_DATA_ENABLED, false)
     }
 
+    private fun loadMotorolaImsPref(context: Context) {
+        val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
+        isMotorolaImsHidden.value = prefs.getBoolean(PREF_MOTOROLA_IMS_HIDDEN, false)
+    }
+
     private fun loadSelectedNetworkTypes(context: Context) {
         val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
         val currentTypes =
@@ -472,7 +513,7 @@ class StatusBarIconViewModel : ViewModel() {
      * Reset all icons to their default visibility states
      */
     fun resetAllIcons(context: Context) {
-        writeSecureSetting(context, ICON_BLACKLIST_SETTING, null)
+        setMotorolaImsHidden(false, context)
 
         // Reset UI state to defaults
         for (icon in StatusBarIconRegistry.ALL_ICONS) {
@@ -504,6 +545,11 @@ class StatusBarIconViewModel : ViewModel() {
 
         // Clear preferences
         resetAllIconVisibilities(context, defaultVisibilities)
+        context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE).edit {
+            putBoolean(PREF_SMART_WIFI_ENABLED, false)
+            putBoolean(PREF_SMART_DATA_ENABLED, false)
+        }
+        updateIconBlacklist(context)
     }
 
     private fun loadStatusBarSettings(context: Context) {

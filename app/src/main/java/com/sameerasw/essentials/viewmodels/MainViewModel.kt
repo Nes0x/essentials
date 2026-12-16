@@ -101,6 +101,7 @@ import com.sameerasw.essentials.utils.ScreenshotCleaner
 import com.sameerasw.essentials.utils.PrivilegedMode
 import com.sameerasw.essentials.utils.ShellUtils
 import com.sameerasw.essentials.utils.StatusBarInsetsUtils
+import com.sameerasw.essentials.utils.applySavedStatusBarIconBlacklist
 import com.sameerasw.essentials.utils.ShizukuUtils
 import com.sameerasw.essentials.utils.SplitScreenUtil
 import com.sameerasw.essentials.utils.SurfaceFlingerControl
@@ -3920,6 +3921,7 @@ class MainViewModel : ViewModel() {
             SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED,
             enabled,
         )
+        applySavedStatusBarIconBlacklist(context)
     }
 
     /**
