@@ -26,6 +26,11 @@ on:
           - draft
           - prerelease
           - stable
+      release_notes:
+        description: Curated English notes using the documented release sections (required except for build-only runs)
+        type: string
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -99,8 +104,26 @@ jobs:
           [[ "$version" =~ ^[0-9][0-9A-Za-z.-]*$ ]]
           echo "version=$version" >> "$GITHUB_OUTPUT"
 
+      - name: Review changes since the previous release
+        if: github.event_name == 'workflow_dispatch'
+        run: python3 scripts/release_notes.py --review >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Validate curated release notes
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode != 'build'
+        env:
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          mkdir -p dist
+          printf '%s\n' "$RELEASE_NOTES" | python3 scripts/release_notes.py --validate --output dist/changes.md
+
       - name: Check fork settings, translations and release hygiene
         run: bash scripts/verify.sh static
+
+      - name: Prepare build-only notes artifact
+        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'build'
+        run: |
+          mkdir -p dist
+          : > dist/changes.md
 
       - name: Build unsigned Release APK
         if: needs.plan.outputs.artifact == ''
@@ -143,7 +166,7 @@ jobs:
           cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Essentials-release-unsigned.apk
           git archive --format=zip --prefix=Essentials/ HEAD > dist/Essentials-source.zip
           unzip -tq dist/Essentials-source.zip
-          python3 scripts/release_notes.py > dist/changes.md
+          test -f dist/changes.md
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: github.event_name == 'workflow_dispatch'

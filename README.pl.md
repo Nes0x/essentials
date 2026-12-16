@@ -21,7 +21,7 @@ Zachowuje funkcje oryginalnej aplikacji. Poniższe zestawienie dotyczy zmian for
 | Zewnętrzni dostawcy | Opcjonalny czas rozwinięcia elementu, akcja po upływie czasu i akcja odrzucenia w SDK Island, przydatne w osobnym dodatku do Taskera. Stabilniejsza obsługa rozwiniętych widoków dostawców. |
 | Aktualizacje | Aplikacja proponuje nowsze zgodne kompilacje forka, a najnowszą wersję oryginału pokazuje osobno, informacyjnie. |
 | Polski język | Rozbudowane tłumaczenia, poprawki odmiany, formatowania i wyszukiwania; jeden główny katalog polskich zasobów. |
-| Utrzymanie | Własny proces publikacji podpisanego APK, gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
+| Utrzymanie | Własny proces publikacji podpisanego APK z opisami wydań po angielsku, opracowanymi na podstawie zmian w kodzie; gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
 
 Szczegóły działania i przykłady: [przewodnik Island (EN)](docs/ISLAND_FORK.md). Efekty wizualne i moduły aplikacji: [przewodnik forka (EN)](docs/FORK.md).
 

@@ -21,7 +21,7 @@ It retains the original app's features; the differences below describe changes i
 | External providers | Optional per-item expanded timeout, timeout action and dismiss action in the Island SDK; useful for the separate Tasker integration. Improved reliability of provider-drawn expanded views. |
 | Updates | In-app updates offer newer compatible fork builds; the latest original Essentials version is shown separately for information. |
 | Polish | Extensive Polish string updates, plural/formatting and search refinements; one canonical Polish resource directory. |
-| Maintenance | Fork-specific signed APK workflow, upstream release review branches, translation and preference checks, unit tests and fork-specific issue routing. |
+| Maintenance | Fork-specific signed APK workflow with curated English release notes based on source diffs, upstream release review branches, translation and preference checks, unit tests and fork-specific issue routing. |
 
 For setup examples and exact behavior, read [Island guide](docs/ISLAND_FORK.md). For maintenance, preference keys, migration and regression tests, see [Fork guide](docs/FORK.md).
 
