@@ -21,6 +21,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Area | Code | Regression checks |
 | --- | --- | --- |
 | Updates | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, stable and prerelease channels, independent outages. Only a higher fork build with its matching APK can trigger a download. The upstream version is informational. |
+| Status bar icons | StatusBarIconRegistry, StatusBarIconUtils, StatusBarIconHandler, StatusBarIconViewModel | StatusBarIconBlacklistPolicyTest: preserve entries from SystemUI Tuner/other tools across setting changes, reset and network updates; verify optional Motorola `ims` hiding persists across process/device restart without disabling IMS. |
 | Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
 | Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; messages sharing a timestamp, restamped edits and subsequent replies, stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
@@ -105,6 +106,10 @@ Visual quality presets atomically adjust only the five decoration quality prefer
 Opt-in adaptive visual quality (Android 10+) temporarily uses light edges, caps app blur, reduces decorative samples and selects lightweight Island progressive blur when thermal severity is severe. The saved settings and backdrop blur are not changed. The 10-second frame timing diagnostic records the app window only and is removed automatically; it is not an overlay FPS measurement.
 
 Light progressive blur now fades the actual silhouette in six bounded rings, strongest at the bottom, instead of drawing a faint external outline. Strength (0–100%, default 85%) and reach (6–32 dp, default 18 dp) are independent of backdrop blur and stored with Island visual preferences. Opening a layered card triggers the light pulse; a local settings preview uses the same renderer. Exact blur and notification timing are unchanged. Compare the preview and real Island over bright and dark backgrounds, including camera clearance.
+
+## Status bar icons
+
+Changing or resetting icon visibility preserves entries outside Essentials’ control, including custom entries from SystemUI Tuner. On Motorola devices you can hide the IMS icon where supported without disabling IMS or VoLTE.
 
 ## Upgrade checks
 

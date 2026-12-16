@@ -10,14 +10,27 @@
 package com.sameerasw.essentials.utils
 
 import android.content.Context
+import android.os.Build
 import android.provider.Settings
 import androidx.core.content.edit
+import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy
+import com.sameerasw.essentials.domain.StatusBarIconRegistry
+import com.sameerasw.essentials.viewmodels.StatusBarIconViewModel
 
 /**
  * Extensions and utilities for managing statusbar icon visibility
  */
 
 private const val ICON_BLACKLIST_KEY = "icon_blacklist"
+private const val MOTOROLA_IMS_ICON = "ims"
+private val CLOCK_POSITION_BLACKLIST_NAMES =
+    setOf("left_clock_position", "middle_clock_position", "right_clock_position")
+
+private data class SecureSettingRead(
+    val succeeded: Boolean,
+    val value: String?,
+)
 
 fun writeSecureSetting(
     context: Context,
@@ -37,39 +50,111 @@ fun writeSecureSetting(
         if (value == null) {
             "settings delete secure $key"
         } else {
-            "settings put secure $key $value"
+            "settings put secure $key ${ShellUtils.quoteArg(value)}"
         }
     ShellUtils.runCommand(context, command, notifyOnError = false)
     return true
 }
 
 /**
- * Update the icon blacklist setting in secure settings
+ * Reconcile the icon blacklist while preserving entries not owned by Essentials.
  */
 fun updateIconBlacklistSetting(
     context: Context,
     blacklistNames: Set<String>,
-) {
-    val repository =
-        com.sameerasw.essentials.data.repository
-            .SettingsRepository(context)
+    motorolaImsHiddenOverride: Boolean? = null,
+): Boolean {
+    val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
     val isEnabled =
-        repository.getBoolean(
-            com.sameerasw.essentials.data.repository.SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED,
-            false,
-        )
-    if (!isEnabled) return
-
+        prefs.getBoolean(SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED, false)
+    val motorolaImsEnabled =
+        prefs.getBoolean(StatusBarIconViewModel.PREF_MOTOROLA_IMS_HIDDEN, false)
+    val managesMotorolaIms =
+        Build.MANUFACTURER.contains("motorola", ignoreCase = true) &&
+            (motorolaImsEnabled || motorolaImsHiddenOverride != null)
     val position =
-        context
-            .getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
-            .getInt(com.sameerasw.essentials.viewmodels.StatusBarIconViewModel.PREF_CLOCK_POSITION, 0)
-    val names = blacklistNames + clockPositionBlacklist(position)
+        prefs.getInt(StatusBarIconViewModel.PREF_CLOCK_POSITION, 0)
+    val managedNames =
+        buildSet {
+            StatusBarIconRegistry.ALL_ICONS.forEach { addAll(it.blacklistNames) }
+            addAll(CLOCK_POSITION_BLACKLIST_NAMES)
+            if (managesMotorolaIms) add(MOTOROLA_IMS_ICON)
+        }
+    val desiredNames =
+        buildSet {
+            if (isEnabled) {
+                addAll(blacklistNames)
+                addAll(clockPositionBlacklist(position))
+            }
+            val preservePreexistingIms =
+                prefs.getBoolean(StatusBarIconViewModel.PREF_MOTOROLA_IMS_PREEXISTING, false)
+            val shouldHideIms =
+                StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                    iconControlEnabled = isEnabled,
+                    hideRequested = motorolaImsEnabled,
+                    wasPresentBeforeEssentials = preservePreexistingIms,
+                    hideOverride = motorolaImsHiddenOverride,
+                )
+            if (managesMotorolaIms && shouldHideIms) add(MOTOROLA_IMS_ICON)
+        }
+    val current = readIconBlacklistSetting(context)
+    if (!current.succeeded) return false
 
-    writeSecureSetting(
+    val updated =
+        StatusBarIconBlacklistPolicy.reconcile(
+            currentBlacklist = current.value,
+            managedNames = managedNames,
+            desiredNames = desiredNames,
+        )
+    if (updated == current.value) return true
+
+    return writeSecureSetting(
         context,
         ICON_BLACKLIST_KEY,
-        names.takeIf { it.isNotEmpty() }?.joinToString(","),
+        updated,
+    )
+}
+
+fun applySavedStatusBarIconBlacklist(context: Context) {
+    val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
+    val visibilities =
+        StatusBarIconRegistry.ALL_ICONS.associate { icon ->
+            icon.id to prefs.getBoolean(icon.preferencesKey, icon.defaultVisible)
+        }
+    updateIconBlacklistSetting(context, StatusBarIconRegistry.getBlacklistNames(visibilities))
+}
+
+fun isIconBlacklistEntryPresent(
+    context: Context,
+    entry: String,
+): Boolean {
+    val current = readIconBlacklistSetting(context)
+    return current.succeeded && current.value.orEmpty().split(',').any { it.trim() == entry }
+}
+
+private fun readIconBlacklistSetting(context: Context): SecureSettingRead {
+    if (PermissionUtils.canWriteSecureSettings(context)) {
+        try {
+            return SecureSettingRead(
+                succeeded = true,
+                value = Settings.Secure.getString(context.contentResolver, ICON_BLACKLIST_KEY),
+            )
+        } catch (_: Exception) {
+        }
+    }
+
+    if (!ShellUtils.hasPermission(context)) {
+        return SecureSettingRead(succeeded = false, value = null)
+    }
+    val value =
+        ShellUtils.runCommandWithOutput(
+            context,
+            "settings get secure $ICON_BLACKLIST_KEY",
+            notifyOnError = false,
+        )?.takeIf { it.isNotBlank() } ?: return SecureSettingRead(succeeded = false, value = null)
+    return SecureSettingRead(
+        succeeded = true,
+        value = value.takeUnless { it == "null" },
     )
 }
 

@@ -8,6 +8,10 @@ Telefon wymaga wyższego numeru kompilacji Nes0x i pasującego APK, także w wer
 
 Plik konfiguracji wyspy zachowuje reguły wyświetlania i czasy dla aplikacji. Mogą zawierać nazwy pakietów, więc aplikacja pomija je przy wysyłaniu do publicznej galerii. Pełne przywrócenie kopii może usunąć ustawienia, których w niej brakuje.
 
+## Ikony paska stanu
+
+Przy zmianie lub resetowaniu widoczności ikon Essentials zachowuje wpisy innych narzędzi, którymi sam nie zarządza. Na telefonach Motorola opcja **Ikona IMS Motoroli** pozwala ukryć ikonę, jeśli system ją obsługuje. Usługi IMS i VoLTE pozostają aktywne.
+
 ## Wydajność efektów wizualnych
 
 W ustawieniach aplikacji możesz wyłączyć animację poświaty nowych funkcji lub całą poświatę. Rozmycie aplikacji (25–100%, domyślnie 100%) obejmuje krawędzie, przejścia i karty. Rozmycie podczas przewijania i rozmycie tła wyspy ustawiasz oddzielnie.
