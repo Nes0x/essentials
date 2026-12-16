@@ -15,8 +15,11 @@ internal data class RuleTarget(
     val foreground: String = "",
     val additionalModes: Set<ScreenMode> = emptySet(),
 ) {
-    val screenModes: Set<ScreenMode>
-        get() = setOf(mode) + additionalModes
+    val screenModes = setOf(mode) + additionalModes
+    val groups = group.ruleValues()
+    val includesNotifications get() = groups.isEmpty() || "notifications" in groups
+    val sources = source.ruleValues()
+    val foregroundApps = foreground.ruleValues()
 
     fun withScreenModes(selected: Set<ScreenMode>): RuleTarget {
         val modes = selected.filterNot { it == ScreenMode.ALWAYS }.sortedBy { it.ordinal }
@@ -28,9 +31,9 @@ internal data class RuleTarget(
 }
 
 // Empty means unrestricted; commas cannot occur in package names or built-in group IDs.
-internal fun String.ruleValues(): Set<String> = if (isEmpty()) emptySet() else split(',').toSet()
+private fun String.ruleValues(): Set<String> = if (isEmpty()) emptySet() else split(',').toSet()
 internal fun Set<String>.encodeRuleValues(): String = filter { it.isNotEmpty() }.sorted().joinToString(",")
-private fun String.matchesRuleValue(value: String?): Boolean = isEmpty() || (value != null && value in ruleValues())
+private fun Set<String>.matchesRuleValue(value: String?) = isEmpty() || value in this
 
 private fun parseRuleValues(value: String): String? {
     if (value.isEmpty()) return ""
@@ -127,7 +130,7 @@ private fun ScreenMode.matchesScreen(landscape: Boolean, fullscreen: Boolean) = 
 }
 
 private fun RuleTarget.matchingSpecificity(landscape: Boolean, fullscreen: Boolean): Int =
-    screenModes.filter { it.matchesScreen(landscape, fullscreen) }.maxOfOrNull { it.specificity } ?: -1
+    screenModes.maxOf { if (it.matchesScreen(landscape, fullscreen)) it.specificity else -1 }
 
 internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
     private val priority = compareByDescending<DisplayRule> { it.target.source.isNotEmpty() }
@@ -145,19 +148,20 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
     private val screenOrders = Array(4) { index ->
         val landscape = index and 2 != 0
         val fullscreen = index and 1 != 0
-        rules.filter { it.target.matchingSpecificity(landscape, fullscreen) >= 0 }
+        rules.filter { it.enabled && it.target.matchingSpecificity(landscape, fullscreen) >= 0 }
             .sortedWith(priority.thenByDescending { it.target.matchingSpecificity(landscape, fullscreen) })
     }
 
-    private val showingExceptions = ordered.filter { it.enabled && it.exceptions.isNotEmpty() && it.presentation != Presentation.HIDDEN }
+    private fun activeRules(landscape: Boolean, fullscreen: Boolean) =
+        screenOrders[(if (landscape) 2 else 0) + (if (fullscreen) 1 else 0)]
 
     // Sources are known only after plugins start. Keep the host alive only when
     // one candidate covers every active screen restriction. Never combine exceptions
     // from different rules; the winning rule still filters each individual item.
     fun canShowException(foreground: String?, landscape: Boolean, fullscreen: Boolean, hiding: IslandHiding): Boolean =
-        hiding.hidesScreen(landscape, fullscreen) && showingExceptions.any { rule ->
-            rule.target.foreground.matchesRuleValue(foreground) &&
-                rule.target.matchingSpecificity(landscape, fullscreen) >= 0 &&
+        hiding.hidesScreen(landscape, fullscreen) && activeRules(landscape, fullscreen).any { rule ->
+            rule.exceptions.isNotEmpty() && rule.presentation != Presentation.HIDDEN &&
+                rule.target.foregroundApps.matchesRuleValue(foreground) &&
                 !hiding.allowing(rule.exceptions).hidesScreen(landscape, fullscreen)
         }
 
@@ -176,14 +180,13 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         fullscreen: Boolean,
         hiding: IslandHiding = IslandHiding(),
     ): Presentation {
-        val screenIndex = (if (landscape) 2 else 0) + (if (fullscreen) 1 else 0)
-        val match = screenOrders[screenIndex].firstOrNull {
+        val match = activeRules(landscape, fullscreen).firstOrNull {
             val target = it.target
-            it.enabled && target.source.matchesRuleValue(source) &&
-                target.foreground.matchesRuleValue(foreground) &&
-                target.group.matchesRuleValue(group)
+            target.sources.matchesRuleValue(source) &&
+                target.foregroundApps.matchesRuleValue(foreground) &&
+                target.groups.matchesRuleValue(group)
         }
-        val remaining = hiding.allowing(match?.exceptions.orEmpty())
+        val remaining = if (match == null || match.exceptions.isEmpty()) hiding else hiding.allowing(match.exceptions)
         if (remaining.hidesScreen(landscape, fullscreen) || remaining.hidesOwner(group, source, foreground)) {
             return Presentation.HIDDEN
         }

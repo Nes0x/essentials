@@ -71,7 +71,7 @@ object ModuleManager {
     var disabled: Set<String> = emptySet()
         private set
 
-    private fun prefs(context: Context) = context.getSharedPreferences("optional_modules_prefs", Context.MODE_PRIVATE)
+    private fun prefs(context: Context) = context.getSharedPreferences(ModulePreferences.PREFS, Context.MODE_PRIVATE)
 
     fun init(context: Context) {
         ModulePreferences.init(context)
@@ -87,12 +87,14 @@ object ModuleManager {
     fun available(id: String) = id !in state.value
 
     fun applySelection(context: Context, selection: Set<String>) {
+        if (selection == disabled) return
         prefs(context).edit().putStringSet(KEY, selection).apply()
         disabled = selection
         val previous = state.value
         refreshVisibility()
         val next = state.value
         val app = context.applicationContext
+        if (next == previous) return
         fun changed(id: String) = (id in previous) != (id in next)
         if (changed(ModuleRegistry.BATTERIES)) {
             com.sameerasw.essentials.utils.ServiceUtils.refreshBatteryNotification(app)

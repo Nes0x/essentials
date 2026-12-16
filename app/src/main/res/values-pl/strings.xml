@@ -400,8 +400,8 @@
     <string name="hilight_cooldown_off">Wył.</string>
     <string name="hilight_cooldown_minutes">%1$d min</string>
     <string name="hilight_hint">Efekt kończy się po upływie ustawionego czasu, maksymalnie po 30 sekundach. Podczas jego odtwarzania systemowe efekty Hilight Pixela, np. dla połączeń i Gemini, są wstrzymane.</string>
-    <string name="search_hilight_notifications_title">Powiadomienia Hilight</string>
-    <string name="search_hilight_notifications_desc">Zapal tylne diody LED, gdy pojawią się powiadomienia</string>
+    <string name="search_hilight_notifications_title">Powiadomienia na diodach Hilight</string>
+    <string name="search_hilight_notifications_desc">Odtwarzaj efekt przypisany do aplikacji po nadejściu jej powiadomienia</string>
     <string name="hilight_duration_title">Czas trwania</string>
     <string name="hilight_duration_value">%1$d s</string>
     <string name="hilight_try_it">Wypróbuj</string>
@@ -423,7 +423,7 @@
     <string name="hilight_app_effect_summary_repeats">%1$s · %2$d×</string>
     <string name="hilight_auto_color_title">Dopasuj kolor aplikacji</string>
     <string name="hilight_progress_title">Postęp na diodach Hilight</string>
-    <string name="feat_hilight_notifications_title">Efekty powiadomień na diodach Hilight</string>
+    <string name="feat_hilight_notifications_title">Powiadomienia na diodach Hilight</string>
     <string name="feat_hilight_progress_desc">Pokazuj na diodach postęp pobierania i aktualizacje na żywo</string>
     <string name="about_desc_hilight_progress">W miarę postępu pobierania lub innego zadania z aktualizacjami na żywo zapalają się kolejne diody Hilight. Każda odpowiada jednej ósmej zadania. Na koniec migają wszystkie osiem diod. Funkcja wymaga Shizuku. Po każdym restarcie telefonu uruchom Shizuku ponownie.</string>
     <string name="hilight_progress_toggle_title">Pokaż postęp na żywo</string>
@@ -431,12 +431,12 @@
     <string name="hilight_progress_mode_monochrome">Monochromatyczne</string>
     <string name="hilight_progress_mode_sequential">Sekwencyjne</string>
     <string name="hilight_progress_mode_vibgyor">WIBGYOR</string>
-    <string name="search_hilight_progress_title">Postęp na żywo w Hilight</string>
-    <string name="search_hilight_progress_desc">Pokaż postęp pobierania i aktualizacji na żywo na tylnych diodach LED</string>
+    <string name="search_hilight_progress_title">Postęp na diodach Hilight</string>
+    <string name="search_hilight_progress_desc">Pokazuj na diodach postęp pobierania i aktualizacje na żywo</string>
     <string name="feat_lockscreen_shortcuts_title">Skróty na ekranie blokady</string>
     <string name="feat_lockscreen_shortcuts_desc">Uruchamiaj własne działania z ekranu blokady</string>
     <string name="about_desc_lockscreen_shortcuts">Dodaje skróty Essentials w dolnych rogach ekranu blokady. Dotknij i przytrzymaj skrót, aby uruchomić przypisaną akcję. Funkcja wymaga wyłączenia systemowych skrótów na ekranie blokady.</string>
-    <string name="lockscreen_shortcuts_enable_title">Włącz skróty ekranu blokady</string>
+    <string name="lockscreen_shortcuts_enable_title">Włącz skróty na ekranie blokady</string>
     <string name="lockscreen_shortcuts_status_unknown">Zablokuj telefon, aby aplikacja Essentials mogła sprawdzić, czy system wyświetla już skróty na ekranie blokady.</string>
     <string name="lockscreen_shortcuts_status_present">Skróty systemowe są już włączone. W ustawieniach „Tapeta i styl” wybierz „Brak” dla obu skrótów, aby korzystać ze skrótów Essentials.</string>
     <string name="lockscreen_shortcuts_status_none">Nie znaleziono skrótów na ekranie blokady systemu.</string>
@@ -469,7 +469,7 @@
     <string name="volume_steps_enable_title">Włącz większy skok głośności</string>
     <string name="volume_steps_per_press_title">Liczba poziomów na naciśnięcie</string>
     <string name="volume_steps_hint">Każde naciśnięcie przycisku zmienia głośność multimediów o wybraną liczbę stopni. Przytrzymanie powtarza tę zmianę, chyba że przypisano do niego inną czynność.</string>
-    <string name="search_volume_steps_enable_title">Skok głośności</string>
+    <string name="search_volume_steps_enable_title">Większy skok głośności</string>
     <string name="search_volume_steps_enable_desc">Ustaw, o ile zmieni się głośność multimediów po naciśnięciu przycisku</string>
     <string name="search_volume_steps_per_press_desc">Liczba poziomów głośności na naciśnięcie</string>
     <string name="feat_app_volume_title">Głośność aplikacji</string>
@@ -484,7 +484,7 @@
     <string name="app_volume_ignore_focus_title">Ignoruj żądania wyciszenia z innych aplikacji</string>
     <string name="app_volume_focus_ignored_summary">%1$s · Ignoruj żądania wyciszenia</string>
     <string name="app_volume_hint">Aplikacje odtwarzające dźwięk pojawiają się tutaj automatycznie. Dotknij aplikacji, aby zmienić jej głośność. Usuń ją z listy, aby przywrócić domyślną głośność.</string>
-    <string name="search_app_volume_enable_title">Głośność aplikacji</string>
+    <string name="search_app_volume_enable_title">Osobna głośność aplikacji</string>
     <string name="search_app_volume_enable_desc">Ustaw osobną głośność dla każdej aplikacji</string>
     <string name="search_app_volume_apps_desc">Poziomy głośności dla poszczególnych aplikacji</string>
     <string name="app_volume_overlay_title">Sterowanie w panelu głośności</string>
@@ -653,7 +653,7 @@
     <string name="notification_lighting_dash_length_title">Długość</string>
     <string name="notification_lighting_dash_glow_title">Blask</string>
     <string name="notification_lighting_dash_glow_length_title">Długość połysku</string>
-    <string name="notification_lighting_pulse_overlap_title">Nakładanie się pulsu</string>
+    <string name="notification_lighting_pulse_overlap_title">Nakładanie się impulsów</string>
     <string name="notification_lighting_ripple_sparkle_title">Błysk</string>
     <string name="notification_lighting_ripple_opacity_title">Krycie</string>
     <string name="notification_lighting_ripple_position_section">Położenie</string>
@@ -1055,8 +1055,8 @@
     <string name="feat_always_on_display_desc">Pokazuj godzinę i informacje, gdy ekran jest wyłączony</string>
     <string name="feat_calendar_sync_title">Synchronizacja kalendarza</string>
     <string name="feat_calendar_sync_desc">Synchronizuj kalendarz telefonu z zegarkiem</string>
-    <string name="feat_lock_from_watch_title">Zablokuj z poziomu zegarka</string>
-    <string name="feat_lock_from_watch_desc">Zablokuj swój telefon z poziomu zegarka</string>
+    <string name="feat_lock_from_watch_title">Blokowanie telefonu zegarkiem</string>
+    <string name="feat_lock_from_watch_desc">Zablokuj ekran telefonu z zegarka</string>
     <string name="remote_lock_mode_title">Tryb blokady</string>
     <string name="remote_lock_mode_screen_off">Wyłącz ekran</string>
     <string name="remote_lock_mode_lock">Zablokuj</string>
@@ -1125,7 +1125,7 @@
     <string name="search_skip_silent_title">Pomijaj ciche powiadomienia</string>
     <string name="search_skip_silent_desc">Nie podświetlaj ekranu przy cichych powiadomieniach</string>
     <string name="search_flashlight_pulse_title">Pulsowanie latarki</string>
-    <string name="search_flashlight_pulse_desc">Sygnalizuj nowe powiadomienia powolnym pulsowaniem latarki</string>
+    <string name="search_flashlight_pulse_desc">Sygnalizuj nowe powiadomienia pulsowaniem latarki</string>
     <string name="search_only_facing_down_title">Tylko gdy telefon leży ekranem w dół</string>
     <string name="search_only_facing_down_desc">Uruchamiaj pulsowanie latarki tylko wtedy, gdy telefon leży ekranem w dół</string>
     <string name="snooze_no_channels_discovered">Nie wykryto jeszcze żadnych kanałów systemowych. Pojawią się tutaj po wykryciu.</string>
@@ -1175,7 +1175,7 @@
     <string name="search_remap_power_hold_title">Przytrzymanie przycisku zasilania</string>
     <string name="search_remap_power_hold_desc">Asystent cyfrowy, menu zasilania lub działania niestandardowe</string>
     <string name="search_flashlight_pocket_title">Wykrywanie telefonu w kieszeni</string>
-    <string name="search_flashlight_pocket_desc">Automatyczne wyłączanie latarki po umieszczeniu w kieszeni</string>
+    <string name="search_flashlight_pocket_desc">Wyłączaj latarkę, gdy telefon jest w kieszeni</string>
     <string name="search_night_light_enable_title">Włącz dynamiczne podświetlenie nocne</string>
     <string name="search_night_light_enable_desc">Główny przełącznik dynamicznego podświetlenia nocnego</string>
     <string name="search_app_lock_enable_title">Włącz blokadę aplikacji</string>
@@ -1462,8 +1462,8 @@
     <string name="diy_trigger_charger_connected">Ładowarka podłączona</string>
     <string name="diy_trigger_charger_disconnected">Ładowarka odłączona</string>
     <string name="diy_trigger_schedule">Harmonogram</string>
-    <string name="diy_trigger_bluetooth_connected">Urządzenie Bluetooth połączone</string>
-    <string name="diy_trigger_bluetooth_disconnected">Rozłączono urządzenie Bluetooth</string>
+    <string name="diy_trigger_bluetooth_connected">Połączono z urządzeniem Bluetooth</string>
+    <string name="diy_trigger_bluetooth_disconnected">Rozłączono z urządzeniem Bluetooth</string>
     <string name="diy_trigger_wifi_connected">Połączono z siecią Wi-Fi</string>
     <string name="diy_trigger_wifi_disconnected">Rozłączono z siecią Wi-Fi</string>
     <string name="diy_trigger_arrive_location">Przybycie na miejsce</string>
@@ -2389,8 +2389,8 @@
     <string name="refresh_rate_section_values">Częstotliwość odświeżania</string>
     <string name="refresh_rate_mode_fixed">Stała</string>
     <string name="refresh_rate_mode_range">Zakres</string>
-    <string name="refresh_rate_fixed_title">Stała częstotliwość odświeżania ekranu</string>
-    <string name="refresh_rate_fixed_desc">Ustaw tę samą minimalną i maksymalną częstotliwość odświeżania</string>
+    <string name="refresh_rate_fixed_title">Stała częstotliwość odświeżania</string>
+    <string name="refresh_rate_fixed_desc">Ustaw jedną częstotliwość odświeżania ekranu</string>
     <string name="refresh_rate_min_title">Minimalna częstotliwość odświeżania</string>
     <string name="refresh_rate_min_desc">Wybierz najniższą częstotliwość odświeżania ekranu</string>
     <string name="refresh_rate_peak_title">Maksymalna częstotliwość odświeżania</string>
@@ -2406,7 +2406,7 @@
     <string name="search_refresh_rate_range_title">Zakres częstotliwości odświeżania</string>
     <string name="search_refresh_rate_range_desc">Ustaw osobno minimalną i maksymalną częstotliwość odświeżania</string>
     <string name="search_refresh_rate_reset_title">Przywróć domyślną częstotliwość odświeżania</string>
-    <string name="search_refresh_rate_reset_desc">Usuń własne ustawienia częstotliwości odświeżania</string>
+    <string name="search_refresh_rate_reset_desc">Przywróć systemowe sterowanie częstotliwością odświeżania</string>
     <string name="feat_aod_force_turn_off_title">Wymuś wyłączenie AOD</string>
     <string name="feat_aod_force_turn_off_desc">Wyłączaj AOD, gdy nie ma powiadomień. Wymaga włączenia usługi ułatwień dostępu.</string>
     <string name="feat_auto_accessibility_title">Automatycznie włączaj usługę ułatwień dostępu</string>
@@ -2757,7 +2757,7 @@
     <string name="action_restart_shizuku">Uruchom ponownie Shizuku</string>
     <string name="toast_enter_shizuku_token">Najpierw wpisz token uwierzytelniający Shizuku w ustawieniach</string>
     <string name="feat_pocket_mode_title">Tryb kieszonkowy</string>
-    <string name="feat_pocket_mode_desc">Zapobiega przypadkowym interakcjom, gdy telefon znajduje się w kieszeni</string>
+    <string name="feat_pocket_mode_desc">Blokuj przypadkowe dotknięcia ekranu w kieszeni</string>
     <string name="about_desc_pocket_mode">Tryb kieszonkowy chroni przed przypadkowymi dotknięciami, gdy telefon jest w kieszeni lub torbie.\n\nPo zasłonięciu czujnika zbliżeniowego pojawi się nakładka blokująca dotyk. Naciśnij dowolny przycisk głośności, aby ją zamknąć. Możesz dodatkowo użyć czujnika światła, ustawić opóźnienie lub ograniczyć działanie tej funkcji do ekranu blokady.\n\nWybierz aplikacje, w których tryb ma pozostać wyłączony. Domyślnie nie włącza się podczas grania ani odtwarzania strumieniowego.\n\nTa funkcja wymaga włączonej usługi ułatwień dostępu. Jeśli telefon nie ma niektórych czujników, tryb kieszonkowy może zakłócać głębokie uśpienie i zwiększać zużycie baterii.</string>
     <string name="pocket_mode_use_light_title">Użyj czujnika światła</string>
     <string name="pocket_mode_use_light_desc">Używaj czujnika światła razem z czujnikiem zbliżeniowym, aby dokładniej wykrywać telefon w kieszeni</string>
@@ -4168,8 +4168,8 @@
     <string name="app_ops_search_apps">Szukaj aplikacji</string>
     <string name="app_ops_search_ops">Szukaj operacji</string>
     <string name="app_volume_percent">%1$d%%</string>
-    <string name="feat_stay_on_weak_wifi_title">Zachowaj połączenie ze słabą siecią Wi-Fi</string>
-    <string name="feat_stay_on_weak_wifi_desc">Korzystaj z Wi-Fi zamiast danych komórkowych nawet przy słabym sygnale</string>
+    <string name="feat_stay_on_weak_wifi_title">Utrzymuj Wi-Fi przy słabym sygnale</string>
+    <string name="feat_stay_on_weak_wifi_desc">Preferuj Wi-Fi, gdy telefon próbuje przełączyć się na dane komórkowe</string>
     <string name="about_desc_stay_on_weak_wifi">Gdy sygnał Wi-Fi jest słaby, Android nadal korzysta z tej sieci zamiast przełączać się na transmisję danych komórkowych.\n\nEssentials zmienia ocenę jakości sieci przez Shizuku lub z uprawnieniami roota przy każdym połączeniu z Wi-Fi. Przy bardzo słabym sygnale internet może nadal działać wolno.</string>
     <string name="label_sort">Sortuj</string>
     <string name="app_sort_name">Nazwa</string>
@@ -4299,11 +4299,11 @@
     <string name="desc_new_feature_glow">Wyróżnia nowe funkcje i ustawienia poświatą.</string>
     <string name="label_animated_new_feature_glow">Animowana poświata nowych funkcji</string>
     <string name="desc_animated_new_feature_glow">Wyświetla ruchomą poświatę zamiast statycznego wyróżnienia.</string>
-    <string name="label_app_blur_scale">Intensywność rozmycia aplikacji</string>
+    <string name="label_app_blur_scale">Siła rozmycia w aplikacji</string>
     <string name="label_app_light_edge_effect">Lekki efekt krawędzi</string>
     <string name="desc_app_light_edge_effect">Zastępuje rozmycie pod górnym i dolnym paskiem gradientem. Pozostałe efekty rozmycia nie zmieniają się.</string>
     <string name="island_progressive_blur_light_desc">Zmiękcza krawędzie podczas otwierania rozwiniętej karty i pulsowania. Używa lekkiego efektu, chyba że włączysz dokładne rozmycie.</string>
-    <string name="island_progressive_blur_exact_title">Dokładne stopniowe rozmycie</string>
+    <string name="island_progressive_blur_exact_title">Dokładne rozmycie podczas pulsowania</string>
     <string name="island_progressive_blur_exact_desc">Rozmywa powierzchnię i poświatę podczas pulsowania. Może zmniejszać płynność.</string>
     <string name="label_visual_presets">Profile jakości efektów</string>
     <string name="desc_visual_presets">Wybierz profil, a następnie dostosuj efekty. Zmienia się tylko jakość efektów; włączone funkcje i rozmycie tła wyspy pozostają bez zmian.</string>
@@ -4321,7 +4321,7 @@
     <string name="visual_diagnostics_running">Rejestrowanie klatek aplikacji…</string>
     <string name="visual_diagnostics_empty">Nie zarejestrowano prawidłowych klatek.</string>
     <string name="visual_diagnostics_error">Pomiar czasu klatek jest niedostępny w tym oknie.</string>
-    <string name="visual_diagnostics_report">%1$d klatek · mediana %2$.1f ms · 95. percentyl %3$.1f ms</string>
+    <string name="visual_diagnostics_report">Liczba klatek: %1$d · mediana %2$.1f ms · 95. percentyl %3$.1f ms</string>
     <string name="visual_diagnostics_deadlines">Klatki przekraczające limit czasu: %1$d / %2$d</string>
     <string name="visual_diagnostics_no_deadlines">Limity czasu klatek są niedostępne.</string>
     <string name="visual_diagnostics_omitted">Brakujące próbki: %1$d</string>
@@ -4329,7 +4329,7 @@
     <string name="island_progressive_blur_reach_title">Zasięg miękkich krawędzi</string>
     <string name="island_progressive_blur_preview">Podgląd lekkiego efektu</string>
     <string name="island_progressive_blur_preview_desc">Zmieniaj suwaki, aby zobaczyć efekt w jego najsilniejszej fazie na przykładowym tle.</string>
-    <string name="island_progressive_blur_replay">Odtwórz puls</string>
+    <string name="island_progressive_blur_replay">Powtórz pulsowanie</string>
     <string name="label_marquee_speed">Prędkość przewijania tekstu</string>
     <string name="duo_adaptive_contrast_title">Adaptacyjny kontrast</string>
     <string name="duo_adaptive_contrast_info">Pierścień Duo zwykle stosuje jasny lub ciemny motyw systemu, więc może zlewać się z aplikacją w tle. Adaptacyjny kontrast wybiera jasny lub ciemny na podstawie tego, co faktycznie jest za pierścieniem.\n\nAndroid mierzy tylko średnią jasność tego obszaru, tak jak dla paska nawigacji. Nie jest wykonywany zrzut ekranu i żadna treść ekranu nie trafia do aplikacji.\n\nWymaga Androida 12 lub nowszego oraz Shizuku, Porter lub roota (nie Dhizuku). Aktualizuje się najwyżej raz na sekundę, wstrzymuje się przy wyłączonym ekranie i nie działa przy włączonym obrysie Duo.</string>
@@ -4399,29 +4399,29 @@
     <string name="island_section_compact_layout">Układ kompaktowy</string>
     <string name="island_chips_title">Kapsułki wyspy</string>
     <string name="settings_section_visual_performance">Wydajność wizualna</string>
-    <string name="settings_section_app_blur">Rozmycie aplikacji</string>
+    <string name="settings_section_app_blur">Rozmycie w aplikacji</string>
     <string name="settings_section_visual_animations">Animacje i poświaty</string>
     <string name="settings_section_visual_diagnostics">Diagnostyka wydajności</string>
     <string name="visual_preset_custom">Własny</string>
-    <string name="visual_preset_quality_detail">Pełne rozmycie aplikacji, pełne efekty dekoracyjne, dokładne rozmycie wyspy podczas pulsowania.</string>
-    <string name="visual_preset_balanced_detail" formatted="false">Rozmycie aplikacji na 50%, lżejsze animacje i efekt pulsowania wyspy.</string>
-    <string name="visual_preset_performance_detail" formatted="false">Rozmycie aplikacji na 25%, gradient na krawędziach, lżejsze animacje i statyczne poświaty.</string>
+    <string name="visual_preset_quality_detail">Pełne rozmycie w aplikacji, pełne efekty dekoracyjne, dokładne rozmycie wyspy podczas pulsowania.</string>
+    <string name="visual_preset_balanced_detail" formatted="false">Rozmycie w aplikacji na 50%, lżejsze animacje i efekt pulsowania wyspy.</string>
+    <string name="visual_preset_performance_detail" formatted="false">Rozmycie w aplikacji na 25%, gradient na krawędziach, lżejsze animacje i statyczne poświaty.</string>
     <string name="desc_app_blur_scope">Rozmywa paski i menu aplikacji. Nie zmienia rozmycia tła wyspy.</string>
     <string name="desc_motion_blur_scope">Rozmywa treść podczas przewijania. Działa niezależnie od rozmycia tła aplikacji.</string>
     <string name="modules_title">Moduły aplikacji</string>
-    <string name="modules_desc">Wstrzymuj nieużywane automatyzacje lub ukrywaj sekcje z menu.</string>
-    <string name="modules_intro">Wybierz, czego potrzebujesz. Konfiguracje pozostają zapisane i wrócą po ponownym włączeniu sekcji.</string>
-    <string name="modules_runtime_section">Dostępność i działanie</string>
-    <string name="modules_menu_section">Tylko widoczność w menu</string>
-    <string name="modules_menu_desc">Te sekcje można ukryć bez zmiany ustawień Androida i bez zatrzymywania ich działania w tle.</string>
+    <string name="modules_desc">Wybierz dostępne funkcje, wstrzymaj automatyzacje lub ukryj sekcje.</string>
+    <string name="modules_intro">Dotknij nazwy kategorii, aby zobaczyć jej funkcje. Wyłączenie kategorii zachowuje wybór funkcji. Zastosowanie profilu zastępuje ten wybór.</string>
+    <string name="modules_runtime_section">Automatyzacje</string>
+    <string name="modules_menu_section">Widoczność sekcji</string>
+    <string name="modules_menu_desc">Ukrycie sekcji nie zmienia ustawień Androida ani działania w tle.</string>
     <string name="modules_diy_summary">Włączone: %1$d · zapisane: %2$d. Wyłączenie wstrzymuje automatyzacje i ukrywa zakładkę.</string>
     <string name="modules_freeze_summary">Wybrane aplikacje: %1$d. Ukrycie nie odmraża aplikacji.</string>
-    <string name="modules_modes_summary">Aktywne: %1$d · zapisane tryby: %2$d. Ukrycie ich nie wyłącza.</string>
-    <string name="modules_menu_only">Ukryj tę sekcję bez zatrzymywania działania w tle.</string>
+    <string name="modules_modes_summary">Aktywne tryby: %1$d z %2$d. Ukrycie sekcji nie wyłącza trybów.</string>
+    <string name="modules_menu_only">Ukrycie nie zmienia działania w tle.</string>
     <string name="modules_confirm_title">Wyłączyć dostęp do sekcji %1$s?</string>
-    <string name="modules_diy_confirm">Masz %1$d włączonych i %2$d zapisanych automatyzacji. Nowe wyzwalacze i skróty nie będą działać podczas wstrzymania. Rozpoczęte akcje mogą się zakończyć, a wcześniejsze zmiany systemowe mogą pozostać. Reguły i ich indywidualne przełączniki zostaną zachowane. Tryby Androida pozostaną bez zmian.</string>
-    <string name="modules_freeze_confirm">Masz %1$d wybranych aplikacji. Ukrycie sekcji nie zmienia ich stanu zamrożenia ani działania zamrażania w tle. Włącz sekcję ponownie, aby nimi zarządzać.</string>
-    <string name="modules_modes_confirm">Masz %1$d aktywnych i %2$d zapisanych trybów. Ich warunki i reguły systemowe nadal będą działać. Włącz sekcję ponownie, aby nimi zarządzać.</string>
+    <string name="modules_diy_confirm">Włączone automatyzacje: %1$d z %2$d. Wstrzymanie blokuje nowe wyzwalacze i skróty. Rozpoczęte akcje mogą się zakończyć. Reguły, ich ustawienia i tryby Androida pozostaną bez zmian.</string>
+    <string name="modules_freeze_confirm">Wybrane aplikacje: %1$d. Ukrycie sekcji nie odmraża aplikacji ani nie zatrzymuje zamrażania w tle.</string>
+    <string name="modules_modes_confirm">Aktywne tryby: %1$d z %2$d. Po ukryciu sekcji warunki i reguły systemowe nadal będą działać.</string>
     <string name="modules_menu_confirm">To tylko ukryje sekcję. Dotychczasowe działanie w tle i konfiguracja pozostaną bez zmian.</string>
     <string name="modules_pause">Wstrzymaj i ukryj</string>
     <string name="modules_hide">Ukryj sekcję</string>
@@ -4431,19 +4431,20 @@
     <string name="modules_phone">Tylko telefon</string>
     <string name="modules_light">Mniej zadań w tle</string>
     <string name="modules_features">Kategorie i funkcje</string>
-    <string name="modules_expand">Wybierz funkcje · dostępne %1$d z %2$d</string>
+    <string name="modules_expand">Dostępne funkcje: %1$d z %2$d</string>
     <string name="modules_managed">Wstrzymuje działanie w tle. Inne funkcje nadal mogą korzystać ze wspólnych zasobów.</string>
     <string name="modules_changes">Zastosować zmiany?</string>
-    <string name="modules_impact">Liczba ukrytych funkcji wzrośnie o %1$d. Działanie w tle zostanie wstrzymane dla %2$s. Pozostałe funkcje mogą nadal działać. Zapisane ustawienia zostaną zachowane.</string>
-    <string name="modules_hide_only">Liczba ukrytych funkcji wzrośnie o %1$d. Ich działanie w tle i zapisane ustawienia pozostaną bez zmian.</string>
-    <string name="modules_active">Włączone lub skonfigurowane funkcje — %1$s</string>
-    <string name="modules_restore">Ponownie widoczne funkcje wraz z wymaganymi funkcjami nadrzędnymi — %1$s</string>
+    <string name="modules_impact">Funkcje do ukrycia: %1$d. Wstrzymamy działanie w tle tych funkcji: %2$s. Pozostałe mogą nadal działać. Ustawienia zostaną zachowane.</string>
+    <string name="modules_hide_only">Funkcje do ukrycia: %1$d. Ustawienia i działanie w tle pozostaną bez zmian.</string>
+    <string name="modules_active">Włączone lub skonfigurowane: %1$s</string>
+    <string name="modules_restore">Przywrócone funkcje: %1$s</string>
     <string name="modules_diagnostics">Aktywność w tle</string>
-    <string name="modules_engine">Komponenty używane przez automatyzacje i tryby — %1$d</string>
+    <string name="modules_engine">Liczba komponentów automatyzacji i trybów: %1$d</string>
     <string name="modules_listening">Nasłuchuje</string>
     <string name="modules_idle">Bezczynne</string>
     <string name="modules_queued">Zaplanowano</string>
     <string name="modules_working">W trakcie</string>
     <string name="modules_work">Zadania okresowe</string>
-    <string name="modules_watch_note">Możesz wstrzymać synchronizację danych telefonu i kalendarza z zegarkiem. Polecenia zegarka i inne integracje pozostaną dostępne. Aktywna tapeta animowana może nadal pobierać obrazy dnia.</string>
+    <string name="modules_watch_note">Polecenia zegarka i inne integracje pozostaną dostępne.</string>
+    <string name="modules_wallpaper_note">Aktywna tapeta animowana może nadal pobierać obrazy dnia.</string>
 </resources>

@@ -43,6 +43,7 @@ Punktem wyjścia dla kodu aplikacji jest [pakiet Essentials](../app/src/main/jav
 | Wtyczki Island | `CalendarPlugin`, `FlashlightPlugin`, `TimerPlugin`, `NavigationPlugin` | Na urządzeniu sprawdź wyświetlenie, aktualizację i zniknięcie wpisu |
 | SDK i TaskerIsland | `IslandPayload`, `PayloadValidator`, `RemoteItemMapper` | Starszy payload bez rozszerzeń oraz `expandedTimeoutMs`, `onExpandedTimeout` i `onDismiss` |
 | Widoki dostawców | `RemoteSurfaceSession`, `RemoteSurfaceLifetime` | `RemoteSurfaceLifetimeTest`; rozłączenie i ponowne połączenie, spóźnione odpowiedzi, ograniczone ponowienia, zmiana rozmiaru i zwolnienie widoku |
+| Moduły aplikacji | ModulePreferences, ModuleRegistry, ModuleCatalog | ModulePreferencesTest, ModuleRegistryTest. Zmień widoczność zakładki przy zapisanych nieznanych identyfikatorach, przywróć kategorię z wyłączeniami i sprawdź potwierdzenie każdego profilu. |
 | Teksty i wyszukiwanie | `values/strings.xml`, `values-pl/strings.xml`, `FeatureRegistry` | Walidator, `DeepLinksTest`, wyszukiwanie opcji i odmiana liczebników po polsku |
 
 ### Ustawienia Island
@@ -183,7 +184,7 @@ Plik konfiguracji wyspy zachowuje reguły wyświetlania i czasy dla aplikacji. O
 
 ## Moduły aplikacji
 
-Otwórz Ustawienia → Moduły aplikacji. Dotknij nazwy kategorii, aby zobaczyć jej funkcje. Przełącznik kategorii zachowuje indywidualne wyłączenia. Włączenie funkcji przywraca wymagane funkcje nadrzędne. Trzy profile zastępują wybór funkcji i pozostawiają sekcje paska oraz reguły DIY bez zmian. Wybór jest lokalny dla urządzenia i niezależny od kopii zapasowych ustawień.
+Otwórz Ustawienia → Moduły aplikacji. Dotknij nazwy kategorii, aby zobaczyć jej funkcje. Przełącznik kategorii zachowuje indywidualne wyłączenia. Włączenie funkcji przywraca wymagane funkcje nadrzędne. Trzy profile zastępują wybór funkcji i pozostawiają sekcje paska oraz reguły DIY bez zmian. Wybór jest lokalny dla urządzenia i niezależny od kopii zapasowych ustawień. Zmiana widoczności zakładki zachowuje nieznane identyfikatory zakładek. Informacje o zegarku i tapecie animowanej pojawiają się w potwierdzeniu tylko przy wyłączaniu powiązanych funkcji.
 
 Wstrzymanie DIY blokuje nowe uruchomienia reguł. Tryby mogą nadal potrzebować komponentów automatyzacji. Można wstrzymać synchronizację danych telefonu i kalendarza z zegarkiem, tryb kieszonkowy, dynamiczne ikony paska stanu, powiadomienie o baterii, utrzymywanie słabego połączenia Wi-Fi i codzienną tapetę. Tapeta animowana może nadal potrzebować pobierania obrazów, a latarka czujnika zbliżeniowego. Pozostałe przełączniki sterują widocznością. Wprowadzone zmiany systemowe, zabezpieczenia, polecenia zegarka, dostawcy wyspy i kopie zapasowe mogą pozostać aktywne.
 

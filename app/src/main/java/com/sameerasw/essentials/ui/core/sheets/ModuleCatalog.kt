@@ -114,7 +114,12 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     if (paused.isNotEmpty()) {
                         Text(stringResource(R.string.modules_impact, removed.size, names(paused)))
-                        Text(stringResource(R.string.modules_watch_note))
+                        if (ModuleRegistry.WATCH in paused || ModuleRegistry.CALENDAR in paused) {
+                            Text(stringResource(R.string.modules_watch_note))
+                        }
+                        if (ModuleRegistry.WALLPAPER in paused) {
+                            Text(stringResource(R.string.modules_wallpaper_note))
+                        }
                     } else if (removed.isNotEmpty()) {
                         Text(stringResource(R.string.modules_hide_only, removed.size))
                     }

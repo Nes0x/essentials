@@ -11,25 +11,37 @@ import kotlinx.coroutines.flow.asStateFlow
  * DIY can be paused; other sections are menu-only until safe runtime suspension is supported.
  */
 object ModulePreferences {
-    private const val PREFS = "optional_modules_prefs"
+    internal const val PREFS = "optional_modules_prefs"
     private const val KEY = "disabled_tabs"
     private var prefs: SharedPreferences? = null
     private val _disabledTabs = MutableStateFlow<Set<DIYTabs>>(emptySet())
     val disabledTabs = _disabledTabs.asStateFlow()
 
+    private fun knownTabs(names: Set<String>) = DIYTabs.MOVABLE.filterTo(mutableSetOf()) { it.name in names }
+
     fun init(context: Context) {
         if (prefs != null) return
         prefs = context.applicationContext.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val names = prefs?.getStringSet(KEY, emptySet()).orEmpty()
-        _disabledTabs.value = DIYTabs.MOVABLE.filter { it.name in names }.toSet()
+        _disabledTabs.value = knownTabs(names)
     }
 
+    internal fun updateNames(saved: Set<String>, tab: DIYTabs, enabled: Boolean): Set<String> =
+        when {
+            tab !in DIYTabs.MOVABLE -> saved
+            enabled -> saved - tab.name
+            else -> saved + tab.name
+        }
+
     fun setEnabled(context: Context, tab: DIYTabs, enabled: Boolean) {
-        if (tab !in DIYTabs.MOVABLE) return
         init(context)
-        val updated = if (enabled) _disabledTabs.value - tab else _disabledTabs.value + tab
-        prefs?.edit()?.putStringSet(KEY, updated.map { it.name }.toSet())?.apply()
-        _disabledTabs.value = updated
+        val store = checkNotNull(prefs)
+        // Keep IDs added by newer versions when changing a single tab.
+        val saved = store.getStringSet(KEY, emptySet()).orEmpty()
+        val updated = updateNames(saved, tab, enabled)
+        if (updated == saved) return
+        store.edit().putStringSet(KEY, updated).apply()
+        _disabledTabs.value = knownTabs(updated)
         if (tab == DIYTabs.FREEZE) {
             ModuleManager.refreshVisibility()
             ModuleManager.refreshFavorites(context.applicationContext)
