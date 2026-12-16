@@ -90,10 +90,10 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         Presentation.COMPACT to stringResource(R.string.island_rule_auto_bubble),
         Presentation.COMPACT_INLINE to stringResource(R.string.island_rule_inline),
     )
-    fun styleLabel(style: Presentation, group: String): String {
+    fun styleLabel(style: Presentation, includesNotifications: Boolean): String {
         if (style !in locations) return styles.getValue(style)
         val label = styles.getValue(Presentation.COMPACT)
-        return if (group.isEmpty() || "notifications" in group.ruleValues()) "$label · ${locations[style]}" else label
+        return if (includesNotifications) "$label · ${locations[style]}" else label
     }
     val exceptionLabels = mapOf(
         VisibilityException.LANDSCAPE to stringResource(R.string.island_rule_exception_landscape),
@@ -138,17 +138,17 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
             policy.ordered.forEach { rule ->
                 val t = rule.target
                 val summary = listOfNotNull(
-                    if (t.group.isEmpty()) groups.getValue("") else ruleSelectionSummary(t.group.ruleValues(), groups, ""),
+                    ruleSelectionSummary(t.groups, groups, ""),
                     ruleSelectionSummary(t.screenModes - ScreenMode.ALWAYS, modes, ScreenMode.ALWAYS),
-                    t.source.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${ruleSelectionSummary(it.ruleValues(), apps + ("" to ""), "")}" },
-                    t.foreground.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${ruleSelectionSummary(it.ruleValues(), apps + ("" to ""), "")}" },
+                    t.sources.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${ruleSelectionSummary(it, apps, "")}" },
+                    t.foregroundApps.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${ruleSelectionSummary(it, apps, "")}" },
                     if (rule.presentation != Presentation.HIDDEN && rule.exceptions.isNotEmpty()) {
                         val selected = VisibilityException.entries.filter { it in rule.exceptions }
                             .joinToString(", ") { exceptionLabels.getValue(it) }
                         stringResource(R.string.island_rule_exception_summary, selected)
                     } else null,
                 )
-                val label = styleLabel(rule.presentation, t.group)
+                val label = styleLabel(rule.presentation, t.includesNotifications)
                 val toggleLabel = stringResource(R.string.island_rule_enabled)
                 Surface(
                     shape = MaterialTheme.shapes.large,
@@ -218,7 +218,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                             val result = policy.resolve(group, source, foreground, landscape, fullscreen, hiding)
                             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 RuleIcon(ruleStyleIcon(result))
-                                Text("${stringResource(label)} → ${styleLabel(result, group)}")
+                                Text("${stringResource(label)} → ${styleLabel(result, group == "notifications")}")
                             }
                         }
                     }
@@ -235,7 +235,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     var location by remember(editing) {
         mutableStateOf(editing?.presentation?.takeIf { it in locations } ?: Presentation.COMPACT)
     }
-    val showLocation = style == Presentation.COMPACT && (target.group.isEmpty() || "notifications" in target.group.ruleValues())
+    val showLocation = style == Presentation.COMPACT && target.includesNotifications
     var exceptions by remember(editing) { mutableStateOf(editing?.exceptions.orEmpty()) }
     var step by remember(editing) { mutableIntStateOf(0) }
     val stepTitles = listOf(
@@ -268,10 +268,10 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                 when (step) {
                     0 -> {
                         Text(stringResource(R.string.island_rule_content_help), style = MaterialTheme.typography.bodyMedium)
-                        RuleMultiChoice(stringResource(R.string.island_rule_group), groups, "", target.group.ruleValues(), icon = R.drawable.rounded_notifications_24) {
+                        RuleMultiChoice(stringResource(R.string.island_rule_group), groups, "", target.groups, icon = R.drawable.rounded_notifications_24) {
                             target = target.copy(group = it.encodeRuleValues())
                         }
-                        RuleMultiChoice(sourceLabel, choices, "", target.source.ruleValues(), true, R.drawable.rounded_apps_24) {
+                        RuleMultiChoice(sourceLabel, choices, "", target.sources, true, R.drawable.rounded_apps_24) {
                             target = target.copy(source = it.encodeRuleValues())
                         }
                         Text(stringResource(R.string.island_rule_source_help), style = MaterialTheme.typography.bodySmall)
@@ -281,7 +281,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                         RuleMultiChoice(stringResource(R.string.island_rule_mode), modes, ScreenMode.ALWAYS, target.screenModes - ScreenMode.ALWAYS, icon = R.drawable.rounded_fullscreen_portrait_24) {
                             target = target.withScreenModes(it)
                         }
-                        RuleMultiChoice(foregroundLabel, choices, "", target.foreground.ruleValues(), true, R.drawable.rounded_smartphone_24) {
+                        RuleMultiChoice(foregroundLabel, choices, "", target.foregroundApps, true, R.drawable.rounded_smartphone_24) {
                             target = target.copy(foreground = it.encodeRuleValues())
                         }
                         Text(stringResource(R.string.island_rule_foreground_help), style = MaterialTheme.typography.bodySmall)
@@ -508,9 +508,14 @@ private fun <T : Any> RuleMultiChoice(
     var draft by remember { mutableStateOf(selected) }
     var query by remember { mutableStateOf("") }
     // Preserve uninstalled apps / unknown IDs so existing rules can still be edited.
-    val available = choices + selected.filterNot { it in choices }.associateWith { it.toString() }
-    val filtered = available.entries.filter {
-        it.key != allKey && (it.value.contains(query, true) || it.key.toString().contains(query, true))
+    val available = remember(choices, selected) {
+        val missing = selected.filterNot { it in choices }
+        if (missing.isEmpty()) choices else choices + missing.associateWith { it.toString() }
+    }
+    val filtered = remember(available, allKey, query) {
+        available.entries.filter {
+            it.key != allKey && (it.value.contains(query, true) || it.key.toString().contains(query, true))
+        }
     }
     AlertDialog(
         onDismissRequest = { open = false },

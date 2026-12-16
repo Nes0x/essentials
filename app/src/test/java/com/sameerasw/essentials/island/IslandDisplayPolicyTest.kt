@@ -13,6 +13,20 @@ class IslandDisplayPolicyTest {
         DisplayRule(RuleTarget(ScreenMode.BOTH, "notifications", "chat", "game"), Presentation.NORMAL),
     )
 
+    @Test fun editingTargetsRefreshesAllMatchesWithoutChangingTheOriginal() {
+        val original = RuleTarget(ScreenMode.ALWAYS, "media", "old", "reader")
+        val edited = original.copy(group = "notifications,timer", source = "chat,mail", foreground = "game,video")
+        val rule = DisplayRule(edited, Presentation.LINE, setOf(VisibilityException.FULLSCREEN))
+        val policy = IslandDisplayPolicy(listOf(rule, DisplayRule(original, Presentation.COMPACT)))
+        val hiding = IslandHiding(fullscreen = true)
+        assertEquals(Presentation.LINE, policy.resolve("timer", "mail", "video", false, true, hiding))
+        assertEquals(Presentation.NORMAL, policy.resolve("timer", "mailbox", "video", false, false))
+        assertEquals(Presentation.COMPACT, policy.resolve("media", "old", "reader", false, false))
+        val paused = IslandDisplayPolicy(listOf(rule.copy(enabled = false)))
+        assertEquals(false, paused.canShowException("video", false, true, hiding))
+        assertEquals(Presentation.HIDDEN, paused.resolve("timer", "mail", "video", false, true, hiding))
+    }
+
     @Test fun multipleSelectionsMatchAnyValueWithinEachFieldAndAllFieldsTogether() {
         val target = RuleTarget(
             ScreenMode.PORTRAIT,
