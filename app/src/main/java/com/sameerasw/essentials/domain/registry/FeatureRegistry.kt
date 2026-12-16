@@ -10,6 +10,7 @@
 package com.sameerasw.essentials.domain.registry
 
 import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
@@ -760,7 +761,7 @@ object FeatureRegistry {
                             R.string.search_privacy_chip_desc,
                             "privacy_chip",
                         ),
-                    ) + if (com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)) {
+                    ) + if (StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)) {
                         listOf(
                             SearchSetting(
                                 R.string.icon_motorola_ims,
