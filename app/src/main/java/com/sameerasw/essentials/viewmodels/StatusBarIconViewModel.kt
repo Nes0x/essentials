@@ -10,11 +10,13 @@
 
 package com.sameerasw.essentials.viewmodels
 
+import com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy
 import com.sameerasw.essentials.utils.StatusBarManager
 import com.sameerasw.essentials.utils.ServiceUtils
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.utils.NetworkUtil
 import android.content.Context
+import android.os.Build
 import android.content.Intent
 import android.content.IntentFilter
 import android.net.ConnectivityManager
@@ -175,7 +177,7 @@ class StatusBarIconViewModel : ViewModel() {
         hidden: Boolean,
         context: Context,
     ) {
-        if (!com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy.isMotorolaManufacturer(android.os.Build.MANUFACTURER)) return
+        if (!StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)) return
         val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
         val updateSucceeded =
             updateIconBlacklistSetting(
