@@ -31,7 +31,6 @@ import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -42,7 +41,10 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
-import com.sameerasw.essentials.domain.registry.FeatureRegistry
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.utils.ColorUtil
 import com.sameerasw.essentials.utils.HapticUtil
@@ -57,12 +59,13 @@ fun ReorderFavoritesBottomSheet(
     onDismissRequest: () -> Unit,
 ) {
     val saved = viewModel.pinnedFeatureKeys.value
-    val pinnedKeys = saved.filter { com.sameerasw.essentials.domain.ModuleManager.available(it) }
+    val hidden by ModuleManager.unavailable.collectAsState()
+    val pinnedKeys = saved.filter { it in ModuleRegistry.features && it !in hidden }
     val hapticFeedback = LocalHapticFeedback.current
     val view = LocalView.current
     val lazyListState = rememberLazyListState()
 
-    val featuresMap = remember { FeatureRegistry.ALL_FEATURES.associateBy { it.id } }
+    val featuresMap = ModuleRegistry.features
 
     val reorderableLazyListState =
         rememberReorderableLazyListState(lazyListState) { from, to ->
@@ -70,8 +73,7 @@ fun ReorderFavoritesBottomSheet(
                 val item = removeAt(from.index)
                 add(to.index, item)
             }
-            val visible = updatedList.iterator()
-            viewModel.updatePinnedFeatures(saved.map { if (it in pinnedKeys) visible.next() else it })
+            viewModel.updatePinnedFeatures(ModuleRegistry.reorderPins(saved, updatedList))
             hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         }
 

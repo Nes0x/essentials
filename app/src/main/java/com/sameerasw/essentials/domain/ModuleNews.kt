@@ -26,6 +26,9 @@ internal object ModuleNews {
         ModuleNewsEntry("battery-runtime-pause-1", R.string.modules_news_battery, featureId = ModuleRegistry.BATTERIES),
         ModuleNewsEntry("calendar-runtime-pause-1", R.string.modules_news_calendar, featureId = ModuleRegistry.CALENDAR),
         ModuleNewsEntry("diy-runtime-pause-1", R.string.modules_news_diy, tab = DIYTabs.DIY),
+        ModuleNewsEntry("screenshots-pause-1", R.string.modules_screenshots, featureId = ModuleRegistry.SCREENSHOTS),
+        ModuleNewsEntry("watch-notifications-pause-1", R.string.modules_notifications, featureId = ModuleRegistry.NOTIFICATIONS),
+        ModuleNewsEntry("watch-calls-pause-1", R.string.modules_calls, featureId = ModuleRegistry.CALLS),
     )
 
     fun unread(read: Set<String>, catalog: List<ModuleNewsEntry> = entries): List<ModuleNewsEntry> =

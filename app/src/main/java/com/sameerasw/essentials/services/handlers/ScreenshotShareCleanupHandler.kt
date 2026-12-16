@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services.handlers
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.accessibilityservice.AccessibilityService
 import android.content.ComponentName
 import android.content.res.Resources
@@ -68,6 +70,7 @@ class ScreenshotShareCleanupHandler(
             val outcome =
                 withContext(Dispatchers.IO) {
                     val mediaId = capturedId ?: findScreenshot(sharedAt) ?: return@withContext null
+                    if (!ModuleManager.available(ModuleRegistry.SCREENSHOTS)) return@withContext null
                     ScreenshotCleanupNotifier.dismiss(service, mediaId)
                     if (delayMinutes > 0) {
                         ScreenshotCleaner.schedule(service, mediaId, delayMinutes.toLong(), ScreenshotCleaner.TAG_SHARED)

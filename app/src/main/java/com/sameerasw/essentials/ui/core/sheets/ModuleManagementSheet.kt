@@ -48,6 +48,7 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
     val modes by ModesRepository.modes.collectAsState()
     val activeModes by ModesController.activeModeIds.collectAsState()
     val freezeApps by viewModel.freezePickedApps
+    var disabledOnly by remember { mutableStateOf(false) }
     var pending by remember { mutableStateOf<DIYTabs?>(null) }
 
     fun change(tab: DIYTabs, enabled: Boolean) {
@@ -61,7 +62,14 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.modules_title), style = MaterialTheme.typography.titleLarge)
-            if (unread.isNotEmpty()) {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_visibility_off_24,
+                title = stringResource(R.string.modules_filter),
+                isChecked = disabledOnly,
+                onCheckedChange = { disabledOnly = it },
+            )
+            if (disabledOnly && disabled.isEmpty() && hidden.isEmpty()) Text(stringResource(R.string.modules_empty))
+            if (!disabledOnly && unread.isNotEmpty()) {
                 RoundedCardContainer {
                     IconToggleItem(
                         iconRes = R.drawable.rounded_apps_24,
@@ -72,37 +80,42 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                     )
                 }
             }
-            ModuleCatalog(viewModel, unreadFeatures)
-            Text(stringResource(R.string.modules_runtime_section), style = MaterialTheme.typography.titleMedium)
-            RoundedCardContainer {
-                IconToggleItem(
-                    iconRes = DIYTabs.DIY.iconRes,
-                    title = stringResource(DIYTabs.DIY.displayTitle) +
-                        if (DIYTabs.DIY in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
-                    description = stringResource(R.string.modules_diy_summary, automations.count { it.isEnabled }, automations.size),
-                    isChecked = DIYTabs.DIY !in disabled,
-                    onCheckedChange = { change(DIYTabs.DIY, it) },
-                )
-            }
-            Text(stringResource(R.string.modules_menu_section), style = MaterialTheme.typography.titleMedium)
-            Text(stringResource(R.string.modules_menu_desc), style = MaterialTheme.typography.bodySmall)
-            RoundedCardContainer {
-                listOf(DIYTabs.FREEZE, DIYTabs.MODES, DIYTabs.YOUR_ANDROID).forEach { tab ->
+            ModuleCatalog(viewModel, unreadFeatures, disabledOnly)
+            if (!disabledOnly || DIYTabs.DIY in disabled) {
+                Text(stringResource(R.string.modules_runtime_section), style = MaterialTheme.typography.titleMedium)
+                RoundedCardContainer {
                     IconToggleItem(
-                        iconRes = tab.iconRes,
-                        title = stringResource(tab.displayTitle) +
-                            if (tab in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
-                        description = when (tab) {
-                            DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_summary, freezeApps.size)
-                            DIYTabs.MODES -> stringResource(R.string.modules_modes_summary, activeModes.size, modes.size)
-                            else -> stringResource(R.string.modules_menu_only)
-                        },
-                        isChecked = tab !in disabled,
-                        onCheckedChange = { change(tab, it) },
+                        iconRes = DIYTabs.DIY.iconRes,
+                        title = stringResource(DIYTabs.DIY.displayTitle) +
+                            if (DIYTabs.DIY in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
+                        description = stringResource(R.string.modules_diy_summary, automations.count { it.isEnabled }, automations.size),
+                        isChecked = DIYTabs.DIY !in disabled,
+                        onCheckedChange = { change(DIYTabs.DIY, it) },
                     )
                 }
             }
-            ModuleDiagnostics()
+            val tabs = listOf(DIYTabs.FREEZE, DIYTabs.MODES, DIYTabs.YOUR_ANDROID).filter { !disabledOnly || it in disabled }
+            if (tabs.isNotEmpty()) {
+                Text(stringResource(R.string.modules_menu_section), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.modules_menu_desc), style = MaterialTheme.typography.bodySmall)
+                RoundedCardContainer {
+                    tabs.forEach { tab ->
+                        IconToggleItem(
+                            iconRes = tab.iconRes,
+                            title = stringResource(tab.displayTitle) +
+                                if (tab in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
+                            description = when (tab) {
+                                DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_summary, freezeApps.size)
+                                DIYTabs.MODES -> stringResource(R.string.modules_modes_summary, activeModes.size, modes.size)
+                                else -> stringResource(R.string.modules_menu_only)
+                            },
+                            isChecked = tab !in disabled,
+                            onCheckedChange = { change(tab, it) },
+                        )
+                    }
+                }
+            }
+            if (!disabledOnly) ModuleDiagnostics()
         }
     }
 
@@ -139,28 +152,36 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
         )
     }
 
-    pending?.let { tab ->
-        val message = when (tab) {
-            DIYTabs.DIY -> stringResource(R.string.modules_diy_confirm, automations.count { it.isEnabled }, automations.size)
-            DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_confirm, freezeApps.size)
-            DIYTabs.MODES -> stringResource(R.string.modules_modes_confirm, activeModes.size, modes.size)
-            else -> stringResource(R.string.modules_menu_confirm)
-        }
-        AlertDialog(
-            onDismissRequest = { pending = null },
-            title = { Text(stringResource(R.string.modules_confirm_title, stringResource(tab.displayTitle))) },
-            text = { Text(message) },
-            confirmButton = {
-                TextButton(onClick = {
-                    ModulePreferences.setEnabled(context, tab, false)
-                    pending = null
-                }) {
-                    Text(stringResource(if (tab == DIYTabs.DIY) R.string.modules_pause else R.string.modules_hide))
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { pending = null }) { Text(stringResource(android.R.string.cancel)) }
-            },
-        )
+    pending?.let { TabConfirmation(viewModel, it) { pending = null } }
+}
+
+@Composable
+internal fun TabConfirmation(viewModel: MainViewModel, tab: DIYTabs, close: () -> Unit) {
+    val context = LocalContext.current
+    val automations by DIYRepository.savedAutomations.collectAsState()
+    val modes by ModesRepository.modes.collectAsState()
+    val activeModes by ModesController.activeModeIds.collectAsState()
+    val freezeApps by viewModel.freezePickedApps
+    val message = when (tab) {
+        DIYTabs.DIY -> stringResource(R.string.modules_diy_confirm, automations.count { it.isEnabled }, automations.size)
+        DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_confirm, freezeApps.size)
+        DIYTabs.MODES -> stringResource(R.string.modules_modes_confirm, activeModes.size, modes.size)
+        else -> stringResource(R.string.modules_menu_confirm)
     }
+    AlertDialog(
+        onDismissRequest = { close() },
+        title = { Text(stringResource(R.string.modules_confirm_title, stringResource(tab.displayTitle))) },
+        text = { Text(message) },
+        confirmButton = {
+            TextButton(onClick = {
+                ModulePreferences.setEnabled(context, tab, false)
+                close()
+            }) {
+                Text(stringResource(if (tab == DIYTabs.DIY) R.string.modules_pause else R.string.modules_hide))
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = { close() }) { Text(stringResource(android.R.string.cancel)) }
+        },
+    )
 }

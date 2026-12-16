@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
@@ -22,6 +24,7 @@ class ScreenshotTrashWorker(
     override suspend fun doWork(): Result {
         val mediaId = inputData.getLong(KEY_MEDIA_ID, -1L)
         if (mediaId < 0) return Result.failure()
+        if (!ModuleManager.available(ModuleRegistry.SCREENSHOTS)) return Result.success()
         ScreenshotCleaner.trash(applicationContext, mediaId, inputData.getBoolean(KEY_KEEP_STARRED, true))
         ScreenshotCleanupNotifier.dismiss(applicationContext, mediaId)
         return Result.success()

@@ -114,6 +114,12 @@ object ScreenshotCleanupNotifier {
         NotificationManagerCompat.from(context).notify(NOTIFICATION_TAG, mediaId.toInt(), notification)
     }
 
+    fun dismissPending(context: Context) {
+        val manager = context.getSystemService(android.app.NotificationManager::class.java) ?: return
+        manager.activeNotifications.filter { it.tag == NOTIFICATION_TAG && it.notification.channelId == CHANNEL_ID }
+            .forEach { manager.cancel(it.tag, it.id) }
+    }
+
     fun dismiss(
         context: Context,
         mediaId: Long,

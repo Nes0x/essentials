@@ -97,6 +97,7 @@ import com.sameerasw.essentials.utils.PermissionUIHelper
 import com.sameerasw.essentials.ui.modifiers.scrollMotionBlur
 import com.sameerasw.essentials.utils.BiometricSecurityHelper
 import com.sameerasw.essentials.utils.PermissionUtils
+import com.sameerasw.essentials.ui.core.sheets.moduleMenu
 import com.sameerasw.essentials.viewmodels.MainViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -1171,6 +1172,7 @@ fun SetupFeatures(
                                             isBeta = feature.isBeta,
                                             isLegacy = feature.isLegacy,
                                             isUnsupported = !feature.isDeviceSupported(context),
+                                            additionalMenuItems = moduleMenu(viewModel, feature.id),
                                             isPinned = pinnedFeatureKeys.contains(feature.id),
                                             onPinToggle = {
                                                 viewModel.togglePinFeature(feature.id)
@@ -1214,6 +1216,7 @@ fun SetupFeatures(
                                 val activeModeCount = activeModeIds.size
                                 hiddenTabs.forEach { tab ->
                                     FeatureCard(
+                                        additionalMenuItems = moduleMenu(viewModel, tab = tab),
                                         whatsNewId = WhatsNewRegistry.tabId(tab),
                                         oneUiAppIcon = true,
                                         title = tab.displayTitle,
@@ -1373,6 +1376,7 @@ private fun RecentSearchesSection(
                     isBeta = result.isBeta,
                     isLegacy = result.isLegacy,
                     isUnsupported = result.isUnsupported,
+                    additionalMenuItems = moduleMenu(viewModel, result.featureKey),
                     isPinned = pinnedFeatureKeys.contains(result.featureKey),
                     onPinToggle =
                         if (result.featureKey == AppSettingsRegistry.FEATURE_KEY) {
@@ -1490,6 +1494,7 @@ private fun SearchResultsSection(
                                 } else {
                                     result.description
                                 },
+                            additionalMenuItems = moduleMenu(viewModel, result.featureKey),
                             isPinned = pinnedFeatureKeys.contains(result.featureKey),
                             onPinToggle =
                                 if (result.featureKey == AppSettingsRegistry.FEATURE_KEY) {

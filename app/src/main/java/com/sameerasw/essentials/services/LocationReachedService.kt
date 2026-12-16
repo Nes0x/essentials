@@ -21,6 +21,8 @@ import android.os.Build
 import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import com.google.android.gms.location.LocationServices
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import com.google.android.gms.location.Priority
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.LocationReachedRepository
@@ -204,7 +206,8 @@ class LocationReachedService : Service() {
         // Periodic sync once a minute (60000 ms)
         val now = System.currentTimeMillis()
         if (shouldSync || (now - lastSyncTime >= 60000)) {
-            val isSyncEnabled = prefs.getBoolean("watch_sync_location_reached_enabled", false)
+            val isSyncEnabled = ModuleManager.available(ModuleRegistry.WATCH_TRAVEL) &&
+                prefs.getBoolean("watch_sync_location_reached_enabled", false)
             if (isSyncEnabled) {
                 lastSyncTime = now
                 DeviceInfoSyncManager.forceSync(this)

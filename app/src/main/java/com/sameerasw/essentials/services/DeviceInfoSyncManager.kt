@@ -240,7 +240,7 @@ object DeviceInfoSyncManager {
 
         val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
         val syncLocationReachedEnabled =
-            prefs.getBoolean("watch_sync_location_reached_enabled", false)
+            ModuleManager.available(ModuleRegistry.WATCH_TRAVEL) && prefs.getBoolean("watch_sync_location_reached_enabled", false)
 
         val travelActive =
             if (syncLocationReachedEnabled) prefs.getBoolean("travel_active", false) else false
@@ -296,7 +296,7 @@ object DeviceInfoSyncManager {
                 "doze_tap_gesture",
                 1,
             ) == 1
-        val watchSyncSoundModeEnabled = prefs.getBoolean("watch_sync_sound_mode_enabled", false)
+        val watchSyncSoundModeEnabled = ModuleManager.available(ModuleRegistry.WATCH_SOUND) && prefs.getBoolean("watch_sync_sound_mode_enabled", false)
 
         val dataMap = putDataMapReq.dataMap
         dataMap.putInt("battery_level", batteryPct)

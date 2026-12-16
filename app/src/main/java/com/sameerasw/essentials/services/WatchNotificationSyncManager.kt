@@ -12,6 +12,8 @@ package com.sameerasw.essentials.services
 import android.app.Notification
 import android.app.RemoteInput
 import android.content.ComponentName
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -32,6 +34,7 @@ object WatchNotificationSyncManager {
     const val PATH_WATCH_SET_NOTIFICATION_SOUND = "/set_notification_sound"
 
     fun isSyncEnabled(context: Context): Boolean {
+        if (!ModuleManager.available(ModuleRegistry.NOTIFICATIONS)) return false
         val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
         return prefs.getBoolean("watch_notif_sync_enabled", false)
     }

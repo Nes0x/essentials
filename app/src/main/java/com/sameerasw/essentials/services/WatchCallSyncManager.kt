@@ -11,6 +11,8 @@ package com.sameerasw.essentials.services
 
 import com.sameerasw.essentials.utils.PlayServices
 import com.sameerasw.essentials.utils.call.CallerLookup
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.graphics.Bitmap
 import android.telephony.TelephonyManager
@@ -36,7 +38,7 @@ object WatchCallSyncManager {
         state: Int,
         phoneNumber: String?,
     ) {
-        if (!isCallSyncEnabled(context)) return
+        if (!ModuleManager.available(ModuleRegistry.CALLS) || !isCallSyncEnabled(context)) return
 
         val stateStr =
             when (state) {

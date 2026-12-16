@@ -16,6 +16,8 @@ import com.google.android.gms.wearable.WearableListenerService
 import com.sameerasw.essentials.utils.WearUpdateManager
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import com.sameerasw.essentials.domain.ScreenOffMethod
 import com.sameerasw.essentials.utils.DeviceLockUtils
 
@@ -229,6 +231,7 @@ class EssentialsWearableListenerService : WearableListenerService() {
             }
 
             "/set_sync_sound_mode" -> {
+                if (!ModuleManager.available(ModuleRegistry.WATCH_SOUND)) return
                 val data = messageEvent.data
                 if (data != null && data.isNotEmpty()) {
                     val enabled = data[0].toInt() == 1
@@ -242,6 +245,7 @@ class EssentialsWearableListenerService : WearableListenerService() {
             }
 
             "/set_phone_ringer_mode" -> {
+                if (!ModuleManager.available(ModuleRegistry.WATCH_SOUND)) return
                 val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
                 val isSyncEnabled = prefs.getBoolean("watch_sync_sound_mode_enabled", false)
                 if (isSyncEnabled) {

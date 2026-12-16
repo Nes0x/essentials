@@ -2,10 +2,13 @@ package com.sameerasw.essentials.domain
 
 import android.content.Context
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.services.DeviceInfoSyncManager
 import com.sameerasw.essentials.services.CalendarSyncManager
 import com.sameerasw.essentials.services.DailyWallpaperWorker
 import com.sameerasw.essentials.services.tiles.ScreenOffAccessibilityService
 import com.sameerasw.essentials.domain.registry.FeatureRegistry
+import com.sameerasw.essentials.utils.ScreenshotCleaner
+import com.sameerasw.essentials.utils.ScreenshotCleanupNotifier
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
@@ -18,7 +21,27 @@ object ModuleRegistry {
     const val WIFI = "Stay on weak Wi-Fi"
     const val BATTERIES = "Batteries"
     const val STATUS = "Statusbar icons"
-    val managed = setOf(STATUS, BATTERIES, WATCH, WIFI, POCKET, CALENDAR, WALLPAPER)
+    const val SCREENSHOTS = "Screenshots"
+    const val NOTIFICATIONS = "Notification Sync"
+    const val CALLS = "Call Sync"
+    const val WATCH_SOUND = "Sync sound mode"
+    const val WATCH_TRAVEL = "Sync location reached status"
+
+    val effects = mapOf(
+        STATUS to R.string.modules_status,
+        BATTERIES to R.string.modules_battery,
+        WATCH to R.string.modules_watch_note,
+        WIFI to R.string.modules_wifi,
+        POCKET to R.string.modules_pocket,
+        CALENDAR to R.string.modules_calendar,
+        WALLPAPER to R.string.modules_wallpaper_note,
+        SCREENSHOTS to R.string.modules_screenshots,
+        NOTIFICATIONS to R.string.modules_notifications,
+        CALLS to R.string.modules_calls,
+        WATCH_SOUND to R.string.modules_sound,
+        WATCH_TRAVEL to R.string.modules_travel,
+    )
+    val managed get() = effects.keys
     val features by lazy { FeatureRegistry.ALL_FEATURES.associateBy { it.id } }
     // Resource integers can change between builds. Keep stable category keys in preferences.
     private val categories by lazy {
@@ -98,6 +121,12 @@ object ModuleRegistry {
 
     fun unavailable(disabled: Set<String>) = if (disabled.isEmpty()) emptySet() else closure(disabled, children).intersect(features.keys)
 
+    // Pins for hidden or temporarily unknown features keep their slots across app updates.
+    fun reorderPins(saved: List<String>, visibleOrder: List<String>): List<String> {
+        val visible = visibleOrder.iterator()
+        return saved.map { if (it in visibleOrder) visible.next() else it }
+    }
+
     fun change(disabled: Set<String>, ids: Set<String>, enabled: Boolean) =
         if (enabled) disabled - closure(ids, parents) else disabled + ids
 }
@@ -109,6 +138,9 @@ object ModuleManager {
     private val exclusions = MutableStateFlow<Set<String>>(emptySet())
     val disabled = exclusions.asStateFlow()
 
+    private const val SCREENSHOTS_SINCE = "screenshots_since"
+    fun screenshotsSince(context: Context) = prefs(context).getLong(SCREENSHOTS_SINCE, 0L)
+
     private fun prefs(context: Context) = context.getSharedPreferences(ModulePreferences.PREFS, Context.MODE_PRIVATE)
 
     fun init(context: Context) {
@@ -117,28 +149,47 @@ object ModuleManager {
         refreshVisibility()
     }
 
+    private fun unavailableFor(selection: Set<String>) = ModuleRegistry.unavailable(
+        if (DIYTabs.FREEZE in ModulePreferences.disabledTabs.value) selection + "Freeze" else selection,
+    )
+
     internal fun refreshVisibility() {
-        val excluded = if (DIYTabs.FREEZE in ModulePreferences.disabledTabs.value) disabled.value + "Freeze" else disabled.value
-        state.value = ModuleRegistry.unavailable(excluded)
+        state.value = unavailableFor(disabled.value)
     }
 
     fun available(id: String) = id !in state.value
 
     fun applySelection(context: Context, selection: Set<String>) {
         if (selection == disabled.value) return
-        prefs(context).edit().putStringSet(KEY, selection).apply()
-        exclusions.value = selection
         val previous = state.value
-        refreshVisibility()
-        val next = state.value
+        val next = unavailableFor(selection)
+        val editor = prefs(context).edit().putStringSet(KEY, selection)
+        if (ModuleRegistry.SCREENSHOTS in previous && ModuleRegistry.SCREENSHOTS !in next) {
+            // The first scan normally looks back six hours. Never clean images from the pause.
+            editor.putLong(SCREENSHOTS_SINCE, System.currentTimeMillis() / 1000 + 1)
+        }
+        editor.apply()
+        exclusions.value = selection
+        state.value = next
         val app = context.applicationContext
         if (next == previous) return
         fun changed(id: String) = (id in previous) != (id in next)
         if (changed(ModuleRegistry.BATTERIES)) {
             com.sameerasw.essentials.utils.ServiceUtils.refreshBatteryNotification(app)
         }
-        if (changed(ModuleRegistry.STATUS)) ScreenOffAccessibilityService.instance?.refreshOptionalHandlers()
-        if (changed(ModuleRegistry.WATCH)) com.sameerasw.essentials.services.DeviceInfoSyncManager.reconcile(app)
+        if (changed(ModuleRegistry.STATUS) || changed(ModuleRegistry.SCREENSHOTS)) {
+            ScreenOffAccessibilityService.instance?.refreshOptionalHandlers()
+        }
+        if (changed(ModuleRegistry.SCREENSHOTS) && ModuleRegistry.SCREENSHOTS in next) {
+            ScreenshotCleaner.cancelAll(app, ScreenshotCleaner.TAG_AUTO_CLEAN)
+            ScreenshotCleaner.cancelAll(app, ScreenshotCleaner.TAG_SHARED)
+            ScreenshotCleanupNotifier.dismissPending(app)
+        }
+        if (changed(ModuleRegistry.WATCH)) {
+            DeviceInfoSyncManager.reconcile(app)
+        } else if (changed(ModuleRegistry.WATCH_SOUND) || changed(ModuleRegistry.WATCH_TRAVEL)) {
+            DeviceInfoSyncManager.forceSync(app)
+        }
         if (changed(ModuleRegistry.WIFI)) com.sameerasw.essentials.utils.network.WeakWifiKeeper.refresh()
         if (changed(ModuleRegistry.POCKET)) ScreenOffAccessibilityService.instance?.refreshPocketModule()
         if (changed(ModuleRegistry.CALENDAR)) CalendarSyncManager.reconcile(app)
