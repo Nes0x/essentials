@@ -10,6 +10,7 @@
 package com.sameerasw.essentials.utils
 
 import android.content.Context
+import android.os.Build
 import android.provider.Settings
 import androidx.core.content.edit
 import com.sameerasw.essentials.data.repository.SettingsRepository
@@ -68,7 +69,9 @@ fun updateIconBlacklistSetting(
         prefs.getBoolean(SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED, false)
     val motorolaImsEnabled =
         prefs.getBoolean(StatusBarIconViewModel.PREF_MOTOROLA_IMS_HIDDEN, false)
-    val managesMotorolaIms = motorolaImsEnabled || motorolaImsHiddenOverride != null
+    val managesMotorolaIms =
+        Build.MANUFACTURER.contains("motorola", ignoreCase = true) &&
+            (motorolaImsEnabled || motorolaImsHiddenOverride != null)
     val position =
         prefs.getInt(StatusBarIconViewModel.PREF_CLOCK_POSITION, 0)
     val managedNames =
@@ -131,13 +134,12 @@ fun isIconBlacklistEntryPresent(
 
 private fun readIconBlacklistSetting(context: Context): SecureSettingRead {
     if (PermissionUtils.canWriteSecureSettings(context)) {
-        return try {
-            SecureSettingRead(
+        try {
+            return SecureSettingRead(
                 succeeded = true,
                 value = Settings.Secure.getString(context.contentResolver, ICON_BLACKLIST_KEY),
             )
         } catch (_: Exception) {
-            SecureSettingRead(succeeded = false, value = null)
         }
     }
 

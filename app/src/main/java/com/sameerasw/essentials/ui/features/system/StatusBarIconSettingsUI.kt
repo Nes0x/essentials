@@ -273,6 +273,11 @@ fun StatusBarIconSettingsUI(
                                         viewModel.setMotorolaImsHidden(checked, context)
                                     },
                                     enabled = isPermissionGranted,
+                                    modifier =
+                                        Modifier.linkKey("motorola_ims").highlight(
+                                            "motorola_ims",
+                                            highlightSetting,
+                                        ),
                                 )
                             }
                         }

@@ -192,10 +192,10 @@ class StatusBarIconViewModel : ViewModel() {
         } else {
             val updateSucceeded =
                 updateIconBlacklistSetting(
-                context = context,
-                blacklistNames = StatusBarIconRegistry.getBlacklistNames(getIconVisibilities()),
-                motorolaImsHiddenOverride = false,
-            )
+                    context = context,
+                    blacklistNames = StatusBarIconRegistry.getBlacklistNames(getIconVisibilities()),
+                    motorolaImsHiddenOverride = false,
+                )
             if (!updateSucceeded) return
             prefs.edit {
                 putBoolean(PREF_MOTOROLA_IMS_HIDDEN, false)

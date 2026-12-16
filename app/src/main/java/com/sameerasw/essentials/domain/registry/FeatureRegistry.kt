@@ -760,6 +760,11 @@ object FeatureRegistry {
                             R.string.search_privacy_chip_desc,
                             "privacy_chip",
                         ),
+                        SearchSetting(
+                            R.string.icon_motorola_ims,
+                            R.string.icon_motorola_ims_desc,
+                            "motorola_ims",
+                        ),
                     ),
                 showToggle = true,
                 parentFeatureId = "Display",

@@ -88,5 +88,12 @@ class StatusBarIconBlacklistPolicyTest {
                 wasPresentBeforeEssentials = false,
             ),
         )
+        assertTrue(
+            StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
+                iconControlEnabled = true,
+                hideRequested = true,
+                wasPresentBeforeEssentials = false,
+            ),
+        )
     }
 }
