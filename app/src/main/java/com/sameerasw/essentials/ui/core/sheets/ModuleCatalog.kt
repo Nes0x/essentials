@@ -53,7 +53,7 @@ private fun categoryIcon(category: Int) = when (category) {
 }
 
 @Composable
-internal fun ModuleCatalog(viewModel: MainViewModel) {
+internal fun ModuleCatalog(viewModel: MainViewModel, unreadFeatures: Set<String>) {
     val context = LocalContext.current
     val disabled by ModuleManager.disabled.collectAsState()
     val hidden by ModuleManager.unavailable.collectAsState()
@@ -108,7 +108,8 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
             IconToggleItem(
                 iconRes = categoryIcon(category),
                 title = stringResource(category),
-                description = stringResource(R.string.modules_expand, count, rows.size) + " · " + action,
+                description = stringResource(R.string.modules_expand, count, rows.size) + " · " + action +
+                    if (rows.any { it.id in unreadFeatures }) " · " + stringResource(R.string.modules_news_label) else "",
                 isChecked = if (key == null) count > 0 else key !in disabled,
                 onCheckedChange = { select(if (key == null) rows.map { it.id }.toSet() else setOf(key), it) },
                 onClick = { expanded = if (open) null else category },
@@ -127,7 +128,8 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
                     IconToggleItem(
                         modifier = Modifier.padding(start = (12 + 16 * depth.coerceAtMost(2)).dp),
                         iconRes = feature.iconRes,
-                        title = stringResource(feature.title),
+                        title = stringResource(feature.title) +
+                            if (id in unreadFeatures) " · " + stringResource(R.string.modules_news_label) else "",
                         description = if (blockers.isEmpty()) effect else stringResource(
                             R.string.modules_requires, blockers.joinToString { context.getString(it) },
                         ),

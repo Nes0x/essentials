@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
@@ -23,6 +24,8 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.domain.ModulePreferences
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleNews
 import com.sameerasw.essentials.domain.diy.DIYRepository
 import com.sameerasw.essentials.domain.modes.ModesController
 import com.sameerasw.essentials.domain.modes.ModesRepository
@@ -35,6 +38,12 @@ import com.sameerasw.essentials.viewmodels.MainViewModel
 fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit) {
     val context = LocalContext.current
     val disabled by ModulePreferences.disabledTabs.collectAsState()
+    val hidden by ModuleManager.unavailable.collectAsState()
+    var readNews by remember(context) { mutableStateOf(ModuleNews.read(context)) }
+    val unread = ModuleNews.unread(readNews)
+    val unreadFeatures = unread.mapNotNull { it.featureId }.toSet()
+    val unreadTabs = unread.mapNotNull { it.tab }.toSet()
+    var newsOpen by remember { mutableStateOf(false) }
     val automations by DIYRepository.savedAutomations.collectAsState()
     val modes by ModesRepository.modes.collectAsState()
     val activeModes by ModesController.activeModeIds.collectAsState()
@@ -52,12 +61,24 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.modules_title), style = MaterialTheme.typography.titleLarge)
-            ModuleCatalog(viewModel)
+            if (unread.isNotEmpty()) {
+                RoundedCardContainer {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_apps_24,
+                        title = stringResource(R.string.modules_news_title),
+                        description = stringResource(R.string.modules_news_summary, unread.size),
+                        showToggle = false,
+                        onClick = { newsOpen = true },
+                    )
+                }
+            }
+            ModuleCatalog(viewModel, unreadFeatures)
             Text(stringResource(R.string.modules_runtime_section), style = MaterialTheme.typography.titleMedium)
             RoundedCardContainer {
                 IconToggleItem(
                     iconRes = DIYTabs.DIY.iconRes,
-                    title = stringResource(DIYTabs.DIY.displayTitle),
+                    title = stringResource(DIYTabs.DIY.displayTitle) +
+                        if (DIYTabs.DIY in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
                     description = stringResource(R.string.modules_diy_summary, automations.count { it.isEnabled }, automations.size),
                     isChecked = DIYTabs.DIY !in disabled,
                     onCheckedChange = { change(DIYTabs.DIY, it) },
@@ -69,7 +90,8 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                 listOf(DIYTabs.FREEZE, DIYTabs.MODES, DIYTabs.YOUR_ANDROID).forEach { tab ->
                     IconToggleItem(
                         iconRes = tab.iconRes,
-                        title = stringResource(tab.displayTitle),
+                        title = stringResource(tab.displayTitle) +
+                            if (tab in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
                         description = when (tab) {
                             DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_summary, freezeApps.size)
                             DIYTabs.MODES -> stringResource(R.string.modules_modes_summary, activeModes.size, modes.size)
@@ -82,6 +104,39 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
             }
             ModuleDiagnostics()
         }
+    }
+
+    if (newsOpen) {
+        AlertDialog(
+            onDismissRequest = { newsOpen = false },
+            title = { Text(stringResource(R.string.modules_news_title)) },
+            text = {
+                Column(
+                    Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                ) {
+                    Text(stringResource(R.string.modules_news_explanation))
+                    unread.forEach { entry ->
+                        Column {
+                            Text(stringResource(entry.title), style = MaterialTheme.typography.titleMedium)
+                            Text(stringResource(entry.description))
+                            if (entry.isUnavailable(hidden, disabled)) {
+                                Text(stringResource(R.string.modules_news_hidden), style = MaterialTheme.typography.bodySmall)
+                            }
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                TextButton(onClick = {
+                    readNews = ModuleNews.markRead(context, unread)
+                    newsOpen = false
+                }) { Text(stringResource(R.string.modules_news_read)) }
+            },
+            dismissButton = {
+                TextButton(onClick = { newsOpen = false }) { Text(stringResource(android.R.string.cancel)) }
+            },
+        )
     }
 
     pending?.let { tab ->
