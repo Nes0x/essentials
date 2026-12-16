@@ -1,6 +1,8 @@
 package com.sameerasw.essentials.ui.core.sheets
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -14,7 +16,9 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.work.WorkInfo
@@ -32,60 +36,103 @@ import com.sameerasw.essentials.utils.network.WeakWifiKeeper
 import com.sameerasw.essentials.viewmodels.MainViewModel
 import kotlinx.coroutines.delay
 
+private enum class FeatureProfile(val title: Int, val icon: Int, val exclusions: Set<String>) {
+    ALL(R.string.modules_all, R.drawable.rounded_apps_24, emptySet()),
+    PHONE(R.string.modules_phone, R.drawable.rounded_phone_android_24, setOf(ModuleRegistry.WATCH)),
+    LIGHT(R.string.modules_light, R.drawable.rounded_settings_heart_24, ModuleRegistry.managed),
+}
+
+private fun categoryIcon(category: Int) = when (category) {
+    R.string.cat_connectivity -> R.drawable.rounded_android_wifi_3_bar_24
+    R.string.cat_display -> R.drawable.rounded_monitor_24
+    R.string.cat_interaction -> R.drawable.rounded_touch_app_24
+    R.string.cat_interface -> R.drawable.rounded_widgets_24
+    R.string.cat_protection -> R.drawable.rounded_shield_24
+    R.string.cat_system -> R.drawable.rounded_settings_24
+    else -> R.drawable.rounded_build_24
+}
+
 @Composable
 internal fun ModuleCatalog(viewModel: MainViewModel) {
     val context = LocalContext.current
+    val disabled by ModuleManager.disabled.collectAsState()
     val hidden by ModuleManager.unavailable.collectAsState()
-    val groups = remember {
-        // Freeze is owned by the independent tab preference from the original module screen.
-        ModuleRegistry.features.values.filter { it.id != "Freeze" }.groupBy { it.category }
-    }
-    var expanded by remember { mutableStateOf<Int?>(null) }
-    var pending by remember { mutableStateOf<Set<String>?>(null) }
-    var diagnostics by remember { mutableStateOf(false) }
+    var expanded by rememberSaveable { mutableStateOf<Int?>(null) }
+    var pending by remember(disabled) { mutableStateOf<Set<String>?>(null) }
+    var profilesOpen by rememberSaveable { mutableStateOf(false) }
+    val current = FeatureProfile.entries.find { ModuleRegistry.profile(disabled, it.exclusions) == disabled }
 
     fun select(ids: Set<String>, enabled: Boolean) {
-        pending = ModuleRegistry.change(ModuleManager.disabled, ids, enabled)
+        val selection = ModuleRegistry.change(disabled, ids, enabled)
+        val impact = ModuleRegistry.impact(disabled, selection)
+        if (impact.removed.isEmpty() && impact.restored.all { it in ids && it !in ModuleRegistry.managed }) {
+            ModuleManager.applySelection(context, selection)
+        } else {
+            pending = selection
+        }
     }
 
-    TextButton(onClick = { diagnostics = true }) { Text(stringResource(R.string.modules_diagnostics)) }
-    if (diagnostics) ActivityDialog { diagnostics = false }
-
-    Text(stringResource(R.string.modules_profiles), style = MaterialTheme.typography.titleMedium)
-    val profiles = listOf(
-        R.string.modules_all to emptySet(),
-        R.string.modules_phone to setOf(ModuleRegistry.WATCH),
-        R.string.modules_light to ModuleRegistry.managed,
-    )
-    profiles.forEach { (label, exclusions) ->
-        TextButton(onClick = { pending = ModuleRegistry.profile(ModuleManager.disabled, exclusions) }) {
-            Text(stringResource(label))
+    RoundedCardContainer {
+        IconToggleItem(
+            iconRes = current?.icon ?: R.drawable.rounded_checklist_24,
+            title = stringResource(R.string.modules_profiles),
+            description = stringResource(current?.title ?: R.string.modules_custom),
+            showToggle = false,
+            onClick = { profilesOpen = !profilesOpen },
+        )
+        if (profilesOpen) {
+            Text(stringResource(R.string.modules_profile_note), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
+            FeatureProfile.entries.forEach { profile ->
+                IconToggleItem(
+                    iconRes = profile.icon,
+                    title = stringResource(profile.title),
+                    showToggle = false,
+                    enabled = profile != current,
+                    onClick = {
+                        pending = ModuleRegistry.profile(disabled, profile.exclusions)
+                        profilesOpen = false
+                    },
+                )
+            }
         }
     }
 
     Text(stringResource(R.string.modules_features), style = MaterialTheme.typography.titleMedium)
-    groups.forEach { (category, features) ->
+    Text(stringResource(R.string.modules_intro), style = MaterialTheme.typography.bodyMedium)
+    ModuleRegistry.groups.forEach { (category, rows) ->
         val key = ModuleRegistry.categoryKey(category)
-        val count = features.count { it.id !in hidden }
+        val count = rows.count { it.id !in hidden }
+        val open = expanded == category
+        val action = stringResource(if (open) R.string.action_collapse else R.string.action_expand)
         RoundedCardContainer {
             IconToggleItem(
-                iconRes = features.first().iconRes,
+                iconRes = categoryIcon(category),
                 title = stringResource(category),
-                description = stringResource(R.string.modules_expand, count, features.size),
-                isChecked = if (key == null) count > 0 else key !in ModuleManager.disabled,
-                onCheckedChange = { select(if (key == null) features.map { it.id }.toSet() else setOf(key), it) },
-                onClick = { expanded = if (expanded == category) null else category },
+                description = stringResource(R.string.modules_expand, count, rows.size) + " · " + action,
+                isChecked = if (key == null) count > 0 else key !in disabled,
+                onCheckedChange = { select(if (key == null) rows.map { it.id }.toSet() else setOf(key), it) },
+                onClick = { expanded = if (open) null else category },
             )
-            if (expanded == category) {
-                features.forEach { feature ->
+            if (open) {
+                rows.forEach { (id, depth) ->
+                    val feature = ModuleRegistry.features.getValue(id)
+                    val blockers = ModuleRegistry.blockedBy(id, disabled)
+                    val effect = stringResource(
+                        when {
+                            id in ModuleRegistry.managed -> R.string.modules_managed
+                            id in ModuleRegistry.affectsBackground -> R.string.modules_group_effect
+                            else -> R.string.modules_menu_only
+                        },
+                    )
                     IconToggleItem(
+                        modifier = Modifier.padding(start = (12 + 16 * depth.coerceAtMost(2)).dp),
                         iconRes = feature.iconRes,
                         title = stringResource(feature.title),
-                        description = stringResource(
-                            if (feature.id in ModuleRegistry.managed) R.string.modules_managed else R.string.modules_menu_only,
+                        description = if (blockers.isEmpty()) effect else stringResource(
+                            R.string.modules_requires, blockers.joinToString { context.getString(it) },
                         ),
-                        isChecked = feature.id !in hidden,
-                        onCheckedChange = { select(setOf(feature.id), it) },
+                        isChecked = id !in hidden,
+                        onCheckedChange = { select(setOf(id), it) },
                     )
                 }
             }
@@ -93,10 +140,10 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
     }
 
     pending?.let { selection ->
-        val next = ModuleRegistry.unavailable(selection)
-        val removed = (next - hidden) - "Freeze"
-        val restored = (hidden - next) - "Freeze"
-        val paused = removed.intersect(ModuleRegistry.managed)
+        val impact = ModuleRegistry.impact(disabled, selection)
+        val removed = impact.removed
+        val restored = impact.restored
+        val paused = impact.paused
         val active = removed.filter { id ->
             val feature = ModuleRegistry.features.getValue(id)
             when (id) {
@@ -111,7 +158,7 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
             onDismissRequest = { pending = null },
             title = { Text(stringResource(R.string.modules_changes)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     if (paused.isNotEmpty()) {
                         Text(stringResource(R.string.modules_impact, removed.size, names(paused)))
                         if (ModuleRegistry.WATCH in paused || ModuleRegistry.CALENDAR in paused) {
@@ -123,22 +170,40 @@ internal fun ModuleCatalog(viewModel: MainViewModel) {
                     } else if (removed.isNotEmpty()) {
                         Text(stringResource(R.string.modules_hide_only, removed.size))
                     }
+                    val hiddenOnly = removed - paused
+                    if (hiddenOnly.isNotEmpty()) {
+                        Text(stringResource(R.string.modules_hidden_list, names(hiddenOnly)))
+                    }
                     if (active.isNotEmpty()) Text(stringResource(R.string.modules_active, names(active)))
                     if (restored.isNotEmpty()) Text(stringResource(R.string.modules_restore, names(restored)))
-                    if (removed.isEmpty() && restored.isEmpty()) Text(stringResource(R.string.modules_intro))
+                    if (removed.isEmpty() && restored.isEmpty()) Text(stringResource(R.string.modules_profile_note))
                 }
             },
             confirmButton = {
                 TextButton(onClick = {
                     ModuleManager.applySelection(context, selection)
                     pending = null
-                }) { Text(stringResource(android.R.string.ok)) }
+                }) { Text(stringResource(R.string.btn_apply)) }
             },
             dismissButton = {
                 TextButton(onClick = { pending = null }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
+}
+
+@Composable
+internal fun ModuleDiagnostics() {
+    var open by rememberSaveable { mutableStateOf(false) }
+    RoundedCardContainer {
+        IconToggleItem(
+            iconRes = R.drawable.rounded_monitor_heart_24,
+            title = stringResource(R.string.modules_diagnostics),
+            showToggle = false,
+            onClick = { open = true },
+        )
+    }
+    if (open) ActivityDialog { open = false }
 }
 
 @Composable
@@ -163,7 +228,7 @@ private fun ActivityDialog(close: () -> Unit) {
         onDismissRequest = close,
         title = { Text(stringResource(R.string.modules_diagnostics)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(stringResource(R.string.modules_engine, running.size))
                 listeners.forEach { (label, active) ->
                     val status = if (active) R.string.modules_listening else R.string.modules_idle

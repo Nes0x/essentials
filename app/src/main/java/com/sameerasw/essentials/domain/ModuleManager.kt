@@ -44,6 +44,44 @@ object ModuleRegistry {
         }
     }
 
+    // Keep each entry in its original category, even for cross-category dependencies.
+    data class Row(val id: String, val depth: Int)
+
+    val groups by lazy {
+        features.values.filter { it.id != "Freeze" }.groupBy { it.category }.mapValues { (_, entries) ->
+            val ids = entries.map { it.id }.toSet()
+            val nested = ids.groupBy { id -> parents.getValue(id).firstOrNull { it in ids } }
+            val rows = mutableListOf<Row>()
+            val visited = mutableSetOf<String>()
+            fun append(id: String, depth: Int) {
+                if (!visited.add(id)) return
+                rows.add(Row(id, depth))
+                nested[id].orEmpty().forEach { append(it, depth + 1) }
+            }
+            nested[null].orEmpty().forEach { append(it, 0) }
+            ids.forEach { append(it, 0) } // Keep cyclic entries reachable.
+            rows
+        }
+    }
+
+    // A menu group such as Display can also pause a managed descendant.
+    val affectsBackground by lazy { closure(managed, parents) }
+
+    fun blockedBy(id: String, disabled: Set<String>): List<Int> =
+        closure(setOf(id), parents).filter { it != id && it in disabled }.mapNotNull { key ->
+            features[key]?.title ?: categories.entries.firstOrNull { it.value == key }?.key
+        }
+
+    data class Impact(val removed: Set<String>, val restored: Set<String>) {
+        val paused = removed.intersect(managed)
+    }
+
+    fun impact(saved: Set<String>, selection: Set<String>): Impact {
+        val before = unavailable(saved)
+        val after = unavailable(selection)
+        return Impact((after - before) - "Freeze", (before - after) - "Freeze")
+    }
+
     private fun closure(ids: Set<String>, edges: Map<String, Set<String>>): Set<String> {
         val result = ids.toMutableSet()
         val pending = ArrayDeque(ids)
@@ -68,28 +106,28 @@ object ModuleManager {
     private const val KEY = "disabled_features"
     private val state = MutableStateFlow<Set<String>>(emptySet())
     val unavailable = state.asStateFlow()
-    var disabled: Set<String> = emptySet()
-        private set
+    private val exclusions = MutableStateFlow<Set<String>>(emptySet())
+    val disabled = exclusions.asStateFlow()
 
     private fun prefs(context: Context) = context.getSharedPreferences(ModulePreferences.PREFS, Context.MODE_PRIVATE)
 
     fun init(context: Context) {
         ModulePreferences.init(context)
-        disabled = prefs(context).getStringSet(KEY, emptySet()).orEmpty().toSet()
+        exclusions.value = prefs(context).getStringSet(KEY, emptySet()).orEmpty().toSet()
         refreshVisibility()
     }
 
     internal fun refreshVisibility() {
-        val excluded = if (DIYTabs.FREEZE in ModulePreferences.disabledTabs.value) disabled + "Freeze" else disabled
+        val excluded = if (DIYTabs.FREEZE in ModulePreferences.disabledTabs.value) disabled.value + "Freeze" else disabled.value
         state.value = ModuleRegistry.unavailable(excluded)
     }
 
     fun available(id: String) = id !in state.value
 
     fun applySelection(context: Context, selection: Set<String>) {
-        if (selection == disabled) return
+        if (selection == disabled.value) return
         prefs(context).edit().putStringSet(KEY, selection).apply()
-        disabled = selection
+        exclusions.value = selection
         val previous = state.value
         refreshVisibility()
         val next = state.value

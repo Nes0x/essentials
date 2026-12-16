@@ -18,7 +18,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
@@ -29,14 +28,12 @@ import com.sameerasw.essentials.domain.modes.ModesController
 import com.sameerasw.essentials.domain.modes.ModesRepository
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
-import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit) {
     val context = LocalContext.current
-    val view = LocalView.current
     val disabled by ModulePreferences.disabledTabs.collectAsState()
     val automations by DIYRepository.savedAutomations.collectAsState()
     val modes by ModesRepository.modes.collectAsState()
@@ -45,7 +42,6 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
     var pending by remember { mutableStateOf<DIYTabs?>(null) }
 
     fun change(tab: DIYTabs, enabled: Boolean) {
-        HapticUtil.performVirtualKeyHaptic(view)
         if (enabled) ModulePreferences.setEnabled(context, tab, true)
         else pending = tab
     }
@@ -56,7 +52,6 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Text(stringResource(R.string.modules_title), style = MaterialTheme.typography.titleLarge)
-            Text(stringResource(R.string.modules_intro), style = MaterialTheme.typography.bodyMedium)
             ModuleCatalog(viewModel)
             Text(stringResource(R.string.modules_runtime_section), style = MaterialTheme.typography.titleMedium)
             RoundedCardContainer {
@@ -85,6 +80,7 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                     )
                 }
             }
+            ModuleDiagnostics()
         }
     }
 
