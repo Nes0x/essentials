@@ -373,7 +373,6 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     LaunchedEffect(Unit) {
-                        viewModel.check(context)
                         // Request notification permission if not granted (Android 13+)
                         if (!viewModel.isPostNotificationsEnabled.value) {
                             viewModel.requestNotificationPermission(this@MainActivity)
@@ -1530,9 +1529,11 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    private var skipNextResumeCheck = true
+
     override fun onResume() {
         super.onResume()
-        viewModel.check(this)
+        if (skipNextResumeCheck) skipNextResumeCheck = false else viewModel.check(this)
         pendingDeepLink?.let { target ->
             pendingDeepLink = null
             if (target is DeepLinkTarget.Config) {
