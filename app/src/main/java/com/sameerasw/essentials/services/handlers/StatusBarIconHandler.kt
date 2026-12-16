@@ -28,6 +28,7 @@ import com.sameerasw.essentials.viewmodels.StatusBarIconViewModel
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -101,7 +102,7 @@ class StatusBarIconHandler(
         } catch (e: Exception) {
         }
 
-        smartDataJob?.cancel()
+        scope.cancel()
     }
 
     fun updateAll() {

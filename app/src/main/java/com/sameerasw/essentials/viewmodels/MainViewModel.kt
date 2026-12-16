@@ -44,8 +44,6 @@ import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import androidx.work.ExistingPeriodicWorkPolicy
-import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import com.sameerasw.essentials.EssentialsApp
 import com.sameerasw.essentials.R
@@ -8106,15 +8104,6 @@ class MainViewModel : ViewModel() {
     ) {
         isCalendarSyncEnabled.value = enabled
         settingsRepository.putBoolean(SettingsRepository.KEY_CALENDAR_SYNC_ENABLED, enabled)
-        if (enabled) {
-            com.sameerasw.essentials.services.CalendarSyncManager
-                .forceSync(context)
-            if (isCalendarSyncPeriodicEnabled.value) {
-                schedulePeriodicCalendarSync(context)
-            }
-        } else {
-            cancelPeriodicCalendarSync(context)
-        }
     }
 
     fun setNotificationSyncEnabled(
@@ -8211,29 +8200,6 @@ class MainViewModel : ViewModel() {
     ) {
         isCalendarSyncPeriodicEnabled.value = enabled
         settingsRepository.setCalendarSyncPeriodicEnabled(enabled)
-        if (enabled && isCalendarSyncEnabled.value) {
-            schedulePeriodicCalendarSync(context)
-        } else {
-            cancelPeriodicCalendarSync(context)
-        }
-    }
-
-    private fun schedulePeriodicCalendarSync(context: Context) {
-        val workRequest =
-            PeriodicWorkRequestBuilder<com.sameerasw.essentials.services.CalendarSyncWorker>(
-                15,
-                java.util.concurrent.TimeUnit.MINUTES,
-            ).build()
-
-        WorkManager.getInstance(context).enqueueUniquePeriodicWork(
-            "calendar_sync_work",
-            ExistingPeriodicWorkPolicy.UPDATE,
-            workRequest,
-        )
-    }
-
-    private fun cancelPeriodicCalendarSync(context: Context) {
-        WorkManager.getInstance(context).cancelUniqueWork("calendar_sync_work")
     }
 
     /**

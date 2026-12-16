@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.content.SharedPreferences
 import android.provider.CalendarContract
@@ -27,51 +29,52 @@ object CalendarSyncManager {
     private const val FUTURE_WINDOW_MS = 10 * 24 * 60 * 60 * 1000L
     private const val MAX_EVENTS = 50
 
-    private var isSyncEnabled = false
+    @Volatile private var isSyncEnabled = false
     private var listener: (() -> Unit)? = null
+    val subscribed get() = listener != null && CalendarRepository.observing
+
+    // SharedPreferences stores weak references. Keep the control listener alive.
+    private var preferencesListener: SharedPreferences.OnSharedPreferenceChangeListener? = null
 
     fun forceSync(context: Context) {
-        val repo = SettingsRepository(context)
-        isSyncEnabled = repo.getBoolean(SettingsRepository.KEY_CALENDAR_SYNC_ENABLED, false)
-        Log.d(TAG, "forceSync: Manually triggering sync, isSyncEnabled=$isSyncEnabled")
-        syncEvents(context)
+        if (isSyncEnabled && ModuleManager.available(ModuleRegistry.CALENDAR)) syncEvents(context.applicationContext)
     }
 
     fun init(context: Context) {
-        val repo = SettingsRepository(context)
-        isSyncEnabled = repo.getBoolean(SettingsRepository.KEY_CALENDAR_SYNC_ENABLED, false)
-
-        if (isSyncEnabled) {
-            startSync(context)
+        if (preferencesListener != null) return
+        val app = context.applicationContext
+        val repo = SettingsRepository(app)
+        val changes = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key == SettingsRepository.KEY_CALENDAR_SYNC_ENABLED ||
+                key == SettingsRepository.KEY_CALENDAR_SYNC_PERIODIC_ENABLED
+            ) reconcile(app)
         }
-
-        // Listen for preference changes to start/stop sync
-        repo.registerOnSharedPreferenceChangeListener(
-            object :
-                SharedPreferences.OnSharedPreferenceChangeListener {
-                override fun onSharedPreferenceChanged(
-                    sharedPreferences: SharedPreferences?,
-                    key: String?,
-                ) {
-                    if (key == SettingsRepository.KEY_CALENDAR_SYNC_ENABLED) {
-                        val enabled = repo.getBoolean(key, false)
-                        if (enabled != isSyncEnabled) {
-                            isSyncEnabled = enabled
-                            if (isSyncEnabled) {
-                                startSync(context)
-                                forceSync(context)
-                            } else {
-                                stopSync(context)
-                            }
-                        }
-                    }
-                }
-            },
-        )
+        preferencesListener = changes
+        repo.registerOnSharedPreferenceChangeListener(changes)
+        reconcile(app)
     }
 
+    fun reconcile(context: Context) {
+        val repo = SettingsRepository(context)
+        isSyncEnabled = ModuleManager.available(ModuleRegistry.CALENDAR) &&
+            repo.getBoolean(SettingsRepository.KEY_CALENDAR_SYNC_ENABLED, false)
+        if (isSyncEnabled) startSync(context) else stopSync()
+        val work = androidx.work.WorkManager.getInstance(context)
+        if (isSyncEnabled && repo.isCalendarSyncPeriodicEnabled()) {
+            work.enqueueUniquePeriodicWork(
+                "calendar_sync_work",
+                androidx.work.ExistingPeriodicWorkPolicy.KEEP,
+                androidx.work.PeriodicWorkRequestBuilder<CalendarSyncWorker>(15, java.util.concurrent.TimeUnit.MINUTES).build(),
+            )
+        } else {
+            work.cancelUniqueWork("calendar_sync_work")
+        }
+    }
+
+    @Synchronized
     private fun startSync(context: Context) {
         if (listener != null) return
+        syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "calendar-sync") }
         syncEvents(context)
         val onChanged: () -> Unit = {
             Log.d(TAG, "Calendar content changed, syncing...")
@@ -81,15 +84,19 @@ object CalendarSyncManager {
         CalendarRepository.addListener(context, onChanged)
     }
 
-    private fun stopSync(context: Context) {
+    @Synchronized
+    private fun stopSync() {
         listener?.let(CalendarRepository::removeListener)
         listener = null
+        syncExecutor?.shutdownNow()
+        syncExecutor = null
     }
 
-    private val syncExecutor = java.util.concurrent.Executors.newSingleThreadExecutor { r -> Thread(r, "calendar-sync") }
+    private var syncExecutor: java.util.concurrent.ExecutorService? = null
 
+    @Synchronized
     private fun syncEvents(context: Context) {
-        syncExecutor.execute { syncEventsBlocking(context) }
+        syncExecutor?.execute { syncEventsBlocking(context) }
     }
 
     private fun syncEventsBlocking(context: Context) {
@@ -109,6 +116,7 @@ object CalendarSyncManager {
             val selectedIds = repo.getCalendarSyncSelectedCalendars().mapNotNull { it.toLongOrNull() }.toSet()
 
             CalendarRepository.queryCalendars(context).forEach { calendar ->
+                if (!isSyncEnabled || Thread.currentThread().isInterrupted) return
                 val calId = calendar.id
                 val accountName = calendar.accountName
                 val accountType = calendar.accountType
@@ -193,7 +201,9 @@ object CalendarSyncManager {
             TAG,
             "Found ${events.size} upcoming events across all calendars, colors: P=$primaryColor, S=$secondaryColor, T=$tertiaryColor",
         )
-        sendToWearable(context, events, primaryColor, secondaryColor, tertiaryColor)
+        if (isSyncEnabled && !Thread.currentThread().isInterrupted) {
+            sendToWearable(context, events, primaryColor, secondaryColor, tertiaryColor)
+        }
     }
 
     // The watch expects the provider's own all-day convention, so this keeps the raw times

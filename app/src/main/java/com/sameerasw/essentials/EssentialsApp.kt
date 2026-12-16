@@ -53,6 +53,7 @@ class EssentialsApp : Application() {
         com.sameerasw.essentials.utils.OwnAppForeground.register(this)
         com.sameerasw.essentials.data.repository.SettingsRepository(this).syncTorchRestriction()
         context = applicationContext
+        com.sameerasw.essentials.domain.ModuleManager.init(this)
         UiDesignState.applyFirstRunDefaults(this)
         com.sameerasw.essentials.ui.theme.SystemFontState.init(this)
         MarqueeSpeed.init(this)
@@ -90,7 +91,7 @@ class EssentialsApp : Application() {
             .init(this)
         kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
             com.sameerasw.essentials.services.DeviceInfoSyncManager
-                .init(this@EssentialsApp)
+                .reconcile(this@EssentialsApp)
         }
         com.sameerasw.essentials.utils.ServiceUtils
             .startRequiredServices(this)

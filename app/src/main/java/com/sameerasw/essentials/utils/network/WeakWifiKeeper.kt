@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.utils.network
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.content.SharedPreferences
 import android.net.ConnectivityManager
@@ -25,7 +27,7 @@ object WeakWifiKeeper {
 
     private var appContext: Context? = null
     private var repository: SettingsRepository? = null
-    private var callback: ConnectivityManager.NetworkCallback? = null
+    @Volatile private var callback: ConnectivityManager.NetworkCallback? = null
     private val lastApplied = ConcurrentHashMap<Network, Long>()
 
     private val prefsListener =
@@ -41,10 +43,14 @@ object WeakWifiKeeper {
         sync(resetOnDisable = false)
     }
 
+    val subscribed get() = callback != null
+
+    fun refresh() = sync(resetOnDisable = false)
+
     @Synchronized
     private fun sync(resetOnDisable: Boolean) {
         val context = appContext ?: return
-        val enabled = repository?.getBoolean(SettingsRepository.KEY_STAY_ON_WEAK_WIFI, false) == true
+        val enabled = ModuleManager.available(ModuleRegistry.WIFI) && repository?.getBoolean(SettingsRepository.KEY_STAY_ON_WEAK_WIFI, false) == true
         if (enabled) start(context) else stop(context, resetOnDisable)
     }
 
@@ -63,6 +69,7 @@ object WeakWifiKeeper {
                     network: Network,
                     capabilities: NetworkCapabilities,
                 ) {
+                    if (callback !== this || !ModuleManager.available(ModuleRegistry.WIFI)) return
                     val now = System.currentTimeMillis()
                     val last = lastApplied[network]
                     if (last != null && now - last < REAPPLY_INTERVAL_MS) return

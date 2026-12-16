@@ -160,10 +160,14 @@ class TimeModule : AutomationModule {
 
     override fun stop(context: Context) {
         appContext?.let { cancelAllAlarms(it) }
+        stateCheck?.cancel()
         appContext = null
     }
 
     override fun updateAutomations(automations: List<Automation>) {
+        // Cancel with the previous IDs, including rules removed by a module pause.
+        appContext?.let { cancelAllAlarms(it) }
+        stateCheck?.cancel()
         this.automations = automations
         appContext?.let {
             checkCurrentStates(it)
@@ -172,8 +176,6 @@ class TimeModule : AutomationModule {
     }
 
     private fun scheduleAllAlarms(context: Context) {
-        cancelAllAlarms(context)
-
         automations.forEach { automation ->
             when (automation.type) {
                 Automation.Type.TRIGGER -> {
@@ -251,8 +253,10 @@ class TimeModule : AutomationModule {
 
     private val activeStateAutomations = mutableSetOf<String>()
 
+    private var stateCheck: kotlinx.coroutines.Job? = null
+
     private fun checkCurrentStates(context: Context) {
-        scope.launch {
+        stateCheck = scope.launch {
             val now = Calendar.getInstance()
             val currentHour = now.get(Calendar.HOUR_OF_DAY)
             val currentMinute = now.get(Calendar.MINUTE)

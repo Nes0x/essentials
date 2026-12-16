@@ -42,7 +42,11 @@ object AutomationManager {
     // Active modules map: ModuleID -> Module Instance
     private val activeModules = ConcurrentHashMap<String, AutomationModule>()
 
+    private val running = kotlinx.coroutines.flow.MutableStateFlow<Set<String>>(emptySet())
+    val runningModules: kotlinx.coroutines.flow.StateFlow<Set<String>> = running
+
     fun init(context: Context) {
+        if (applicationContext != null) return
         applicationContext = context.applicationContext
 
         scope.launch {
@@ -102,6 +106,7 @@ object AutomationManager {
         val context = applicationContext ?: return
         activeModules.values.forEach { it.stop(context) }
         activeModules.clear()
+        running.value = emptySet()
     }
 
     private fun refreshModules(automations: List<Automation>) {
@@ -322,6 +327,7 @@ object AutomationManager {
         } else {
             activeModules.remove(AndroidAutoModule.ID)?.stop(context)
         }
+        running.value = activeModules.keys.toSet()
     }
 
     private fun startService(context: Context) {

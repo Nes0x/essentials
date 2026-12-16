@@ -9,6 +9,7 @@
 
 package com.sameerasw.essentials.domain.registry
 
+import com.sameerasw.essentials.domain.ModuleManager
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
@@ -52,6 +53,7 @@ object FeatureRegistry {
         fun isVisible(feature: Feature): Boolean {
             supportCache[feature.id]?.let { return it }
 
+            if (!ModuleManager.available(feature.id)) return false
             val supported = includeUnsupported || feature.isDeviceSupported(context)
             val visible =
                 supported &&
@@ -69,7 +71,7 @@ object FeatureRegistry {
         return ALL_FEATURES.filter { isVisible(it) }
     }
 
-    fun getUnsupportedFeatures(context: Context): List<Feature> = ALL_FEATURES.filter { !it.isDeviceSupported(context) }
+    fun getUnsupportedFeatures(context: Context): List<Feature> = ALL_FEATURES.filter { ModuleManager.available(it.id) && !it.isDeviceSupported(context) }
 
     val ALL_FEATURES =
         listOf(

@@ -69,7 +69,7 @@ class FavoritesWidget : GlanceAppWidget() {
                 val pinnedKeys = repository.getPinnedFeatures()
 
                 val featuresMap = FeatureRegistry.ALL_FEATURES.associateBy { it.id }
-                val pinnedFeatures = pinnedKeys.mapNotNull { featuresMap[it] }
+                val pinnedFeatures = pinnedKeys.filter { com.sameerasw.essentials.domain.ModuleManager.available(it) }.mapNotNull { featuresMap[it] }
                 val width = LocalSize.current.width
                 val height = LocalSize.current.height
 

@@ -144,7 +144,7 @@ object ShortcutUtil {
                         ),
                     ).setIntent(wallpaperIntent)
                     .build()
-            shortcuts.add(wallpaperShortcut)
+            if (com.sameerasw.essentials.domain.ModuleManager.available("Daily Wallpaper")) shortcuts.add(wallpaperShortcut)
 
             // Dynamic shortcuts
             val pinnedKeys = repository.getPinnedFeatures()
@@ -154,6 +154,7 @@ object ShortcutUtil {
 
             var count = 0
             for (key in pinnedKeys) {
+                if (!com.sameerasw.essentials.domain.ModuleManager.available(key)) continue
                 if (count >= 2) break
                 val feature = featuresMap[key] ?: continue
                 if (feature.id == "DailyWallpaper" || feature.id == "LiveWallpaper") continue

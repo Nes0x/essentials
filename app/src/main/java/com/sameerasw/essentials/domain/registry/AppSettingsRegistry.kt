@@ -32,6 +32,7 @@ object AppSettingsRegistry {
     const val SYSTEM_FONT = "system_font"
     const val PITCH_BLACK_THEME = "pitch_black_theme"
     const val TOOLBAR = "toolbar"
+    const val OPTIONAL_MODULES = "optional_modules"
     const val BLUR = "blur"
     const val APP_BLUR_SCALE = "app_blur_scale"
     const val APP_LIGHT_EDGE_EFFECT = "app_light_edge_effect"
@@ -78,6 +79,7 @@ object AppSettingsRegistry {
             AppSetting(UI_DESIGN, R.string.label_ui_design, R.drawable.rounded_styler_24),
             AppSetting(SYSTEM_FONT, R.string.setting_use_system_font_title, R.drawable.rounded_format_size_24),
             AppSetting(PITCH_BLACK_THEME, R.string.setting_pitch_black_theme_title, R.drawable.rounded_invert_colors_24),
+            AppSetting(OPTIONAL_MODULES, R.string.modules_title, R.drawable.rounded_apps_24, R.string.modules_desc),
             AppSetting(TOOLBAR, R.string.label_toolbar, R.drawable.rounded_bottom_navigation_24),
             AppSetting(BLUR, R.string.label_use_blur, R.drawable.rounded_blur_on_24),
             AppSetting(APP_BLUR_SCALE, R.string.label_app_blur_scale, R.drawable.rounded_blur_on_24),

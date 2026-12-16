@@ -56,7 +56,8 @@ fun ReorderFavoritesBottomSheet(
     viewModel: MainViewModel,
     onDismissRequest: () -> Unit,
 ) {
-    val pinnedKeys = viewModel.pinnedFeatureKeys.value
+    val saved = viewModel.pinnedFeatureKeys.value
+    val pinnedKeys = saved.filter { com.sameerasw.essentials.domain.ModuleManager.available(it) }
     val hapticFeedback = LocalHapticFeedback.current
     val view = LocalView.current
     val lazyListState = rememberLazyListState()
@@ -69,7 +70,8 @@ fun ReorderFavoritesBottomSheet(
                 val item = removeAt(from.index)
                 add(to.index, item)
             }
-            viewModel.updatePinnedFeatures(updatedList)
+            val visible = updatedList.iterator()
+            viewModel.updatePinnedFeatures(saved.map { if (it in pinnedKeys) visible.next() else it })
             hapticFeedback.performHapticFeedback(HapticFeedbackType.SegmentFrequentTick)
         }
 

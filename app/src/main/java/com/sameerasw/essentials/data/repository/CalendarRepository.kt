@@ -86,7 +86,8 @@ object CalendarRepository {
     private val handler = Handler(Looper.getMainLooper())
     private val listeners = CopyOnWriteArraySet<() -> Unit>()
     private var appContext: Context? = null
-    private var observer: ContentObserver? = null
+    @Volatile private var observer: ContentObserver? = null
+    val observing get() = observer != null
 
     private val dispatch = Runnable { listeners.forEach { runCatching(it).onFailure { e -> Log.e(TAG, "Calendar listener failed", e) } } }
 

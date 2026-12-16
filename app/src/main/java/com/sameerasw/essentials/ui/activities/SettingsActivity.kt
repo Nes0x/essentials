@@ -9,6 +9,7 @@
 
 package com.sameerasw.essentials
 
+import com.sameerasw.essentials.ui.core.sheets.ModuleManagementSheet
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.domain.registry.AppSettingsRegistry
@@ -265,6 +266,10 @@ fun SettingsContent(
     }
     var showUnsupportedFeaturesSheet by remember { mutableStateOf(false) }
     var showToolbarConfigSheet by remember { mutableStateOf(false) }
+    var showModuleManagement by remember { mutableStateOf(highlightSetting == AppSettingsRegistry.OPTIONAL_MODULES) }
+    if (showModuleManagement) {
+        ModuleManagementSheet(viewModel, onDismissRequest = { showModuleManagement = false })
+    }
 
     if (showToolbarConfigSheet) {
         ToolbarConfigBottomSheet(
@@ -737,6 +742,15 @@ fun SettingsContent(
                 modifier = Modifier.settingRow(AppSettingsRegistry.PITCH_BLACK_THEME, highlightSetting),
                 isChecked = viewModel.isPitchBlackThemeEnabled.value,
                 onCheckedChange = { viewModel.setPitchBlackThemeEnabled(it, context) },
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_apps_24,
+                title = stringResource(R.string.modules_title),
+                description = stringResource(R.string.modules_desc),
+                showToggle = false,
+                onClick = { showModuleManagement = true },
+                modifier = Modifier.settingRow(AppSettingsRegistry.OPTIONAL_MODULES, highlightSetting),
             )
 
             IconToggleItem(

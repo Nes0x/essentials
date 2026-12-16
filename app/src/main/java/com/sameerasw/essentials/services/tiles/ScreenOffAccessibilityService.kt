@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services.tiles
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.accessibilityservice.AccessibilityService
 import android.accessibilityservice.AccessibilityServiceInfo
 import android.app.KeyguardManager
@@ -96,7 +98,7 @@ class ScreenOffAccessibilityService :
     private lateinit var aodWallpaperOverlayHandler: AodWallpaperOverlayHandler
     private lateinit var lockWallpaperAlbumArtHandler: LockWallpaperAlbumArtHandler
     private lateinit var omniGestureOverlayHandler: OmniGestureOverlayHandler
-    private lateinit var statusBarIconHandler: StatusBarIconHandler
+    private var statusBarIconHandler: StatusBarIconHandler? = null
     private lateinit var pocketModeHandler: PocketModeHandler
     private lateinit var faceUnlockBrightnessHandler: FaceUnlockBrightnessHandler
     private lateinit var smartPixelsHandler: com.sameerasw.essentials.services.handlers.SmartPixelsHandler
@@ -104,7 +106,7 @@ class ScreenOffAccessibilityService :
     lateinit var islandOverlayHandler: IslandCoordinator
     private lateinit var statusGlanceHandler: StatusGlanceHandler
     private lateinit var screenshotShareCleanupHandler: ScreenshotShareCleanupHandler
-    private lateinit var screenshotAutoCleanHandler: ScreenshotAutoCleanHandler
+    private var screenshotAutoCleanHandler: ScreenshotAutoCleanHandler? = null
     private lateinit var lockscreenShortcutsHandler: LockscreenShortcutsHandler
     private lateinit var appVolumeOverlayHandler: AppVolumeOverlayHandler
     private lateinit var snippetExpansionHandler: SnippetExpansionHandler
@@ -306,8 +308,7 @@ class ScreenOffAccessibilityService :
                     proximitySensor = sensorManager.getDefaultSensor(Sensor.TYPE_PROXIMITY)
                 }
                 proximitySensor?.let {
-                    sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
-                    isProximityRegistered = true
+                    isProximityRegistered = sensorManager.registerListener(this, it, SensorManager.SENSOR_DELAY_NORMAL)
                     android.util.Log.d("ScreenOffService", "Registered proximity sensor listener")
                 }
             }
@@ -339,6 +340,10 @@ class ScreenOffAccessibilityService :
                 key == SettingsRepository.KEY_CIRCLE_TO_SEARCH_HIDE_ON_SHADE
             ) {
                 updateOmniOverlay()
+            } else if (key == SettingsRepository.KEY_SCREENSHOT_AUTO_CLEAN_ENABLED ||
+                key == SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED || key == null
+            ) {
+                refreshOptionalHandlers()
             } else if (key == "smart_wifi_enabled" ||
                 key == "smart_data_enabled" ||
                 key == "battery_percent_mode" ||
@@ -346,7 +351,7 @@ class ScreenOffAccessibilityService :
                     "icon_",
                 ) == true
             ) {
-                statusBarIconHandler.updateAll()
+                statusBarIconHandler?.updateAll()
             } else if (key == "pocket_mode_enabled" || key == "pocket_mode_use_light_sensor") {
                 updatePocketModeSensors()
             } else if (key == "pocket_mode_excluded_apps") {
@@ -460,7 +465,6 @@ class ScreenOffAccessibilityService :
         lockWallpaperAlbumArtHandler = LockWallpaperAlbumArtHandler(this)
         lockWallpaperAlbumArtHandler.onLockWallpaperRestored = { aodWallpaperOverlayHandler.invalidateWallpaperCache() }
         omniGestureOverlayHandler = OmniGestureOverlayHandler(this)
-        statusBarIconHandler = StatusBarIconHandler(this)
         pocketModeHandler = PocketModeHandler(this)
         faceUnlockBrightnessHandler = FaceUnlockBrightnessHandler(this)
         smartPixelsHandler =
@@ -480,13 +484,11 @@ class ScreenOffAccessibilityService :
         lockscreenShortcutsHandler = LockscreenShortcutsHandler(this, flashlightHandler)
         appVolumeOverlayHandler = AppVolumeOverlayHandler(this)
         screenshotShareCleanupHandler = ScreenshotShareCleanupHandler(this, serviceScope)
-        screenshotAutoCleanHandler = ScreenshotAutoCleanHandler(this, serviceScope)
         snippetExpansionHandler = SnippetExpansionHandler(this)
         wallpaperDockHandler = WallpaperDockHandler(this)
 
         flashlightHandler.register()
-        statusBarIconHandler.register()
-        screenshotAutoCleanHandler.register()
+        refreshOptionalHandlers()
         wallpaperDockHandler.start()
         smartPixelsHandler.init()
         duoOverlayHandler.init()
@@ -762,8 +764,10 @@ class ScreenOffAccessibilityService :
         lockscreenShortcutsHandler.onDestroy()
         appVolumeOverlayHandler.onDestroy()
         statusBarSectionsDebugHandler.destroy()
-        statusBarIconHandler.unregister()
-        screenshotAutoCleanHandler.unregister()
+        statusBarIconHandler?.unregister()
+        statusBarIconHandler = null
+        screenshotAutoCleanHandler?.unregister()
+        screenshotAutoCleanHandler = null
         wallpaperDockHandler.destroy()
         stopInputEventListener()
         cancelPocketFlashlightTurnOff()
@@ -967,9 +971,42 @@ class ScreenOffAccessibilityService :
         if (::volumeStepsHandler.isInitialized) volumeStepsHandler.stop()
     }
 
+    val statusListenersActive get() = statusBarIconHandler != null
+    val screenshotObserverActive get() = screenshotAutoCleanHandler != null
+
+    fun refreshOptionalHandlers() {
+        val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
+        val icons = ModuleManager.available(ModuleRegistry.STATUS) &&
+            prefs.getBoolean(SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED, false)
+        if (icons && statusBarIconHandler == null) {
+            statusBarIconHandler = StatusBarIconHandler(this).also { it.register() }
+        } else if (!icons) {
+            statusBarIconHandler?.unregister()
+            statusBarIconHandler = null
+        }
+
+        if (prefs.getBoolean(SettingsRepository.KEY_SCREENSHOT_AUTO_CLEAN_ENABLED, false)) {
+            if (screenshotAutoCleanHandler == null) {
+                screenshotAutoCleanHandler = ScreenshotAutoCleanHandler(this, serviceScope).also { it.register() }
+            }
+        } else {
+            screenshotAutoCleanHandler?.unregister()
+            screenshotAutoCleanHandler = null
+        }
+    }
+
+    val pocketSensorsActive: Boolean
+        get() = isLightSensorRegistered || (isProximityRegisteredForPocket && isProximityRegistered)
+
+    fun refreshPocketModule() {
+        if (!::pocketModeHandler.isInitialized) return
+        if (!ModuleManager.available(ModuleRegistry.POCKET)) pocketModeHandler.onScreenOff()
+        updatePocketModeSensors()
+    }
+
     private fun updatePocketModeSensors() {
         val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
-        val pocketModeEnabled = prefs.getBoolean("pocket_mode_enabled", false)
+        val pocketModeEnabled = ModuleManager.available(ModuleRegistry.POCKET) && prefs.getBoolean("pocket_mode_enabled", false)
         val useLightSensor = prefs.getBoolean("pocket_mode_use_light_sensor", false)
 
         val shouldRegisterLight = pocketModeEnabled && useLightSensor && isScreenOn
@@ -980,8 +1017,7 @@ class ScreenOffAccessibilityService :
                 lightSensor = sensorManager.getDefaultSensor(Sensor.TYPE_LIGHT)
             }
             if (lightSensor != null && !isLightSensorRegistered) {
-                sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_NORMAL)
-                isLightSensorRegistered = true
+                isLightSensorRegistered = sensorManager.registerListener(this, lightSensor, SensorManager.SENSOR_DELAY_NORMAL)
                 android.util.Log.d("ScreenOffService", "Registered light sensor for pocket mode")
             }
         } else {
@@ -1009,7 +1045,7 @@ class ScreenOffAccessibilityService :
         if (event.sensor.type == Sensor.TYPE_LIGHT) {
             lightSensorLux = event.values[0]
             val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
-            val pocketModeEnabled = prefs.getBoolean("pocket_mode_enabled", false)
+            val pocketModeEnabled = ModuleManager.available(ModuleRegistry.POCKET) && prefs.getBoolean("pocket_mode_enabled", false)
             val useLightSensor = prefs.getBoolean("pocket_mode_use_light_sensor", false)
             val triggerDelayMs = (prefs.getFloat("pocket_mode_trigger_delay", 3f) * 1000).toLong()
             val lockScreenOnly = prefs.getBoolean("pocket_mode_lock_screen_only", false)
@@ -1050,7 +1086,7 @@ class ScreenOffAccessibilityService :
                 cancelPocketFlashlightTurnOff()
             }
 
-            val pocketModeEnabled = prefs.getBoolean("pocket_mode_enabled", false)
+            val pocketModeEnabled = ModuleManager.available(ModuleRegistry.POCKET) && prefs.getBoolean("pocket_mode_enabled", false)
             val useLightSensor = prefs.getBoolean("pocket_mode_use_light_sensor", false)
             val triggerDelayMs = (prefs.getFloat("pocket_mode_trigger_delay", 3f) * 1000).toLong()
             val lockScreenOnly = prefs.getBoolean("pocket_mode_lock_screen_only", false)

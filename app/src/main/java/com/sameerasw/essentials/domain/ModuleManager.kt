@@ -1,0 +1,114 @@
+package com.sameerasw.essentials.domain
+
+import android.content.Context
+import com.sameerasw.essentials.R
+import com.sameerasw.essentials.services.CalendarSyncManager
+import com.sameerasw.essentials.services.DailyWallpaperWorker
+import com.sameerasw.essentials.services.tiles.ScreenOffAccessibilityService
+import com.sameerasw.essentials.domain.registry.FeatureRegistry
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+/** Persist stable feature IDs only. Parent exclusions never overwrite a child's own choice. */
+object ModuleRegistry {
+    const val POCKET = "Pocket mode"
+    const val CALENDAR = "Calendar Sync"
+    const val WALLPAPER = "Daily Wallpaper"
+    const val WATCH = "Watch"
+    const val WIFI = "Stay on weak Wi-Fi"
+    const val BATTERIES = "Batteries"
+    const val STATUS = "Statusbar icons"
+    val managed = setOf(STATUS, BATTERIES, WATCH, WIFI, POCKET, CALENDAR, WALLPAPER)
+    val features by lazy { FeatureRegistry.ALL_FEATURES.associateBy { it.id } }
+    // Resource integers can change between builds. Keep stable category keys in preferences.
+    private val categories by lazy {
+        mapOf(
+            R.string.cat_connectivity to "@connectivity",
+            R.string.cat_display to "@display",
+            R.string.cat_interaction to "@interaction",
+            R.string.cat_interface to "@interface",
+            R.string.cat_protection to "@protection",
+            R.string.cat_system to "@system",
+            R.string.cat_tools to "@tools",
+        )
+    }
+
+    fun categoryKey(category: Int) = categories[category]
+    fun profile(saved: Set<String>, exclusions: Set<String>) =
+        (saved - features.keys - categories.values.toSet()) + exclusions
+
+    private val parents by lazy {
+        features.mapValues { (_, feature) ->
+            val category = if (feature.id == "Freeze") null else categoryKey(feature.category)
+            listOfNotNull(feature.parentFeatureId, feature.searchTargetFeatureId, category).toSet()
+        }
+    }
+
+    private fun closure(ids: Set<String>, edges: Map<String, Set<String>>): Set<String> {
+        val result = ids.toMutableSet()
+        val pending = ArrayDeque(ids)
+        while (pending.isNotEmpty()) {
+            edges[pending.removeFirst()]?.forEach { if (result.add(it)) pending.addLast(it) }
+        }
+        return result
+    }
+
+    private val children by lazy {
+        parents.flatMap { (child, dependencies) -> dependencies.map { it to child } }
+            .groupBy({ it.first }, { it.second }).mapValues { it.value.toSet() }
+    }
+
+    fun unavailable(disabled: Set<String>) = if (disabled.isEmpty()) emptySet() else closure(disabled, children).intersect(features.keys)
+
+    fun change(disabled: Set<String>, ids: Set<String>, enabled: Boolean) =
+        if (enabled) disabled - closure(ids, parents) else disabled + ids
+}
+
+object ModuleManager {
+    private const val KEY = "disabled_features"
+    private val state = MutableStateFlow<Set<String>>(emptySet())
+    val unavailable = state.asStateFlow()
+    var disabled: Set<String> = emptySet()
+        private set
+
+    private fun prefs(context: Context) = context.getSharedPreferences("optional_modules_prefs", Context.MODE_PRIVATE)
+
+    fun init(context: Context) {
+        ModulePreferences.init(context)
+        disabled = prefs(context).getStringSet(KEY, emptySet()).orEmpty().toSet()
+        refreshVisibility()
+    }
+
+    internal fun refreshVisibility() {
+        val excluded = if (DIYTabs.FREEZE in ModulePreferences.disabledTabs.value) disabled + "Freeze" else disabled
+        state.value = ModuleRegistry.unavailable(excluded)
+    }
+
+    fun available(id: String) = id !in state.value
+
+    fun applySelection(context: Context, selection: Set<String>) {
+        prefs(context).edit().putStringSet(KEY, selection).apply()
+        disabled = selection
+        val previous = state.value
+        refreshVisibility()
+        val next = state.value
+        val app = context.applicationContext
+        fun changed(id: String) = (id in previous) != (id in next)
+        if (changed(ModuleRegistry.BATTERIES)) {
+            com.sameerasw.essentials.utils.ServiceUtils.refreshBatteryNotification(app)
+        }
+        if (changed(ModuleRegistry.STATUS)) ScreenOffAccessibilityService.instance?.refreshOptionalHandlers()
+        if (changed(ModuleRegistry.WATCH)) com.sameerasw.essentials.services.DeviceInfoSyncManager.reconcile(app)
+        if (changed(ModuleRegistry.WIFI)) com.sameerasw.essentials.utils.network.WeakWifiKeeper.refresh()
+        if (changed(ModuleRegistry.POCKET)) ScreenOffAccessibilityService.instance?.refreshPocketModule()
+        if (changed(ModuleRegistry.CALENDAR)) CalendarSyncManager.reconcile(app)
+        if (changed(ModuleRegistry.WALLPAPER)) DailyWallpaperWorker.reconcile(app)
+        refreshFavorites(app)
+    }
+
+    internal fun refreshFavorites(app: Context) {
+        app.sendBroadcast(android.content.Intent("com.sameerasw.essentials.action.FAVORITES_WIDGET_UPDATE").setPackage(app.packageName))
+        runCatching { com.sameerasw.essentials.utils.ShortcutUtil.updateLauncherDynamicShortcuts(app) }
+            .onFailure { android.util.Log.w("ModuleManager", "Unable to update shortcuts", it) }
+    }
+}

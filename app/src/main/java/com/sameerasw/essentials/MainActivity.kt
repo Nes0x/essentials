@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials
 
+import androidx.compose.runtime.collectAsState
+import com.sameerasw.essentials.domain.ModulePreferences
 import com.sameerasw.essentials.domain.registry.WhatsNewRegistry
 import com.sameerasw.essentials.ui.state.WhatsNewState
 import com.sameerasw.essentials.ui.theme.UiDesign
@@ -383,7 +385,10 @@ class MainActivity : AppCompatActivity() {
                     }
 
                     val toolbarTabs by viewModel.toolbarTabs
-                    val tabs = remember(toolbarTabs) { DIYTabs.toolbarTabs(toolbarTabs) }
+                    val disabledModules by ModulePreferences.disabledTabs.collectAsState()
+                    val tabs = remember(toolbarTabs, disabledModules) {
+                        DIYTabs.toolbarTabs(toolbarTabs.filterNot { it in disabledModules })
+                    }
                     val currentTabs by rememberUpdatedState(tabs)
 
                     val defaultTab by viewModel.defaultTab
@@ -426,7 +431,9 @@ class MainActivity : AppCompatActivity() {
                     LaunchedEffect(navViewModel.pendingTab) {
                         navViewModel.pendingTab?.let { tab ->
                             val index = tabs.indexOf(tab)
-                            if (index != -1) jumpToTab(index) else navViewModel.navigate(AppRoute.TabPage(tab))
+                            if (tab !in disabledModules) {
+                                if (index != -1) jumpToTab(index) else navViewModel.navigate(AppRoute.TabPage(tab))
+                            }
                             navViewModel.pendingTab = null
                         }
                     }
@@ -436,10 +443,9 @@ class MainActivity : AppCompatActivity() {
                             try {
                                 val tab = DIYTabs.valueOf(tabName)
                                 val index = tabs.indexOf(tab)
-                                if (index != -1) {
-                                    pagerState.scrollToPage(index)
-                                } else {
-                                    navViewModel.navigate(AppRoute.TabPage(tab))
+                                if (tab !in disabledModules) {
+                                    if (index != -1) pagerState.scrollToPage(index)
+                                    else navViewModel.navigate(AppRoute.TabPage(tab))
                                 }
                                 intent.removeExtra("target_tab")
                             } catch (e: Exception) {
@@ -661,7 +667,9 @@ class MainActivity : AppCompatActivity() {
                     }
                     val openTab: (DIYTabs) -> Unit = { target ->
                         val tabIndex = tabs.indexOf(target)
-                        if (tabIndex != -1) {
+                        if (target in disabledModules) {
+                            Toast.makeText(context, R.string.modules_hidden_notice, Toast.LENGTH_SHORT).show()
+                        } else if (tabIndex != -1) {
                             scope.launch { jumpToTab(tabIndex) }
                         } else {
                             viewModel.onSearchQueryChanged("", context)
@@ -1348,7 +1356,12 @@ class MainActivity : AppCompatActivity() {
                                                             CompositionLocalProvider(
                                                                 LocalViewModelStoreOwner provides this@MainActivity,
                                                             ) {
-                                                                tabContent(
+                                                                if (route.tab in disabledModules) {
+                                                                    Text(
+                                                                        stringResource(R.string.modules_hidden_notice),
+                                                                        modifier = Modifier.padding(top = 100.dp, start = 16.dp, end = 16.dp),
+                                                                    )
+                                                                } else tabContent(
                                                                     route.tab,
                                                                     PaddingValues(
                                                                         top = WindowInsets.statusBars.asPaddingValues().calculateTopPadding(),
@@ -1366,7 +1379,7 @@ class MainActivity : AppCompatActivity() {
                                                                         onBack = { navViewModel.pop() },
                                                                         onHelpClick = { helpTab = route.tab },
                                                                         fabIconRes =
-                                                                            when (route.tab) {
+                                                                            if (route.tab in disabledModules) null else when (route.tab) {
                                                                                 DIYTabs.FREEZE -> R.drawable.rounded_search_24
                                                                                 DIYTabs.DIY -> R.drawable.rounded_add_24
                                                                                 DIYTabs.MODES -> R.drawable.rounded_add_24
@@ -1383,7 +1396,7 @@ class MainActivity : AppCompatActivity() {
                                                                                 else -> null
                                                                             },
                                                                         fabAction =
-                                                                            when (route.tab) {
+                                                                            if (route.tab in disabledModules) null else when (route.tab) {
                                                                                 DIYTabs.FREEZE -> { { isSearchActive = true } }
                                                                                 DIYTabs.DIY -> { { showNewAutomationSheet = true } }
                                                                                 DIYTabs.MODES -> { { showNewModeSheet = true } }
