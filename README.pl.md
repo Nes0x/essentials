@@ -23,7 +23,7 @@ Zachowuje funkcje oryginalnej aplikacji. Poniższe zestawienie dotyczy zmian for
 | Polski język | Rozbudowane tłumaczenia, poprawki odmiany, formatowania i wyszukiwania; jeden główny katalog polskich zasobów. |
 | Utrzymanie | Własny proces publikacji podpisanego APK, gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
 
-Szczegóły działania i przykłady: [przewodnik Island](docs/ISLAND_FORK.pl.md). Efekty wizualne i moduły aplikacji: [przewodnik forka](docs/FORK.pl.md).
+Szczegóły działania i przykłady: [przewodnik Island (EN)](docs/ISLAND_FORK.md). Efekty wizualne i moduły aplikacji: [przewodnik forka (EN)](docs/FORK.md).
 
 ## Instalacja
 
@@ -60,7 +60,7 @@ Poniższe obrazy przedstawiają oryginalne Essentials, a nie gwarantowany aktual
 
 ## Dokumentacja i rozwój
 
-Zacznij od [polskiego spisu dokumentacji](docs/README.pl.md) lub [angielskiego](docs/README.md). [Instrukcje kompilacji (EN)](docs/DEVELOPMENT_GUIDE.md#environment-setup). Błędy forka zgłaszaj w [Issues](https://github.com/Nes0x/essentials/issues). Zasady udziału: [CONTRIBUTING.pl.md](CONTRIBUTING.pl.md).
+Zacznij od [spisu dokumentacji (EN)](docs/README.md). [Instrukcje kompilacji (EN)](docs/DEVELOPMENT_GUIDE.md#environment-setup). Błędy forka zgłaszaj w [Issues](https://github.com/Nes0x/essentials/issues). Zasady udziału: [Współtworzenie (EN)](CONTRIBUTING.md).
 
 ## O forku i tworzeniu z pomocą AI
 

@@ -8,7 +8,7 @@ Only manual runs on `main` can sign in the protected `android-release` environme
 
 ## Release checklist
 
-- [ ] Verify the exact commit, passing build, tests, emulator and relevant SDK compatibility checks. Review bilingual user docs, dependency licenses and English release notes.
+- [ ] Verify the exact commit, passing build, tests, emulator and relevant SDK compatibility checks. Review both root READMEs, dependency licenses and English release notes.
 - [ ] Preserve upstream tag ancestry and versionName. For another build of the same upstream version keep versionCode. Never lower it. The updater requires a higher FORK_BUILD, including for reused artifacts. Use stable mode only for non-beta versions.
 - [ ] Protect the existing signing key and verify `ESSENTIALS_RELEASE_CERT_SHA256` independently. Keep existing repository secrets until an offline backup is verified. Never export or rotate the key during setup.
 - [ ] Check the signed APK, package ID, certificate, source bundle, tag and SHA256SUMS.txt against the intended revision. Obtain explicit owner approval before publication.

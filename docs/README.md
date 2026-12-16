@@ -1,6 +1,6 @@
 # Documentation
 
-[English](README.md) · [Polski](README.pl.md) · [Project](../README.md)
+[Project](../README.md)
 
 ## Fork-specific documentation
 

@@ -8,4 +8,4 @@
 
 ## Release impact
 
-<!-- Note any changes to user documentation (EN/PL), dependencies, licenses, package identity or signing compatibility. -->
+<!-- Note any changes to the root READMEs (EN/PL), dependencies, licenses, package identity or signing compatibility. -->

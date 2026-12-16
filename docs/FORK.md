@@ -1,6 +1,6 @@
 # Maintaining Nes0x/essentials
 
-[English](FORK.md) · [Polski](FORK.pl.md) · [Island behavior](ISLAND_FORK.md)
+[Island behavior](ISLAND_FORK.md)
 
 [Repository](https://github.com/Nes0x/essentials) · [Actions](https://github.com/Nes0x/essentials/actions) · [Fork APKs](https://github.com/Nes0x/essentials/releases) · [Upstream releases](https://github.com/sameerasw/essentials/releases)
 

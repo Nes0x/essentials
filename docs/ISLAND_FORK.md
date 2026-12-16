@@ -1,6 +1,6 @@
 # Island in the Nes0x fork
 
-[English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
+[Host architecture](ISLAND.md) · [Maintenance](FORK.md)
 
 ## Upgrading to 23.0-beta.2
 

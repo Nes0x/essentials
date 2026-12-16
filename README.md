@@ -59,7 +59,7 @@ The following images show upstream Essentials, not a guarantee of the fork's cur
 
 ## Documentation and development
 
-Start with the [documentation index](docs/README.md) or [Polish index](docs/README.pl.md). For build instructions, see [Fork guide](docs/FORK.md) and [Development guide](docs/DEVELOPMENT_GUIDE.md). Report fork bugs in [fork Issues](https://github.com/Nes0x/essentials/issues); use [Contributing](CONTRIBUTING.md) to choose the correct target repository.
+Start with the [documentation index](docs/README.md). For build instructions, see [Fork guide](docs/FORK.md) and [Development guide](docs/DEVELOPMENT_GUIDE.md). Report fork bugs in [fork Issues](https://github.com/Nes0x/essentials/issues); use [Contributing](CONTRIBUTING.md) to choose the correct target repository.
 
 ## About this fork and AI-assisted development
 
