@@ -11,7 +11,6 @@ on:
       - 'app/src/main/res/**'
       - 'scripts/**'
       - 'config/**'
-      - '.agents/**'
       - '.github/workflows/validate-translations.yml'
   workflow_dispatch:
 
@@ -30,15 +29,9 @@ jobs:
           persist-credentials: false
           fetch-depth: 0
 
-      - name: Set up Python
-        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
-        with:
-          python-version: '3.x'
-
       - name: Run Translation Strings Validator
         run: |
           python3 scripts/check_fork.py
-          python3 scripts/check_ecosystem.py
           python3 scripts/validate_strings.py --strict
           python3 -m unittest discover -s scripts -p 'test_visual_frame_report.py'
           python3 scripts/release_notes.py >> "$GITHUB_STEP_SUMMARY"

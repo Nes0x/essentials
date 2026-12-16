@@ -1,6 +1,6 @@
 # Island providers
 
-> **Nes0x fork:** [Provider extensions](#fork-provider-extensions) add optional timeout and dismissal actions. [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) is a separate provider. [Polish technical overview](TECHNICAL.pl.md).
+> **Nes0x fork:** [Provider extensions](#fork-provider-extensions) add optional timeout and dismissal actions. [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) is a separate provider.
 
 Any app can put content on the Essentials island without shipping any code into Essentials. Essentials is the **host**: it owns the window, the animations, the gestures, the priority order and every piece of permission UI. A **provider** app only describes what to show and, optionally, draws its own expanded view. Overcast is the reference provider; AirSync is a second one that shows the connected Mac.
 

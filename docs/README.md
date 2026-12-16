@@ -9,12 +9,12 @@
 - [Contributing](../CONTRIBUTING.md) · [Security](../SECURITY.md) · [Agent instructions](../AGENTS.md).
 
 - [Release policy](RELEASING.md) — signing, CI and publication.
-- [Cloud development environments](CODEX_ENVIRONMENT.md) — Codex and GitHub Copilot.
-- [Ecosystem standards](ECOSYSTEM_STANDARDS.md) — shared rules for Essentials and Tasker Island Integration.
+- [Codex Cloud](CODEX_ENVIRONMENT.md) · [Copilot setup](../.github/workflows/copilot-setup-steps.yml).
+- [Island SDK compatibility](FORK.md#sdk-compatibility) · [Visual performance tests](PERFORMANCE.md).
 
 ## Technical reference
 
-Original Essentials developer references are retained with fork-specific notes where relevant. These are not an exhaustive audit of every upstream feature.
+Local guides cover fork behavior. The two upstream references link to the exact snapshots used by this fork.
 
 | Reference | Scope |
 | --- | --- |
@@ -28,7 +28,7 @@ Original Essentials developer references are retained with fork-specific notes w
 | [Services and permissions](SERVICES_AND_PERMISSIONS.md) | Permissions and services |
 | [Quick Settings tile guide](ADD_QS_TILE.md) | Adding tiles |
 | [Foldable camera placement](foldable-camera-profiles.md) | Display profiles |
-| [Status bar detection](statusbar-detection-test.md) | Technical experiment |
-| [Android settings reference](android_settings_reference.md) | Upstream settings catalog, not a device compatibility guarantee |
+| [Status bar detection](https://github.com/sameerasw/essentials/blob/3e5de355c2e7138fcf93ac431772e7e631deb5d8/docs/statusbar-detection-test.md) | Technical experiment |
+| [Android settings reference](https://github.com/sameerasw/essentials/blob/3e5de355c2e7138fcf93ac431772e7e631deb5d8/docs/android_settings_reference.md) | Upstream settings catalog, not a device compatibility guarantee |
 
 Original feature help: [upstream wiki](https://github.com/sameerasw/essentials/wiki).

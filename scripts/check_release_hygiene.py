@@ -1,4 +1,4 @@
-"""Fail release CI on obvious committed credentials and private key material.
+"""Check the Gradle distribution pin and scan tracked files for credentials.
 
 This is a pattern-based scan of tracked files, not a proof of absence of secrets.
 Only filenames and rule names are printed, never matching secret values.
@@ -9,6 +9,11 @@ import subprocess
 import sys
 
 root = Path(__file__).resolve().parents[1]
+wrapper = (root / "gradle/wrapper/gradle-wrapper.properties").read_text()
+if not (re.search(r"^distributionUrl=https\\?://\S+$", wrapper, re.M)
+        and re.search(r"^distributionSha256Sum=[a-f0-9]{64}$", wrapper, re.M)):
+    sys.exit("Gradle wrapper requires an HTTPS distribution URL and SHA-256")
+
 paths = subprocess.check_output(["git", "ls-files", "-z"], cwd=root).decode().split("\0")
 patterns = {
     "private key PEM": rb"-----BEGIN (?:RSA |EC |OPENSSH |ENCRYPTED |DSA )?PRIVATE KEY-----",

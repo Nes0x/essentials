@@ -1,6 +1,6 @@
 # External Control
 
-> The general external-control API below is distinct from the approved Island provider SDK used by [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration). See [provider extensions](ISLAND_PROVIDERS.md#fork-provider-extensions) and [PL overview](TECHNICAL.pl.md).
+> The general external-control API below is distinct from the approved Island provider SDK used by [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration). See [provider extensions](ISLAND_PROVIDERS.md#fork-provider-extensions).
 
 How other apps, automation tools and ADB scripts control Essentials, and how to expose a new feature to them.
 

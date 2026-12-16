@@ -76,40 +76,21 @@ The log shows missing release commits; the three-dot diff shows fork changes sin
 
 ## Build, checks and releases
 
-For fork work, follow the CI-first verification policy in [AGENTS.md](../AGENTS.md). Run the static checks locally; the Gradle command below is an optional full local diagnostic, not a per-task requirement. Final Android verification belongs to the existing PR CI. Use JDK 21, Android SDK 37 with minor 1 and the Gradle wrapper (see [app/build.gradle.kts](../app/build.gradle.kts)). Minimum runtime API 26; target API 37.
+See [environment setup](DEVELOPMENT_GUIDE.md#environment-setup), [verification](../AGENTS.md#verification) and [release policy](RELEASING.md). [Documentation & Validation](../.github/workflows/validate-translations.yml) checks fork settings and translations on every PR.
+
+Review workflow changes after every upstream migration. The fork omits upstream-only contribution, translation, issue and Telegram jobs. Keep their deletions when resolving modify/delete conflicts. Check enabled workflows with `gh workflow list --all -R Nes0x/essentials`.
+
+CI uses Maven Central first to reuse Gradle and Robolectric caches. For transient dependency failures `scripts/ci_gradle.py` tries the Google Cloud mirror and then the original endpoint. Compilation and test failures stop the build. Internal PR cache writes are scoped to merge refs. External forks have read-only access.
+
+## SDK compatibility
+
+[Compatibility Tests](../.github/workflows/compatibility.yml) exercises this SDK with current and baseline Tasker clients on SDK PRs and manual runs. The daily baseline runs here and Tasker runs the daily main-to-main comparison. For coordinated PRs select the SDK branch and pass the companion branch as `tasker_ref`. Record both SHAs. To reproduce locally use separate sibling checkouts and run from TaskerIslandIntegration:
 
 ```bash
-git diff --check
-python3 scripts/check_fork.py
-python3 scripts/validate_strings.py --strict
-bash gradlew --no-daemon testDebugUnitTest :app:assembleDebug
+./gradlew -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease
 ```
 
-For docs-only changes, check links, diff and the fork validator. For translations, validate strings. For SDK changes, test older clients. Unit tests do not establish device behavior.
-
-| Workflow | Purpose |
-| --- | --- |
-| [Android CI & Release APK](../.github/workflows/fork-release.yml) | Code PRs to main or manual build, draft or explicit publication; no Android build on a documentation-only PR |
-| [Documentation & Validation](../.github/workflows/validate-translations.yml) | Preference/documentation agreement and strict resource checks, including translation PRs |
-| [Copilot Setup Steps](../.github/workflows/copilot-setup-steps.yml) | Prepare the Copilot cloud agent toolchain and warm caches; see [environment setup](CODEX_ENVIRONMENT.md) |
-
-Merge code PRs with a merge commit. CI retains the unsigned APK for seven days. A manual run on main looks up the second parent and reuses a successful same-repository PR build only when the Git tree and version inputs match, unit tests and the Android 14 emulator check passed, and the artifact is available. The release keeps the original build number. Missing or expired candidates and direct main changes require a fresh build and tests. A checksum mismatch stops signing. Source archives and release notes always come from main. Documentation-only PRs run Documentation & Validation without compiling Android.
-
-For another fork build of the same upstream version, keep versionName and versionCode. The updater compares FORK_BUILD. Ensure it exceeds the published build number and never lower versionCode. Review upstream version changes in the original PR.
-
-Release builds the unsigned APK and validates preferences and translations in parallel with a separate job that runs unit tests and builds Debug. The Android 14 emulator starts as soon as the Debug job succeeds. Signing requires both the Release job and the emulator check to pass. Signing on main uses the existing key; default build mode never publishes. Explicit release modes create and verify a draft before publication. Missing signing credentials fail without publication. See [release policy](RELEASING.md). Tags use fork-vVERSION-build.RUN_NUMBER; Android upgrade compatibility depends on signing and versionCode, not the run number.
-
-Before retrying, inspect existing runs for the commit:
-
-```bash
-gh run list -R Nes0x/essentials --commit "$(git rev-parse HEAD)" --json workflowName,event,status,conclusion,url
-```
-
-Prefer retrying the failed job over starting duplicate releases. scripts/release_notes.py includes up to 12 first-parent commit subjects since the previous fork tag when available, plus comparison link; publish adds APK SHA-256.
-
-Upstream automation files remain for compatibility. The existing maintenance policy disables Apply Community Translations, Contribution Gate, Issue Fields, Issue Type and Telegram Notify in this fork. After migration check actual status with `gh workflow list --all -R Nes0x/essentials`; enabled states do not travel with a clone.
-
-CI first uses the normal Maven Central endpoint to preserve Gradle's cache identity. For recognized transient dependency failures, `scripts/ci_gradle.py` switches to the documented Google Cloud Maven Central mirror, including Robolectric's separate resolver, before one final bounded attempt at the original endpoint. Release and debug builds share this policy and retain Gradle and Robolectric caches. Internal PR cache writes are scoped to their merge refs; external forks are read-only. Actual compile/test failures are not retried. Signing and publication gates remain unchanged.
+Keep the release pin intact. Verify rendering and intents on a device.
 
 ## Visual performance
 
@@ -119,15 +100,15 @@ App blur intensity (25–100%, default 100%) scales the progressive edge, naviga
 
 The optional lightweight app edge effect replaces native blur only where an edge gradient is already drawn (e.g. top and bottom bars). The Island progressive pulse now defaults to a feathered-outline approximation without a viewport-wide filter; precise progressive blur retains the original renderer and is independently selectable. Existing on/off preferences and cross-window backdrop blur radius are unchanged. Compare both progressive modes during notification pulses and expansion on hardware; the approximation is intentionally not pixel-identical.
 
-Visual quality presets atomically adjust only the five decoration quality preferences; they do not enable or disable Island plugins, gestures, the global blur switch or backdrop blur. The lightweight animation switch halves directional shader samples and reduces Island particle density and decorative update frequency. All scroll blur collectors suspend while idle, including lists, grids, pagers and regular scroll states. Glow masks use surface bounds and are omitted when glow is disabled. Compare regular/fling/pager scrolling and Island transitions on hardware with exact and lightweight effects. See the performance measurement protocol in docs/PERFORMANCE.md.
+Visual quality presets atomically adjust only the five decoration quality preferences; they do not enable or disable Island plugins, gestures, the global blur switch or backdrop blur. The lightweight animation switch halves directional shader samples and reduces Island particle density and decorative update frequency. All scroll blur collectors suspend while idle, including lists, grids, pagers and regular scroll states. Glow masks use surface bounds and are omitted when glow is disabled. Compare regular/fling/pager scrolling and Island transitions on hardware with exact and lightweight effects. Follow the [performance measurement protocol](PERFORMANCE.md).
 
 Opt-in adaptive visual quality (Android 10+) temporarily uses light edges, caps app blur, reduces decorative samples and selects lightweight Island progressive blur when thermal severity is severe. The saved settings and backdrop blur are not changed. The 10-second frame timing diagnostic records the app window only and is removed automatically; it is not an overlay FPS measurement.
 
 Light progressive blur now fades the actual silhouette in six bounded rings, strongest at the bottom, instead of drawing a faint external outline. Strength (0–100%, default 85%) and reach (6–32 dp, default 18 dp) are independent of backdrop blur and stored with Island visual preferences. Opening a layered card triggers the light pulse; a local settings preview uses the same renderer. Exact blur and notification timing are unchanged. Compare the preview and real Island over bright and dark backgrounds, including camera clearance.
 
-## Migration to v23.0-beta.1
+## Upgrade checks
 
-The phone uses versionCode 80 and still requires a higher Nes0x build with a matching APK, even on beta. Wear updates use the separate watch repository. The Island SDK and Tasker package identifier are unchanged.
+Phone updates require a higher Nes0x build with a matching APK, including on beta. Wear updates use the separate watch repository.
 
 Brief-only items can be opened manually. Check notification order with media on both sides, split bubbles, and collapse with balancing on and off. The media width preference overrides the new expanded bubble default. Live updates retain the 1–3 limit.
 

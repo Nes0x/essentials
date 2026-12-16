@@ -1,6 +1,6 @@
 # Island w forku Nes0x
 
-[English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Architektura (EN)](ISLAND.md) · [Utrzymanie](FORK.pl.md)
+[English](ISLAND_FORK.md) · [Polski](ISLAND_FORK.pl.md) · [Architektura (EN)](ISLAND.md) · [Funkcje forka](FORK.pl.md)
 
 ## Aktualizacja do 23.0-beta.2
 
@@ -58,7 +58,7 @@ Elementy wysłane przez Tasker Island Integration pozostają widoczne po otwarci
 
 Gdy nie ma wyspy, sprawdź usługę dostępności, uprawnienie źródła, jego włączenie, stan ekranu oraz podgląd reguł. Przy powiadomieniach sprawdź dostęp do powiadomień, filtry aplikacji, dymki i grupowanie. Przy Taskerze sprawdź zatwierdzenie dostawcy, publikację elementu i reguły integracji zewnętrznych. Zgłaszając błąd, podaj wersję Androida, urządzenie, kompilację i kroki; usuń prywatną treść powiadomień.
 
-Kod: IslandDisplayPolicy.kt, IslandController.kt, NotificationQueue.kt, PopupCountdown.kt, ForkNotificationSettings.kt, BubblePolicy.kt, ChronometerRepository.kt, IslandPayload.kt. Testy: [przewodnik forka](FORK.pl.md).
+[Mapa regresji (EN)](FORK.md#fork-regression-map)
 
 ### Gdzie znaleźć ustawienia wyspy
 

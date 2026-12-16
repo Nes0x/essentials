@@ -1,23 +1,12 @@
 # Development Guide
 
-> For Nes0x/essentials, follow the [fork guide](FORK.md) ([PL](FORK.pl.md)) for JDK 21, SDK 37 minor 1, target branch main and release checks. The contribution instructions below target upstream.
+For fork development and upstream submissions see [Contributing](../CONTRIBUTING.md) and the [regression map](FORK.md#fork-regression-map).
 
-Architecture conventions, state management patterns, UI component reuse and service decoupling practices for Essentials. For how to propose and submit changes, see [CONTRIBUTING.md](../CONTRIBUTING.md).
+## Environment setup
 
----
+Clone `https://github.com/Nes0x/essentials.git` for fork work. Use Android Studio or the Gradle wrapper, JDK 21 (Amazon Corretto for the daemon), Python 3.11+ and the Android platforms specified by the modules. With Android CLI tools installed, `bash scripts/setup.sh` prepares missing SDK packages, tests and builds Debug. See [Codex setup](CODEX_ENVIRONMENT.md) and [verification](../AGENTS.md#verification).
 
-## Environment Setup
-
-1. **Android Studio**: Use the latest stable release of [Android Studio](https://developer.android.com/studio).
-2. **JDK**: Use JDK 21 for this fork, matching CI.
-3. **Clone Repository**:
-   ```bash
-   git clone https://github.com/sameerasw/essentials.git
-   ```
-4. **Target Branch**: Fork changes target **`main`** in Nes0x/essentials; upstream contributions target **`develop`** in the original repository.
-5. **Shizuku / Root**: Many privileged features require [Shizuku](https://shizuku.rikka.app/) or Root for testing on your device or emulator.
-
----
+Some device tests require [Shizuku](https://shizuku.rikka.app/) or root. For UI work check Material 3, dynamic color, dark mode, scalable text, accessibility labels and errors in both languages.
 
 ## Core Architectural & Development Principles
 
@@ -111,16 +100,3 @@ Leverage the rich design system components in `app/src/main/java/com/sameerasw/e
 ### 11. Code Style & Technical Documentation
 - Write clean, concise, and idiomatic Kotlin.
 - Use clear, technical comments where complex architecture, system settings, or low-level hardware interactions benefit from explanation.
-
----
-
-## Best Practices Reference
-
-| Area | Recommended Pattern | Context |
-| :--- | :--- | :--- |
-| **ViewModel State** | Expose reactive states via `SettingsRepository` and ViewModel methods | Ensures clean compilation, predictable state flow, and working search toggles. |
-| **Background Logic** | Encapsulate features in modular handlers under `domain/controller/` | Keeps shared services (e.g. accessibility service) clean and isolated. |
-| **Import Hygiene** | Place all package imports at the top of the file | Keeps code readable and conforms to project styling conventions. |
-| **Preferences** | Store and access keys through constants in `SettingsRepository` | Prevents typos and centralizes data contracts. |
-| **Privilege Feedback** | Validate permissions and provide clear UI feedback on failures | Keeps users informed when elevated permissions are needed. |
-| **UI Components** | Use `RoundedCardContainer`, `IconToggleItem`, and `ui/core/` composables | Preserves design consistency and built-in shape morphing across all screens. |
