@@ -67,11 +67,19 @@ fun updateIconBlacklistSetting(
     val prefs = context.getSharedPreferences("essentials_prefs", Context.MODE_PRIVATE)
     val isEnabled =
         prefs.getBoolean(SettingsRepository.KEY_STATUS_BAR_ICON_CONTROL_ENABLED, false)
-    val motorolaImsEnabled =
+    val motorolaImsHidden =
         prefs.getBoolean(StatusBarIconViewModel.PREF_MOTOROLA_IMS_HIDDEN, false)
-    val managesMotorolaIms =
-        Build.MANUFACTURER.contains("motorola", ignoreCase = true) &&
-            (motorolaImsEnabled || motorolaImsHiddenOverride != null)
+    val current = readIconBlacklistSetting(context)
+    if (!current.succeeded) return false
+
+    val isMotorola = StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)
+    val baselineKey = StatusBarIconViewModel.PREF_MOTOROLA_IMS_PREEXISTING
+    if (isMotorola && isEnabled && !prefs.contains(baselineKey)) {
+        prefs.edit {
+            putBoolean(baselineKey, current.value.orEmpty().split(',').any { it.trim() == MOTOROLA_IMS_ICON })
+        }
+    }
+    val managesMotorolaIms = isMotorola && (isEnabled || prefs.contains(baselineKey))
     val position =
         prefs.getInt(StatusBarIconViewModel.PREF_CLOCK_POSITION, 0)
     val managedNames =
@@ -91,28 +99,23 @@ fun updateIconBlacklistSetting(
             val shouldHideIms =
                 StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
                     iconControlEnabled = isEnabled,
-                    hideRequested = motorolaImsEnabled,
+                    hideRequested = motorolaImsHidden,
                     wasPresentBeforeEssentials = preservePreexistingIms,
                     hideOverride = motorolaImsHiddenOverride,
                 )
             if (managesMotorolaIms && shouldHideIms) add(MOTOROLA_IMS_ICON)
         }
-    val current = readIconBlacklistSetting(context)
-    if (!current.succeeded) return false
-
     val updated =
         StatusBarIconBlacklistPolicy.reconcile(
             currentBlacklist = current.value,
             managedNames = managedNames,
             desiredNames = desiredNames,
         )
-    if (updated == current.value) return true
-
-    return writeSecureSetting(
-        context,
-        ICON_BLACKLIST_KEY,
-        updated,
-    )
+    val succeeded = updated == current.value || writeSecureSetting(context, ICON_BLACKLIST_KEY, updated)
+    if (succeeded && managesMotorolaIms && !isEnabled) {
+        prefs.edit { remove(baselineKey) }
+    }
+    return succeeded
 }
 
 fun applySavedStatusBarIconBlacklist(context: Context) {
