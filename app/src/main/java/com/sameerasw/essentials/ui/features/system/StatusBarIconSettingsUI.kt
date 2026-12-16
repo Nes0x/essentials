@@ -47,6 +47,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.content.edit
+import com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.domain.StatusBarIconRegistry
 import com.sameerasw.essentials.translation.TranslatableText
@@ -262,7 +263,7 @@ fun StatusBarIconSettingsUI(
                             )
                             if (
                                 icon.id == "volte" &&
-                                com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)
+                                StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)
                             ) {
                                 IconToggleItem(
                                     iconRes = R.drawable.rounded_wifi_calling_bar_3_24,
