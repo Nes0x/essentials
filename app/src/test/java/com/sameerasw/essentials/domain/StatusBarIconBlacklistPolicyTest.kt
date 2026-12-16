@@ -6,6 +6,14 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class StatusBarIconBlacklistPolicyTest {
+    @Test
+    fun imsManufacturerSupportIsMotorolaOnly() {
+        assertTrue(StatusBarIconBlacklistPolicy.isMotorolaManufacturer("motorola"))
+        assertTrue(StatusBarIconBlacklistPolicy.isMotorolaManufacturer("Motorola"))
+        assertFalse(StatusBarIconBlacklistPolicy.isMotorolaManufacturer("Google"))
+        assertFalse(StatusBarIconBlacklistPolicy.isMotorolaManufacturer("Samsung"))
+    }
+
     private val managedNames = setOf("wifi", "volte", "middle_clock_position")
 
     @Test
@@ -57,8 +65,8 @@ class StatusBarIconBlacklistPolicyTest {
     }
 
     @Test
-    fun motorolaImsToggleRestoresItsOriginalExternalState() {
-        assertTrue(
+    fun motorolaImsVisibilityOverridesExternalStateOnlyWhileControlIsEnabled() {
+        assertFalse(
             StatusBarIconBlacklistPolicy.shouldHideMotorolaIms(
                 iconControlEnabled = true,
                 hideRequested = false,
