@@ -50,6 +50,8 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.runtime.collectAsState
+import com.sameerasw.essentials.domain.ModuleManager
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
@@ -179,6 +181,7 @@ import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.utils.PlayServices
 import com.sameerasw.essentials.viewmodels.CaffeinateViewModel
+import com.sameerasw.essentials.ui.core.sheets.moduleMenu
 import com.sameerasw.essentials.viewmodels.MainViewModel
 import com.sameerasw.essentials.viewmodels.StatusBarIconViewModel
 import com.sameerasw.essentials.viewmodels.WatchViewModel
@@ -208,6 +211,11 @@ private fun FeatureSettingsContent(
     onImportClosed: () -> Unit,
 ) {
     val featureId = route.featureId
+    val hidden by ModuleManager.unavailable.collectAsState()
+    if (featureId in hidden) {
+        LaunchedEffect(featureId) { onBack() }
+        return
+    }
     val featureObj = remember(featureId) { FeatureRegistry.ALL_FEATURES.find { it.id == featureId } }
     val highlightSetting = route.highlightSetting
     val activity = LocalContext.current.findFragmentActivity()
@@ -1065,6 +1073,7 @@ private fun FeatureSettingsContent(
                                                 )
                                             }
                                         },
+                                        additionalMenuItems = moduleMenu(viewModel, child.id),
                                         isPinned = pinnedFeatureKeys.contains(child.id),
                                         onPinToggle = { viewModel.togglePinFeature(child.id) },
                                         onCopyLink = { Destinations.copyLink(context, child.id) },

@@ -9,6 +9,8 @@
 
 package com.sameerasw.essentials.services.handlers
 
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import android.content.Context
 import android.database.ContentObserver
 import android.os.Handler
@@ -56,8 +58,10 @@ class ScreenshotAutoCleanHandler(
         if (!settings.isScreenshotAutoCleanEnabled()) return
         mutex.withLock {
             val days = settings.getScreenshotAutoCleanDays()
-            val since = System.currentTimeMillis() / 1000 - NEW_SCREENSHOT_WINDOW_SECONDS
+            val since = maxOf(ModuleManager.screenshotsSince(context), System.currentTimeMillis() / 1000 - NEW_SCREENSHOT_WINDOW_SECONDS)
+            if (!ModuleManager.available(ModuleRegistry.SCREENSHOTS)) return
             ScreenshotCleaner.screenshotIdsAddedSince(context, settings.getScreenshotAutoCleanLastId(), since).forEach { id ->
+                if (!ModuleManager.available(ModuleRegistry.SCREENSHOTS)) return
                 ScreenshotCleaner.schedule(context, id, days * MINUTES_PER_DAY, ScreenshotCleaner.TAG_AUTO_CLEAN)
                 ScreenshotCleanupNotifier.show(context, id, days)
                 settings.setScreenshotAutoCleanLastId(id)

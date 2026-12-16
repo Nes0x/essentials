@@ -135,6 +135,10 @@ Island file sharing keeps display rules and app-specific durations. Both may con
 
 ## Optional modules
 
+Hold a feature card in the menu, search results or a group to hide it or pause its tasks. The same action appears on Quick Settings tiles linked to a feature. The confirmation lists affected features, indexed settings and tasks. Select **Only disabled and hidden items** in Settings → Optional modules to restore features or tabs. Hiding a favorite preserves its pinned position.
+
+Watch notifications, calls, sound mode control and journey progress can be paused separately. Phone tracking continues. Hiding Screenshots stops detection and cancels pending automatic cleanup, including shared screenshots. Restoring it skips images captured during the pause. It does not recreate canceled cleanup jobs.
+
 Open Settings → Optional modules. Tap a category name to see its features. Its switch preserves individual exclusions. Turning on a child restores its required parents. The three feature profiles replace the feature selection and leave toolbar sections and DIY rules alone. Choices are local to the device and separate from settings backups. Changing a tab preserves unknown tab IDs. The confirmation shows watch and live wallpaper exceptions only when the corresponding features become unavailable.
 
 The profile row shows the matching profile or a custom selection. Expand it to choose another profile. Related features appear below their parent within each category. A hidden feature lists the disabled requirements it will restore. Restoring one visibility-only item takes effect immediately. Review dependent changes and background activity before applying them. Background activity is at the bottom of the sheet.

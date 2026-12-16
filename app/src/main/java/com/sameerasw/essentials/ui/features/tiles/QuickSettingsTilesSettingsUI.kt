@@ -55,6 +55,9 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
+import androidx.compose.runtime.collectAsState
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.ui.core.sheets.moduleMenu
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.services.tiles.AdaptiveBrightnessTileService
 import com.sameerasw.essentials.services.tiles.AlwaysOnDisplayTileService
@@ -127,8 +130,9 @@ fun QuickSettingsTilesSettingsUI(
     }
 
     val isUseUsageStats by viewModel.isUseUsageAccess
-    val allTiles = remember(isUseUsageStats) {
-        QSTileRegistry.getAllTiles(context, isUseUsageStats)
+    val hidden by ModuleManager.unavailable.collectAsState()
+    val allTiles = remember(isUseUsageStats, hidden) {
+        QSTileRegistry.visibleTiles(context, isUseUsageStats)
     }
 
     val tiles = allTiles.filter { tile -> tile.isSupported(context) || includeUnsupportedFeatures }
@@ -519,6 +523,7 @@ fun QSTileCard(
     val view = LocalView.current
     var showMenu by remember { mutableStateOf(false) }
     val copyLinkAction = rememberCopyLinkAction(modifier)
+    val moduleAction = moduleMenu(viewModel(), QSTileRegistry.moduleId(tile))
 
     val menuState = com.sameerasw.essentials.ui.state.LocalMenuStateManager.current
     androidx.compose.runtime.DisposableEffect(showMenu) {
@@ -681,6 +686,7 @@ fun QSTileCard(
                     )
                 }
 
+                moduleAction?.invoke { showMenu = false }
                 if (onHelpClick != null) {
                     com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenuItem(
                         text = {

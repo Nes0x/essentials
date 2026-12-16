@@ -10,6 +10,8 @@
 package com.sameerasw.essentials.domain.registry
 
 import android.content.Context
+import com.sameerasw.essentials.domain.ModuleManager
+import com.sameerasw.essentials.domain.ModuleRegistry
 import androidx.annotation.DrawableRes
 import androidx.annotation.StringRes
 import com.sameerasw.essentials.R
@@ -414,6 +416,19 @@ object QSTileRegistry {
             ),
         )
 
+    private val moduleIds by lazy {
+        FeatureRegistry.ALL_FEATURES.associate { it.title to it.id } +
+            (R.string.tile_battery_info to ModuleRegistry.BATTERIES)
+    }
+
+    fun moduleId(tile: QSTileInfo) = moduleIds[tile.titleRes]
+
+    fun visibleTiles(context: Context, isUseUsageStats: Boolean): List<QSTileInfo> {
+        val hidden = ModuleManager.unavailable.value
+        if ("Quick settings tiles" in hidden) return emptyList()
+        return getAllTiles(context, isUseUsageStats).filterNot { moduleId(it) in hidden }
+    }
+
     fun searchTiles(
         context: Context,
         query: String,
@@ -423,13 +438,7 @@ object QSTileRegistry {
         val q = query.trim().lowercase()
         if (q.isEmpty()) return emptyList()
 
-        val hidden = com.sameerasw.essentials.domain.ModuleManager.unavailable.value
-        if ("Quick settings tiles" in hidden) return emptyList()
-        val excludedTitles = FeatureRegistry.ALL_FEATURES.filter { it.id in hidden }.map { it.title }.toSet()
-        val tiles = getAllTiles(context, isUseUsageStats).filter { tile ->
-            val batteryHidden = "Batteries" in hidden && tile.titleRes == R.string.tile_battery_info
-            !batteryHidden && tile.titleRes !in excludedTitles && (includeUnsupported || tile.isSupported(context))
-        }
+        val tiles = visibleTiles(context, isUseUsageStats).filter { includeUnsupported || it.isSupported(context) }
 
         return tiles.filter { tile ->
             val title = context.getString(tile.titleRes).lowercase()

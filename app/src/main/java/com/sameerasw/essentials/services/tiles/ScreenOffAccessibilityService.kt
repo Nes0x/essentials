@@ -105,7 +105,7 @@ class ScreenOffAccessibilityService :
     private lateinit var duoOverlayHandler: DuoOverlayHandler
     lateinit var islandOverlayHandler: IslandCoordinator
     private lateinit var statusGlanceHandler: StatusGlanceHandler
-    private lateinit var screenshotShareCleanupHandler: ScreenshotShareCleanupHandler
+    private var screenshotShareCleanupHandler: ScreenshotShareCleanupHandler? = null
     private var screenshotAutoCleanHandler: ScreenshotAutoCleanHandler? = null
     private lateinit var lockscreenShortcutsHandler: LockscreenShortcutsHandler
     private lateinit var appVolumeOverlayHandler: AppVolumeOverlayHandler
@@ -483,7 +483,6 @@ class ScreenOffAccessibilityService :
         statusBarSectionsDebugHandler = com.sameerasw.essentials.services.handlers.StatusBarSectionsDebugHandler(this)
         lockscreenShortcutsHandler = LockscreenShortcutsHandler(this, flashlightHandler)
         appVolumeOverlayHandler = AppVolumeOverlayHandler(this)
-        screenshotShareCleanupHandler = ScreenshotShareCleanupHandler(this, serviceScope)
         snippetExpansionHandler = SnippetExpansionHandler(this)
         wallpaperDockHandler = WallpaperDockHandler(this)
 
@@ -529,7 +528,7 @@ class ScreenOffAccessibilityService :
                         Intent.ACTION_SCREEN_OFF -> {
                             isScreenOn = false
                             volumeStepsHandler.stop()
-                            screenshotShareCleanupHandler.onScreenOff()
+                            screenshotShareCleanupHandler?.onScreenOff()
                             statusGlanceHandler.setShadeExpanded(false)
                             islandOverlayHandler.setShadeExpanded(false)
                             duoOverlayHandler.setShadeExpanded(false)
@@ -818,7 +817,7 @@ class ScreenOffAccessibilityService :
         }
 
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_CLICKED) {
-            screenshotShareCleanupHandler.onViewClicked(event, appFlowHandler.currentPackage)
+            screenshotShareCleanupHandler?.onViewClicked(event, appFlowHandler.currentPackage)
         }
 
         if (event.eventType == AccessibilityEvent.TYPE_VIEW_TEXT_CHANGED) {
@@ -841,7 +840,7 @@ class ScreenOffAccessibilityService :
 
     private fun applyDetectedPackage(detectedPackage: String) {
         appFlowHandler.onPackageChanged(detectedPackage)
-        screenshotShareCleanupHandler.onForegroundPackage(appFlowHandler.currentPackage)
+        screenshotShareCleanupHandler?.onForegroundPackage(appFlowHandler.currentPackage)
         duoOverlayHandler.onForegroundPackage(appFlowHandler.currentPackage)
         islandOverlayHandler.updateConsciousGateState()
     }
@@ -985,7 +984,12 @@ class ScreenOffAccessibilityService :
             statusBarIconHandler = null
         }
 
-        if (prefs.getBoolean(SettingsRepository.KEY_SCREENSHOT_AUTO_CLEAN_ENABLED, false)) {
+        val screenshots = ModuleManager.available(ModuleRegistry.SCREENSHOTS)
+        if (!screenshots) screenshotShareCleanupHandler = null
+        else if (screenshotShareCleanupHandler == null) {
+            screenshotShareCleanupHandler = ScreenshotShareCleanupHandler(this, serviceScope)
+        }
+        if (screenshots && prefs.getBoolean(SettingsRepository.KEY_SCREENSHOT_AUTO_CLEAN_ENABLED, false)) {
             if (screenshotAutoCleanHandler == null) {
                 screenshotAutoCleanHandler = ScreenshotAutoCleanHandler(this, serviceScope).also { it.register() }
             }

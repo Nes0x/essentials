@@ -184,6 +184,10 @@ Plik konfiguracji wyspy zachowuje reguły wyświetlania i czasy dla aplikacji. O
 
 ## Moduły aplikacji
 
+Przytrzymaj kartę funkcji w menu, w wynikach wyszukiwania lub w grupie, aby ją ukryć albo wstrzymać jej zadania. Ta sama opcja jest dostępna na kafelkach szybkich ustawień powiązanych z funkcją. Potwierdzenie wymienia funkcje, ustawienia dostępne w wyszukiwarce i zadania objęte zmianą. Aby przywrócić funkcje lub zakładki, w sekcji Ustawienia → Moduły aplikacji wybierz **Tylko wyłączone i ukryte**. Ukrycie ulubionej funkcji zachowuje jej miejsce wśród przypiętych.
+
+Możesz osobno wstrzymać synchronizację powiadomień, połączeń i postępów podróży oraz sterowanie dźwiękiem z zegarka. Śledzenie na telefonie nadal działa. Ukrycie zrzutów ekranu wyłącza ich wykrywanie i anuluje zaplanowane automatyczne usuwanie, także po udostępnieniu. Po wznowieniu aplikacja pominie zrzuty z okresu przerwy i nie odtworzy anulowanych zadań.
+
 Otwórz Ustawienia → Moduły aplikacji. Dotknij nazwy kategorii, aby zobaczyć jej funkcje. Przełącznik kategorii zachowuje indywidualne wyłączenia. Włączenie funkcji przywraca wymagane funkcje nadrzędne. Trzy profile zastępują wybór funkcji i pozostawiają sekcje paska oraz reguły DIY bez zmian. Wybór jest lokalny dla urządzenia i niezależny od kopii zapasowych ustawień. Zmiana widoczności zakładki zachowuje nieznane identyfikatory zakładek. Informacje o zegarku i tapecie animowanej pojawiają się w potwierdzeniu tylko przy wyłączaniu powiązanych funkcji.
 
 Wiersz „Profil funkcji” pokazuje pasujący profil lub własny wybór. Rozwiń go, by zmienić profil. W każdej kategorii powiązane funkcje są pogrupowane pod funkcją nadrzędną. Przy ukrytej funkcji sprawdzisz, co jeszcze trzeba przywrócić. Przywrócenie widoczności jednej pozycji działa od razu. Zmiany obejmujące inne funkcje lub działanie w tle wymagają potwierdzenia. Aktywność w tle sprawdzisz na dole ekranu.
