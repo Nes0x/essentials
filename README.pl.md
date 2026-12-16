@@ -19,6 +19,7 @@ Zachowuje funkcje oryginalnej aplikacji. Poniższe zestawienie dotyczy zmian for
 | Zegar i nagrywanie ekranu | Lepsze rozpoznawanie minutników i stoperów, również obsługiwanych niestandardowych powiadomień zegara; wykrywanie sesji nagrywania ekranu i możliwość ich uwzględnienia w minutnikach wyspy. |
 | Wbudowane źródła Island | Stabilniejsze odczyty latarki i informacje o jej stanie, obsługa stanów kalendarza i nawigacji, poprawki multimediów, minutników, widoków wyspy, Live Updates i wyszukiwania. |
 | Zewnętrzni dostawcy | Opcjonalny czas rozwinięcia elementu, akcja po upływie czasu i akcja odrzucenia w SDK Island, przydatne w osobnym dodatku do Taskera. Stabilniejsza obsługa rozwiniętych widoków dostawców. |
+| Ikony paska stanu | Przełącznik widoczności IMS dostępny tylko na Motorolach, działający jak pozostałe przełączniki ikon, bez wyłączania IMS ani VoLTE. |
 | Aktualizacje | Aplikacja proponuje nowsze zgodne kompilacje forka, a najnowszą wersję oryginału pokazuje osobno, informacyjnie. |
 | Polski język | Rozbudowane tłumaczenia, poprawki odmiany, formatowania i wyszukiwania; jeden główny katalog polskich zasobów. |
 | Utrzymanie | Własny proces publikacji podpisanego APK z opisami wydań po angielsku, opracowanymi na podstawie zmian w kodzie; gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
