@@ -760,12 +760,17 @@ object FeatureRegistry {
                             R.string.search_privacy_chip_desc,
                             "privacy_chip",
                         ),
-                        SearchSetting(
-                            R.string.icon_motorola_ims,
-                            R.string.icon_motorola_ims_desc,
-                            "motorola_ims",
-                        ),
-                    ),
+                    ) + if (com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)) {
+                        listOf(
+                            SearchSetting(
+                                R.string.icon_motorola_ims,
+                                R.string.icon_motorola_ims_desc,
+                                "motorola_ims",
+                            ),
+                        )
+                    } else {
+                        emptyList()
+                    },
                 showToggle = true,
                 parentFeatureId = "Display",
                 animationRes = R.raw.status_animation,
