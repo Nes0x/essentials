@@ -29,6 +29,8 @@ Examples:
 
 Under **Conversations and repeats**, grouping keeps recognized edits in the original message slot. When a messaging app changes the timestamp, the Island checks the sender and surrounding messages. A single message with a new timestamp and no matching history can still appear as new. **Queue and timing** contains touch pause, app durations and catch-up settings. Android bubble filtering is under **Which notifications**.
 
+With grouping enabled, a correction can follow a changed Android notification key when the app supplies the same conversation shortcut. An edit keeps the original position in the hub and pending queue. If the update also includes a new reply, only the reply is appended. Older Android posts cannot overwrite a newer correction.
+
 Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Scroll the list, tap a title for details or tap the arrow to collapse. The cross also removes the notification from Android. Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
 
 Open the Island notification settings. The fork separates queue lifetime from visibility. Hidden entries may reappear when conditions change; stable strip ordering is preserved while a card is open. The queue prefers evicting archived hub entries over waiting live messages or the open card.

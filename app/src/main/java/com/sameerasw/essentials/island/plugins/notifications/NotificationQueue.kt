@@ -144,14 +144,24 @@ internal class DeferredNotificationQueue(private val limit: Int) {
 
     fun put(alert: ActiveNotificationAlert, grouped: Boolean, moveToEnd: Boolean = true) {
         val previous = find(alert, grouped)
-        if (previous != null && (previous.key != alert.key || moveToEnd)) entries.remove(previous.key)
+        if (previous != null && !moveToEnd && previous.key != alert.key) {
+            // Changing the Android key must not move a correction behind later arrivals.
+            val ordered = entries.values.toList()
+            entries.clear()
+            for (item in ordered) {
+                val value = if (item === previous) alert else item
+                entries[value.key] = value
+            }
+            return
+        }
+        if (previous != null && moveToEnd) entries.remove(previous.key)
         entries[alert.key] = alert
         while (entries.size > limit) entries.remove(entries.keys.first())
     }
 
-    fun updateEdit(alert: ActiveNotificationAlert, update: (ActiveNotificationAlert) -> ActiveNotificationAlert) {
-        val previous = entries[alert.key] ?: return
-        if (alert.isSameConversation(previous)) entries[alert.key] = update(previous)
+    fun updateEdit(alert: ActiveNotificationAlert, grouped: Boolean = false, update: (ActiveNotificationAlert) -> ActiveNotificationAlert) {
+        val previous = find(alert, grouped) ?: return
+        if (alert.isSameConversation(previous)) put(update(previous), grouped, moveToEnd = false)
     }
 
     fun ready(visible: (ActiveNotificationAlert) -> Boolean): List<ActiveNotificationAlert> =

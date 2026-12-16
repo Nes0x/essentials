@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
+import com.sameerasw.essentials.domain.model.quietReplacement
 import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.domain.model.ConversationMessage
@@ -45,6 +46,90 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun repeatedCorrectionsAcrossKeysKeepTheThreadAndItsOriginalRank() {
+        val anchor = ConversationMessage("Question", 10L, "Bob")
+        val answer = ConversationMessage("Answer", 20L, "Alice")
+        val later = ConversationMessage("Thanks", 30L, "Bob")
+        var stored = first.copy(conversationId = "thread", timestamp = 30L, sourcePostTime = 30L,
+            latestMessageTimestamp = 30L, conversationMessages = listOf(anchor, answer, later))
+        for (time in 31L..36L) {
+            val revised = answer.copy(text = "Revision $time", timestamp = time)
+            val update = stored.copy(key = "key-$time", timestamp = time, sourcePostTime = time,
+                latestMessageTimestamp = time, conversationMessages = listOf(revised, later))
+            assertFalse(update.shouldReopenAfter(stored, wasShown = true, allowRepeat = true))
+            stored = update.quietReplacement(stored, grouped = true)
+            assertEquals(listOf(anchor, revised, later), stored.conversationMessages)
+            assertEquals(30L, stored.timestamp)
+            assertEquals(time, stored.sourcePostTime)
+            assertEquals(stored, update.quietReplacement(stored, grouped = true))
+        }
+    }
+
+    @Test fun correctionAndReplyInOneDeliveryAppendOnlyTheReply() {
+        val anchor = ConversationMessage("Question", 10L, "Bob")
+        val old = ConversationMessage("Typo", 20L, "Alice")
+        val prefix = ConversationMessage("Earlier", 1L, "Alice")
+        val before = first.copy(latestMessageTimestamp = 20L, conversationMessages = listOf(prefix, anchor, old))
+        val messages = listOf(anchor, old.copy(text = "Fixed", timestamp = 30L), ConversationMessage("OK", 40L, "Bob"))
+        val update = before.copy(latestMessageTimestamp = 40L, conversationMessages = messages)
+        assertTrue(update.isNewConversationMessageAfter(before))
+        val merged = update.withConversationHistory(before, append = true)
+        assertEquals(listOf(prefix) + messages, merged.conversationMessages)
+        assertEquals(merged, update.withConversationHistory(merged, append = true))
+    }
+
+    @Test fun singleMessageCorrectionAcrossKeysUsesSenderAndTimeWithinOneThread() {
+        val a = ConversationMessage("Alice", 10L, "a")
+        val b = ConversationMessage("Bob", 10L, "b")
+        val before = first.copy(conversationId = "one", hubOnly = true, conversationMessages = listOf(a, b))
+        val revised = a.copy(text = "Edited")
+        val update = first.copy(key = "new", conversationId = "one", conversationMessages = listOf(revised))
+        assertFalse(update.shouldReopenAfter(before, wasShown = true, allowRepeat = true))
+        assertEquals(listOf(revised, b), update.quietReplacement(before, true).conversationMessages)
+        assertFalse(update.copy(conversationId = "two").isSameConversation(before))
+    }
+
+    @Test fun groupedEditInvalidatesPendingSnapshotWithoutReorderingOrLosingOtherThreads() {
+        val deferred = DeferredNotificationQueue(4)
+        val old = first.copy(conversationId = "one", sourcePostTime = 10L)
+        val other = old.copy(key = "other", conversationId = "two")
+        deferred.put(old, true)
+        deferred.put(other, true)
+        val snapshot = deferred.ready { true }.first()
+        val edit = old.copy(key = "replacement", text = "Fixed", editOnly = true, sourcePostTime = 20L)
+        deferred.updateEdit(edit, grouped = true) { edit.quietReplacement(it, true) }
+        assertFalse(deferred.take(snapshot))
+        deferred.remove(old.key)
+        val updated = deferred.ready { true }.first()
+        assertEquals("Fixed", updated.text)
+        assertEquals(listOf(updated, other), deferred.ready { true })
+        assertTrue(deferred.take(updated))
+        assertTrue(deferred.take(other))
+    }
+
+    @Test fun olderExtractionFinishingAfterAnEditCannotRestoreStaleText() {
+        val gate = NotificationDeliveryGate()
+        val old = first.copy(sourcePostTime = 10L)
+        val slow = gate.begin(old.key)
+        val fast = gate.begin(old.key)
+        val edit = old.copy(text = "Fixed", sourcePostTime = 20L, editOnly = true)
+        assertTrue(gate.finish(old.key, fast))
+        val stored = edit.quietReplacement(old, grouped = true)
+        assertTrue(gate.finish(old.key, slow))
+        for (grouped in listOf(false, true)) {
+            assertEquals(stored, old.quietReplacement(stored, grouped))
+            assertFalse(old.shouldReopenAfter(stored, wasShown = false, allowRepeat = true))
+        }
+    }
+
+    @Test fun identicalUntimedMessagesFromDifferentSendersAreNotAnOverlap() {
+        val a = ConversationMessage("Yes", senderId = "Alice")
+        val b = a.copy(senderId = "Bob")
+        val old = first.copy(conversationMessages = listOf(a))
+        val next = first.copy(conversationMessages = listOf(b))
+        assertEquals(listOf(a, b), next.withConversationHistory(old, true).conversationMessages)
+    }
 
     @Test fun deferredNotificationsWaitForVisibilityAndAreConsumedOnlyOnce() {
         val deferred = DeferredNotificationQueue(20)
