@@ -19,6 +19,7 @@ It retains the original app's features; the differences below describe changes i
 | Clock and screen recording | Improved timer/stopwatch recognition, including supported custom clock notifications; detect screen recording sessions and optionally include them in Island timers. |
 | Built-in Island sources | More reliable flashlight observation and status feedback; calendar and navigation state handling; refinements to media, timers, compact/expanded presentation, Live Updates and search. |
 | External providers | Optional per-item expanded timeout, timeout action and dismiss action in the Island SDK; useful for the separate Tasker integration. Improved reliability of provider-drawn expanded views. |
+| Status bar icons | Motorola-only IMS visibility switch, consistent with other icons; hides the icon without disabling IMS or VoLTE. |
 | Updates | In-app updates offer newer compatible fork builds; the latest original Essentials version is shown separately for information. |
 | Polish | Extensive Polish string updates, plural/formatting and search refinements; one canonical Polish resource directory. |
 | Maintenance | Fork-specific signed APK workflow with curated English release notes based on source diffs, upstream release review branches, translation and preference checks, unit tests and fork-specific issue routing. |
