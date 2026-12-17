@@ -1,7 +1,7 @@
 package com.sameerasw.essentials.domain
 
 object StatusBarIconBlacklistPolicy {
-    fun isMotorolaManufacturer(manufacturer: String): Boolean =
+    fun isMotorolaManufacturer(manufacturer: String?): Boolean =
         manufacturer.equals("motorola", ignoreCase = true)
 
     fun shouldHideMotorolaIms(
