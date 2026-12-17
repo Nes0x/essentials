@@ -118,6 +118,12 @@ internal fun List<ActiveNotificationAlert>.panelClearKeys(current: List<ActiveNo
 internal fun notificationQueueLimit(hub: Boolean, queue: Boolean, maxQueue: Int, maxHub: Int): Int =
     if (hub) maxHub else if (queue) maxQueue else 1
 
+internal fun shouldCollapseHiddenNotification(
+    current: ActiveNotificationAlert?,
+    showing: Boolean,
+    isVisible: (ActiveNotificationAlert) -> Boolean,
+): Boolean = showing && current != null && !isVisible(current)
+
 /** Preserve the seen state when a quiet conversation update replaces its Android key. */
 internal fun MutableSet<String>.transferSeenKey(previous: String, next: String) {
     if (previous != next && remove(previous)) add(next)
