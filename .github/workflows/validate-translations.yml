@@ -1,7 +1,7 @@
-name: Essentials · Documentation & Validation
-
+name: Documentation & Validation
 on:
   pull_request:
+    types: [opened, synchronize, reopened, edited]
     branches:
       - main
   push:
@@ -18,20 +18,14 @@ permissions:
   contents: read
 
 jobs:
-  validate-strings:
-    name: Verify fork settings and translations
+  check:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-          fetch-depth: 0
-
-      - name: Run Translation Strings Validator
-        run: |
-          python3 scripts/check_fork.py
-          python3 scripts/validate_strings.py --strict
-          python3 -m unittest discover -s scripts -p 'test_visual_frame_report.py'
-          python3 scripts/release_notes.py >> "$GITHUB_STEP_SUMMARY"
+      - name: Validate project and release tooling
+        run: bash scripts/verify.sh static
+      - name: Validate and preview PR notes
+        if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
+        run: python3 scripts/release_notes.py --check-pr >> "$GITHUB_STEP_SUMMARY"

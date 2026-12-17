@@ -21,7 +21,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Area | Code | Regression checks |
 | --- | --- | --- |
 | Updates | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, stable and prerelease channels, independent outages. Only a higher fork build with its matching APK can trigger a download. The upstream version is informational. |
-| Release notes | `scripts/release_notes.py`, `fork-release.yml` | `test_release_notes.py`; inspect source diffs since the previous stable or beta release, validate curated English sections before signing, and editorially avoid repeating documented changes. |
+| Release automation | `scripts/release_notes.py`, `.github/scripts/release_candidate.py` | `test_release_notes.py`, `test_release_candidate.py`. Check [beta and stable ranges, preview, versions and reuse](RELEASING.md). |
 | Status bar icons | StatusBarIconRegistry, StatusBarIconUtils, StatusBarIconHandler, StatusBarIconViewModel | StatusBarIconBlacklistPolicyTest: preserve entries from SystemUI Tuner/other tools across setting changes, reset and network updates; verify Motorola-only IMS visibility (on = shown, off = hidden), reset, master-control baseline restoration and persistence across process/device restart without disabling IMS. |
 | Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
@@ -86,7 +86,7 @@ CI uses Maven Central first to reuse Gradle and Robolectric caches. For transien
 
 ## SDK compatibility
 
-[Compatibility Tests](../.github/workflows/compatibility.yml) exercises this SDK with current and baseline Tasker clients on SDK PRs and manual runs. The daily baseline runs here and Tasker runs the daily main-to-main comparison. For coordinated PRs select the SDK branch and pass the companion branch as `tasker_ref`. Record both SHAs. To reproduce locally use separate sibling checkouts and run from TaskerIslandIntegration:
+[Compatibility Tests](../.github/workflows/compatibility.yml) exercises this SDK with current and baseline Tasker clients on SDK PRs and manual runs. The daily baseline runs here and Tasker runs the daily main-to-main comparison. For coordinated PRs select the SDK branch and pass the companion branch as `companion_ref`. Record both SHAs. To reproduce locally use separate sibling checkouts and run from TaskerIslandIntegration:
 
 ```bash
 ./gradlew -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease

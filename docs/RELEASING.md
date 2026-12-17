@@ -1,48 +1,52 @@
 # Build and release
 
-[Android CI & Release APK](../.github/workflows/fork-release.yml) builds unsigned Release and runs unit tests and Debug in parallel for Android PRs to `main`. Debug feeds the Android 14 emulator. A push to `main` does not build or publish. Check existing runs for the commit before dispatching. Retry failed jobs only.
+[Android CI & Release APK](../.github/workflows/fork-release.yml) runs on Android and pipeline PRs to `main`. Pushes never publish. Only a manual run on `main` can sign in the protected `android-release` environment. Check existing runs for the commit first and retry failed jobs only.
 
-Use a merge commit to allow reuse for seven days. The manual run checks the second parent's successful same-repository PR run, matching tree and version inputs, Release, Debug and emulator results, and an unexpired artifact. Reuse preserves the build number. A digest mismatch stops signing. Without a qualifying build, including after direct pushes, run a fresh build and tests. Source and notes come from `main`.
-
-Only manual runs on `main` can sign in the protected `android-release` environment. Choose `build` (default) for verification only. Other modes verify a draft first. `draft` leaves it unpublished, `prerelease` and `stable` publish. Never replace a release.
+| `release_mode` | Notes start after | Result |
+| --- | --- | --- |
+| `build` (default) | Latest published release | Signed artifact and preview only. The summary also shows the stable scope when different. |
+| `draft` | Latest published release | Verified, unpublished prerelease draft |
+| `prerelease` | Latest published release, including a beta | Verified draft, then a public beta |
+| `stable` | Latest published stable release | Verified draft, then a public stable release covering all intervening betas |
 
 ## Release notes
 
-Before dispatching a release, run `python3 scripts/release_notes.py --review` and inspect the linked source diff from the latest first-parent fork release. The comparison includes beta tags, so a stable release after a beta describes only changes since that beta rather than repeating them.
-
-Write curated notes from the actual user-visible code changes, not commit subjects. Consolidate related changes and omit routine maintenance and implementation details. Use non-empty sections in this order, omitting any that do not apply:
+In each PR description, use this format or write `None` under `## Release notes` for internal work. Documentation & Validation checks the section on PR creation and edits.
 
 ```markdown
-## New Features
-- ...
+## Release notes
 
-## Improvements
-- ...
+### Improvements
+- Choose how long each alert stays visible.
 
-## Bug Fixes
-- ...
-
-## Performance
-- ...
-
-## Breaking Changes
-- ...
+### Bug Fixes
+- Keep the selected timer when you reopen settings.
 ```
 
-Use natural, professional English exclusively. Do not describe existing behavior as new or include unverified claims. Explain compatibility effects and migration steps when relevant. The workflow dispatch accepts these notes and validates section names, order, non-empty bullets and duplicates before building or signing. This structural check cannot verify factual accuracy or language; review the final wording against the source diff. `build` runs do not publish notes; draft, prerelease and stable runs require them. The workflow creates and verifies a draft before any requested publication.
+Use only applicable headings in order — New Features, Improvements, Bug Fixes, Performance, Breaking Changes. Use one concise English bullet per user-visible change, up to 240 characters. Check the actual behavior, group related changes and explain any required migration. Omit development details, titles, references and links.
+
+With full history, tags and an authenticated GitHub CLI, run `python3 scripts/release_notes.py --mode build` for a read-only preview. The generator matches merged PRs targeting main by merge SHA on the first-parent history. It reads published GitHub Releases, including their prerelease flag, and ignores drafts, unrelated tags and side branches. Before the first release in a channel it considers the full history. A stable promotion on the same commit still includes the beta changes.
+
+The generator groups bullets and removes duplicates across PRs regardless of case, punctuation or spacing. It never uses commit subjects or PR titles. A range containing only internal changes reports “No new user-facing changes.” Dependabot updates without a section are treated as internal. The temporary `config/legacy-pr-notes.json` supplies reviewed text for PRs merged before this template. Delete it after the first stable release covering them.
+
+Review the summary against the linked diff. Language and formatting checks cannot establish meaning, translation quality or factual accuracy. Missing PRs, direct commits and malformed sections appear in the preview and block release modes. Correct the PR body or supply a complete English replacement in `release_notes` using `##` category headings, without the outer heading. Use real newlines or literal `\n`. The replacement applies only to that run. Preview it with `build` first. The summary contains the comparison link and diagnostics. The signed artifact contains `release-notes.md`.
+
+## Verification and reuse
+
+- `plan` runs static checks and resolves the Gradle version and build number. Keep the workflow path to preserve run numbering.
+- `release` builds an unsigned APK in parallel with `debug` unit tests and Debug assembly. `emulator` smoke-tests Debug on Android 14. The temporary `android-emulator-apk` expires after one day. Unit and compatibility XML reports are retained for seven days.
+- Use merge commits for reuse. The second parent must match a successful same-repository PR run with passing release, debug and emulator jobs. The seven-day `verified-apk-<tree>-<code>` must match the merged tree and effective Android version code. Reuse preserves the PR build number and requires it to exceed earlier numbered tags. Otherwise CI builds and tests again. A SHA-256 mismatch stops the run. Source and notes always come from the selected main revision.
+- Gradle and Robolectric caches are separate from tested artifacts. External PRs read caches only. Internal PR writes stay on their merge ref. Main can refresh shared caches. Only recognized transient download failures get retries.
+- `sign` checks the package and version before signing and verifies the certificate. `android-release-unsigned` and `android-release-signed` expire after seven days. `publish` checks main, creates a draft and compares all three downloaded assets byte for byte before any requested publication. Never replace existing tags or releases.
+
+Keep upstream ancestry, `versionName` and the Android `versionCode` for repeat builds of that upstream version. Never lower the code. Stable requires a numeric version name. The updater uses a strictly increasing `FORK_BUILD`, the tag `fork-v<version>-build.<number>` and the asset `Essentials-<version>-build.<number>.apk` for both channels.
 
 ## Release checklist
 
 - [ ] Verify the exact commit, passing build, tests, emulator and relevant SDK compatibility checks. Review both root READMEs, dependency licenses and English release notes.
-- [ ] Inspect the actual source diff since the previous release, including beta releases; curate the English notes and provide them to the workflow before selecting draft, prerelease or stable mode.
-- [ ] Preserve upstream tag ancestry and versionName. For another build of the same upstream version keep versionCode. Never lower it. The updater requires a higher FORK_BUILD, including for reused artifacts. Use stable mode only for non-beta versions.
 - [ ] Protect the existing signing key and verify `ESSENTIALS_RELEASE_CERT_SHA256` independently. Keep existing repository secrets until an offline backup is verified. Never export or rotate the key during setup.
 - [ ] Check the signed APK, package ID, certificate, source bundle, tag and SHA256SUMS.txt against the intended revision. Obtain explicit owner approval before publication.
 
 ## Repository settings
 
 Protect main from deletion and force pushes. Require relevant checks while allowing docs-only PRs. Review dependency updates manually, enable private vulnerability reporting and review alerts. Pin Actions by commit, verify downloads and grant minimum permissions.
-
-## Historical descriptions
-
-Preview the recorded translations with `python3 scripts/translate_release_notes.py` and authenticated GitHub CLI. Only after separate approval, `--apply` updates matching release descriptions. It leaves tags and assets intact.
