@@ -29,7 +29,7 @@ class ReleaseNotesTest(unittest.TestCase):
         self.enterContext(patch.object(notes, "pages", side_effect=self.pages))
 
     def pages(self, repo, endpoint):
-        return self.releases if endpoint.startswith("releases") else self.pulls
+        return self.releases if endpoint == "releases" else self.pulls
 
     def change(self, text):
         notes.git("commit", "--allow-empty", "-qm", "chore: raw commit subject")
@@ -150,12 +150,14 @@ class MigrationTest(unittest.TestCase):
                 self.assertEqual(notes.pr_notes("## Release notes\nNone", value), {})
 
     def test_paginated_api_and_failure(self):
-        with patch.object(subprocess, "check_output", return_value=b'[[1],[2,3]]') as call:
-            self.assertEqual(notes.pages("owner/app", "releases?"), [1, 2, 3])
-            self.assertIn("--paginate", call.call_args.args[0])
+        responses = [json.dumps(list(range(100))), "[100, 101]"]
+        with patch.object(subprocess, "check_output", side_effect=responses) as call:
+            self.assertEqual(notes.pages("owner/app", "releases"), list(range(102)))
+            self.assertEqual(call.call_args.args[0][-1], "repos/owner/app/releases?per_page=100&page=2")
             call.side_effect = subprocess.CalledProcessError(1, ["gh"])
             with self.assertRaises(subprocess.CalledProcessError):
-                notes.pages("owner/app", "releases?")
+                notes.pages("owner/app", "pulls?state=closed&base=main")
+            self.assertIn("&per_page=100&page=1", call.call_args.args[0][-1])
 
 
 if __name__ == "__main__":

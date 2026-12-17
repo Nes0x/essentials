@@ -14,7 +14,7 @@ EMPTY = "No new user-facing changes."
 # An editorial guardrail, not a translator. Never substitute PR titles or commits.
 ENGLISH = re.compile(
     r"\b(the|a|an|you|your|now|when|while|with|without|to|for|from|and|in|on|is|are|"
-    r"add|choose|fix|keep|improve|prevent|restore|reduce|avoid|use|show|support|allow)\b", re.I)
+    r"add(ed|s)?|choose|fix(ed|es)?|keep|improve[ds]?|prevent(ed|s)?|restore[ds]?|reduce[ds]?|avoid|use|show|support|allow)\b", re.I)
 INTERNAL = re.compile(
     r"\b(commit|merge pull request|gradle|workflow|refactor|unit tests?|CI/CD|TODO|TBD)\b"
     r"|\b[0-9a-f]{7,40}\b|#\d+|https?://|[`<>@]|\b\w+_\w+\b"
@@ -26,10 +26,19 @@ def git(*args):
 
 
 def pages(repo, endpoint):
-    data = subprocess.check_output([
-        "gh", "api", "--paginate", "--slurp", f"repos/{repo}/{endpoint}per_page=100"
-    ])
-    return [item for page in json.loads(data) for item in page]
+    # Older gh versions do not support --slurp. Decode each page independently.
+    items = []
+    page = 1
+    separator = "&" if "?" in endpoint else "?"
+    while True:
+        path = f"repos/{repo}/{endpoint}{separator}per_page=100&page={page}"
+        rows = json.loads(subprocess.check_output(["gh", "api", path]))
+        if not isinstance(rows, list):
+            raise ValueError("Unexpected GitHub response for " + endpoint)
+        items.extend(rows)
+        if len(rows) < 100:
+            return items
+        page += 1
 
 
 def parse(text, level="##"):
@@ -131,9 +140,9 @@ def prepare(repo, mode, override):
     if git("rev-parse", "--is-shallow-repository") != "false":
         raise ValueError("Fetch the full history and tags before preparing release notes.")
     history = git("rev-list", "--first-parent", "HEAD").splitlines()
-    bases = baselines(repo, history, pages(repo, "releases?"))
+    bases = baselines(repo, history, pages(repo, "releases"))
     manual = render([parse(override.replace(r"\n", "\n"))]) if override.strip() else None
-    pulls = [] if manual else pages(repo, "pulls?state=closed&base=main&")
+    pulls = [] if manual else pages(repo, "pulls?state=closed&base=main")
     legacy_file = ROOT / "config/legacy-pr-notes.json"
     legacy = json.loads(legacy_file.read_text()) if legacy_file.exists() else {}
     scope = "stable" if mode == "stable" else "prerelease"
