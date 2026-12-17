@@ -807,19 +807,35 @@ class NotificationsPlugin : BaseIslandPlugin() {
         return c.focusedKey() == ITEM_KEY && (stage == IslandStage.Line || stage == IslandStage.Expanded)
     }
 
-    private fun popUp() {
-        val c = ctx ?: return
-        if (minimal() || presentation() == Presentation.HIDDEN || lockedOut() || c.isContentSuppressed()) return
-        val otpNeedsExpand = currentAlert()?.let(::isOtp) == true && !settings.isIslandOtpTapToCopyEnabled()
-        val requested = currentAlert() ?: return
-        val lineAvailable = presentation() == Presentation.LINE ||
+    private fun automaticPopup(alert: ActiveNotificationAlert): PluginRequest {
+        val style = presentationFor(alert.packageName)
+        if (minimal() || style == Presentation.HIDDEN) return PluginRequest.Collapse(ITEM_KEY)
+        val otpNeedsExpand = isOtp(alert) && !settings.isIslandOtpTapToCopyEnabled()
+        val lineAvailable = style == Presentation.LINE ||
             settings.isIslandLineStageEnabled() && !otpNeedsExpand &&
             peekStyle() != SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED &&
-            !alwaysExpands(requested)
-        c.request(
-            if (lineAvailable) PluginRequest.Peek(ITEM_KEY, timeoutMs(), sticky = true)
-            else PluginRequest.Expand(ITEM_KEY).also { autoExpanded = true },
-        )
+            !alwaysExpands(alert)
+        return if (lineAvailable) PluginRequest.Peek(ITEM_KEY, timeoutMs(), sticky = true)
+        else PluginRequest.Expand(ITEM_KEY)
+    }
+
+    internal fun replacementPopup(): PluginRequest? {
+        // Explicit reading, swiping, and the notification panel keep their own behavior.
+        if (manualPick || manualReading || panelOpen || replying || touchPaused || copiedKey != null) return null
+        val alert = currentAlert() ?: return null
+        val request = if (alert.hubOnly) PluginRequest.Collapse(ITEM_KEY) else automaticPopup(alert)
+        if (request !is PluginRequest.Expand) autoExpanded = false
+        return request
+    }
+
+    private fun popUp() {
+        val c = ctx ?: return
+        if (lockedOut() || c.isContentSuppressed()) return
+        val requested = currentAlert() ?: return
+        val request = automaticPopup(requested)
+        if (request is PluginRequest.Collapse) return
+        autoExpanded = request is PluginRequest.Expand
+        c.request(request)
         // Requests run on the next main-loop turn. Rotation can suppress the window in between.
         c.mainHandler.post {
             if (ctx !== c || currentAlert()?.key != requested.key) return@post

@@ -48,10 +48,12 @@ class IslandControllerTest {
         timeoutMs: Long? = null,
         timedOut: (() -> Unit)? = null,
         sourcePackage: String? = null,
+        contentId: String? = null,
     ) = IslandItem(
         key = key,
         priority = priority,
         sourcePackage = sourcePackage,
+        contentId = contentId,
         placement = CompactPlacement.Dynamic,
         compact = listOf(CompactCell("$key.icon") {}),
         line = LineContent(icon = {}, start = "a", end = "b"),
@@ -136,6 +138,60 @@ class IslandControllerTest {
         assertEquals(IslandStage.Compact, stage)
         controller.handle(PluginRequest.Expand("timer", manual = true))
         assertEquals(IslandStage.Expanded, stage)
+    }
+
+    @Test fun queuedIconsOnlyNotificationDoesNotInheritAutomaticCard() {
+        val key = NotificationsPlugin.ITEM_KEY
+        controller.setItems("notifications", listOf(item(key, contentId = "a")))
+        controller.handle(PluginRequest.Expand(key))
+        assertEquals(IslandStage.Expanded, stage)
+        controller.replacementPopup = { _, next ->
+            assertEquals("b", next.contentId)
+            PluginRequest.Collapse(key)
+        }
+        val published = mutableListOf<IslandStage>()
+        controller.onStateChanged = { published.add(it.stage) }
+        controller.setItems("notifications", listOf(item(key, contentId = "b")))
+        assertEquals(listOf(IslandStage.Compact), published)
+        assertNull(controller.state.value.focusedKey)
+    }
+
+    @Test fun queuedLinePreviewReplacesAutomaticCardWithoutPublishingAnotherExpandedCard() {
+        val key = NotificationsPlugin.ITEM_KEY
+        controller.setItems("notifications", listOf(item(key, contentId = "a")))
+        controller.handle(PluginRequest.Expand(key))
+        assertEquals(IslandStage.Expanded, stage)
+        controller.replacementPopup = { _, _ -> PluginRequest.Peek(key, 1_000L) }
+        val published = mutableListOf<IslandStage>()
+        controller.onStateChanged = { published.add(it.stage) }
+        controller.setItems("notifications", listOf(item(key, contentId = "b")))
+        assertEquals(listOf(IslandStage.Line), published)
+        assertEquals("b", controller.state.value.focused?.contentId)
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
+    }
+
+    @Test fun manualCardAndQuietUpdateDoNotUseAutomaticReplacementPolicy() {
+        val key = NotificationsPlugin.ITEM_KEY
+        controller.replacementPopup = { _, _ -> error("Not an automatic replacement") }
+        controller.setItems("notifications", listOf(item(key, contentId = "a")))
+        controller.handle(PluginRequest.Expand(key))
+        controller.setItems("notifications", listOf(item(key, contentId = "a")))
+        assertEquals(IslandStage.Expanded, stage)
+        controller.handle(PluginRequest.Expand(key, manual = true))
+        controller.setItems("notifications", listOf(item(key, contentId = "b")))
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals("b", controller.state.value.focused?.contentId)
+    }
+
+    @Test fun automaticReplacementStillAllowsAnotherExpandedNotification() {
+        val key = NotificationsPlugin.ITEM_KEY
+        controller.replacementPopup = { _, _ -> PluginRequest.Expand(key) }
+        controller.setItems("notifications", listOf(item(key, contentId = "a")))
+        controller.handle(PluginRequest.Expand(key))
+        controller.setItems("notifications", listOf(item(key, contentId = "b")))
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals("b", controller.state.value.focused?.contentId)
     }
 
     @Test fun appSpecificRuleCanPromotePeekAndHideOnContextChange() {

@@ -114,6 +114,7 @@ class IslandController(
 
     private val itemsBySource = LinkedHashMap<String, List<IslandItem>>()
     private var suppressed = false
+    private var automaticFocus = false
     private var expandedKey: String? = null
     private var peekKey: String? = null
     private var peekTimer: Cancellable? = null
@@ -139,8 +140,32 @@ class IslandController(
         val previous = itemsBySource[sourceId].orEmpty()
         itemsBySource[sourceId] = items
         val updated = trackUpdates(sourceId, previous, items)
+        reconcileAutomaticReplacement(sourceId, previous, items)
         recompute()
         updated.firstOrNull()?.let { handle(PluginRequest.Peek(it, updateRevealMs)) }
+    }
+
+    // A plugin can reuse one Island key for multiple entries. Never publish a new
+    // entry in the old automatic card before checking how the replacement may appear.
+    internal var replacementPopup: (String, IslandItem) -> PluginRequest? = { _, _ -> null }
+
+    private fun reconcileAutomaticReplacement(sourceId: String, previous: List<IslandItem>, items: List<IslandItem>) {
+        if (!automaticFocus) return
+        val focused = expandedKey ?: peekKey ?: return
+        val old = previous.firstOrNull { it.key == focused } ?: return
+        val next = items.firstOrNull { it.key == focused } ?: return
+        if (old.contentId == next.contentId && old.sourcePackage == next.sourcePackage) return
+        when (val request = replacementPopup(sourceId, next)) {
+            is PluginRequest.Collapse -> clearFocus()
+            is PluginRequest.Peek -> {
+                if (expandedKey == null) return
+                clearFocus()
+                if (next.line != null) {
+                    startPeek(focused, request.durationMs, request.sticky, automatic = true)
+                }
+            }
+            else -> Unit
+        }
     }
 
     fun setUpdateOnly(sources: Set<String>, providers: Set<String>, revealMs: Long) {
@@ -285,16 +310,16 @@ class IslandController(
                 }
                 val duration = (request as? PluginRequest.Peek)?.durationMs
                     ?: expandedTimeoutMs.takeIf { it > 0 } ?: 3000L
-                peek(key, duration, force = true, sticky = sticky)
+                peek(key, duration, force = true, sticky = sticky, automatic = true)
                 return
             }
             Presentation.NORMAL -> if (request is PluginRequest.Peek) {
-                peek(key, request.durationMs, sticky = sticky)
+                peek(key, request.durationMs, sticky = sticky, automatic = true)
                 return
             }
             Presentation.EXPANDED -> Unit
         }
-        expand(key, sticky)
+        expand(key, sticky, automatic = true)
         if (expandedKey == key) onAutoExpand?.invoke()
     }
 
@@ -353,6 +378,8 @@ class IslandController(
 
     fun advanceFocused(): Boolean {
         val queue = _state.value.focused?.queue ?: return false
+        // An explicit gesture may open an entry even when its automatic mode is icons-only.
+        automaticFocus = false
         queue.onAdvance()
         restartExpandedTimer()
         return true
@@ -380,29 +407,35 @@ class IslandController(
 
     fun canExpand(itemKey: String): Boolean = !suppressed && allItems(includeBriefOnly = true)[itemKey]?.expanded != null
 
-    fun expand(itemKey: String, sticky: Boolean = false, manual: Boolean = false) {
+    fun expand(itemKey: String, sticky: Boolean = false, manual: Boolean = false, automatic: Boolean = false) {
         val item = allItems(includeBriefOnly = true)[itemKey] ?: return
         if (item.expanded == null || suppressed) return
         if (manual) onManualExpand?.invoke(itemKey)
         pendingCollapse = null
         cancelPeek()
         expandedKey = itemKey
+        automaticFocus = automatic
         stickyFocus = sticky
         restartExpandedTimer()
         recompute()
     }
 
-    fun peek(itemKey: String, durationMs: Long, force: Boolean = false, sticky: Boolean = false) {
+    fun peek(itemKey: String, durationMs: Long, force: Boolean = false, sticky: Boolean = false, automatic: Boolean = false) {
         if ((!lineStageEnabled && !force) || suppressed || expandedKey != null) return
         val item = allItems()[itemKey] ?: return
         if (item.line == null) return
+        startPeek(itemKey, durationMs, sticky, automatic)
+        recompute()
+    }
+
+    private fun startPeek(itemKey: String, durationMs: Long, sticky: Boolean, automatic: Boolean) {
         pendingCollapse = null
         cancelPeek()
         peekKey = itemKey
+        automaticFocus = automatic
         stickyFocus = sticky
         peekDurationMs = durationMs
         schedulePeekEnd(itemKey)
-        recompute()
     }
 
     private var userHold = false
@@ -460,6 +493,7 @@ class IslandController(
     }
 
     private fun clearFocus() {
+        automaticFocus = false
         pendingCollapse = null
         cancelPeek()
         expandedTimer?.cancel()

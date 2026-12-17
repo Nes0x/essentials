@@ -377,6 +377,9 @@ class IslandCoordinator(
             val source = item.sourcePackage ?: if (provider) IslandPriorityEntries.providerPackage(id) else null
             presentation(group, source)
         }
+        controller.replacementPopup = { source, _ ->
+            if (source == notifications.id) notifications.replacementPopup() else null
+        }
         notifications.presentationFor = { source ->
             presentation(notifications.id, source)
         }
