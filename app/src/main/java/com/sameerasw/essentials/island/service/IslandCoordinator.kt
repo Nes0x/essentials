@@ -600,12 +600,12 @@ class IslandCoordinator(
         if (!running) return
         val focused = controller.state.value.focused
         val source = focused?.sourcePackage
+        notifications.onDisplayContextChanged()
         if (focused?.key == NotificationsPlugin.ITEM_KEY && source != null &&
             notifications.presentationFor(source) == Presentation.HIDDEN
         ) {
             controller.collapseImmediately()
         }
-        notifications.onDisplayContextChanged()
         // The flow collector runs later. Publish the replacement before recalculating other sources.
         val items = notifications.items.value
         if (latestItems[notifications.id] !== items) publishItems(notifications.id, items)
