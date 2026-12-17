@@ -14,6 +14,12 @@ class StatusBarIconBlacklistPolicyTest {
         assertFalse(StatusBarIconBlacklistPolicy.isMotorolaManufacturer("Samsung"))
     }
 
+    @Test
+    fun imsManufacturerSupportRejectsMissingManufacturer() {
+        assertFalse(StatusBarIconBlacklistPolicy.isMotorolaManufacturer(null))
+        assertFalse(StatusBarIconBlacklistPolicy.isMotorolaManufacturer(""))
+    }
+
     private val managedNames = setOf("wifi", "volte", "middle_clock_position")
 
     @Test
