@@ -1,6 +1,9 @@
 package com.sameerasw.essentials.domain
 
 object StatusBarIconBlacklistPolicy {
+    fun isMotorolaManufacturer(manufacturer: String?): Boolean =
+        manufacturer.equals("motorola", ignoreCase = true)
+
     fun shouldHideMotorolaIms(
         iconControlEnabled: Boolean,
         hideRequested: Boolean,
@@ -9,7 +12,6 @@ object StatusBarIconBlacklistPolicy {
     ): Boolean =
         when {
             !iconControlEnabled -> wasPresentBeforeEssentials
-            hideOverride == false -> wasPresentBeforeEssentials
             else -> hideOverride ?: hideRequested
         }
 

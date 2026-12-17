@@ -839,7 +839,7 @@
     <string name="icon_phone_signal">Zasięg sieci komórkowej</string>
     <string name="icon_volte">VoLTE/VoNR</string>
     <string name="icon_motorola_ims">Ikona IMS Motoroli</string>
-    <string name="icon_motorola_ims_desc">Ukrywa ikonę stanu IMS, jeśli system ją obsługuje. Nie wyłącza usług VoLTE ani IMS.</string>
+    <string name="icon_motorola_ims_desc">Pokazuje ikonę stanu IMS, jeśli system ją obsługuje. Wyłączenie ukrywa ikonę bez wyłączania usług VoLTE ani IMS.</string>
     <string name="icon_wifi_calling">Połączenia Wi-Fi / VoWiFi</string>
     <string name="icon_call_status">Stan połączenia/synchronizacja</string>
     <string name="icon_tty">TTY</string>

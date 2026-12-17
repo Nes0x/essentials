@@ -22,7 +22,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | --- | --- | --- |
 | Updates | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, stable and prerelease channels, independent outages. Only a higher fork build with its matching APK can trigger a download. The upstream version is informational. |
 | Release notes | `scripts/release_notes.py`, `fork-release.yml` | `test_release_notes.py`; inspect source diffs since the previous stable or beta release, validate curated English sections before signing, and editorially avoid repeating documented changes. |
-| Status bar icons | StatusBarIconRegistry, StatusBarIconUtils, StatusBarIconHandler, StatusBarIconViewModel | StatusBarIconBlacklistPolicyTest: preserve entries from SystemUI Tuner/other tools across setting changes, reset and network updates; verify optional Motorola `ims` hiding persists across process/device restart without disabling IMS. |
+| Status bar icons | StatusBarIconRegistry, StatusBarIconUtils, StatusBarIconHandler, StatusBarIconViewModel | StatusBarIconBlacklistPolicyTest: preserve entries from SystemUI Tuner/other tools across setting changes, reset and network updates; verify Motorola-only IMS visibility (on = shown, off = hidden), reset, master-control baseline restoration and persistence across process/device restart without disabling IMS. |
 | Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
 | Notifications/bubbles | NotificationView, NotificationListener, NotificationsPlugin, BubblePolicy, NotificationRepostFilter | ConversationNotificationTest; messages sharing a timestamp, restamped edits and subsequent replies, stable icons, change app while multiple icons are present, restore hidden stack, repost, open bubble, lock and DND |
@@ -110,7 +110,7 @@ Light progressive blur now fades the actual silhouette in six bounded rings, str
 
 ## Status bar icons
 
-Changing or resetting icon visibility preserves entries outside Essentials’ control, including custom entries from SystemUI Tuner. On Motorola devices you can hide the IMS icon where supported without disabling IMS or VoLTE.
+Changing or resetting icon visibility preserves entries outside Essentials’ control, including custom entries from SystemUI Tuner. On Motorola devices, the IMS visibility switch is on by default and follows the other icon switches: on allows the icon, off hides it. The saved hide preference remains compatible with older builds. Disabling master icon control restores the original IMS blacklist entry. Other manufacturers do not manage the IMS slot. IMS and VoLTE services are unchanged.
 
 ## Upgrade checks
 

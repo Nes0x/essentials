@@ -814,7 +814,7 @@
     <string name="icon_phone_signal">Phone Signal</string>
     <string name="icon_volte">VoLTE / VoNR</string>
     <string name="icon_motorola_ims">Motorola IMS icon</string>
-    <string name="icon_motorola_ims_desc">Hide the IMS status icon when supported. This does not disable VoLTE or IMS services.</string>
+    <string name="icon_motorola_ims_desc">Show the IMS status icon when supported. Turning this off hides the icon without disabling VoLTE or IMS services.</string>
     <string name="icon_wifi_calling">WiFi Calling / VoWiFi</string>
     <string name="icon_call_status">Call Status / Sync</string>
     <string name="icon_tty">TTY</string>
