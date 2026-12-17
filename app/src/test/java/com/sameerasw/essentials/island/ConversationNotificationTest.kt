@@ -35,6 +35,7 @@ import com.sameerasw.essentials.domain.model.matchesCopiedOtp
 import com.sameerasw.essentials.island.plugins.notifications.notificationQueueLimit
 import com.sameerasw.essentials.island.plugins.notifications.transferSeenKey
 import com.sameerasw.essentials.island.plugins.notifications.missingAndroidKeys
+import com.sameerasw.essentials.island.plugins.notifications.shouldCollapseHiddenNotification
 
 class ConversationNotificationTest {
     private val first = ActiveNotificationAlert(
@@ -302,6 +303,20 @@ class ConversationNotificationTest {
         val restored = NotificationView.project(queue, 1) { Presentation.NORMAL }
         assertEquals(listOf(first, mail, chat), restored.visible)
         assertEquals(mail, restored.selected)
+    }
+
+    @Test fun enteringOwnerWhileItsAlertIsExpandedCollapsesInsteadOfSwitchingToQueuedAlert() {
+        val mail = first.copy(packageName = "mail", key = "mail")
+        val queue = listOf(first, mail)
+        val visible: (ActiveNotificationAlert) -> Boolean = { it.packageName != first.packageName }
+        val view = NotificationView.project(queue, 0) {
+            if (it == first.packageName) Presentation.HIDDEN else Presentation.NORMAL
+        }
+
+        assertEquals(mail, view.selected)
+        assertTrue(shouldCollapseHiddenNotification(first, showing = true, isVisible = visible))
+        assertFalse(shouldCollapseHiddenNotification(mail, showing = true, isVisible = visible))
+        assertFalse(shouldCollapseHiddenNotification(first, showing = false, isVisible = visible))
     }
 
     @Test fun unchangedForegroundRulesKeepTheSameViewAndHiddenEntriesCannotAdvance() {

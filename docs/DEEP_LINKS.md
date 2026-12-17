@@ -552,7 +552,6 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 - `https://sameerasw.com/essentials/open/statusbar-icons/clock_seconds`
 - `https://sameerasw.com/essentials/open/statusbar-icons/battery_percentage`
 - `https://sameerasw.com/essentials/open/statusbar-icons/privacy_chip`
-- `https://sameerasw.com/essentials/open/statusbar-icons/motorola_ims`
 
 ### Stay on weak Wi-Fi
 

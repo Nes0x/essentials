@@ -116,7 +116,20 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun isVisible(alert: ActiveNotificationAlert) = presentationFor(alert.packageName) != Presentation.HIDDEN
 
     internal fun onDisplayContextChanged() {
-        if (ctx == null) return
+        val session = ctx ?: return
+        val current = currentAlert()
+        if (shouldCollapseHiddenNotification(current, showingHere(), ::isVisible)) {
+            if (manualReading) {
+                manualReading = false
+                scheduleTimeout()
+            }
+            autoExpanded = false
+            manualPick = false
+            pendingPopUp = false
+            alerts.filterNot(::isVisible).forEach { seen.add(it.key) }
+            session.request(PluginRequest.Collapse(ITEM_KEY))
+            return
+        }
         resumeDeferred()
         if (alerts.isEmpty()) return
         val view = NotificationView.project(alerts, currentIndex, presentationFor)
