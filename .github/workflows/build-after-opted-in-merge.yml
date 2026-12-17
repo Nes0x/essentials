@@ -1,0 +1,61 @@
+name: Build after an opted-in merge
+
+on:
+  pull_request_target:
+    types: [closed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  dispatch:
+    # Metadata only: never check out the PR or execute code supplied by its branch.
+    if: >-
+      github.repository == 'Nes0x/essentials' &&
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository &&
+      contains(github.event.pull_request.labels.*.name, 'auto-merge')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      actions: write
+    steps:
+      - name: Check changed files and request Build only
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+          CHANGED_FILES: ${{ github.event.pull_request.changed_files }}
+        run: |
+          set -euo pipefail
+          [[ "$PR_NUMBER" =~ ^[0-9]+$ ]]
+          [[ "$CHANGED_FILES" =~ ^[0-9]+$ ]]
+          files=$(mktemp)
+          trap 'rm -f "$files"' EXIT
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/files?per_page=100" \
+            --jq '.[] | [.filename, (.previous_filename // "")] | @json' > "$files"
+          build=$(python3 - "$files" "$CHANGED_FILES" <<'PY'
+          import json
+          import sys
+
+          prefixes = tuple(["app/","gradle/","island-sdk/","island-sdk-compose/","stub/"])
+          exact = set(["gradle.properties","scripts/ci_gradle.py","scripts/test_emulator.sh","scripts/summarize_tests.py","scripts/release_notes.py",".github/scripts/release_candidate.py",".github/workflows/fork-release.yml"])
+          def affects_build(path):
+              return path.startswith(prefixes) or path in exact or (
+                  "/" not in path and (path.endswith(".gradle.kts") or path.startswith("gradlew"))
+              )
+
+          with open(sys.argv[1], encoding="utf-8") as source:
+              files = [json.loads(line) for line in source if line.strip()]
+          if len(files) != int(sys.argv[2]):
+              raise SystemExit("Incomplete changed-file list; no workflow dispatched.")
+          print("yes" if any(affects_build(p) for paths in files for p in paths) else "no")
+          PY
+          )
+          if [[ "$build" == yes ]]; then
+            gh workflow run "fork-release.yml" --repo "$GITHUB_REPOSITORY" --ref main \
+              --field release_mode=build
+          else
+            echo "No Android build inputs changed."
+          fi
