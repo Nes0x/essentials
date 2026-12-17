@@ -1,13 +1,11 @@
-name: Essentials · Android CI & Release APK
-run-name: Android CI / Release APK · build ${{ github.run_number }} · ${{ github.ref_name }}
+name: Android CI & Release APK
+run-name: Android · ${{ inputs.release_mode || 'build' }} · run ${{ github.run_number }} · ${{ github.ref_name }}
 
 on:
   pull_request:
     branches: [main]
     paths:
       - 'app/**'
-      - 'island-sdk*/**'
-      - 'stub/**'
       - 'gradle/**'
       - '*.gradle.kts'
       - 'gradle.properties'
@@ -15,19 +13,20 @@ on:
       - 'scripts/ci_gradle.py'
       - 'scripts/test_emulator.sh'
       - 'scripts/summarize_tests.py'
+      - 'scripts/release_notes.py'
+      - '.github/scripts/release_candidate.py'
+      - '.github/workflows/fork-release.yml'
+      - 'island-sdk*/**'
+      - 'stub/**'
   workflow_dispatch:
     inputs:
       release_mode:
         description: Build only, prepare a draft, or publish explicitly
         type: choice
         default: build
-        options:
-          - build
-          - draft
-          - prerelease
-          - stable
+        options: [build, draft, prerelease, stable]
       release_notes:
-        description: Curated English notes using the documented release sections (required except for build-only runs)
+        description: Optional English replacement (## headings and bullets, use \n for line breaks)
         type: string
         required: false
         default: ''
@@ -36,109 +35,103 @@ permissions:
   contents: read
 
 concurrency:
-  group: essentials-fork-release-${{ github.ref }}
+  group: android-release-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   plan:
-    if: github.repository == 'Nes0x/essentials'
+    if: github.repository == 'Nes0x/essentials' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     permissions:
       contents: read
       actions: read
     outputs:
-      number: ${{ steps.candidate.outputs.number || github.run_number }}
+      version: ${{ steps.candidate.outputs.version }}
+      code: ${{ steps.candidate.outputs.code }}
+      number: ${{ steps.candidate.outputs.number }}
       artifact: ${{ steps.candidate.outputs.artifact }}
       digest: ${{ steps.candidate.outputs.digest }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         with:
-          fetch-depth: 2
+          fetch-depth: 0
           persist-credentials: false
-      - name: Find a tested APK for this merge
+      - name: Validate project and release tooling
+        run: bash scripts/verify.sh static
+      - name: Plan version and tested APK reuse
         id: candidate
-        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
         env:
-          GH_TOKEN: ${{ github.token }}
-          CODE: default
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          MODE: ${{ inputs.release_mode || 'build' }}
         run: python3 .github/scripts/release_candidate.py
-      - run: echo "APK build ${{ steps.candidate.outputs.number || github.run_number }}" >> "$GITHUB_STEP_SUMMARY"
 
-  build:
+  release:
     needs: plan
     permissions:
       contents: read
       actions: read
+      pull-requests: read
     runs-on: ubuntu-latest
     timeout-minutes: 30
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          persist-credentials: false
           fetch-depth: 0
+          persist-credentials: false
+          path: project
 
-      - if: needs.plan.outputs.artifact == ''
+      - name: Prepare and preview release notes
+        if: github.event_name == 'workflow_dispatch'
+        working-directory: project
+        env:
+          GH_TOKEN: ${{ github.token }}
+          MODE: ${{ inputs.release_mode }}
+          RELEASE_NOTES: ${{ inputs.release_notes }}
+        run: |
+          mkdir -p ../dist
+          python3 scripts/release_notes.py --mode "$MODE" --output ../dist/release-notes.md >> "$GITHUB_STEP_SUMMARY"
+
+      - &java
+        if: needs.plan.outputs.artifact == ''
+        name: Set up Java 21
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           distribution: temurin
           java-version: '21'
           problem-matcher: true
 
-      - if: needs.plan.outputs.artifact == ''
+      - &wrapper
+        if: needs.plan.outputs.artifact == ''
+        name: Verify the Gradle wrapper
         uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - if: needs.plan.outputs.artifact == ''
+
+      - &gradle
+        if: needs.plan.outputs.artifact == ''
+        name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-cleanup: never
           # Internal PR caches remain scoped to their merge ref; external forks are read-only.
           cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
 
-      - name: Read app version
-        id: version
-        shell: bash
-        run: |
-          version=$(awk -F'"' '/^[[:space:]]*versionName = "/ {print $2}' app/build.gradle.kts)
-          [[ "$version" =~ ^[0-9][0-9A-Za-z.-]*$ ]]
-          echo "version=$version" >> "$GITHUB_OUTPUT"
-
-      - name: Review changes since the previous release
-        if: github.event_name == 'workflow_dispatch'
-        run: python3 scripts/release_notes.py --review --require-previous-release >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Validate curated release notes
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode != 'build'
-        env:
-          RELEASE_NOTES: ${{ inputs.release_notes }}
-        run: |
-          mkdir -p dist
-          printf '%s\n' "$RELEASE_NOTES" | python3 scripts/release_notes.py --validate --output dist/changes.md
-
-      - name: Check fork settings, translations and release hygiene
-        run: bash scripts/verify.sh static
-
-      - name: Prepare build-only notes artifact
-        if: github.event_name == 'workflow_dispatch' && inputs.release_mode == 'build'
-        run: |
-          mkdir -p dist
-          : > dist/changes.md
-
-      - name: Build unsigned Release APK
+      - name: Build unsigned release APK
         if: needs.plan.outputs.artifact == ''
+        working-directory: project
         run: python3 scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache :app:assembleRelease -PforkBuild="${{ needs.plan.outputs.number }}"
 
       - name: Identify the source tree tested by the PR
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         id: tree
-        run: echo "sha=$(git -C . rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
+        run: echo "sha=$(git -C project rev-parse HEAD^{tree})" >> "$GITHUB_OUTPUT"
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Upload reusable PR APK
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: steps.tree.outputs.sha != ''
         with:
-          name: verified-apk-${{ steps.tree.outputs.sha }}-default
-          path: app/build/outputs/apk/release/app-release-unsigned.apk
+          name: verified-apk-${{ steps.tree.outputs.sha }}-${{ needs.plan.outputs.code }}
+          path: project/app/build/outputs/apk/release/app-release-unsigned.apk
           retention-days: 7
           overwrite: true
           if-no-files-found: error
@@ -153,25 +146,28 @@ jobs:
           set -euo pipefail
           gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$ARTIFACT/zip" > candidate.zip
           echo "$DIGEST  candidate.zip" | sha256sum -c -
-          apk=app/build/outputs/apk/release/app-release-unsigned.apk
+          apk=project/app/build/outputs/apk/release/app-release-unsigned.apk
           mkdir -p "$(dirname "$apk")"
           unzip -p candidate.zip app-release-unsigned.apk > "$apk"
           test -s "$apk"
 
-      - name: Stage unsigned APK and corresponding source
+      - name: Prepare corresponding source bundle
         if: github.event_name == 'workflow_dispatch'
         run: |
-          set -euo pipefail
-          mkdir -p dist
-          cp app/build/outputs/apk/release/app-release-unsigned.apk dist/Essentials-release-unsigned.apk
-          git archive --format=zip --prefix=Essentials/ HEAD > dist/Essentials-source.zip
-          unzip -tq dist/Essentials-source.zip
-          test -f dist/changes.md
+          git -C project archive --format=zip --prefix=Essentials/ HEAD > dist/source.zip
+          unzip -tq dist/source.zip
 
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      - name: Stage unsigned release
         if: github.event_name == 'workflow_dispatch'
+        run: |
+          test -s dist/release-notes.md
+          cp project/app/build/outputs/apk/release/app-release-unsigned.apk dist/
+
+      - name: Upload unsigned release
+        if: github.event_name == 'workflow_dispatch'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: Essentials-release-unsigned
+          name: android-release-unsigned
           path: dist/*
           retention-days: 7
           if-no-files-found: error
@@ -182,38 +178,35 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: Check out app
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          path: project
           persist-credentials: false
 
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-          problem-matcher: true
-
-      - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-        with:
-          cache-cleanup: never
-          # Internal PR caches remain scoped to their merge ref; external forks are read-only.
-          cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
+      - *java
+      - *wrapper
+      - *gradle
 
       - name: Restore Robolectric Android runtime cache
         id: robolectric-cache
         uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/robolectric-maven/org/robolectric
-          key: essentials-robolectric-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('gradle/libs.versions.toml', 'app/build.gradle.kts', '**/src/test/**') }}
+          key: robolectric-v1-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('project/gradle/libs.versions.toml', 'project/app/build.gradle.kts', 'project/**/src/test/**') }}
           restore-keys: |
-            essentials-robolectric-v1-${{ runner.os }}-${{ runner.arch }}-
+            robolectric-v1-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Run unit tests and build the emulator APK
+      - name: Run unit tests and build Debug for emulator checks
+        working-directory: project
         env:
           JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 -Dmaven.repo.local=${{ runner.temp }}/robolectric-maven
-        run: python3 scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache testDebugUnitTest :app:assembleDebug
+        shell: bash
+        run: |
+          python3 scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache testDebugUnitTest :app:assembleDebug
 
       - name: Save Robolectric Android runtime cache
+        # Internal PR caches are isolated by GitHub to the pull request merge ref.
         if: success() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.robolectric-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -222,103 +215,24 @@ jobs:
 
       - name: Summarize unit tests
         if: always()
+        working-directory: project
         run: python3 scripts/summarize_tests.py
 
       - name: Upload unit test reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: essentials-unit-test-reports
-          path: '**/build/test-results/testDebugUnitTest/*.xml'
+          name: android-unit-test-reports
+          path: project/**/build/test-results/testDebugUnitTest/*.xml
           retention-days: 7
           if-no-files-found: warn
 
       - name: Upload temporary emulator APK
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: essentials-emulator-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          name: android-emulator-apk
+          path: project/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 1
-          if-no-files-found: error
-
-  sign:
-    needs: [plan, build, emulator]
-    if: >-
-      !cancelled() && github.repository == 'Nes0x/essentials' &&
-      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
-      needs.plan.result == 'success' && needs.build.result == 'success' &&
-      (needs.emulator.result == 'success' ||
-       (needs.plan.outputs.artifact != '' && needs.emulator.result == 'skipped'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    environment:
-      name: android-release
-    outputs:
-      signed: ${{ steps.apk.outputs.signed }}
-    steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: Essentials-release-unsigned
-          path: dist
-      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: '21'
-          problem-matcher: true
-      - name: Sign release APK
-        id: apk
-        shell: bash
-        env:
-          KS_BASE64: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_BASE64 }}
-          KS_PASS: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_PASSWORD }}
-          EXPECTED_CERT_SHA256: ${{ vars.ESSENTIALS_RELEASE_CERT_SHA256 }}
-        run: |
-          set -euo pipefail
-          unsigned=dist/Essentials-release-unsigned.apk
-          test -s "$unsigned"
-          mkdir -p dist
-          if [[ -z "$KS_BASE64" && -z "$KS_PASS" ]]; then
-            echo 'Configure the existing Essentials signing secrets.' >&2
-            exit 1
-          fi
-          if [[ -z "$KS_BASE64" || -z "$KS_PASS" ]]; then
-            echo 'Configure both Essentials release signing secrets.' >&2
-            exit 1
-          fi
-
-          expected=$(printf %s "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
-          [[ "$expected" =~ ^[0-9a-f]{64}$ ]] || { echo 'Configure ESSENTIALS_RELEASE_CERT_SHA256 with the existing public signing certificate fingerprint.' >&2; exit 1; }
-
-          umask 077
-          keystore=$(mktemp "$RUNNER_TEMP/essentials-keystore.XXXXXX")
-          trap 'rm -f "$keystore"' EXIT
-          printf '%s' "$KS_BASE64" | base64 --decode > "$keystore"
-          unset KS_BASE64
-          # A text file copied on a phone can include a trailing line break.
-          KS_PASS=$(printf '%s' "$KS_PASS")
-          apksigner=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
-          test -x "$apksigner"
-          "$apksigner" sign --ks "$keystore" --ks-key-alias key --ks-pass env:KS_PASS \
-            --out dist/Essentials-release.apk "$unsigned"
-          "$apksigner" verify --verbose --print-certs dist/Essentials-release.apk | tee "$RUNNER_TEMP/cert.txt"
-          actual=$(awk '/^(Signer #[0-9]+ |V[0-9.]+ Signer: )certificate SHA-256 digest:/ {print tolower($NF)}' "$RUNNER_TEMP/cert.txt" | tr -d ':' | sort -u)
-          [[ "$actual" == "$expected" ]] || { echo "Signing certificate mismatch" >&2; exit 1; }
-          echo 'signed=true' >> "$GITHUB_OUTPUT"
-
-      - name: Prepare checksums
-        run: |
-          cd dist
-          sha256sum Essentials-release.apk Essentials-source.zip > SHA256SUMS.txt
-
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: Essentials-release
-          path: |
-            dist/Essentials-release.apk
-            dist/Essentials-source.zip
-            dist/changes.md
-            dist/SHA256SUMS.txt
-          retention-days: 7
           if-no-files-found: error
 
   emulator:
@@ -331,14 +245,85 @@ jobs:
           persist-credentials: false
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: essentials-emulator-apk
+          name: android-emulator-apk
           path: dist
-      - name: Smoke test installed Essentials on Android 14
+      - name: Smoke test on Android 14
         timeout-minutes: 12
         run: bash scripts/test_emulator.sh
 
+  sign:
+    needs: [plan, release, emulator]
+    if: >-
+      !cancelled() && github.repository == 'Nes0x/essentials' &&
+      github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
+      needs.plan.result == 'success' && needs.release.result == 'success' &&
+      (needs.emulator.result == 'success' ||
+       (needs.plan.outputs.artifact != '' && needs.emulator.result == 'skipped'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: android-release
+    outputs:
+      signed: ${{ steps.signing.outputs.signed }}
+    steps:
+      - name: Download unsigned release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: android-release-unsigned
+          path: dist
+      - name: Set up Java 21
+        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Sign and verify APK
+        id: signing
+        shell: bash
+        env:
+          KS_BASE64: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.ESSENTIALS_RELEASE_KEYSTORE_PASSWORD }}
+          EXPECTED_CERT_SHA256: ${{ vars.ESSENTIALS_RELEASE_CERT_SHA256 }}
+          VERSION: ${{ needs.plan.outputs.version }}
+          CODE: ${{ needs.plan.outputs.code }}
+        run: |
+          set -euo pipefail
+          unsigned=dist/app-release-unsigned.apk
+          test -s "$unsigned"
+          test -s dist/release-notes.md
+          tools=$(dirname "$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)")
+          "$tools/aapt" dump badging "$unsigned" > "$RUNNER_TEMP/manifest.txt"
+          grep -F "package: name='com.sameerasw.essentials' versionCode='$CODE' versionName='$VERSION'" "$RUNNER_TEMP/manifest.txt"
+          [[ -n "$KS_BASE64" && -n "$KS_PASS" ]]
+          expected=$(printf %s "$EXPECTED_CERT_SHA256" | tr -d ':' | tr '[:upper:]' '[:lower:]')
+          [[ "$expected" =~ ^[0-9a-f]{64}$ ]]
+          umask 077
+          keystore=$(mktemp "$RUNNER_TEMP/android-keystore.XXXXXX")
+          trap 'rm -f "$keystore"' EXIT
+          printf '%s' "$KS_BASE64" | base64 --decode > "$keystore"
+          unset KS_BASE64
+          KS_PASS=$(printf '%s' "$KS_PASS")
+          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias key --ks-pass env:KS_PASS \
+            --key-pass env:KS_PASS --out dist/app-release.apk "$unsigned"
+          "$tools/apksigner" verify --verbose --print-certs dist/app-release.apk > "$RUNNER_TEMP/cert.txt"
+          actual=$(awk '/^(Signer #[0-9]+ |V[0-9.]+ Signer: )certificate SHA-256 digest:/ {print tolower($NF)}' "$RUNNER_TEMP/cert.txt" | tr -d ':' | sort -u)
+          [[ "$actual" == "$expected" ]] || { echo "Signing certificate mismatch" >&2; exit 1; }
+          (cd dist && sha256sum app-release.apk source.zip > SHA256SUMS.txt)
+          echo 'signed=true' >> "$GITHUB_OUTPUT"
+
+      - name: Upload signed release
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-release-signed
+          path: |
+            dist/app-release.apk
+            dist/source.zip
+            dist/release-notes.md
+            dist/SHA256SUMS.txt
+          retention-days: 7
+          if-no-files-found: error
+
   publish:
-    needs: [plan, build, sign]
+    needs: [plan, sign]
     if: >-
       !cancelled() && github.repository == 'Nes0x/essentials' &&
       github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main' &&
@@ -348,41 +333,43 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+      - name: Download signed release
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: Essentials-release
+          name: android-release-signed
           path: dist
       - name: Create and verify draft before publication
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.build.outputs.version }}
+          VERSION: ${{ needs.plan.outputs.version }}
           MODE: ${{ inputs.release_mode }}
           BUILD: ${{ needs.plan.outputs.number }}
         run: |
           set -euo pipefail
+          [[ "$MODE" =~ ^(draft|prerelease|stable)$ ]]
+          (cd dist && sha256sum -c SHA256SUMS.txt)
           tag="fork-v$VERSION-build.$BUILD"
           file="Essentials-$VERSION-build.$BUILD.apk"
+          title="Essentials $VERSION · Build $BUILD"
+          flags=(--prerelease)
+          if [[ "$MODE" == stable ]]; then
+            [[ "$VERSION" =~ ^[0-9]+([.][0-9]+)*$ ]]
+            flags=()
+          fi
           source_file="${file%.apk}-source.zip"
-          title="Essentials $VERSION · Nes0x · Build $BUILD"
-          if [[ "$MODE" == stable && ! "$VERSION" =~ ^[0-9]+([.][0-9]+)*$ ]]; then
-            echo 'A beta or RC version cannot be published as stable.' >&2
-            exit 1
-          fi
+          [[ "$(gh api "repos/$GH_REPO/commits/main" --jq .sha)" == "$GITHUB_SHA" ]]
           if gh release view "$tag" >/dev/null 2>&1; then
-            echo 'Release already exists; inspect it rather than replacing assets.' >&2
+            echo 'Release already exists. Refusing to replace assets.' >&2
             exit 1
           fi
-          mv dist/Essentials-release.apk "dist/$file"
-          mv dist/Essentials-source.zip "dist/$source_file"
+          mv dist/app-release.apk "dist/$file"
+          mv dist/source.zip "dist/$source_file"
           (cd dist && sha256sum "$file" "$source_file" > SHA256SUMS.txt)
-          digest=$(sha256sum "dist/$file" | cut -d' ' -f1)
-          printf 'Signed Android APK · Nes0x/essentials\n\nCommit: %s\n\nSHA-256: %s\n\n' "$GITHUB_SHA" "$digest" > notes.md
-          cat dist/changes.md >> notes.md
-          flags=()
-          if [[ "$MODE" != stable ]]; then flags+=(--prerelease); fi
-          gh release create "$tag" "dist/$file" "dist/$source_file" dist/SHA256SUMS.txt --draft --target "$GITHUB_SHA" --title "$title" --notes-file notes.md "${flags[@]}"
+          test -s dist/release-notes.md
+          gh release create "$tag" "dist/$file" "dist/$source_file" dist/SHA256SUMS.txt \
+            --draft --target "$GITHUB_SHA" --title "$title" --notes-file dist/release-notes.md "${flags[@]}"
           mkdir -p verify
           for asset in "$file" "$source_file" SHA256SUMS.txt; do
             gh release download "$tag" -p "$asset" -D verify

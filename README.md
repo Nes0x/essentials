@@ -22,7 +22,7 @@ It retains the original app's features; the differences below describe changes i
 | Status bar icons | Motorola-only IMS visibility switch, consistent with other icons; hides the icon without disabling IMS or VoLTE. |
 | Updates | In-app updates offer newer compatible fork builds; the latest original Essentials version is shown separately for information. |
 | Polish | Extensive Polish string updates, plural/formatting and search refinements; one canonical Polish resource directory. |
-| Maintenance | Fork-specific signed APK workflow with curated English release notes based on source diffs, upstream release review branches, translation and preference checks, unit tests and fork-specific issue routing. |
+| Maintenance | Fork-specific signed APK workflow with English release notes from reviewed pull requests, upstream release review branches, translation and preference checks, unit tests and fork-specific issue routing. |
 
 For setup examples and exact behavior, read [Island guide](docs/ISLAND_FORK.md). For maintenance, preference keys, migration and regression tests, see [Fork guide](docs/FORK.md).
 
@@ -31,7 +31,7 @@ For setup examples and exact behavior, read [Island guide](docs/ISLAND_FORK.md).
 - Download a signed APK from **[this fork's releases](https://github.com/Nes0x/essentials/releases)**. The list includes prereleases; enable prerelease checks in the app if you want to receive those builds.
 - Android 8.0 (API 26) is the application's minimum SDK. Individual features require newer Android versions, compatible hardware or additional permissions. See [build settings](app/build.gradle.kts) for the source version. Published fork builds have separate build numbers.
 - The package is still `com.sameerasw.essentials`. Android requires a matching signing certificate and an acceptable version code for in-place updates. If switching from upstream or another build with a different signature, export your settings first, then uninstall the old app and install the fork if necessary. Uninstalling can erase app data. Restore and check permissions/settings afterward.
-- Install only an APK you trust. Compare its SHA-256 with the value in its release notes. Android may restrict sideloaded apps' Accessibility or Notification Listener access. Review the system warnings and grant only the permissions needed. Do not disable protections indiscriminately.
+- Install only an APK you trust. Compare its SHA-256 with the value in the attached `SHA256SUMS.txt`. Android may restrict sideloaded apps' Accessibility or Notification Listener access. Review the system warnings and grant only the permissions needed. Do not disable protections indiscriminately.
 - Enable Island in Essentials and grant the requested accessibility access; notification, calendar or privileged functions require their respective permissions. Use the app's permission screen for setup.
 
 ### Updating the fork

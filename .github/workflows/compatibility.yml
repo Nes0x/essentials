@@ -1,11 +1,11 @@
-name: Essentials · Compatibility Tests
+name: Compatibility Tests
 on:
   schedule:
     - cron: '17 7 * * *'
   workflow_dispatch:
     inputs:
-      tasker_ref:
-        description: Companion branch, tag or SHA to test with this SDK revision
+      companion_ref:
+        description: Companion branch, tag or SHA to test
         type: string
         default: main
   pull_request:
@@ -32,12 +32,12 @@ jobs:
       fail-fast: false
       max-parallel: 1
       matrix:
-        tasker_ref:
-          - ${{ inputs.tasker_ref || 'main' }}
+        companion_ref:
+          - ${{ inputs.companion_ref || 'main' }}
           - '758f3050c21147284cee8c52e91e198529a2b576'
         # Tasker's daily workflow already tests main against main.
         exclude:
-          - tasker_ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
+          - companion_ref: ${{ github.event_name == 'schedule' && 'main' || '' }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -47,7 +47,7 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: Nes0x/TaskerIslandIntegration
-          ref: ${{ matrix.tasker_ref }}
+          ref: ${{ matrix.companion_ref }}
           path: TaskerIslandIntegration
           persist-credentials: false
 
@@ -96,7 +96,7 @@ jobs:
           restore-keys: |
             robolectric-v1-${{ runner.os }}-${{ runner.arch }}-
 
-      - name: Test companion against this Essentials revision
+      - name: Test Tasker with Essentials
         working-directory: TaskerIslandIntegration
         env:
           JAVA_TOOL_OPTIONS: -Drobolectric.dependency.repo.url=https://repo.maven.apache.org/maven2 -Dmaven.repo.local=${{ runner.temp }}/robolectric-maven
@@ -105,8 +105,22 @@ jobs:
           python3 ../essentials/scripts/ci_gradle.py bash ./gradlew --no-daemon --build-cache -PessentialsDir=../essentials :app:testDebugUnitTest :app:assembleRelease
 
       - name: Save Robolectric Android runtime cache
-        if: success() && github.ref == 'refs/heads/main' && steps.robolectric-cache.outputs.cache-hit != 'true'
+        if: success() && (github.ref == 'refs/heads/main' || (github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository)) && steps.robolectric-cache.outputs.cache-hit != 'true'
         uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/robolectric-maven/org/robolectric
           key: ${{ steps.robolectric-cache.outputs.cache-primary-key }}
+
+      - name: Summarize unit tests
+        if: always()
+        working-directory: TaskerIslandIntegration
+        run: python3 ../essentials/scripts/summarize_tests.py
+
+      - name: Upload compatibility test reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: android-compatibility-test-reports-${{ strategy.job-index }}
+          path: TaskerIslandIntegration/app/build/test-results/testDebugUnitTest/*.xml
+          retention-days: 7
+          if-no-files-found: warn

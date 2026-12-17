@@ -22,7 +22,7 @@ Zachowuje funkcje oryginalnej aplikacji. Poniższe zestawienie dotyczy zmian for
 | Ikony paska stanu | Przełącznik widoczności IMS dostępny tylko na Motorolach, działający jak pozostałe przełączniki ikon, bez wyłączania IMS ani VoLTE. |
 | Aktualizacje | Aplikacja proponuje nowsze zgodne kompilacje forka, a najnowszą wersję oryginału pokazuje osobno, informacyjnie. |
 | Polski język | Rozbudowane tłumaczenia, poprawki odmiany, formatowania i wyszukiwania; jeden główny katalog polskich zasobów. |
-| Utrzymanie | Własny proces publikacji podpisanego APK z opisami wydań po angielsku, opracowanymi na podstawie zmian w kodzie; gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
+| Utrzymanie | Własny proces publikacji podpisanego APK z angielskimi opisami wydań na podstawie zatwierdzonych PR-ów, gałęzie przeglądu wydań upstreamu, walidacja tłumaczeń i preferencji, testy jednostkowe oraz zgłoszenia dotyczące forka. |
 
 Szczegóły działania i przykłady: [przewodnik Island (EN)](docs/ISLAND_FORK.md). Efekty wizualne i moduły aplikacji: [przewodnik forka (EN)](docs/FORK.md).
 
@@ -31,7 +31,7 @@ Szczegóły działania i przykłady: [przewodnik Island (EN)](docs/ISLAND_FORK.m
 - Pobierz podpisany APK z [wydań tego forka](https://github.com/Nes0x/essentials/releases). Lista obejmuje wersje testowe; aby otrzymywać je w aplikacji, włącz sprawdzanie dostępności wersji testowych.
 - Minimalna wersja aplikacji to Android 8.0 (API 26). Poszczególne funkcje mogą wymagać nowszego Androida, zgodnego sprzętu lub dodatkowych uprawnień. Wersję źródłową znajdziesz w [konfiguracji](app/build.gradle.kts). Wydania forka mają osobne numery kompilacji.
 - Nazwa pakietu nadal brzmi `com.sameerasw.essentials`. Aktualizacja w miejscu wymaga zgodnego podpisu i odpowiedniego versionCode. Przy przejściu z oryginału lub kompilacji podpisanej innym kluczem najpierw wyeksportuj ustawienia, a w razie potrzeby odinstaluj starą aplikację i zainstaluj fork. Odinstalowanie może usunąć dane. Po odtworzeniu sprawdź ustawienia i uprawnienia.
-- Instaluj wyłącznie zaufany APK. Porównaj SHA-256 z opisem wydania. Android może ograniczać dostęp aplikacji spoza sklepu do usług dostępności i powiadomień. Zapoznaj się z ostrzeżeniami i przyznaj jedynie potrzebne uprawnienia. Nie wyłączaj zabezpieczeń bez potrzeby.
+- Instaluj wyłącznie zaufany APK. Porównaj SHA-256 z wartością w załączonym pliku `SHA256SUMS.txt`. Android może ograniczać dostęp aplikacji spoza sklepu do usług dostępności i powiadomień. Zapoznaj się z ostrzeżeniami i przyznaj jedynie potrzebne uprawnienia. Nie wyłączaj zabezpieczeń bez potrzeby.
 - Włącz Island i przyznaj wymagany dostęp do ułatwień dostępu. Powiadomienia, kalendarz i funkcje uprzywilejowane wymagają właściwych im uprawnień.
 
 ### Aktualizowanie forka

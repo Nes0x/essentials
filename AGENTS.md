@@ -9,12 +9,9 @@ Read the relevant [fork regression checks](docs/FORK.md#fork-regression-map) and
 
 ## Release notes
 
-- Before a release run, use `python3 scripts/release_notes.py --review` and inspect the complete source diff from the previous first-parent fork release tag. Fetch release tags if needed; the release workflow refuses to proceed without a previous tag. The previous tag may be a beta; do not repeat changes already documented in that release.
-- Write concise, professional English notes describing verified user-visible behavior. Review code changes, not commit titles. Consolidate related changes, remove duplicates and omit routine maintenance and internal implementation details.
-- Use only non-empty `## New Features`, `## Improvements`, `## Bug Fixes`, `## Performance` and `## Breaking Changes` sections, in that order; omit sections with no changes. Clearly state compatibility effects and required migration steps.
-- Never present existing behavior as new or include unverified claims. Keep the notes exclusively in English regardless of the source commit language.
-- Supply the curated notes in the release workflow dispatch. It validates the section format before building/signing; the resulting draft is verified before publication. Review the authored notes against the diff before dispatching; choose draft mode when the release should remain unpublished.
-- The validator enforces structure and duplicate-free bullets, not factual accuracy or language. The release owner must verify the English wording against the source diff.
+- Include `## Release notes` in the PR body. Use the [shared format](docs/RELEASING.md#release-notes) with `###` categories and concise English bullets, or `None` for internal changes. Verify each claim against the diff. Explain migrations, consolidate related changes and exclude implementation details, titles and test logs.
+- The generator reads merged PR descriptions. Keep the historical backfill closed to new entries. Correct the PR body for lasting changes. Use `release_notes` only for an optional full replacement for one run.
+- Review both ranges in the read-only preview before requesting a release. Betas cover changes since the last publication. Stable includes every change since the last stable release, even on the same commit as a beta. Never dispatch a publishing mode without explicit owner approval.
 
 ## Verification
 

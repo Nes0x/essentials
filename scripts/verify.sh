@@ -11,7 +11,8 @@ git diff --cached --check
 python3 scripts/check_fork.py
 python3 scripts/check_release_hygiene.py
 python3 scripts/validate_strings.py --strict
-python3 -m unittest discover -s scripts -p 'test_release_notes.py'
+python3 -B -m unittest discover -s scripts
+python3 -B -m unittest discover -s .github/scripts
 [[ "$mode" != "static" ]] || exit 0
 source scripts/codex-env.sh
 tasks=(testDebugUnitTest)

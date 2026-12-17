@@ -1,0 +1,22 @@
+{
+  "46": "### Improvements\n- Control the glow and animation for new features separately.",
+  "47": "### Bug Fixes\n- Navigation and feature cards now respect your blur settings.",
+  "48": "### Performance\n- Choose lighter edge effects for the Island and app screens while keeping the original blur available.",
+  "49": "### Improvements\n- Preview the softer Island edges and adjust their strength and reach.",
+  "50": "### New Features\n- Search Brief and use separate bubbles for Island activities.",
+  "51": "### Improvements\n- Adjust the media carousel size and preview items in the gallery.",
+  "52": "### Improvements\n- Find visual effects and performance profiles together and see which preset matches your settings.",
+  "53": "### New Features\n- Pause DIY automations without deleting your rules or changing individual switches.",
+  "54": "### New Features\n- Select several apps, items or screen modes in a single Island display rule.",
+  "55": "### New Features\n- Choose an optional module profile and preview which features will pause without losing saved settings.",
+  "56": "### Bug Fixes\n- Keep hidden tabs hidden when changing other module settings.",
+  "57": "### Improvements\n- See which features depend on a paused module and restore hidden entries individually.",
+  "58": "### New Features\n- Review updates to optional modules without enabling them.",
+  "59": "### New Features\n- Long press a feature card or linked Quick Settings tile to manage a module and pause its background tasks.",
+  "60": "### Bug Fixes\n- Edited messages now keep their place in the notification queue instead of appearing as new alerts.",
+  "61": "### Bug Fixes\n- Keep status bar icons hidden by other apps when changing or resetting Essentials settings.",
+  "62": "None",
+  "63": "None",
+  "64": "### Improvements\n- Show or hide the IMS status bar icon on Motorola phones without changing call services.",
+  "65": "### Bug Fixes\n- Opening an app that hides its own alert now collapses the Island without expanding another queued alert."
+}
