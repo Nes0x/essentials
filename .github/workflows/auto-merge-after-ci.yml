@@ -1,0 +1,38 @@
+name: Auto-merge after CI
+
+on:
+  workflow_run:
+    workflows: ['Documentation & Validation', 'Security & Integrity', 'Android CI & Release APK', 'Compatibility Tests']
+    types: [completed]
+
+permissions: {}
+
+concurrency:
+  group: auto-merge-after-ci-${{ github.event.workflow_run.head_sha }}
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    permissions:
+      contents: write
+      pull-requests: write
+      issues: write
+      checks: read
+      statuses: read
+      actions: write
+    steps:
+      # Run only trusted policy from the default branch. Do not fetch PR code, artifacts or caches.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: python3 -B scripts/auto_merge_after_ci.py
+        env:
+          GH_TOKEN: ${{ github.token }}
