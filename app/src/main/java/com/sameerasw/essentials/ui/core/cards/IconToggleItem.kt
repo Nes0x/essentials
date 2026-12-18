@@ -16,7 +16,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.AnimatedContent
-import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -82,6 +81,7 @@ fun IconToggleItem(
     infoText: String? = null,
     onInfoClick: (() -> Unit)? = null,
     infoWarning: Boolean = false,
+    infoSeverity: MessageSeverity? = null,
     dragHandle: (@Composable () -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
 ) {
@@ -90,6 +90,7 @@ fun IconToggleItem(
     val finalIconRes = icon ?: iconRes
     val finalDescription = subtitle ?: description
     val finalIsChecked = checked ?: isChecked
+    val finalInfoSeverity = infoSeverity ?: if (infoWarning) MessageSeverity.Warning else MessageSeverity.Information
     val isTranslationModeActive by TranslationManager.isTranslationModeEnabled
 
     var showMenu by remember { mutableStateOf(false) }
@@ -208,24 +209,11 @@ fun IconToggleItem(
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
                             if (infoText != null || onInfoClick != null) {
-                                IconButton(
-                                    onClick = {
-                                        HapticUtil.performVirtualKeyHaptic(view)
-                                        if (onInfoClick != null) {
-                                            onInfoClick()
-                                        } else {
-                                            Toast.makeText(context, infoText, Toast.LENGTH_LONG).show()
-                                        }
-                                    },
-                                    modifier = Modifier.size(36.dp),
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.rounded_info_24),
-                                        contentDescription = infoText,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = if (infoWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                MessageIcon(
+                                    message = infoText,
+                                    severity = finalInfoSeverity,
+                                    onClick = onInfoClick,
+                                )
                             }
                             VerticalDivider(
                                 modifier =
@@ -320,24 +308,11 @@ fun IconToggleItem(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
                             if (infoText != null || onInfoClick != null) {
-                                IconButton(
-                                    onClick = {
-                                        HapticUtil.performVirtualKeyHaptic(view)
-                                        if (onInfoClick != null) {
-                                            onInfoClick()
-                                        } else {
-                                            Toast.makeText(context, infoText, Toast.LENGTH_LONG).show()
-                                        }
-                                    },
-                                    modifier = Modifier.size(36.dp),
-                                ) {
-                                    Icon(
-                                        painter = painterResource(id = R.drawable.rounded_info_24),
-                                        contentDescription = infoText,
-                                        modifier = Modifier.size(20.dp),
-                                        tint = if (infoWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                                    )
-                                }
+                                MessageIcon(
+                                    message = infoText,
+                                    severity = finalInfoSeverity,
+                                    onClick = onInfoClick,
+                                )
                             }
                             LocalIconToggleStatus.current?.invoke()
                             if (onSettingsClick != null && enabled && finalIsChecked) {
