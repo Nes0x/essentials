@@ -18,16 +18,18 @@ I also tune existing features, such as the flashlight and timers. The original t
 
 ## What's coming in version 23
 
-The fork's code is based on **23.0-beta.3**. The stable download is still **22.1, Build 75**. This is a preview of changes already in the code, not a date or a final feature list for the stable release.
+The fork's code is based on **23.0-beta.4**. The stable download is still **22.1, Build 75**. This is a preview of changes already in the code, not a date or a final feature list for the stable release.
 
 ### From the original Essentials
 
 - Share and browse configurations in the community gallery, search for apps inside Brief and split the Island bubbles across both sides of the camera.
 - Use the redesigned music player, choose which media buttons are shown, and set which apps' notifications always expand.
 - Trigger DIY actions from Tasker or MacroDroid. This is part of Essentials and doesn't require my separate Tasker add-on.
+- Brief now has a redesigned layout with configurable sections and provider cards. Island apps can filter device alerts, keep Brief expanded, and show a timer peek when it starts.
+- Beta 4 also improves Island bubble and carousel animations, adds Bluetooth actions for DIY, and lets compatible providers draw Brief cards. Tasker Island Integration remains a separate provider.
 - The beta also includes startup and performance work and installation through Google Play for supported apps.
 
-[Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3)
+[Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
 ### What I've added in this fork
 

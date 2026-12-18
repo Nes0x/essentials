@@ -18,16 +18,18 @@ Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z or
 
 ## Co nadejdzie w wersji 23?
 
-Kod forka bazuje już na **23.0-beta.3**. Stabilne wydanie do pobrania to nadal **22.1, Build 75**. Poniżej są zmiany obecne w kodzie, a nie obiecana data ani ostateczna lista funkcji stabilnej wersji.
+Kod forka bazuje już na **23.0-beta.4**. Stabilne wydanie do pobrania to nadal **22.1, Build 75**. Poniżej są zmiany obecne w kodzie, a nie obiecana data ani ostateczna lista funkcji stabilnej wersji.
 
 ### Zmiany Sameery i współtwórców Essentials
 
 - Galeria społeczności do udostępniania ustawień, wyszukiwanie aplikacji w Brief i możliwość rozdzielenia dymków po obu stronach aparatu.
 - Nowy wygląd odtwarzacza, wybór widocznych przycisków i opcja automatycznego rozwijania powiadomień z wybranych aplikacji.
 - Uruchamianie akcji DIY z Taskera lub MacroDroida. To funkcja Essentials i nie wymaga mojego osobnego dodatku.
-- Poprawki uruchamiania i wydajności oraz instalowanie obsługiwanych aplikacji przez Google Play.
+- Brief ma nowy wygląd, konfigurowalne sekcje i karty dodatków. Aplikacje wyspy mogą filtrować alerty o urządzeniach, pozostawiać Brief rozwinięty i pokazywać minutnik po uruchomieniu.
+- Beta 4 poprawia animacje dymków i karuzeli, dodaje akcje Bluetooth do DIY oraz obsługę kart Brief rysowanych przez zgodne dodatki. Tasker Island Integration nadal jest osobnym dodatkiem.
+- W becie są też poprawki uruchamiania i wydajności oraz instalowanie obsługiwanych aplikacji przez Google Play.
 
-[Opisy oryginalnych wersji: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3)
+[Opisy oryginalnych wersji: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
 ### Moje zmiany w forku
 

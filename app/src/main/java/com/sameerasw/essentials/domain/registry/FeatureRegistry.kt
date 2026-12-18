@@ -13,6 +13,7 @@ import com.sameerasw.essentials.domain.ModuleManager
 import com.sameerasw.essentials.domain.StatusBarIconBlacklistPolicy
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_MEDIA_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
@@ -931,11 +932,6 @@ object FeatureRegistry {
                             "island_brief_enabled",
                         ),
                         SearchSetting(
-                            R.string.island_brief_app_search_title,
-                            R.string.island_brief_options_title,
-                            "island_brief_app_search",
-                        ),
-                        SearchSetting(
                             R.string.island_show_devices_title,
                             R.string.island_devices_connected,
                             "island_show_devices",
@@ -1208,6 +1204,37 @@ object FeatureRegistry {
                 ) {}
             },
             object : Feature(
+                id = ISLAND_BRIEF_FEATURE_ID,
+                title = R.string.island_brief_title,
+                iconRes = R.drawable.rounded_calendar_today_24,
+                category = R.string.cat_interface,
+                description = R.string.island_brief_desc,
+                showToggle = false,
+                parentFeatureId = "Island",
+                isVisibleInMain = false,
+                searchableSettings =
+                    listOf(
+                        SearchSetting(
+                            R.string.island_brief_app_search_title,
+                            R.string.island_brief_options_title,
+                            "island_brief_app_search",
+                        ),
+                        SearchSetting(
+                            R.string.island_brief_sections_title,
+                            R.string.island_brief_options_title,
+                            "island_brief_section_order",
+                        ),
+                    ),
+            ) {
+                override fun isEnabled(viewModel: MainViewModel) = true
+
+                override fun onToggle(
+                    viewModel: MainViewModel,
+                    context: Context,
+                    enabled: Boolean,
+                ) {}
+            },
+            object : Feature(
                 id = ISLAND_MEDIA_FEATURE_ID,
                 title = R.string.duo_show_media_title,
                 iconRes = R.drawable.rounded_motion_play_24,
@@ -1318,6 +1345,11 @@ object FeatureRegistry {
                             R.string.island_notif_skip_silent_title,
                             R.string.island_notif_skip_silent_desc,
                             "island_notif_skip_silent",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_show_time_title,
+                            R.string.island_notif_show_time_title,
+                            "island_notif_show_time",
                         ),
                         SearchSetting(
                             R.string.island_notif_follow_dnd_title,
@@ -1511,6 +1543,7 @@ object FeatureRegistry {
                 category = R.string.cat_system,
                 description = R.string.feat_live_updates_desc,
                 isBeta = true,
+                animationRes = R.raw.live_updates_motion,
                 permissionKeys = listOf("NOTIFICATION_LISTENER", "POST_NOTIFICATIONS"),
                 searchableSettings =
                     listOf(
@@ -1542,6 +1575,33 @@ object FeatureRegistry {
                 }
             },
             object : Feature(
+                id = "Media chip",
+                title = R.string.feat_media_chip_title,
+                iconRes = R.drawable.rounded_music_note_24,
+                category = R.string.cat_system,
+                description = R.string.feat_media_chip_desc,
+                aboutDescription = R.string.about_desc_media_chip,
+                isBeta = true,
+                permissionKeys = listOf("SHIZUKU", "NOTIFICATION_LISTENER"),
+                showToggle = true,
+                parentFeatureId = "Notifications",
+            ) {
+                override fun isEnabled(viewModel: MainViewModel) = viewModel.isMediaChipEnabled.value
+
+                override fun isDeviceSupported(context: Context) = Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE
+
+                override fun isToggleEnabled(
+                    viewModel: MainViewModel,
+                    context: Context,
+                ) = viewModel.isShizukuPermissionGranted.value && viewModel.isNotificationListenerEnabled.value
+
+                override fun onToggle(
+                    viewModel: MainViewModel,
+                    context: Context,
+                    enabled: Boolean,
+                ) = viewModel.setMediaChipEnabled(enabled)
+            },
+            object : Feature(
                 id = "Hilight",
                 contributors = listOf("jawzf"),
                 title = R.string.feat_hilight_title,
@@ -1552,6 +1612,7 @@ object FeatureRegistry {
                 aboutDescription = R.string.about_desc_hilight,
                 parentFeatureId = "Notifications",
                 showToggle = false,
+                animationRes = R.raw.flash_animation,
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true
 
@@ -2164,6 +2225,7 @@ object FeatureRegistry {
                 aboutDescription = R.string.about_desc_volume_steps,
                 permissionKeys = listOf("ACCESSIBILITY"),
                 showToggle = true,
+                animationRes = R.raw.vol_steps_motion,
                 searchableSettings =
                     listOf(
                         SearchSetting(
@@ -2203,6 +2265,7 @@ object FeatureRegistry {
                 aboutDescription = R.string.about_desc_app_volume,
                 permissionKeys = listOf("SHIZUKU", "ACCESSIBILITY"),
                 showToggle = true,
+                animationRes = R.raw.app_vol_motion,
                 searchableSettings =
                     listOf(
                         SearchSetting(
@@ -2758,6 +2821,7 @@ object FeatureRegistry {
                 showToggle = false,
                 hasMoreSettings = true,
                 parentFeatureId = "Widgets",
+                animationRes = R.raw.widget_stacks_motion,
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true
 

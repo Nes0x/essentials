@@ -363,6 +363,7 @@ class DuoOverlayHandler(
         private set
 
     private var isIslandVisible = false
+    private var isIslandExpanded = false
     private var isIslandDismissed = false
     private var isShadeExpanded = false
 
@@ -374,6 +375,11 @@ class DuoOverlayHandler(
     }
 
     private fun shouldHideForShade(): Boolean = isShadeExpanded && settingsRepository.isDuoHideOnShadeEnabled()
+
+    fun setIslandExpanded(expanded: Boolean) {
+        isIslandExpanded = expanded
+        mainHandler.post { overlayView?.isYieldingToIsland = shouldYieldToIsland() }
+    }
 
     fun setIslandVisible(visible: Boolean) {
         isIslandVisible = visible
@@ -412,7 +418,8 @@ class DuoOverlayHandler(
         }
 
     private fun shouldYieldToIsland(): Boolean =
-        (isIslandVisible && settingsRepository.isDuoIslandCombined()) ||
+        (settingsRepository.isDuoIslandCombined() &&
+            if (settingsRepository.getDuoIslandCombinedMode() == SettingsRepository.DUO_ISLAND_COMBINED_MODE_DYNAMIC) isIslandExpanded else isIslandVisible) ||
             (settingsRepository.isDuoOnlyWhenIslandDismissed() && !isIslandDismissed)
 
     fun setFullscreen(fullscreen: Boolean) {
@@ -968,6 +975,24 @@ class DuoOverlayHandler(
                 this.outlineColorMode = settingsRepository.getDuoOutlineColorMode()
                 applyIslandOutline(this)
                 this.isDarkTheme = isNightMode
+                this.isShadowEnabled = settingsRepository.isDuoShadowEnabled()
+                this.shadowBlurPx = settingsRepository.getIslandShadowBlur() * density
+                this.shadowSpreadPx = settingsRepository.getIslandShadowSpread() * density
+                this.shadowOffsetYPx = settingsRepository.getIslandShadowOffsetY() * density
+                this.shadowOpacity = settingsRepository.getIslandShadowOpacity()
+                val invertedShadow = isNightMode && settingsRepository.isIslandShadowInvertDarkEnabled()
+                this.shadowColor = when {
+                    settingsRepository.isIslandShadowDynamicEnabled() -> matchedIslandColor()
+                        ?: if (settingsRepository.isDuoUseMaterialYouEnabled() && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                            service.getColor(android.R.color.system_accent1_200)
+                        } else {
+                            runCatching { Color.parseColor(settingsRepository.getDuoCustomColor()) }.getOrDefault(Color.WHITE)
+                        }
+                    invertedShadow -> Color.WHITE
+                    else -> Color.BLACK
+                }
+                this.islandShadowWhen = settingsRepository.getIslandShadowWhen()
+                    .takeIf { settingsRepository.isIslandEnabled() && settingsRepository.isIslandShadowEnabled() }
                 this.isScreenOff = this@DuoOverlayHandler.isScreenOff
                 this.isFullscreen = shouldHideForFullscreen()
                 this.isYieldingToIsland = shouldYieldToIsland()

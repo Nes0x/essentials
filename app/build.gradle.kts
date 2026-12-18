@@ -17,8 +17,9 @@ val sentryAuthToken: String? =
     } ?: System.getenv("SENTRY_AUTH_TOKEN")
 
 sentry {
-    org.set("sameeraswcom")
-    projectName.set("essentials")
+    org.set("655085")
+    projectName.set("2978356")
+    url.set("https://ap-sng-8-sourcemaps.betterstackdata.com")
     authToken.set(sentryAuthToken)
 
     ignoredBuildTypes.set(setOf("debug"))
@@ -124,7 +125,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 82
-        versionName = "23.0-beta.3"
+        versionName = "23.0-beta.4"
 
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())

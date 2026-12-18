@@ -102,20 +102,25 @@ import com.sameerasw.essentials.island.ui.IslandStackOverlap
 import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.utils.OwnAppForeground
+import com.sameerasw.essentials.services.NotificationListener
 import com.sameerasw.essentials.utils.StatusBarLayoutUtil
 import com.sameerasw.essentials.utils.StatusBarManager
 import kotlin.math.abs
 import kotlin.math.roundToInt
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 class IslandCoordinator(
     private val service: AccessibilityService,
@@ -248,15 +253,21 @@ class IslandCoordinator(
 
     private val hiddenGestures = HiddenGestureDetector(
         context = service,
-        gestures = { if (settings.isIslandAlwaysGesturesEnabled()) compactGestures else CompactGestures.None },
+        gestures = { if (alwaysGesturesActive()) compactGestures else CompactGestures.None },
         onTap = { showDismissed() },
         onFeedback = { controller.setFeedbackActive(it) },
     )
 
+    private fun alwaysGesturesActive() =
+        settings.isIslandAlwaysGesturesEnabled() && !(settings.isIslandAlwaysGesturesPortraitOnlyEnabled() && isLandscape)
+
+    private fun gesturesBlockedByOrientation() =
+        settings.isIslandAlwaysGesturesEnabled() && settings.isIslandAlwaysGesturesPortraitOnlyEnabled() && isLandscape
+
     private fun syncGestureHitbox() {
         val duoTakesTap = settings.isDuoOnlyWhenIslandDismissed() &&
             !(settings.isFoldableDevice() && settings.isDuoHiddenInCurrentOrientation())
-        val wanted = settings.isIslandAlwaysGesturesEnabled() || (controller.isDismissed && !duoTakesTap)
+        val wanted = alwaysGesturesActive() || (controller.isDismissed && !duoTakesTap && !gesturesBlockedByOrientation())
         windowHost.setAlwaysGestures(running && wanted && !isContentSuppressed)
     }
 
@@ -405,6 +416,12 @@ class IslandCoordinator(
             windowHost.onStageChanged(stage)
             syncStatusBar()
             reportVisibility(stage != IslandStage.Hidden)
+            (stage == IslandStage.Expanded).let { expanded ->
+                if (expanded != lastExpanded) {
+                    lastExpanded = expanded
+                    onExpandedChanged?.invoke(expanded)
+                }
+            }
         }
         controller.onStateChanged = { state ->
             reportCameraOccupied(state.stage != IslandStage.Hidden && !(state.stage == IslandStage.Compact && state.arrangement.visibleItems.isEmpty()))
@@ -419,6 +436,9 @@ class IslandCoordinator(
     // Fires with true while the island has anything on screen
     var onVisibilityChanged: ((Boolean) -> Unit)? = null
     private var lastVisible = false
+
+    var onExpandedChanged: ((Boolean) -> Unit)? = null
+    private var lastExpanded = false
 
     var onCameraOccupiedChanged: ((Boolean) -> Unit)? = null
     private var lastCameraOccupied = false
@@ -670,6 +690,7 @@ class IslandCoordinator(
             refreshRules()
             applyVisibilityRules()
             updateState()
+            syncGestureHitbox()
         } else if (running) {
             applyConfig()
         }
@@ -993,7 +1014,6 @@ class IslandCoordinator(
         }
         scope?.cancel()
         scope = null
-        mainHandler.removeCallbacks(statusBarPoll)
         mainHandler.removeCallbacks(widthRelayout)
         mainHandler.removeCallbacks(holdTick)
         controller.setUserHold(false)
@@ -1045,7 +1065,7 @@ class IslandCoordinator(
             expandedOffsetY = settings.getIslandExpandedOffsetY().coerceIn(0f, 120f).dp,
             expandedBottomPadding = settings.getIslandExpandedBottomPadding().dp,
             expandedScale = scale,
-            carouselScale = settings.getIslandCarouselScale().coerceIn(1f, 1.6f),
+            carouselScale = settings.getIslandCarouselScale().coerceIn(0.6f, 1.6f),
             fontScale = settings.getIslandFontScale().coerceIn(0.8f, 1.3f),
             expandedOutset = (expandedWidth * (scale - 1f) / 2f).dp,
             cameraAnchor = geo.anchor,
@@ -1064,7 +1084,6 @@ class IslandCoordinator(
             neuralExpressiveAlways = settings.isIslandNeuralExpressiveAlwaysEnabled(),
             glowIntensity = if (settings.isIslandShowGlowEnabled()) settings.getIslandGlowIntensity().coerceIn(0f, 2f) else 0f,
             glowSize = settings.getIslandGlowSize().coerceIn(0.25f, 2f),
-            glowRim = settings.isIslandGlowRimEnabled(),
             glowColor = if (settings.isIslandGlowDynamicEnabled()) null else {
                 runCatching { Color(AndroidColor.parseColor(settings.getIslandGlowColor())) }.getOrNull()
             },
@@ -1087,6 +1106,14 @@ class IslandCoordinator(
             outlineDynamic = settings.isIslandBorderOutlineDynamicEnabled(),
             outlineThickness = settings.getIslandBorderOutlineThickness().coerceIn(0.5f, 5f).dp,
             outlineHiddenWhenExpanded = settings.isIslandBorderOutlineHiddenWhenExpanded(),
+            shadow = settings.isIslandShadowEnabled(),
+            shadowBlur = settings.getIslandShadowBlur().coerceIn(0f, 48f).dp,
+            shadowSpread = settings.getIslandShadowSpread().coerceIn(0f, 24f).dp,
+            shadowOffsetY = settings.getIslandShadowOffsetY().coerceIn(-8f, 16f).dp,
+            shadowOpacity = settings.getIslandShadowOpacity().coerceIn(0.1f, 1f),
+            shadowDynamic = settings.isIslandShadowDynamicEnabled(),
+            shadowInvertDark = settings.isIslandShadowInvertDarkEnabled(),
+            shadowWhen = settings.getIslandShadowWhen(),
             pulseShadow = settings.isIslandPulseShadowEnabled(),
             pulseBlur = settings.getIslandPulseShadowBlur().coerceIn(0f, 48f).dp,
             pulseSpread = settings.getIslandPulseShadowSpread().coerceIn(0f, 24f).dp,
@@ -1123,11 +1150,15 @@ class IslandCoordinator(
         controller.expandedBubbles = settings.isIslandLiveUpdatesExpandedEnabled()
         controller.bubbleOnRight = settings.getIslandSecondaryBubbleSide() == SettingsRepository.ISLAND_CAMERA_POSITION_RIGHT
         controller.splitBubbles = settings.isIslandSecondaryBubbleSplitEnabled()
+        controller.liveByPriority = settings.getIslandLiveOrder() == SettingsRepository.ISLAND_LIVE_ORDER_PRIORITY
         controller.swipeSwitch = settings.isIslandSwipeSwitchBubblesEnabled()
         controller.relayout()
         controller.expandedTimeoutMs = settings.getIslandExpandedTimeoutMs()
         controller.managesOwnTimeout = { it == NotificationsPlugin.ITEM_KEY && notifications.ownsExpandedTimeout }
-        controller.keepExpanded = { it == MediaPlugin.ITEM_KEY && settings.isIslandMediaKeepExpandedEnabled() }
+        controller.keepExpanded = {
+            (it == MediaPlugin.ITEM_KEY && settings.isIslandMediaKeepExpandedEnabled()) ||
+                (it == BriefPlugin.ITEM_KEY && settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED, false))
+        }
         applyPreviewRing()
     }
 
@@ -1141,25 +1172,33 @@ class IslandCoordinator(
         return near(startContentEnd, other.startContentEnd) && near(endContentStart, other.endContentStart)
     }
 
-    private val statusBarPoll = object : Runnable {
-        override fun run() {
-            val stage = controller.state.value.stage
-            if (stage == IslandStage.Compact || stage == IslandStage.Hidden) {
-                val edges = StatusBarLayoutUtil.edges(service, settings.isIslandStatusBarIgnoreNotificationsEnabled())
-                val stable = edges.closeTo(pendingStatusBarEdges)
-                pendingStatusBarEdges = edges
-                if (stable && !edges.closeTo(statusBarEdges)) {
-                    statusBarEdges = edges
-                    controller.relayout()
-                    publishSideLimits()
-                }
+    private var statusBarPollJob: Job? = null
+
+    private fun startStatusBarPoll() {
+        statusBarPollJob = scope?.launch {
+            while (isActive) {
+                pollStatusBar()
+                delay(STATUS_BAR_POLL_MS)
             }
-            mainHandler.postDelayed(this, STATUS_BAR_POLL_MS)
+        }
+    }
+
+    private suspend fun pollStatusBar() {
+        val stage = controller.state.value.stage
+        if (stage != IslandStage.Compact && stage != IslandStage.Hidden) return
+        val ignoreNotifications = settings.isIslandStatusBarIgnoreNotificationsEnabled()
+        val edges = withContext(Dispatchers.IO) { StatusBarLayoutUtil.edges(service, ignoreNotifications) }
+        val stable = edges.closeTo(pendingStatusBarEdges)
+        pendingStatusBarEdges = edges
+        if (stable && !edges.closeTo(statusBarEdges)) {
+            statusBarEdges = edges
+            controller.relayout()
+            publishSideLimits()
         }
     }
 
     private fun applyStatusBarAwareWidth() {
-        mainHandler.removeCallbacks(statusBarPoll)
+        statusBarPollJob?.cancel()
         controller.compactFits = ::fitsCompactWidth
         controller.compactCellWidth = ::compactCellUnits
         controller.compactBubbleWidth = { cells, split ->
@@ -1178,7 +1217,7 @@ class IslandCoordinator(
         }
         publishSideLimits()
         StatusBarLayoutUtil.ensureFlags(service)
-        mainHandler.post(statusBarPoll)
+        startStatusBarPoll()
     }
 
     private var compactMaxWidthPx = Int.MAX_VALUE
@@ -1326,8 +1365,8 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN -> updateState()
             SettingsRepository.KEY_ISLAND_HIDE_PORTRAIT,
             SettingsRepository.KEY_ISLAND_HIDE_LANDSCAPE -> updateState()
-            SettingsRepository.KEY_ISLAND_ALWAYS_GESTURES, SettingsRepository.KEY_DUO_ENABLED,
-            SettingsRepository.KEY_DUO_SHOW_WHEN_ISLAND_DISMISSED -> syncGestureHitbox()
+            SettingsRepository.KEY_ISLAND_ALWAYS_GESTURES, SettingsRepository.KEY_ISLAND_ALWAYS_GESTURES_PORTRAIT_ONLY, SettingsRepository.KEY_DUO_ENABLED,
+            SettingsRepository.KEY_DUO_SHOW_WHEN_ISLAND_DISMISSED, SettingsRepository.KEY_DUO_ISLAND_COMBINED -> syncGestureHitbox()
             SettingsRepository.KEY_ISLAND_DISMISSIBLE -> {
                 if (!settings.isIslandDismissibleEnabled()) controller.restoreIsland()
                 if (running) applyConfig()
@@ -1347,7 +1386,10 @@ class IslandCoordinator(
                 if (running) settings.applyHeadsUpSuppression(settings.isIslandSuppressSystemHeadsUpEnabled())
             in CONFIG_KEYS -> if (running) applyConfig()
         }
-        if (running) plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
+        if (running) {
+            plugins.filter { key in it.settingKeys }.forEach { it.refresh() }
+            NotificationListener.instance?.refreshProgressNow()
+        }
     }
 
     private companion object {
@@ -1383,6 +1425,7 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_NOTIF_THEMED_BUBBLE,
             SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SIDE,
             SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SPLIT,
+            SettingsRepository.KEY_ISLAND_LIVE_ORDER,
             SettingsRepository.KEY_ISLAND_SWIPE_SWITCH_BUBBLES,
             SettingsRepository.KEY_ISLAND_MEDIA_BUBBLE_WIDE,
             SettingsRepository.KEY_ISLAND_LIVE_UPDATES_EXPANDED,
@@ -1407,6 +1450,14 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_BORDER_OUTLINE_DYNAMIC,
             SettingsRepository.KEY_ISLAND_BORDER_OUTLINE_THICKNESS,
             SettingsRepository.KEY_ISLAND_BORDER_OUTLINE_HIDE_EXPANDED,
+            SettingsRepository.KEY_ISLAND_SHADOW,
+            SettingsRepository.KEY_ISLAND_SHADOW_BLUR,
+            SettingsRepository.KEY_ISLAND_SHADOW_SPREAD,
+            SettingsRepository.KEY_ISLAND_SHADOW_OFFSET_Y,
+            SettingsRepository.KEY_ISLAND_SHADOW_OPACITY,
+            SettingsRepository.KEY_ISLAND_SHADOW_DYNAMIC,
+            SettingsRepository.KEY_ISLAND_SHADOW_INVERT_DARK,
+            SettingsRepository.KEY_ISLAND_SHADOW_WHEN,
             SettingsRepository.KEY_ISLAND_PULSE_SHADOW_ON_NOTIFICATION,
             SettingsRepository.KEY_ISLAND_PULSE_SHADOW_BLUR,
             SettingsRepository.KEY_ISLAND_PULSE_SHADOW_SPREAD_DP,
@@ -1451,13 +1502,13 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_SHOW_GLOW,
             SettingsRepository.KEY_ISLAND_GLOW_INTENSITY,
             SettingsRepository.KEY_ISLAND_GLOW_SIZE,
-            SettingsRepository.KEY_ISLAND_GLOW_RIM,
             SettingsRepository.KEY_ISLAND_GLOW_DYNAMIC,
             SettingsRepository.KEY_ISLAND_GLOW_COLOR,
             SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE,
             SettingsRepository.KEY_ISLAND_NOTIF_HUB_ICONS,
             SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SIDE,
             SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SPLIT,
+            SettingsRepository.KEY_ISLAND_LIVE_ORDER,
             SettingsRepository.KEY_ISLAND_SWIPE_SWITCH_BUBBLES,
             SettingsRepository.KEY_ISLAND_MEDIA_BUBBLE_WIDE,
             SettingsRepository.KEY_ISLAND_LIVE_UPDATES_EXPANDED,

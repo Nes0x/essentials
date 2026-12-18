@@ -65,6 +65,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBars
@@ -111,6 +112,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -231,6 +233,7 @@ fun WallpaperScreen(
     var availableVideos by remember { mutableStateOf(repository.getLiveWallpaperAvailableVideos()) }
     var selectedVideo by remember { mutableStateOf(repository.getLiveWallpaperSelectedVideo()) }
     var playbackTrigger by remember { mutableStateOf(repository.getLiveWallpaperPlaybackTrigger()) }
+    var loopEnabled by remember { mutableStateOf(repository.isLiveWallpaperLoopEnabled()) }
     var progressiveBlurEnabled by remember { mutableStateOf(repository.isLiveWallpaperProgressiveBlurEnabled()) }
     var liveImageSource by remember { mutableStateOf(repository.getLiveWallpaperImageSource()) }
     var liveCustomImage by remember { mutableStateOf(LiveWallpaperService.customImageFile(context)) }
@@ -1529,6 +1532,17 @@ fun WallpaperScreen(
                                 contentPadding = PaddingValues(0.dp),
                                 modifier = Modifier.fillMaxWidth().highlight("live_wallpaper_trigger_screen_on_picker_2"),
                             )
+
+                            WallpaperSwitchRow(
+                                titleRes = R.string.live_wallpaper_loop,
+                                checked = loopEnabled,
+                                onCheckedChange = { checked ->
+                                    HapticUtil.performUIHaptic(view)
+                                    loopEnabled = checked
+                                    repository.setLiveWallpaperLoopEnabled(checked)
+                                },
+                                modifier = Modifier.highlight("live_wallpaper_loop"),
+                            )
                         }
                     }
 
@@ -2074,7 +2088,8 @@ private fun PreviewDock(
         Box(
             modifier =
                 Modifier
-                    .offset { IntOffset(container.left.roundToInt(), container.top.roundToInt() + shiftY()) }
+                    .align(AbsoluteAlignment.TopLeft)
+                    .absoluteOffset { IntOffset(container.left.roundToInt(), container.top.roundToInt() + shiftY()) }
                     .size(with(density) { container.width.toDp() }, with(density) { container.height.toDp() })
                     .clip(shape),
         ) {
@@ -2505,6 +2520,7 @@ internal fun SavedLiveWallpaperPreview(
     imageUrl: Any?,
     repository: SettingsRepository,
     onTap: () -> Unit,
+    allowDock: Boolean = true,
 ) {
     val context = LocalContext.current
     val density = LocalDensity.current
@@ -2525,7 +2541,7 @@ internal fun SavedLiveWallpaperPreview(
         imageUrl = imageUrl,
         progressiveBlurEnabled = remember { repository.isLiveWallpaperProgressiveBlurEnabled() },
         progressiveBlurHeight = remember { repository.getLiveWallpaperProgressiveBlurHeight() },
-        showDock = showDock,
+        showDock = showDock && allowDock,
         dockBounds = dockBounds,
         dockAnchorCenterYPx = { null },
         dockPaddingX = remember { repository.getLiveWallpaperDockPaddingX() },

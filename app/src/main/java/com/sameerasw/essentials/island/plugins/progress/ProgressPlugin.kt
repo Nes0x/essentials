@@ -89,6 +89,7 @@ class ProgressPlugin : BaseIslandPlugin() {
 
     override fun onStart() {
         NotificationListener.addProgressNotificationListener(listener)
+        NotificationListener.instance?.refreshProgressNow()
     }
 
     override fun onStop() {

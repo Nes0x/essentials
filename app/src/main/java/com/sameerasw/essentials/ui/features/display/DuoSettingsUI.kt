@@ -41,6 +41,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.ui.features.display.sheets.IslandShadowOptionsBottomSheet
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.diy.Action
 import com.sameerasw.essentials.domain.diy.ActionRegistry
@@ -105,6 +106,10 @@ fun DuoSettingsUI(
     var showNetworkOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("duo_network_options_") == true) }
     var showTimeOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("duo_time_options_") == true) }
     var showMediaAppSelectionSheet by remember { mutableStateOf(false) }
+    var showShadowSheet by remember { mutableStateOf(false) }
+    if (showShadowSheet) {
+        IslandShadowOptionsBottomSheet(viewModel = viewModel, onDismissRequest = { showShadowSheet = false }, showWhen = false)
+    }
 
     var pickingActionForGesture by remember { mutableStateOf<String?>(null) }
     var activeConfigGesture by remember { mutableStateOf<String?>(null) }
@@ -385,6 +390,17 @@ fun DuoSettingsUI(
                 },
                 modifier = Modifier.highlight("duo_outline", highlightSetting),
             )
+            IconToggleItem(
+                iconRes = R.drawable.rounded_tonality_24,
+                title = stringResource(R.string.duo_shadow_title),
+                isChecked = viewModel.isDuoShadow.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setDuoShadow(checked)
+                },
+                onSettingsClick = { showShadowSheet = true },
+                modifier = Modifier.highlight("duo_shadow", highlightSetting),
+            )
             AnimatedVisibility(
                 visible = viewModel.isDuoOutline.value,
                 enter = expandVertically() + fadeIn(),
@@ -662,22 +678,6 @@ fun DuoSettingsUI(
                 },
                 modifier = Modifier.highlight("duo_hide_on_shade", highlightSetting),
             )
-            AnimatedVisibility(
-                visible = viewModel.isIslandEnabled.value && viewModel.isIslandDismissible.value,
-                enter = expandVertically() + fadeIn(),
-                exit = shrinkVertically() + fadeOut(),
-            ) {
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_visibility_24,
-                    title = stringResource(R.string.duo_show_when_island_dismissed_title),
-                    isChecked = viewModel.isDuoShowWhenIslandDismissed.value,
-                    onCheckedChange = { checked ->
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        viewModel.setDuoShowWhenIslandDismissed(checked)
-                    },
-                    modifier = Modifier.highlight("duo_show_when_island_dismissed", highlightSetting),
-                )
-            }
             IconToggleItem(
                 iconRes = R.drawable.rounded_fullscreen_portrait_24,
                 title = stringResource(R.string.keep_in_full_screen_title),
@@ -895,6 +895,23 @@ fun DuoSettingsUI(
                     },
                     modifier = Modifier.highlight("duo_island_combined", highlightSetting),
                 )
+                DuoIslandCombineModePicker(viewModel)
+            AnimatedVisibility(
+                visible = !viewModel.isDuoIslandCombined.value && viewModel.isIslandDismissible.value,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_visibility_24,
+                    title = stringResource(R.string.duo_show_when_island_dismissed_title),
+                    isChecked = viewModel.isDuoShowWhenIslandDismissed.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setDuoShowWhenIslandDismissed(checked)
+                    },
+                    modifier = Modifier.highlight("duo_show_when_island_dismissed", highlightSetting),
+                )
+            }
             }
         }
     }

@@ -286,9 +286,7 @@ fun MediaSurface(
                             } else {
                                 innerGlow(softGlow, rect, cornerPx, bottomPx, accentColor.copy(alpha = (0.6f * glowIntensity * tame).coerceAtMost(1f)), radius, 4.dp.toPx(), dy)
                             }
-                            if (glowRim) {
-                                innerGlow(rimGlow, rect, cornerPx, bottomPx, accentColor.copy(alpha = (0.5f * glowIntensity * tame).coerceAtMost(1f)), 3.dp.toPx(), 0f, 0f)
-                            }
+                            innerGlow(rimGlow, rect, cornerPx, bottomPx, accentColor.copy(alpha = (0.5f * glowIntensity * tame).coerceAtMost(1f)), 3.dp.toPx(), 0f, 0f)
                         }
                     },
             )
