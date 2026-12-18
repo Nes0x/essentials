@@ -2904,7 +2904,7 @@
     <string name="pocket_mode_use_light_desc">Use ambient light level in addition to proximity for better accuracy</string>
     <string name="pocket_mode_active">Pocket mode active</string>
     <string name="pocket_mode_dismiss_hint">Press any volume key to dismiss</string>
-    <string name="pocket_mode_warning">Warning: On some devices with missing sensors, enabling Pocket Mode may break deep sleep and cause higher battery drain</string>
+    <string name="pocket_mode_warning">On some devices with missing sensors, enabling Pocket Mode may interrupt deep sleep and drain the battery faster.</string>
     <string name="pocket_mode_exclude_apps_title">Exclude apps</string>
     <string name="pocket_mode_exclude_apps_desc">Choose apps where Pocket Mode should not trigger. Pocket mode will not work when streaming or gaming by default</string>
     <string name="pocket_mode_trigger_delay_title">Trigger delay</string>
@@ -3580,6 +3580,7 @@
     <string name="island_navigation_waiting">Waiting for directions. Start a route in Maps or another app that sends navigation notifications.</string>
     <string name="island_navigation_android_auto_hidden">Hidden because Android Auto is connected. You can change this in the navigation options.</string>
     <string name="island_calendar_permission_missing">Allow Essentials to read your calendar to show upcoming events.</string>
+    <string name="island_calendar_permission_action">Grant calendar access</string>
     <string name="island_calendar_no_matching_events">No events on Island. Check the selected calendars, time range and hidden events.</string>
     <string name="island_show_timers_title">Timers and stopwatches</string>
     <string name="island_timer_diagnostic_title">Copy clock diagnostics</string>

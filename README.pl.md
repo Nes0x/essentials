@@ -12,7 +12,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 - **Masz czas na przeczytanie wiadomości.** Możesz ustawić osobny czas wyświetlania dla każdej aplikacji. Jeśli włączysz panel powiadomień, otworzysz go przytrzymaniem ikony.
 - **Czytasz bez opuszczania wyspy.** Panel pokazuje podgląd tekstu i dostępnych zdjęć, a szczegóły rozwija na miejscu. Nadal możesz usunąć pojedyncze powiadomienie lub wyczyścić wszystkie możliwe do usunięcia.
 - **Łatwiej znaleźć ustawienia po polsku.** Poprawiłem nazwy, opisy i hasła wyszukiwania.
-- **Scan status at a glance.** Information, warnings and errors sit beside related settings as icons that open the full message.
+- **Komunikaty pod ikonami.** Pomoc jest pod znakiem zapytania. Ostrzeżenia i błędy mają własne ikony, a tekst nie powtarza się pod ustawieniem.
 
 Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z oryginału nadal są w aplikacji. Więcej znajdziesz w [przewodniku po wyspie (EN)](docs/ISLAND_FORK.md) i [wiki oryginalnego Essentials](https://github.com/sameerasw/essentials/wiki).
 

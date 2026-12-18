@@ -56,9 +56,12 @@ fun ConfigPickerItem(
     onDisabledClick: (() -> Unit)? = null,
     options: List<Any> = emptyList(),
     infoText: String? = null,
+    statusMessage: FeatureMessage? = null,
+    requiredAction: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val view = LocalView.current
+    val supportingText = featureSupportingText(description, infoText, statusMessage, requiredAction)
     val isTranslationModeActive by TranslationManager.isTranslationModeEnabled
 
     var isMenuExpanded by remember { mutableStateOf(false) }
@@ -111,10 +114,10 @@ fun ConfigPickerItem(
                 vertical = 16.dp,
             ),
         supportingContent =
-            if (description != null) {
+            if (supportingText != null) {
                 {
                     Text(
-                        text = description,
+                        text = supportingText,
                         style = MaterialTheme.typography.labelMedium,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
                     )
@@ -124,7 +127,9 @@ fun ConfigPickerItem(
             },
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
-            if (infoText != null) {
+            if (statusMessage != null) {
+                MessageIcon(message = statusMessage.text, severity = statusMessage.severity)
+            } else if (infoText != null) {
                 MessageIcon(message = infoText)
             }
             Box {
