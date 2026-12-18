@@ -13,4 +13,12 @@ class BriefAppMatchTest {
         assertEquals(emptyList<Int>(), matchApps(labels, "  "))
         assertEquals(listOf(5), matchApps(labels, "pho"))
     }
+
+    @Test
+    fun trimsInputAndTreatsPunctuationAsAWordBoundary() {
+        val apps = listOf("Daily-Notes", "Notepad", "Project.Notes", "Denotes")
+        assertEquals(listOf(1, 0), matchApps(apps, "  NoT  ", limit = 2))
+        assertEquals(listOf(1, 0, 2, 3), matchApps(apps, "not", limit = 4))
+        assertEquals(emptyList<Int>(), matchApps(apps, "not", limit = 0))
+    }
 }
