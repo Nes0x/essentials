@@ -31,7 +31,7 @@ Under **Conversations and repeats**, grouping keeps recognized edits in the orig
 
 With grouping enabled, a correction can follow a changed Android notification key when the app supplies the same conversation shortcut. An edit keeps the original position in the hub and pending queue. If the update also includes a new reply, only the reply is appended. Older Android posts cannot overwrite a newer correction.
 
-Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Scroll the list, tap a title for details or tap the arrow to collapse. The cross also removes the notification from Android. Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
+Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Each row previews its text and available photo; tap a row to expand or collapse its details in place without opening the source app or closing the Island. The cross removes one notification from Android, and Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
 
 Open the Island notification settings. The fork separates queue lifetime from visibility. Hidden entries may reappear when conditions change; stable strip ordering is preserved while a card is open. The queue prefers evicting archived hub entries over waiting live messages or the open card.
 

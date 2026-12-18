@@ -14,6 +14,7 @@ import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.model.QueueOverflow
 import com.sameerasw.essentials.island.ui.queueVisible
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
+import com.sameerasw.essentials.island.plugins.notifications.togglePanelExpandedKey
 import com.sameerasw.essentials.island.plugins.notifications.DeferredNotificationQueue
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
@@ -262,6 +263,12 @@ class ConversationNotificationTest {
         assertEquals(listOf("chat", "other"), requested.panelClearKeys(visible))
         assertEquals(listOf("other"), listOf(other).panelClearKeys(visible))
         assertTrue(listOf(first).panelClearKeys(listOf(first.copy(title = "Updated"))).isEmpty())
+    }
+
+    @Test fun panelRowTapTogglesInlineDetailsWithoutSelectingANotification() {
+        assertEquals("chat", togglePanelExpandedKey(null, "chat"))
+        assertNull(togglePanelExpandedKey("chat", "chat"))
+        assertEquals("other", togglePanelExpandedKey("chat", "other"))
     }
 
     @Test fun projectionResolvesEachAlertOnceAndKeepsTheSelectedStyle() {
