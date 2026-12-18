@@ -39,6 +39,7 @@ import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
 import com.sameerasw.essentials.ui.modifiers.highlight
+import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
 
@@ -90,7 +91,9 @@ fun IslandTimerOptionsBottomSheet(
                     iconRes = R.drawable.rounded_timer_24,
                     title = stringResource(R.string.island_timers_peek_on_start_title),
                     defaultValue = true,
-                    modifier = Modifier.highlight("island_timer_options_island_timers_peek_on_start_title"),
+                    modifier = Modifier
+                        .whatsNewSetting(SettingsRepository.KEY_ISLAND_TIMERS_PEEK_ON_START, "Island")
+                        .highlight("island_timer_options_island_timers_peek_on_start_title"),
                 )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,

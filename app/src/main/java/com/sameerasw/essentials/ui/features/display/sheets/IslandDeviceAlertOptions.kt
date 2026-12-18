@@ -21,6 +21,7 @@ import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.modifiers.highlight
+import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.BluetoothDeviceIcons
 import com.sameerasw.essentials.utils.BluetoothDeviceOrder
 import com.sameerasw.essentials.utils.HapticUtil
@@ -64,7 +65,9 @@ internal fun IslandDeviceAlertOptions() {
                 settings.setIslandDeviceAlertNew(it, listed)
                 version++
             },
-            modifier = Modifier.highlight("island_visibility_devices_alerts_new"),
+            modifier = Modifier
+                .whatsNewSetting("island_visibility_devices_alerts_new", "Island")
+                .highlight("island_visibility_devices_alerts_new"),
         )
     }
 }

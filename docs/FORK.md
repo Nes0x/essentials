@@ -33,7 +33,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Settings messages | FeatureMessage, MessageIcon, IconToggleItem, ConfigPickerItem | FeatureMessageTest; tap the question mark for waiting navigation, the error icon for blocked flashlight and a warning for hidden sources; check that each explanation appears only in its dialog, and that required permission actions are still visible. |
 | SDK/Tasker | IslandPayload, PayloadValidator, RemoteItemMapper | Older payloads; expandedTimeoutMs, onExpandedTimeout and onDismiss |
 | Remote surfaces | RemoteSurfaceSession, RemoteSurfaceLifetime | RemoteSurfaceLifetimeTest; provider disconnect/reconnect, stale callbacks, bounded retries, resize and release |
-| Optional modules | ModulePreferences, ModuleRegistry, ModuleCatalog | ModulePreferencesTest, ModuleRegistryTest. Toggle one tab with unknown IDs saved, restore a category with exclusions and check the confirmation for each profile. |
+| Optional modules | ModulePreferences, ModuleRegistry, ModuleCatalog | ModulePreferencesTest, ModuleRegistryTest, ModuleNewsTest and WhatsNewRegistryTest. Verify beta 4 highlights without resetting read module news. Toggle one tab with unknown IDs saved, restore a category with exclusions and check the confirmation for each profile. |
 | Text/search | values/strings.xml, values-pl/strings.xml, FeatureRegistry | Validator, DeepLinksTest, search and Polish number forms |
 
 ## Island preferences

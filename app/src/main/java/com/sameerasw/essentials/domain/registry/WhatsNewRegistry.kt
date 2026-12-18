@@ -14,6 +14,8 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.liveupdates.LiveUpdatesNotifier
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_MEDIA_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_VISUALS_FEATURE_ID
@@ -41,6 +43,16 @@ object WhatsNewRegistry {
 
     val releases: Map<String, List<WhatsNewItem>> =
         mapOf(
+            "23.0-beta.4" to
+                listOf(
+                    WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED),
+                    WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, SettingsRepository.KEY_ISLAND_BRIEF_APP_SEARCH_BUBBLES),
+                    WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, "island_brief_section_order"),
+                    WhatsNewItem("Island", SettingsRepository.KEY_ISLAND_TIMERS_PEEK_ON_START),
+                    WhatsNewItem("Island", "island_visibility_devices_alerts_new"),
+                    WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_show_time"),
+                    WhatsNewItem("Media chip"),
+                ),
             "22.1" to
                 listOf(
                     WhatsNewItem(LiveUpdatesNotifier.FEATURE_ID),
@@ -79,8 +91,11 @@ object WhatsNewRegistry {
                 ),
         )
 
+    internal fun releaseKey(versionName: String): String =
+        if (versionName in releases) versionName else versionName.substringBefore('-')
+
     val currentRelease: String
-        get() = BuildConfig.VERSION_NAME.substringBefore('-')
+        get() = releaseKey(BuildConfig.VERSION_NAME)
 
     val currentItems: List<WhatsNewItem>
         get() = releases[currentRelease].orEmpty()

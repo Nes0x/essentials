@@ -36,6 +36,13 @@ class ModuleNewsTest {
         assertEquals(setOf(DIYTabs.DIY), tabs)
     }
 
+    @Test fun beta4NewsIsUnreadWithoutResettingAcknowledgement() {
+        val (beta, earlier) = ModuleNews.entries.partition { it.id.startsWith("beta4-") }
+        val read = ModuleNews.acknowledge(emptySet(), earlier)
+        assertEquals(3, beta.size)
+        assertEquals(beta, ModuleNews.unread(read))
+    }
+
     @Test fun catalogUsesUniqueIdsAndValidTargets() {
         assertEquals(ModuleNews.entries.size, ModuleNews.entries.map { it.id }.distinct().size)
         ModuleNews.entries.forEach {

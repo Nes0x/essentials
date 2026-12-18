@@ -131,11 +131,13 @@ fun IslandBriefSettingsUI(
                 settingKey = SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED,
                 iconRes = R.drawable.rounded_timer_24,
                 title = stringResource(R.string.island_media_keep_expanded_title),
+                infoText = stringResource(R.string.island_brief_keep_expanded_help),
                 modifier = Modifier.highlight("island_brief_keep_expanded", highlightSetting),
             )
             IconToggleItem(
                 iconRes = R.drawable.rounded_search_24,
                 title = stringResource(R.string.island_brief_app_search_title),
+                infoText = stringResource(R.string.island_brief_app_search_help),
                 isChecked = viewModel.isIslandBriefAppSearch.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -225,7 +227,7 @@ fun IslandBriefSettingsUI(
         }
 
         SettingsHeading(R.string.island_brief_sections_title)
-        BriefSectionEditor(Modifier.highlight("island_brief_section_order", highlightSetting))
+        BriefSectionEditor(Modifier.whatsNewSetting("island_brief_section_order").highlight("island_brief_section_order", highlightSetting))
 
         SettingsHeading(R.string.island_brief_availability_title)
         IslandVisibilityOptions(

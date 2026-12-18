@@ -911,7 +911,7 @@
     <string name="feat_hide_gesture_bar_on_launcher_title">Pokazuj na ekranie głównym</string>
     <string name="feat_hide_gesture_bar_on_launcher_desc">Pokazuj pasek gestów tylko na ekranie głównym</string>
     <string name="feat_circle_to_search_gesture_title">Gest \"Zakreśl, aby wyszukać\"</string>
-    <string name="feat_circle_to_search_gesture_desc">Przytrzymaj dolną część ekranu, aby użyć funkcji Zakreśl, aby wyszukać</string>
+    <string name="feat_circle_to_search_gesture_desc">Przytrzymaj dolną krawędź ekranu, by otworzyć wyszukiwanie przez zakreślenie</string>
     <string name="feat_split_screen_gesture_title">Gest dzielenia ekranu</string>
     <string name="feat_split_screen_gesture_desc">Przesuń dwoma palcami w górę od dolnej krawędzi, aby włączyć lub wyłączyć podział ekranu</string>
     <string name="feat_circle_to_search_gesture_height_title">Wysokość obszaru gestu</string>
@@ -2234,7 +2234,7 @@
     <string name="watch_esim_step_2">Przeskanuj kod QR oddzielnego planu zegarka lub wklej jego kod aktywacji.</string>
     <string name="watch_esim_step_3">W aplikacji Pixel Watch wybierz „Dalej” i dokończ konfigurację.</string>
     <string name="watch_esim_step_4">Użyj osobnego planu dla zegarka. Użycie kodu przeniesienia numeru telefonu może zakłócić działanie usług na telefonie.</string>
-    <string name="watch_esim_warning">To funkcja eksperymentalna. Korzysta z ukrytego ekranu aplikacji Pixel Watch, który może się zmienić. Essentials nie może potwierdzić, czy instalacja się udała. Łączność komórkowa może być ograniczona przez zasady roamingu lub dostępność IME i VoLTE.</string>
+    <string name="watch_esim_warning">To funkcja eksperymentalna. Korzysta z ukrytego ekranu aplikacji Pixel Watch, który może się zmienić. Essentials nie może potwierdzić, czy instalacja się udała. Łączność komórkowa może zależeć od zasad roamingu oraz obsługi IMS i VoLTE.</string>
     <string name="feat_sync_sound_mode_title">Synchronizuj tryb dźwięku</string>
     <string name="feat_sync_sound_mode_desc">Synchronizuj tryb dźwięku telefonu i zegarka</string>
     <string name="feat_sync_location_reached_title">Stan podróży na zegarku</string>
@@ -2771,7 +2771,7 @@
     <string name="pocket_mode_use_light_desc">Używaj czujnika światła razem z czujnikiem zbliżeniowym, aby dokładniej wykrywać telefon w kieszeni</string>
     <string name="pocket_mode_active">Tryb kieszonkowy aktywny</string>
     <string name="pocket_mode_dismiss_hint">Naciśnij dowolny przycisk głośności, aby zamknąć nakładkę</string>
-    <string name="pocket_mode_warning">Jeśli telefon nie ma niektórych czujników, tryb kieszonkowy może zakłócać głębokie uśpienie i zwiększać zużycie baterii.</string>
+    <string name="pocket_mode_warning">Na niektórych telefonach tryb kieszonkowy może utrudniać przejście w stan głębokiego uśpienia. Bateria może się wtedy szybciej rozładowywać.</string>
     <string name="pocket_mode_exclude_apps_title">Wykluczanie aplikacji</string>
     <string name="pocket_mode_exclude_apps_desc">Wybierz aplikacje, w których tryb kieszonkowy ma być wyłączony. Domyślnie nie włącza się podczas grania ani odtwarzania strumieniowego.</string>
     <string name="pocket_mode_trigger_delay_title">Opóźnienie włączenia trybu</string>
@@ -3408,14 +3408,14 @@
     <string name="island_camera_position_right">Prawa</string>
     <string name="island_show_calls_title">Połączenia</string>
     <string name="island_status_permissions_title">Sprawdź uprawnienia</string>
-    <string name="island_status_accessibility_missing">Aby wyświetlić wyspę, włącz usługę ułatwień dostępu Essentials.</string>
-    <string name="island_status_notification_access_missing">Zezwól Essentials na odczyt powiadomień, aby ta funkcja działała.</string>
+    <string name="island_status_accessibility_missing">Włącz usługę ułatwień dostępu Essentials, aby wyświetlać wyspę.</string>
+    <string name="island_status_notification_access_missing">Zezwól Essentials na odczyt powiadomień. Bez tego ta funkcja nie zadziała.</string>
     <string name="island_status_shown">Widoczne na wyspie</string>
     <string name="island_status_detected_hidden">Wykryto element, ale jest teraz ukryty. Sprawdź ustawienia widoczności i priorytetu.</string>
     <string name="island_progress_notifications_title">Powiadomienia z paskiem postępu</string>
     <string name="island_progress_notifications_desc">Pokazuje postęp udostępniony przez inne aplikacje, np. pobieranie pliku. Działa na Androidzie 15.</string>
     <string name="live_updates_android_version_desc">Systemowe aktualizacje na żywo wymagają Androida 16 lub nowszego. Wyspa nadal może pokazywać zwykłe powiadomienia z paskiem postępu.</string>
-    <string name="live_updates_permissions_missing">Zezwól Essentials na odczyt i wysyłanie powiadomień, aby tworzyć aktualizacje na żywo.</string>
+    <string name="live_updates_permissions_missing">Zezwól Essentials na odczyt i wysyłanie powiadomień, aby widzieć postęp na żywo.</string>
     <string name="island_flashlight_device_blocked">Essentials blokuje dostęp do latarki na tym telefonie ze względu na możliwe problemy z aparatem. W ustawieniach aplikacji możesz włączyć opcję Wymuś sterowanie latarką.</string>
     <string name="island_flashlight_no_flash">Android nie wykrywa lampy błyskowej w tym telefonie.</string>
     <string name="island_flashlight_observation_failed">Nie udało się odczytać stanu latarki.</string>
@@ -3428,7 +3428,7 @@
     <string name="island_navigation_source_desc">Wyspa pokazuje następny manewr i odległość do niego na podstawie powiadomienia z aplikacji do nawigacji.</string>
     <string name="island_navigation_waiting">Wyspa czeka na wskazówki. Rozpocznij trasę w Mapach lub innej aplikacji, która wysyła powiadomienia o nawigacji.</string>
     <string name="island_navigation_android_auto_hidden">Wyspa ukrywa nawigację, ponieważ działa Android Auto. Możesz to zmienić w opcjach nawigacji.</string>
-    <string name="island_calendar_permission_missing">Zezwól Essentials na odczyt kalendarza, aby wyświetlać nadchodzące wydarzenia.</string>
+    <string name="island_calendar_permission_missing">Zezwól Essentials na odczyt kalendarza, aby widzieć nadchodzące wydarzenia na wyspie.</string>
     <string name="island_calendar_permission_action">Zezwól na dostęp do kalendarza</string>
     <string name="island_calendar_no_matching_events">Brak wydarzeń na wyspie. Sprawdź wybrane kalendarze, zakres czasu i ukryte wydarzenia.</string>
     <string name="island_show_timers_title">Minutniki i stopery</string>
@@ -3452,7 +3452,7 @@
     <string name="island_signal_show_mode_title">Pokaż tryb sieciowy</string>
     <string name="island_section_brief">Podsumowanie</string>
     <string name="island_brief_title">Podsumowanie</string>
-    <string name="island_brief_desc">Zobacz najważniejsze informacje w jednym miejscu</string>
+    <string name="island_brief_desc">Podgląd wydarzeń, stanu urządzeń i kart dodanych przez wtyczki.</string>
     <string name="island_brief_no_events">Brak zaplanowanych wydarzeń</string>
     <string name="island_brief_all_day">Cały dzień</string>
     <string name="island_brief_in_minutes">za %1$d min</string>
@@ -4476,96 +4476,96 @@
     <string name="modules_wallpaper_note">Wstrzymuje codzienną zmianę tapety. Aktywna tapeta animowana nadal może pobierać obrazy dnia.</string>
     <string name="modules_news_title">Co nowego w modułach?</string>
     <string name="modules_news_label">Nowości</string>
-    <string name="modules_news_summary">Nieprzeczytane zmiany: %1$d</string>
-    <string name="modules_news_explanation">Twoje ustawienia modułów pozostają bez zmian. Tutaj możesz przeczytać o ulepszeniach, nawet jeśli moduł jest ukryty.</string>
+    <string name="modules_news_summary">Nieprzeczytane nowości: %1$d</string>
+    <string name="modules_news_explanation">Tutaj znajdziesz zmiany, nawet jeśli dany moduł jest ukryty. Nie zmieniamy Twoich ustawień.</string>
     <string name="modules_news_hidden">Obecnie niedostępny</string>
     <string name="modules_news_read">Oznacz jako przeczytane</string>
-    <string name="modules_news_battery">Ukrycie tej funkcji może teraz wstrzymać usługę powiadomień o baterii.</string>
-    <string name="modules_news_calendar">Synchronizacja kalendarza jest teraz wstrzymywana, gdy moduł jest niedostępny.</string>
-    <string name="modules_news_diy">Wstrzymanie automatyzacji zachowuje reguły i zapobiega uruchamianiu kolejnych. Inne funkcje mogą nadal korzystać ze wspólnych komponentów.</string>
-    <string name="live_wallpaper_loop">Loop</string>
+    <string name="modules_news_battery">Ukrycie modułu może wstrzymać powiadomienia o baterii.</string>
+    <string name="modules_news_calendar">Synchronizacja kalendarza jest wstrzymana, gdy moduł jest niedostępny.</string>
+    <string name="modules_news_diy">Po wstrzymaniu reguły zostają zapisane, ale nie uruchamiają się nowe automatyzacje. Inne funkcje mogą nadal działać.</string>
+    <string name="live_wallpaper_loop">Odtwarzaj w pętli</string>
 
-    <string name="shut_up_add_qs_tile">Add a QS tile for common use</string>
+    <string name="shut_up_add_qs_tile">Dodaj kafelek, aby szybko włączać wyciszenie</string>
 
-    <string name="shut_up_tile_config_title">Quick settings tile</string>
+    <string name="shut_up_tile_config_title">Kafelek szybkich ustawień</string>
 
-    <string name="feat_media_chip_title">Media chip</string>
+    <string name="feat_media_chip_title">Wskaźnik odtwarzania</string>
 
-    <string name="feat_media_chip_desc">Show the app and track in a system chip when media plays</string>
+    <string name="feat_media_chip_desc">Pokazuje aplikację i tytuł utworu podczas odtwarzania.</string>
 
-    <string name="about_desc_media_chip">Shows a system chip with the app icon and the track when media starts, changes or resumes. This is a very experimental feature built around a very strict system pop up, so the wording is fixed and it may behave differently across devices and Android versions. Requires Shizuku.</string>
+    <string name="about_desc_media_chip">Gdy odtwarzanie się zacznie, zostanie wznowione lub zmieni się utwór, Android pokaże ikonę aplikacji i tytuł utworu. Funkcja jest eksperymentalna. Treści komunikatu systemowego nie można zmienić, a jego wygląd i działanie zależą od telefonu i wersji Androida. Wymaga Shizuku.</string>
 
-    <string name="media_chip_new_track">New track</string>
+    <string name="media_chip_new_track">Nowy utwór</string>
 
-    <string name="media_chip_resume">Resume</string>
+    <string name="media_chip_resume">Wznowienie odtwarzania</string>
 
-    <string name="media_chip_duration">Duration</string>
+    <string name="media_chip_duration">Czas trwania</string>
 
-    <string name="media_chip_undo">Undo</string>
+    <string name="media_chip_undo">Pokaż przycisk wstrzymania</string>
 
-    <string name="island_brief_app_search_bubbles_title">Bubble apps</string>
+    <string name="island_brief_app_search_bubbles_title">Uwzględniaj aplikacje z dymkami</string>
 
-    <string name="diy_action_clear_recents">Clear recents</string>
+    <string name="diy_action_clear_recents">Zamknij ostatnie aplikacje</string>
 
-    <string name="setting_force_mobile_layout_title">Force mobile layout</string>
+    <string name="setting_force_mobile_layout_title">Używaj układu telefonu</string>
 
-    <string name="island_notif_skip_chat_pictures_title">Skip chat pictures for</string>
+    <string name="island_notif_skip_chat_pictures_title">Ukrywaj zdjęcia rozmów w wybranych aplikacjach</string>
 
-    <string name="island_always_gestures_portrait_only_title">Only when portrait</string>
+    <string name="island_always_gestures_portrait_only_title">Tylko w orientacji pionowej</string>
 
-    <string name="duo_island_combine_mode_title">Combined mode</string>
+    <string name="duo_island_combine_mode_title">Sposób połączenia z wyspą</string>
 
-    <string name="duo_island_combine_mode_single">Single</string>
+    <string name="duo_island_combine_mode_single">Pojedynczy</string>
 
-    <string name="duo_island_combine_mode_dynamic">Dynamic</string>
+    <string name="duo_island_combine_mode_dynamic">Zmienny</string>
 
-    <string name="app_sort_recent">Recent</string>
+    <string name="app_sort_recent">Ostatnie</string>
 
-    <string name="freeze_save_last_selection_title">Save last selection</string>
+    <string name="freeze_save_last_selection_title">Zapamiętaj sortowanie i filtry</string>
 
-    <string name="freeze_save_last_selection_desc">Keep last used sort and filters in freeze apps</string>
+    <string name="freeze_save_last_selection_desc">Przy następnym otwarciu listy aplikacji do zamrożenia przywróć ostatnie sortowanie i filtry.</string>
 
-    <string name="island_live_order_title">Ordering</string>
+    <string name="island_live_order_title">Kolejność aktualizacji</string>
 
-    <string name="island_live_order_recent">Recent</string>
+    <string name="island_live_order_recent">Od najnowszych</string>
 
-    <string name="island_live_order_priority">Priority</string>
+    <string name="island_live_order_priority">Według priorytetu</string>
 
-    <string name="diy_action_bluetooth_on">Turn On Bluetooth</string>
+    <string name="diy_action_bluetooth_on">Włącz Bluetooth</string>
 
-    <string name="diy_action_bluetooth_off">Turn Off Bluetooth</string>
+    <string name="diy_action_bluetooth_off">Wyłącz Bluetooth</string>
 
-    <string name="diy_action_bluetooth_toggle">Toggle Bluetooth</string>
+    <string name="diy_action_bluetooth_toggle">Przełącz Bluetooth</string>
 
-    <string name="island_shadow_title">Island shadow</string>
+    <string name="island_shadow_title">Cień wyspy</string>
 
-    <string name="island_shadow_blur_title">Blur</string>
+    <string name="island_shadow_blur_title">Rozmycie</string>
 
-    <string name="island_shadow_spread_title">Spread</string>
+    <string name="island_shadow_spread_title">Zasięg cienia</string>
 
-    <string name="island_shadow_offset_y_title">Vertical offset</string>
+    <string name="island_shadow_offset_y_title">Przesunięcie w pionie</string>
 
-    <string name="island_shadow_opacity_title">Opacity</string>
+    <string name="island_shadow_opacity_title">Krycie</string>
 
-    <string name="island_shadow_dynamic_title">Use accent color</string>
+    <string name="island_shadow_dynamic_title">Użyj koloru akcentu</string>
 
-    <string name="island_shadow_when_title">Show shadow</string>
+    <string name="island_shadow_when_title">Kiedy pokazywać cień</string>
 
-    <string name="island_shadow_when_always">Always</string>
+    <string name="island_shadow_when_always">Zawsze</string>
 
-    <string name="island_shadow_when_compact">Compact</string>
+    <string name="island_shadow_when_compact">Gdy wyspa jest zwinięta</string>
 
-    <string name="island_shadow_when_expanded">Expanded</string>
+    <string name="island_shadow_when_expanded">Gdy wyspa jest rozwinięta</string>
 
-    <string name="island_shadow_invert_dark_title">Invert in dark theme</string>
+    <string name="island_shadow_invert_dark_title">Odwróć kolor cienia w ciemnym motywie</string>
 
-    <string name="island_notif_show_time_title">Show time</string>
+    <string name="island_notif_show_time_title">Pokazuj czas powiadomienia</string>
 
-    <string name="island_time_ago_now">now</string>
+    <string name="island_time_ago_now">teraz</string>
 
     <string name="island_time_ago_min">%d min</string>
 
-    <string name="island_time_ago_hr">%d hr</string>
+    <string name="island_time_ago_hr">%d godz.</string>
 
     <string name="island_time_ago_day">%d d</string>
 
@@ -4573,19 +4573,19 @@
 
     <string name="island_brief_section_cards">Karty wtyczek</string>
 
-    <string name="island_brief_phone_battery_title">Bateria telefonu wśród baterii urządzeń</string>
+    <string name="island_brief_phone_battery_title">Pokazuj baterię telefonu na liście urządzeń</string>
 
     <string name="island_brief_wifi_name_title">Pokaż nazwę Wi-Fi</string>
 
-    <string name="island_brief_carousel_prefers_title">Karuzela skrótu preferuje</string>
+    <string name="island_brief_carousel_prefers_title">Co pokazać po otwarciu karuzeli</string>
 
-    <string name="island_brief_carousel_last">Ostatni wybór</string>
+    <string name="island_brief_carousel_last">To, co było otwarte ostatnio</string>
 
     <string name="island_brief_wide_font_title">Szeroka czcionka zegara</string>
 
     <string name="island_brief_translucent_cards_title">Półprzezroczyste karty</string>
 
-    <string name="island_brief_square_alone_message">Kwadratowe karty najlepiej wyglądają parami. Dodaj jeszcze jedną, inaczej ta będzie sama.</string>
+    <string name="island_brief_square_alone_message">Kwadratowe karty najlepiej wyglądają parami. Możesz dodać drugą albo zapisać tylko tę jedną.</string>
 
     <string name="island_brief_square_save_anyway">Zapisz mimo to</string>
 
@@ -4593,14 +4593,19 @@
 
     <string name="island_brief_carousel_hidden_items">Ukryte elementy</string>
 
-    <string name="island_devices_alerts_title">Pokazuj alerty połączenia dla</string>
+    <string name="island_devices_alerts_title">Powiadomienia o połączeniu urządzeń</string>
 
     <string name="island_devices_alerts_new">Nowe urządzenia</string>
 
-    <string name="island_providers_new">Nowe</string>
+    <string name="island_providers_new">Nowe aplikacje</string>
 
-    <string name="island_timers_peek_on_start_title">Pokaż na chwilę przy starcie</string>
+    <string name="island_timers_peek_on_start_title">Pokaż minutnik na chwilę po uruchomieniu</string>
 
     <string name="duo_shadow_title">Cień</string>
 
+    <string name="island_brief_app_search_help">Wyszukuj i otwieraj aplikacje bez wychodzenia z Podsumowania.</string>
+    <string name="island_brief_keep_expanded_help">Podsumowanie pozostanie rozwinięte do zamknięcia, nawet gdy minie ustawiony czas.</string>
+    <string name="modules_news_beta4_brief">Zmień kolejność sekcji Podsumowania, zostaw je rozwinięte i uwzględnij aplikacje z dymkami w wynikach wyszukiwania.</string>
+    <string name="modules_news_beta4_island">Wybierz urządzenia, o których połączeniu wyspa ma powiadamiać. Możesz też pokazać minutnik na chwilę po uruchomieniu.</string>
+    <string name="modules_news_beta4_media_chip">Android może pokazać aplikację i tytuł odtwarzanego utworu. Funkcja jest eksperymentalna.</string>
 </resources>

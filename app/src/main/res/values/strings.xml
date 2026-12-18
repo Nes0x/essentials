@@ -4753,4 +4753,9 @@
 
     <string name="duo_shadow_title">Shadow</string>
 
+    <string name="island_brief_app_search_help">Find and open apps without leaving the Brief.</string>
+    <string name="island_brief_keep_expanded_help">Keep the Brief open until you close it instead of collapsing when its timer ends.</string>
+    <string name="modules_news_beta4_brief">Reorder Brief sections, keep the Brief open, and include apps that use bubbles in search.</string>
+    <string name="modules_news_beta4_island">Choose which devices trigger connection alerts and whether a timer appears briefly when it starts.</string>
+    <string name="modules_news_beta4_media_chip">An experimental Android indicator can show the app and track for media playback.</string>
 </resources>

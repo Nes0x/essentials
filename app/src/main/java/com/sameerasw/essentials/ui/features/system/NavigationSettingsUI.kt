@@ -199,7 +199,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_hide_gesture_bar_title),
-                description = stringResource(R.string.feat_hide_gesture_bar_desc),
+                infoText = stringResource(R.string.feat_hide_gesture_bar_desc),
                 isChecked = viewModel.isHideGestureBarEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted) {
@@ -220,7 +220,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_hide_gesture_bar_on_launcher_title),
-                description = stringResource(R.string.feat_hide_gesture_bar_on_launcher_desc),
+                infoText = stringResource(R.string.feat_hide_gesture_bar_on_launcher_desc),
                 isChecked = viewModel.isHideGestureBarOnLauncherEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted && isAppDetectionGranted) {
@@ -241,7 +241,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_circle_to_search_gesture_title),
-                description = stringResource(R.string.feat_circle_to_search_gesture_desc),
+                infoText = stringResource(R.string.feat_circle_to_search_gesture_desc),
                 isChecked = viewModel.isCircleToSearchGestureEnabled.value,
                 onCheckedChange = { enabled ->
                     HapticUtil.performUIHaptic(view)
@@ -261,7 +261,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_split_screen_gesture_title),
-                description = stringResource(R.string.feat_split_screen_gesture_desc),
+                infoText = stringResource(R.string.feat_split_screen_gesture_desc),
                 isChecked = viewModel.isSplitScreenGestureEnabled.value,
                 onCheckedChange = { enabled ->
                     HapticUtil.performUIHaptic(view)
@@ -283,7 +283,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_transparent_navigation_bar_title),
-                description = stringResource(R.string.feat_transparent_navigation_bar_desc),
+                infoText = stringResource(R.string.feat_transparent_navigation_bar_desc),
                 isChecked = viewModel.isTransparentNavigationBarEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted) {
