@@ -36,7 +36,7 @@ The fork's code is based on **23.0-beta.4**. The stable download is still **22.1
 - **Fewer things in the menu.** Hide features you don't use, including by holding some feature cards. Supported features, such as screenshot cleanup, also stop their background work without losing your settings. [Module changes](https://github.com/Nes0x/essentials/pull/59)
 - **Fewer duplicate rules.** A single Island rule can cover several apps, item types or screen modes. [Display rules](https://github.com/Nes0x/essentials/pull/54)
 - **More predictable notifications.** There's better handling for edited messages, and a queued notification set to icons only or a short preview no longer inherits the previous alert's expanded card. [Edited messages](https://github.com/Nes0x/essentials/pull/60) · [Notification queue](https://github.com/Nes0x/essentials/pull/67)
-- **More control over effects.** Choose a performance preset or adjust blur and animations yourself. On Motorola, you can hide the IMS/VoLTE icon without turning off the service. [Visual settings](https://github.com/Nes0x/essentials/pull/52) · [Motorola icons](https://github.com/Nes0x/essentials/pull/64)
+- **More control over effects.** Choose a performance preset or adjust blur, animations and rim lighting yourself. Brief can still show the clock and date on separate lines. On Motorola, you can hide the IMS/VoLTE icon without turning off the service. [Visual settings](https://github.com/Nes0x/essentials/pull/52) · [Motorola icons](https://github.com/Nes0x/essentials/pull/64)
 
 ## Installation
 

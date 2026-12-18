@@ -36,7 +36,7 @@ Kod forka bazuje już na **23.0-beta.4**. Stabilne wydanie do pobrania to nadal 
 - **Mniej rzeczy w menu.** Nieużywane funkcje możesz ukrywać, część także przez przytrzymanie kafelka. Wybrane funkcje, np. automatyczne sprzątanie zrzutów, wstrzymują też pracę w tle, zachowując ustawienia. [Zmiany modułów (EN)](https://github.com/Nes0x/essentials/pull/59)
 - **Mniej powtarzania reguł.** Jedna reguła wyspy może obejmować kilka aplikacji, rodzajów elementów lub trybów ekranu. [Reguły wyświetlania (EN)](https://github.com/Nes0x/essentials/pull/54)
 - **Powiadomienia zachowują się bardziej przewidywalnie.** Poprawiłem obsługę edytowanych wiadomości. Powiadomienie z kolejki ustawione jako ikona albo krótki podgląd nie przejmuje już rozwiniętej karty poprzedniej wiadomości. [Edycje wiadomości (EN)](https://github.com/Nes0x/essentials/pull/60) · [Kolejka (EN)](https://github.com/Nes0x/essentials/pull/67)
-- **Więcej kontroli nad efektami.** Możesz wybrać profil wydajności albo samodzielnie ustawić rozmycie i animacje. Na Motoroli możesz ukryć ikonę IMS/VoLTE bez wyłączania samej usługi. [Efekty (EN)](https://github.com/Nes0x/essentials/pull/52) · [Ikona na Motoroli (EN)](https://github.com/Nes0x/essentials/pull/64)
+- **Więcej kontroli nad efektami.** Możesz wybrać profil wydajności albo samodzielnie ustawić rozmycie, animacje i podświetlenie obrysu. W Brief nadal ustawisz zegar i datę w dwóch wierszach. Na Motoroli możesz ukryć ikonę IMS/VoLTE bez wyłączania samej usługi. [Efekty (EN)](https://github.com/Nes0x/essentials/pull/52) · [Ikona na Motoroli (EN)](https://github.com/Nes0x/essentials/pull/64)
 
 ## Instalacja
 

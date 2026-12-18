@@ -112,6 +112,12 @@ fun IslandBriefSettingsUI(
                 modifier = Modifier.highlight("island_brief_translucent_cards", highlightSetting),
             )
             IslandPrefToggle(
+                settingKey = SettingsRepository.KEY_ISLAND_BRIEF_TWO_LINE_HEADER,
+                iconRes = R.drawable.rounded_calendar_today_24,
+                title = stringResource(R.string.island_brief_two_line_header_title),
+                modifier = Modifier.highlight("island_brief_two_line_header", highlightSetting),
+            )
+            IslandPrefToggle(
                 settingKey = SettingsRepository.KEY_ISLAND_BRIEF_WIDE_FONT,
                 iconRes = R.drawable.rounded_format_size_24,
                 title = stringResource(R.string.island_brief_wide_font_title),
