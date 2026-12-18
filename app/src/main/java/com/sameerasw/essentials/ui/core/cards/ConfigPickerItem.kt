@@ -10,9 +10,7 @@
 package com.sameerasw.essentials.ui.core.cards
 
 import com.sameerasw.essentials.R
-import androidx.compose.material3.IconButton
 import androidx.compose.foundation.layout.Row
-import android.widget.Toast
 import com.sameerasw.essentials.ui.theme.cardListItemColors
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.ColumnScope
@@ -35,7 +33,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
@@ -62,7 +59,6 @@ fun ConfigPickerItem(
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val view = LocalView.current
-    val context = LocalContext.current
     val isTranslationModeActive by TranslationManager.isTranslationModeEnabled
 
     var isMenuExpanded by remember { mutableStateOf(false) }
@@ -129,20 +125,7 @@ fun ConfigPickerItem(
         trailingContent = {
             Row(verticalAlignment = Alignment.CenterVertically) {
             if (infoText != null) {
-                IconButton(
-                    onClick = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        Toast.makeText(context, infoText, Toast.LENGTH_LONG).show()
-                    },
-                    modifier = Modifier.size(36.dp),
-                ) {
-                    Icon(
-                        painter = painterResource(id = R.drawable.rounded_info_24),
-                        contentDescription = infoText,
-                        modifier = Modifier.size(20.dp),
-                        tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
-                }
+                MessageIcon(message = infoText)
             }
             Box {
                 Surface(

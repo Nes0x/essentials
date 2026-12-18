@@ -64,6 +64,12 @@
     <string name="label_ai_features">Funkcje AI</string>
     <string name="action_create">Utwórz</string>
     <string name="action_dismiss">Zamknij</string>
+    <string name="message_information_title">Informacja</string>
+    <string name="message_warning_title">Ostrzeżenie</string>
+    <string name="message_error_title">Błąd</string>
+    <string name="message_show_information">Pokaż informację</string>
+    <string name="message_show_warning">Pokaż ostrzeżenie</string>
+    <string name="message_show_error">Pokaż błąd</string>
     <string name="label_app_info">Informacje o aplikacji</string>
     <string name="label_customization">Personalizacja</string>
     <string name="label_beta">BETA</string>
