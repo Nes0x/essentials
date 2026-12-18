@@ -395,6 +395,7 @@ class ScreenOffAccessibilityService :
             ) {
                 lockWallpaperAlbumArtHandler.updateState()
             } else if (key?.startsWith("duo_") == true ||
+                key?.startsWith(SettingsRepository.KEY_ISLAND_SHADOW) == true ||
                 key == SettingsRepository.KEY_DUO_ENABLED ||
                 key == SettingsRepository.KEY_ISLAND_ENABLED ||
                 key == SettingsRepository.KEY_ISLAND_DISMISSIBLE ||
@@ -476,6 +477,7 @@ class ScreenOffAccessibilityService :
             LiveUpdateSnoozer.onIslandVisibility(this, it)
         }
         islandOverlayHandler.onCameraOccupiedChanged = { duoOverlayHandler.setIslandVisible(it) }
+        islandOverlayHandler.onExpandedChanged = { duoOverlayHandler.setIslandExpanded(it) }
         duoOverlayHandler.openBrief = { islandOverlayHandler.openBrief() }
         islandOverlayHandler.onDismissedChanged = { duoOverlayHandler.setIslandDismissed(it) }
         duoOverlayHandler.showIsland = { islandOverlayHandler.showDismissed() }

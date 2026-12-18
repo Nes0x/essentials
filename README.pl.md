@@ -17,7 +17,7 @@ Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z or
 
 ## Co nadejdzie w wersji 23?
 
-Kod forka bazuje już na **23.0-beta.3**. Stabilne wydanie do pobrania to nadal **22.1, Build 75**. Poniżej są zmiany obecne w kodzie, a nie obiecana data ani ostateczna lista funkcji stabilnej wersji.
+Kod forka bazuje już na **23.0-beta.4**. Stabilne wydanie do pobrania to nadal **22.1, Build 75**. Poniżej są zmiany obecne w kodzie, a nie obiecana data ani ostateczna lista funkcji stabilnej wersji.
 
 ### Zmiany Sameery i współtwórców Essentials
 

@@ -80,11 +80,11 @@ import com.sameerasw.essentials.ui.features.display.sheets.IslandAlarmOptionsBot
 import com.sameerasw.essentials.ui.features.display.sheets.IslandBorderOutlineOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandGlowOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandNotificationHubOptionsBottomSheet
-import com.sameerasw.essentials.ui.features.display.sheets.IslandBriefOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandCallOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandDevicesBatteryBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandPrefToggle
 import com.sameerasw.essentials.ui.features.display.sheets.IslandPulseShadowOptionsBottomSheet
+import com.sameerasw.essentials.ui.features.display.sheets.IslandShadowOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandTimeOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandTimerOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.StatusGlanceCalendarOptionsBottomSheet
@@ -108,6 +108,7 @@ const val ISLAND_BEHAVIOR_FEATURE_ID = "Island behavior"
 const val ISLAND_INTERACTIONS_FEATURE_ID = "Island interactions"
 const val ISLAND_NOTIFICATIONS_FEATURE_ID = "Island notifications"
 const val ISLAND_MEDIA_FEATURE_ID = "Island media"
+const val ISLAND_BRIEF_FEATURE_ID = "Island brief"
 
 val ISLAND_SUB_PAGE_IDS = setOf(
     ISLAND_PLACEMENT_FEATURE_ID,
@@ -117,6 +118,7 @@ val ISLAND_SUB_PAGE_IDS = setOf(
     ISLAND_INTERACTIONS_FEATURE_ID,
     ISLAND_NOTIFICATIONS_FEATURE_ID,
     ISLAND_MEDIA_FEATURE_ID,
+    ISLAND_BRIEF_FEATURE_ID,
 )
 
 internal val ISLAND_SUB_PAGES = listOf(
@@ -429,7 +431,7 @@ fun IslandPlacementSettingsUI(
                         HapticUtil.performUIHaptic(view)
                         viewModel.setIslandCarouselScale(it)
                     },
-                    valueRange = 1f..1.6f,
+                    valueRange = 0.6f..1.6f,
                     increment = 0.05f,
                     iconRes = R.drawable.rounded_magnify_fullscreen_24,
                     valueFormatter = { "${(it * 100).roundToInt()}%" },
@@ -604,6 +606,22 @@ fun IslandPlacementSettingsUI(
                 },
                 modifier = Modifier.highlight("island_expanded_bubbles", highlightSetting),
             )
+            val recentLabel = stringResource(R.string.island_live_order_recent)
+            val priorityLabel = stringResource(R.string.island_live_order_priority)
+            AnimatedVisibility(
+                visible = viewModel.isIslandSecondaryBubbleSplit.value || viewModel.isIslandExpandedBubbles.value,
+                enter = fadeIn() + expandVertically(),
+                exit = fadeOut() + shrinkVertically(),
+            ) {
+                SegmentedPicker(
+                    items = listOf(SettingsRepository.ISLAND_LIVE_ORDER_RECENT, SettingsRepository.ISLAND_LIVE_ORDER_PRIORITY),
+                    selectedItem = viewModel.islandLiveOrder.value,
+                    onItemSelected = { viewModel.setIslandLiveOrder(it) },
+                    labelProvider = { if (it == SettingsRepository.ISLAND_LIVE_ORDER_PRIORITY) priorityLabel else recentLabel },
+                    title = R.string.island_live_order_title,
+                    modifier = Modifier.fillMaxWidth().highlight("island_live_order_picker", highlightSetting),
+                )
+            }
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -806,6 +824,7 @@ fun IslandVisualsSettingsUI(
     val view = LocalView.current
     var showBorderOutlineSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_border_outline_options_") == true) }
     var showGlowSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_glow_options_") == true) }
+    var showShadowSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_shadow_options_") == true) }
     var showPulseShadowSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_pulse_shadow_options_") == true) }
     var showBackdropBlurInfo by remember { mutableStateOf(false) }
     var windowBlurEnabled by remember { mutableStateOf(IslandBackdropBlurSupport.windowBlurEnabled(context)) }
@@ -882,7 +901,7 @@ fun IslandVisualsSettingsUI(
             )
 
             IconToggleItem(
-                iconRes = R.drawable.rounded_swap_vert_24,
+                iconRes = R.drawable.rounded_hdr_strong_24,
                 title = stringResource(R.string.island_persistent_order_title),
                 isChecked = viewModel.isIslandPersistentOrder.value,
                 onCheckedChange = { checked ->
@@ -946,7 +965,7 @@ fun IslandVisualsSettingsUI(
                 cornerRadius = 24.dp,
             ) {
                 IconToggleItem(
-                    iconRes = R.drawable.rounded_blur_on_24,
+                    iconRes = R.drawable.rounded_opacity_24,
                     title = stringResource(R.string.island_transparency_title),
                     isChecked = viewModel.isIslandTransparency.value,
                     onCheckedChange = { checked ->
@@ -970,7 +989,7 @@ fun IslandVisualsSettingsUI(
                         },
                         valueRange = 0.25f..5f,
                         increment = 0.05f,
-                        iconRes = R.drawable.rounded_blur_on_24,
+                        iconRes = R.drawable.rounded_opacity_24,
                         valueFormatter = { "%d%%".format((it * 100).roundToInt()) },
                         allowDecimals = true,
                         modifier = Modifier.highlight("island_transparency_intensity", highlightSetting),
@@ -1057,7 +1076,19 @@ fun IslandVisualsSettingsUI(
             )
 
             IconToggleItem(
-                iconRes = R.drawable.rounded_blur_on_24,
+                iconRes = R.drawable.rounded_tonality_24,
+                title = stringResource(R.string.island_shadow_title),
+                isChecked = viewModel.isIslandShadow.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandShadow(checked)
+                },
+                onSettingsClick = { showShadowSheet = true },
+                modifier = Modifier.highlight("island_shadow", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_filter_tilt_shift_24,
                 title = stringResource(R.string.island_progressive_blur_title),
                 description = stringResource(R.string.island_progressive_blur_light_desc),
                 isChecked = viewModel.isIslandProgressiveBlur.value,
@@ -1070,7 +1101,7 @@ fun IslandVisualsSettingsUI(
             )
 
             IconToggleItem(
-                iconRes = R.drawable.rounded_blur_on_24,
+                iconRes = R.drawable.rounded_blur_linear_24,
                 title = stringResource(R.string.island_progressive_blur_exact_title),
                 description = stringResource(R.string.island_progressive_blur_exact_desc),
                 isChecked = viewModel.isIslandExactProgressiveBlur.value,
@@ -1113,7 +1144,7 @@ fun IslandVisualsSettingsUI(
             }
 
             IconToggleItem(
-                iconRes = R.drawable.rounded_grain_24,
+                iconRes = R.drawable.rounded_deblur_24,
                 title = stringResource(R.string.island_neural_expressive_title),
                 isChecked = viewModel.isIslandNeuralExpressive.value,
                 enabled = viewModel.isIslandTransparency.value,
@@ -1263,6 +1294,13 @@ fun IslandVisualsSettingsUI(
                 }
             }
         }
+    }
+
+    if (showShadowSheet) {
+        IslandShadowOptionsBottomSheet(
+            viewModel = viewModel,
+            onDismissRequest = { showShadowSheet = false },
+        )
     }
 
     if (showPulseShadowSheet) {
@@ -1761,6 +1799,7 @@ fun IslandNotificationSettingsUI(
     val view = LocalView.current
     var showFilterAppsSheet by remember { mutableStateOf(false) }
     var showExpandAppsSheet by remember { mutableStateOf(false) }
+    var showSkipChatPicturesSheet by remember { mutableStateOf(false) }
     var showHubSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_notification_hub_options_") == true) }
     var showOtpPermissions by remember { mutableStateOf(false) }
     var lockedDisabled by remember {
@@ -1853,6 +1892,17 @@ fun IslandNotificationSettingsUI(
                     viewModel.setIslandNotifSkipSilent(checked)
                 },
                 modifier = Modifier.highlight("island_notif_skip_silent", highlightSetting),
+            )
+
+            IconToggleItem(
+                iconRes = R.drawable.rounded_schedule_24,
+                title = stringResource(R.string.island_notif_show_time_title),
+                isChecked = viewModel.isIslandNotifShowTime.value,
+                onCheckedChange = { checked ->
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    viewModel.setIslandNotifShowTime(checked)
+                },
+                modifier = Modifier.highlight("island_notif_show_time", highlightSetting),
             )
 
             IconToggleItem(
@@ -1961,6 +2011,16 @@ fun IslandNotificationSettingsUI(
                         modifier = Modifier.highlight("island_notif_expand_apps", highlightSetting),
                     )
                 }
+
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_person_24,
+                    title = stringResource(R.string.island_notif_skip_chat_pictures_title),
+                    showToggle = false,
+                    onClick = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        showSkipChatPicturesSheet = true
+                    },
+                )
             }
         }
 
@@ -2147,6 +2207,17 @@ fun IslandNotificationSettingsUI(
             onLoadApps = { viewModel.loadIslandNotifExpandApps() },
             onSaveApps = { _, apps -> viewModel.saveIslandNotifExpandApps(apps) },
             onAppToggle = { _, pkg, enabled -> viewModel.updateIslandNotifExpandApp(pkg, enabled) },
+            context = context,
+        )
+    }
+
+    if (showSkipChatPicturesSheet) {
+        AppSelectionSheet(
+            title = stringResource(R.string.island_notif_skip_chat_pictures_title),
+            onDismissRequest = { showSkipChatPicturesSheet = false },
+            onLoadApps = { viewModel.loadIslandNotifSkipChatPictureApps() },
+            onSaveApps = { _, apps -> viewModel.saveIslandNotifSkipChatPictureApps(apps) },
+            onAppToggle = { _, pkg, enabled -> viewModel.updateIslandNotifSkipChatPictureApp(pkg, enabled) },
             context = context,
         )
     }

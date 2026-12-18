@@ -12,6 +12,7 @@ import com.sameerasw.essentials.domain.configshare.SharedSettingSpec.LongRange
 import com.sameerasw.essentials.domain.configshare.SharedSettingSpec.NameSet
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.model.QueueOverflow
+import com.sameerasw.essentials.island.plugins.brief.BriefSections
 import com.sameerasw.essentials.island.plugins.media.MediaPlayerStyle
 import com.sameerasw.essentials.ui.core.pickers.NetworkType
 
@@ -24,6 +25,8 @@ object SharedSettingSchema {
     private val networkTypes = NetworkType.entries.map { it.name }.toSet()
     private val islandEntries = IslandPriorityEntries.all.flatMap { it.pluginIds + it.id }.toSet()
 
+    private val briefSections = BriefSections.SHAREABLE
+
     // Covers "key@1080x2400" and "key@1080x2400@portrait"
     internal val displaySuffix = Regex("^(default|[0-9]{2,5}x[0-9]{2,5})(@(portrait|landscape))?$")
     private val statusBarIconKey = Regex("^icon_[a-z0-9_]{1,60}_visible$")
@@ -34,7 +37,7 @@ object SharedSettingSchema {
             "compact_hide_status_bar", "hide_icons_enabled", "hide_when_screen_off", "notif_conceal_locked",
             "notif_disable_locked", "notif_conceal_chat_pictures", "calendar_hide_locked", "calendar_compact_time",
             "calendar_icon_only", "calendar_hide_now", "calendar_show_ongoing", "time_hide_locked",
-            "battery_hide_locked", "timeout_after_marquee", "show_glow", "glow_rim", "glow_dynamic", "prefer_still",
+            "battery_hide_locked", "timeout_after_marquee", "show_glow", "glow_dynamic", "prefer_still",
             "still_hide_media_icon", "notif_themed_bubble", "catch_up_enabled", "show_media", "show_calendar",
             "show_conscious_gate", "show_time_battery", "time_show_seconds", "themed_text", "themed_app_icons",
             "chips", "time_chip", "icon_material_you", "time_leading_zero", "time_day_suffix",
@@ -48,10 +51,10 @@ object SharedSettingSchema {
             "media_bubble_wide", "progressive_blur_exact",
             "backdrop_blur", "progressive_blur", "statusbar_aware_width_v2", "statusbar_ignore_notifications",
             "secondary_bubble", "secondary_bubble_split", "swipe_switch_bubbles", "bubble_calendar", "bubble_timer", "bubble_alarm", "bubble_caffeinate",
-            "bubble_flashlight", "bubble_sound_mode", "bubble_devices", "bubble_travel", "bubble_navigation", "bubble_call", "always_gestures", "dismissible", "dismiss_on_outside", "gesture_hints",
+            "bubble_flashlight", "bubble_sound_mode", "bubble_devices", "bubble_travel", "bubble_navigation", "bubble_call", "always_gestures", "always_gestures_portrait_only", "dismissible", "dismiss_on_outside", "gesture_hints",
             "hide_live_updates", "hide_status_bar_insets", "orientation_profiles", "hide_portrait", "hide_landscape",
             "preview_ring", "show_calls", "call_sticky", "call_ring_shake", "sound_mode_vibrate_shake",
-            "battery_charging_anim", "battery_critical_anim", "show_timers", "timers_show_screen_recorder",
+            "battery_charging_anim", "battery_critical_anim", "show_timers", "timers_show_screen_recorder", "timers_peek_on_start",
             "timers_filter_apps", "show_network", "show_signal", "network_activity", "network_vpn", "signal_wifi",
             "signal_low_only", "signal_show_mode", "show_sound_mode", "sound_mode_keep_icon", "show_alarm",
             "time_battery_launcher_only", "calendar_launcher_only", "alarm_launcher_only", "alarm_hide_time",
@@ -59,24 +62,24 @@ object SharedSettingSchema {
             "show_navigation", "navigation_peek_after_expand", "navigation_hide_while_driving",
             "navigation_hide_in_app", "show_hotspot", "show_device_state", "device_state_keep_until_dismiss",
             "show_starlink", "starlink_compact", "starlink_speeds", "starlink_hide_unit", "starlink_hide_arrow",
-            "starlink_chip", "starlink_status_color", "brief_enabled", "brief_show_alarm", "brief_two_line_header",
-            "brief_show_seconds", "brief_app_search", "line_stage_enabled", "media_peek_song_change", "media_keep_when_paused",
+            "starlink_chip", "starlink_status_color", "brief_enabled", "brief_phone_battery", "brief_wifi_name", "brief_show_alarm",
+            "brief_show_seconds", "brief_wide_font", "brief_keep_expanded", "brief_translucent_cards", "brief_app_search", "brief_app_search_bubbles", "line_stage_enabled", "media_peek_song_change", "media_keep_when_paused",
             "media_show_previous", "media_use_art_color", "media_bubble", "attachments",
             "media_bubble_fill_art", "media_keep_expanded", "media_show_like", "media_show_other_actions", "media_button_shuffle", "media_button_repeat", "media_button_dislike",
             "media_button_playlist", "media_button_radio", "notif_condensed_info",
-            "live_updates_expanded", "notif_keep_progress", "notif_queue", "notif_skip_silent", "notif_follow_dnd",
+            "live_updates_expanded", "notif_keep_progress", "notif_queue", "notif_skip_silent", "notif_show_time", "notif_follow_dnd",
             "notif_filter_apps", "show_notifications", "notif_hub", "notif_hub_chat_pictures", "notif_hub_silent",
             "notif_hub_group", "notif_force_dismiss_on_open", "notif_tap_to_open", "tap_to_open_expanded",
             "otp_enabled", "otp_tap_to_copy", "otp_dismiss_after_copy", "otp_bypass_filter",
             "border_outline_enabled", "border_outline_dynamic", "border_outline_hide_expanded",
-            "pulse_shadow_on_notification", "battery_idle_color_enabled",
+            "pulse_shadow_on_notification", "battery_idle_color_enabled", "shadow", "shadow_dynamic", "shadow_invert_dark",
         )
 
     private val duoToggles =
         listOf(
             "island_combined", "tap_for_brief", "hide_on_shade", "show_when_island_dismissed", "keep_in_fullscreen",
             "disable_interactions_in_fullscreen", "use_auto_detect", "orientation_profiles", "hide_portrait",
-            "hide_landscape", "outline_enabled", "show_battery", "show_battery_percentage",
+            "hide_landscape", "outline_enabled", "shadow", "show_battery", "show_battery_percentage",
             "battery_percentage_only_colored", "battery_charging_color_enabled", "battery_charging_animation_loop",
             "battery_power_save_color_enabled", "battery_low_color_enabled", "battery_critical_color_enabled",
             "show_networks", "differentiate_wifi", "show_time", "hide_time_on_launcher", "show_media",
@@ -92,6 +95,7 @@ object SharedSettingSchema {
                 "camera_offset_y" to FloatRange(0f, 20f),
                 "camera_size" to FloatRange(0.05f, 2f),
                 "camera_position" to choice("left", "center", "right"),
+                "live_order" to choice("recent", "priority"),
                 "max_width" to FloatRange(150f, MAX_WIDTH_DP),
                 "peek_width" to FloatRange(150f, MAX_WIDTH_DP, zeroIsAuto = true),
                 "cutout_gap" to FloatRange(0f, 16f),
@@ -103,7 +107,7 @@ object SharedSettingSchema {
                 "max_items" to IntRange(1, 6),
                 "secondary_bubble_side" to choice("left", "right"),
                 "expanded_scale" to FloatRange(1f, 1.3f),
-                "carousel_scale" to FloatRange(1f, 1.6f),
+                "carousel_scale" to FloatRange(0.6f, 1.6f),
                 "expanded_width" to FloatRange(200f, MAX_WIDTH_DP),
                 "expanded_offset_y" to FloatRange(0f, 120f),
                 "expanded_roundness" to FloatRange(0f, 80f),
@@ -133,6 +137,11 @@ object SharedSettingSchema {
                 "backdrop_blur_radius" to FloatRange(5f, 120f),
                 "border_outline_thickness" to FloatRange(0.5f, 5f),
                 "border_outline_color" to HexColor(),
+                "shadow_when" to choice("always", "compact", "expanded"),
+                "shadow_blur" to FloatRange(0f, 48f),
+                "shadow_spread" to FloatRange(0f, 24f),
+                "shadow_offset_y" to FloatRange(-8f, 16f),
+                "shadow_opacity" to FloatRange(0.1f, 1f),
                 "pulse_shadow_blur" to FloatRange(0f, 48f),
                 "pulse_shadow_spread_dp" to FloatRange(0f, 24f),
                 "pulse_shadow_offset_y" to FloatRange(-8f, 16f),
@@ -162,6 +171,9 @@ object SharedSettingSchema {
                 "signal_network_modes" to CsvList(networkTypes),
                 "priority_order" to CsvList(islandEntries + IslandPriorityEntries.HIDE_LINE),
                 "hidden_entries" to CsvList(islandEntries),
+                "brief_carousel_prefers" to choice("last", "notifications", "hidden"),
+                "brief_section_order" to CsvList(briefSections),
+                "brief_hidden_sections" to CsvList(briefSections),
             ) +
             islandEntries.flatMap { id ->
                 listOf(
@@ -194,6 +206,7 @@ object SharedSettingSchema {
                 "battery_critical_color" to HexColor(),
                 "custom_color" to HexColor(),
                 "slide_mode" to slideModes,
+                "island_combined_mode" to choice("single", "dynamic"),
                 "tap_action" to GestureAction,
                 "double_tap_action" to GestureAction,
                 "long_press_action" to GestureAction,

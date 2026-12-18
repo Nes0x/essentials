@@ -17,7 +17,7 @@ I also tune existing features, such as the flashlight and timers. The original t
 
 ## What's coming in version 23
 
-The fork's code is based on **23.0-beta.3**. The stable download is still **22.1, Build 75**. This is a preview of changes already in the code, not a date or a final feature list for the stable release.
+The fork's code is based on **23.0-beta.4**. The stable download is still **22.1, Build 75**. This is a preview of changes already in the code, not a date or a final feature list for the stable release.
 
 ### From the original Essentials
 
@@ -25,8 +25,9 @@ The fork's code is based on **23.0-beta.3**. The stable download is still **22.1
 - Use the redesigned music player, choose which media buttons are shown, and set which apps' notifications always expand.
 - Trigger DIY actions from Tasker or MacroDroid. This is part of Essentials and doesn't require my separate Tasker add-on.
 - The beta also includes startup and performance work and installation through Google Play for supported apps.
+- Beta 4 redesigns Brief, adds live bubble ordering, shadows, new notification options, square and remote-rendered Brief cards, Bluetooth automation and an experimental media chip.
 
-[Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3)
+[Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
 ### What I've added in this fork
 

@@ -79,6 +79,7 @@ class FlashlightPlugin : BaseIslandPlugin() {
     private var torchOn = false
     private var percent = 100
     private var fadeJob: Job? = null
+    private var startJob: Job? = null
 
     private val callback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(id: String, enabled: Boolean) {
@@ -109,6 +110,8 @@ class FlashlightPlugin : BaseIslandPlugin() {
     }
 
     private fun stopObservingTorch() {
+        startJob?.cancel()
+        startJob = null
         fadeJob?.cancel()
         if (observingTorch) runCatching { cameraManager.unregisterTorchCallback(callback) }
         observingTorch = false
@@ -129,19 +132,24 @@ class FlashlightPlugin : BaseIslandPlugin() {
                 stopObservingTorch()
                 status.value = IslandFlashlightStatus.BlockedByDevice
             }
-            !observingTorch -> {
-                cameraId = FlashlightUtil.getCameraId(context)
-                if (cameraId == null) {
-                    status.value = if (context.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)) {
-                        IslandFlashlightStatus.CannotObserve
-                    } else IslandFlashlightStatus.NoFlash
-                    return
+            !observingTorch && startJob?.isActive != true -> {
+                val appContext = context
+                startJob = c.scope.launch {
+                    val id = FlashlightUtil.warmUp(appContext)
+                    if (ctx !== c) return@launch
+                    cameraId = id
+                    if (id == null) {
+                        status.value = if (appContext.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_FLASH)) {
+                            IslandFlashlightStatus.CannotObserve
+                        } else IslandFlashlightStatus.NoFlash
+                        return@launch
+                    }
+                    observingTorch = runCatching {
+                        cameraManager.registerTorchCallback(callback, c.mainHandler)
+                    }.isSuccess
+                    status.value = if (observingTorch) IslandFlashlightStatus.Off else IslandFlashlightStatus.CannotObserve
+                    if (!observingTorch) cameraId = null
                 }
-                observingTorch = runCatching {
-                    cameraManager.registerTorchCallback(callback, c.mainHandler)
-                }.isSuccess
-                status.value = if (observingTorch) IslandFlashlightStatus.Off else IslandFlashlightStatus.CannotObserve
-                if (!observingTorch) cameraId = null
             }
         }
     }

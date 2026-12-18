@@ -124,7 +124,7 @@ android {
         minSdk = 26
         targetSdk = 37
         versionCode = 82
-        versionName = "23.0-beta.3"
+        versionName = "23.0-beta.4"
 
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())

@@ -23,6 +23,8 @@ import android.media.session.MediaSessionManager
 import android.media.session.PlaybackState
 import android.location.LocationManager
 import androidx.core.location.LocationManagerCompat
+import android.bluetooth.BluetoothAdapter
+import android.bluetooth.BluetoothManager
 import android.net.wifi.WifiManager
 import android.os.Build
 import android.os.Handler
@@ -337,20 +339,14 @@ object CombinedActionExecutor {
                 }
 
                 is Action.SoundMode -> {
-                    val audioManager =
-                        context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
                     val ringerMode =
                         when (action.mode) {
                             Action.SoundModeType.SOUND -> AudioManager.RINGER_MODE_NORMAL
                             Action.SoundModeType.VIBRATE -> AudioManager.RINGER_MODE_VIBRATE
                             Action.SoundModeType.SILENT -> AudioManager.RINGER_MODE_SILENT
                         }
-                    try {
-                        audioManager.ringerMode = ringerMode
-                        if (ringerMode == AudioManager.RINGER_MODE_VIBRATE) vibrateModeHaptic(context)
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                    }
+                    val applied = com.sameerasw.essentials.services.handlers.SoundModeHandler(context).setMode(ringerMode)
+                    if (applied == AudioManager.RINGER_MODE_VIBRATE) vibrateModeHaptic(context)
                 }
 
                 is Action.ScreenOff -> {
@@ -553,34 +549,22 @@ object CombinedActionExecutor {
 
                 is Action.ToggleMute -> {
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                    if (nm.isNotificationPolicyAccessGranted) {
-                        try {
-                            am.ringerMode =
-                                if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {
-                                    AudioManager.RINGER_MODE_NORMAL
-                                } else {
-                                    AudioManager.RINGER_MODE_SILENT
-                                }
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    }
+                    com.sameerasw.essentials.services.handlers.SoundModeHandler(context).setMode(
+                        if (am.ringerMode == AudioManager.RINGER_MODE_SILENT) {
+                            AudioManager.RINGER_MODE_NORMAL
+                        } else {
+                            AudioManager.RINGER_MODE_SILENT
+                        },
+                    )
                 }
 
                 is Action.ToggleVibrate -> {
                     val am = context.getSystemService(Context.AUDIO_SERVICE) as AudioManager
-                    val nm = context.getSystemService(Context.NOTIFICATION_SERVICE) as android.app.NotificationManager
-                    if (nm.isNotificationPolicyAccessGranted) {
-                        try {
-                            val enteringVibrate = am.ringerMode != AudioManager.RINGER_MODE_VIBRATE
-                            am.ringerMode =
-                                if (enteringVibrate) AudioManager.RINGER_MODE_VIBRATE else AudioManager.RINGER_MODE_NORMAL
-                            if (enteringVibrate) vibrateModeHaptic(context)
-                        } catch (e: Exception) {
-                            e.printStackTrace()
-                        }
-                    }
+                    val enteringVibrate = am.ringerMode != AudioManager.RINGER_MODE_VIBRATE
+                    com.sameerasw.essentials.services.handlers.SoundModeHandler(context).setMode(
+                        if (enteringVibrate) AudioManager.RINGER_MODE_VIBRATE else AudioManager.RINGER_MODE_NORMAL,
+                    )
+                    if (enteringVibrate) vibrateModeHaptic(context)
                 }
 
                 is Action.LikeCurrentSong -> {
@@ -601,6 +585,13 @@ object CombinedActionExecutor {
                 }
 
                 is Action.SplitScreen -> SplitScreenUtil.toggle(context)
+
+                is Action.ClearRecents ->
+                    ShellUtils.runCommand(
+                        context,
+                        "cmd statusbar wmshell-passthrough recents clearAll",
+                        context.getString(R.string.diy_action_clear_recents),
+                    )
 
                 is Action.EssentialSearch -> {
                     try {
@@ -951,6 +942,11 @@ object CombinedActionExecutor {
                             ).show()
                     }
                 }
+                is Action.TurnOnBluetooth -> setBluetoothEnabled(context, true)
+                is Action.TurnOffBluetooth -> setBluetoothEnabled(context, false)
+                is Action.ToggleBluetooth ->
+                    isBluetoothEnabled(context)?.let { setBluetoothEnabled(context, !it) }
+                        ?: showStateUnknown(context, R.string.diy_action_bluetooth_toggle)
                 is Action.TurnOnWifi -> setWifiEnabled(context, true)
                 is Action.TurnOffWifi -> setWifiEnabled(context, false)
                 is Action.ToggleWifi ->
@@ -1153,6 +1149,30 @@ object CombinedActionExecutor {
         } catch (_: Exception) {
             null
         }
+
+    internal fun isBluetoothEnabled(context: Context): Boolean? =
+        try {
+            val adapter = (context.applicationContext.getSystemService(Context.BLUETOOTH_SERVICE) as BluetoothManager).adapter
+            when (adapter?.state) {
+                BluetoothAdapter.STATE_ON, BluetoothAdapter.STATE_TURNING_ON -> true
+                BluetoothAdapter.STATE_OFF, BluetoothAdapter.STATE_TURNING_OFF -> false
+                else -> null
+            }
+        } catch (_: Exception) {
+            null
+        }
+
+    private fun setBluetoothEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        val state = if (enabled) "enable" else "disable"
+        ShellUtils.runCommand(
+            context,
+            "cmd bluetooth_manager $state || svc bluetooth $state",
+            featureName = context.getString(if (enabled) R.string.diy_action_bluetooth_on else R.string.diy_action_bluetooth_off),
+        )
+    }
 
     private fun setWifiEnabled(
         context: Context,
