@@ -38,6 +38,14 @@ class SharedSettingSchemaTest {
             "island_chip_",
             "island_brief_only_",
             "island_bubble_",
+            // Device addresses, provider IDs, local UI state, and a legacy carousel fallback.
+            "island_devices_alerts_muted",
+            "island_devices_alerts_known",
+            "island_brief_card_shapes",
+            "island_provider_card_shapes_",
+            "island_apps_expanded",
+            "island_apps_seen",
+            "island_brief_carousel_last_hidden",
         )
 
     private fun clean(
@@ -74,6 +82,17 @@ class SharedSettingSchemaTest {
         assertEquals(32f, clean("island_progressive_blur_reach", "99"))
         assertEquals(3, clean("island_live_updates_count", "8"))
         assertEquals(true, clean("island_notif_keep_reading", "true"))
+    }
+
+    @Test
+    fun sharesPortableVisualAndAlertPreferencesWithoutDeviceState() {
+        assertEquals(false, clean("island_glow_rim", "false"))
+        assertEquals(true, clean("island_brief_two_line_header", "true"))
+        assertEquals(false, clean("island_devices_alerts_new", "false"))
+        assertNull(clean("island_devices_alerts_known", "\"00:11:22:33:44:55\""))
+        assertNull(clean("island_devices_alerts_muted", "\"00:11:22:33:44:55\""))
+        assertNull(clean("island_brief_card_shapes", "\"com.example.provider=wide\""))
+        assertNull(clean("island_provider_card_shapes_com.example.provider", "\"wide\""))
     }
 
     @Test
