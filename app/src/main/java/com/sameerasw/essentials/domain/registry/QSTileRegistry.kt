@@ -33,6 +33,7 @@ import com.sameerasw.essentials.services.tiles.FlashlightPulseTileService
 import com.sameerasw.essentials.services.tiles.FlashlightTileService
 import com.sameerasw.essentials.services.tiles.HapticsTileService
 import com.sameerasw.essentials.services.tiles.IslandTileService
+import com.sameerasw.essentials.services.tiles.ShutUpTileService
 import com.sameerasw.essentials.services.tiles.LockdownTileService
 import com.sameerasw.essentials.services.tiles.MapsPowerSavingTileService
 import com.sameerasw.essentials.services.tiles.MonoAudioTileService
@@ -405,6 +406,14 @@ object QSTileRegistry {
                 listOf("ACCESSIBILITY", "NOTIFICATION_LISTENER"),
                 R.string.about_desc_island_tile,
                 R.string.cat_visuals,
+            ),
+            QSTileInfo(
+                R.string.feat_shut_up_title,
+                R.drawable.rounded_health_and_safety_24,
+                ShutUpTileService::class.java,
+                listOf("WRITE_SECURE_SETTINGS"),
+                R.string.feat_shut_up_desc,
+                R.string.cat_privacy,
             ),
             QSTileInfo(
                 R.string.tile_url_shortener,

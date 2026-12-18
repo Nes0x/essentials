@@ -28,6 +28,7 @@ object IslandMotion {
     private const val SIZE_STIFFNESS = 380f
     val size: FiniteAnimationSpec<IntSize> get() = motionSpring(SIZE_DAMPING, SIZE_STIFFNESS, IntSize(1, 1))
     fun <T> sizeFloat(): FiniteAnimationSpec<T> = motionSpring(SIZE_DAMPING, SIZE_STIFFNESS)
+    val sizeSteady: FiniteAnimationSpec<IntSize> get() = motionSpring(Spring.DampingRatioNoBouncy, SIZE_STIFFNESS, IntSize(1, 1))
     const val COMPACT_DAMPING = 0.78f
     const val COMPACT_STIFFNESS = 230f
     private const val COMPACT_MS_BASE = 380
@@ -49,6 +50,9 @@ object IslandMotion {
     val HIDE_BUBBLE_MS get() = scaled(HIDE_BUBBLE_MS_BASE)
     fun hideBubble(): FiniteAnimationSpec<Float> = motionSpring(Spring.DampingRatioNoBouncy, 220f)
     fun <T> showBubble(): FiniteAnimationSpec<T> = motionSpring(Spring.DampingRatioNoBouncy, 160f)
+
+    private const val BUBBLE_POP_DELAY_MS_BASE = 75
+    val BUBBLE_POP_DELAY_MS get() = scaled(BUBBLE_POP_DELAY_MS_BASE)
 
     private const val SQUASH_MS_BASE = 560
     val SQUASH_MS get() = scaled(SQUASH_MS_BASE)

@@ -384,6 +384,13 @@ sealed interface Action {
     }
 
     @Keep
+    data object ClearRecents : Action {
+        override val title: Int = R.string.diy_action_clear_recents
+        override val icon: Int = R.drawable.rounded_cleaning_services_24
+        override val permissions: List<String> = listOf("shizuku", "root")
+    }
+
+    @Keep
     data object SplitScreen : Action {
         override val title: Int = R.string.diy_action_split_screen
         override val icon: Int = R.drawable.rounded_splitscreen_24
@@ -682,6 +689,27 @@ sealed interface Action {
     data object ToggleShowTaps : Action {
         override val title: Int = R.string.diy_action_show_taps_toggle
         override val icon: Int = R.drawable.rounded_touch_app_24
+        override val permissions: List<String> = listOf("SHIZUKU", "ROOT")
+    }
+
+    @Keep
+    data object TurnOnBluetooth : Action {
+        override val title: Int = R.string.diy_action_bluetooth_on
+        override val icon: Int = R.drawable.rounded_bluetooth_24
+        override val permissions: List<String> = listOf("SHIZUKU", "ROOT")
+    }
+
+    @Keep
+    data object TurnOffBluetooth : Action {
+        override val title: Int = R.string.diy_action_bluetooth_off
+        override val icon: Int = R.drawable.rounded_bluetooth_24
+        override val permissions: List<String> = listOf("SHIZUKU", "ROOT")
+    }
+
+    @Keep
+    data object ToggleBluetooth : Action {
+        override val title: Int = R.string.diy_action_bluetooth_toggle
+        override val icon: Int = R.drawable.rounded_bluetooth_24
         override val permissions: List<String> = listOf("SHIZUKU", "ROOT")
     }
 

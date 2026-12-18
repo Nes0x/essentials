@@ -2,7 +2,9 @@
 
 [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
 
-## Upgrading to 23.0-beta.2
+## Upgrading to 23.0-beta.4
+
+Brief now supports ordered and hidden sections, provider cards and alternate card layouts. The fork retains its two-line header and device battery-style settings. Existing values are preserved; review Brief after updating to customize the new layout.
 
 In **Placement**, split sides and expanded bubbles still have separate switches. Enabling split sides keeps your chosen side. Open **Media** to adjust the wider pill and artwork. Existing links to these settings still work. Line peek and Island chips keep their saved values and default to off.
 

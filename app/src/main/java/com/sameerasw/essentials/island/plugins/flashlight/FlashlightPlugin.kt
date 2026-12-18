@@ -79,6 +79,7 @@ class FlashlightPlugin : BaseIslandPlugin() {
     private var torchOn = false
     private var percent = 100
     private var fadeJob: Job? = null
+    private var startJob: Job? = null
 
     private val callback = object : CameraManager.TorchCallback() {
         override fun onTorchModeChanged(id: String, enabled: Boolean) {
@@ -103,7 +104,15 @@ class FlashlightPlugin : BaseIslandPlugin() {
         }
     }
 
+    override fun onStart() {
+        startJob = ctx?.scope?.launch {
+            cameraId = FlashlightUtil.warmUp(context)
+            updateTorchObserver()
+        }
+    }
+
     override fun onStop() {
+        startJob?.cancel()
         stopObservingTorch()
         status.value = IslandFlashlightStatus.Idle
     }

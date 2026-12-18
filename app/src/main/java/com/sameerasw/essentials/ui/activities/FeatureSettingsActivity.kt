@@ -11,6 +11,7 @@ package com.sameerasw.essentials
 
 import com.sameerasw.essentials.liveupdates.LiveUpdatesNotifier
 import com.sameerasw.essentials.ui.features.liveupdates.LiveUpdatesSettingsUI
+import com.sameerasw.essentials.ui.features.mediachip.MediaChipSettingsUI
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.navigation.LocalSelectedFeatureIds
@@ -111,6 +112,8 @@ import com.sameerasw.essentials.ui.features.display.AodWallpaperSettingsUI
 import com.sameerasw.essentials.ui.features.display.DuoSettingsUI
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.IslandBriefSettingsUI
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.IslandInteractionsSettingsUI
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
@@ -789,6 +792,7 @@ private fun FeatureSettingsContent(
                                                 ),
                                                 listOf(
                                                     LiveUpdatesNotifier.FEATURE_ID,
+                                                    "Media chip",
                                                 ),
                                                 listOf(
                                                     "Notification snoozing",
@@ -1132,6 +1136,14 @@ private fun FeatureSettingsContent(
 
                             LiveUpdatesNotifier.FEATURE_ID -> {
                                 LiveUpdatesSettingsUI(
+                                    viewModel = viewModel,
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    highlightSetting = highlightSetting,
+                                )
+                            }
+
+                            "Media chip" -> {
+                                MediaChipSettingsUI(
                                     viewModel = viewModel,
                                     modifier = Modifier.padding(top = 16.dp),
                                     highlightSetting = highlightSetting,
@@ -1502,6 +1514,14 @@ private fun FeatureSettingsContent(
 
                             ISLAND_MEDIA_FEATURE_ID -> {
                                 IslandMediaSettingsUI(
+                                    viewModel = viewModel,
+                                    modifier = Modifier.padding(top = 16.dp),
+                                    highlightSetting = highlightSetting,
+                                )
+                            }
+
+                            ISLAND_BRIEF_FEATURE_ID -> {
+                                IslandBriefSettingsUI(
                                     viewModel = viewModel,
                                     modifier = Modifier.padding(top = 16.dp),
                                     highlightSetting = highlightSetting,

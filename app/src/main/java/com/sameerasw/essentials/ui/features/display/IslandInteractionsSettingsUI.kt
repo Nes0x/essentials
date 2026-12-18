@@ -78,7 +78,6 @@ import com.sameerasw.essentials.ui.features.display.sheets.IslandAlarmOptionsBot
 import com.sameerasw.essentials.ui.features.display.sheets.IslandAppOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandBatteryOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandBorderOutlineOptionsBottomSheet
-import com.sameerasw.essentials.ui.features.display.sheets.IslandBriefOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandCaffeinateOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandCallOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandDevicesBatteryBottomSheet
@@ -366,6 +365,21 @@ fun IslandInteractionsSettingsUI(
                 },
                 modifier = Modifier.highlight("island_always_gestures", highlightSetting),
             )
+            AnimatedVisibility(
+                visible = viewModel.isIslandAlwaysGestures.value,
+                enter = expandVertically() + fadeIn(),
+                exit = shrinkVertically() + fadeOut(),
+            ) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_stay_primary_portrait_24,
+                    title = stringResource(R.string.island_always_gestures_portrait_only_title),
+                    isChecked = viewModel.isIslandAlwaysGesturesPortraitOnly.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandAlwaysGesturesPortraitOnly(checked)
+                    },
+                )
+            }
         }
 
         AnimatedVisibility(

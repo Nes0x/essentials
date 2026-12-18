@@ -187,6 +187,7 @@ class MainViewModel : ViewModel() {
 
     val isDuoEnabled = mutableStateOf(false)
     val isDuoIslandCombined = mutableStateOf(false)
+    val duoIslandCombinedMode = mutableStateOf(SettingsRepository.DUO_ISLAND_COMBINED_MODE_SINGLE)
     val isDuoTapForBrief = mutableStateOf(false)
     val isDuoHideOnShade = mutableStateOf(false)
     val isDuoShowWhenIslandDismissed = mutableStateOf(false)
@@ -202,6 +203,7 @@ class MainViewModel : ViewModel() {
     val duoCameraSize = mutableFloatStateOf(1.0f)
     val duoArcThickness = mutableFloatStateOf(4f)
     val isDuoOutline = mutableStateOf(false)
+    val isDuoShadow = mutableStateOf(false)
     val duoOutlineThickness = mutableFloatStateOf(1.5f)
     val duoOutlineOpacity = mutableFloatStateOf(0.8f)
     val duoOutlineColorMode = mutableIntStateOf(0)
@@ -291,6 +293,7 @@ class MainViewModel : ViewModel() {
     val isIslandSecondaryBubble = mutableStateOf(true)
     val islandMaxItems = mutableStateOf(2)
     val isIslandAlwaysGestures = mutableStateOf(false)
+    val isIslandAlwaysGesturesPortraitOnly = mutableStateOf(false)
     val isIslandDismissible = mutableStateOf(true)
     val isIslandSwipeSwitchBubbles = mutableStateOf(true)
     val isIslandExpandedBubbles = mutableStateOf(false)
@@ -328,6 +331,7 @@ class MainViewModel : ViewModel() {
     val isIslandShowDevices = mutableStateOf(true)
     val isIslandBriefEnabled = mutableStateOf(false)
     val isLiveUpdatesEnabled = mutableStateOf(false)
+    val isMediaChipEnabled = mutableStateOf(false)
     val isIslandBriefShowAlarm = mutableStateOf(true)
     val islandBriefEventCount = mutableIntStateOf(1)
     val islandDevicesBatteryOrder = mutableStateOf<List<String>>(emptyList())
@@ -358,7 +362,9 @@ class MainViewModel : ViewModel() {
     val isIslandNotifQueue = mutableStateOf(true)
     val islandSecondaryBubbleSide = mutableStateOf(SettingsRepository.ISLAND_CAMERA_POSITION_LEFT)
     val isIslandSecondaryBubbleSplit = mutableStateOf(false)
+    val islandLiveOrder = mutableStateOf(SettingsRepository.ISLAND_LIVE_ORDER_RECENT)
     val isIslandNotifSkipSilent = mutableStateOf(true)
+    val isIslandNotifShowTime = mutableStateOf(true)
     val isIslandNotifFollowDnd = mutableStateOf(true)
     val isIslandNotifFilterApps = mutableStateOf(false)
     val isIslandShowNotifications = mutableStateOf(true)
@@ -388,6 +394,14 @@ class MainViewModel : ViewModel() {
     val isIslandBorderOutlineDynamic = mutableStateOf(false)
     val islandBorderOutlineThickness = mutableFloatStateOf(1f)
     val isIslandBorderOutlineHiddenWhenExpanded = mutableStateOf(false)
+    val isIslandShadow = mutableStateOf(false)
+    val islandShadowBlur = mutableFloatStateOf(16f)
+    val islandShadowSpread = mutableFloatStateOf(0f)
+    val islandShadowOffsetY = mutableFloatStateOf(4f)
+    val islandShadowOpacity = mutableFloatStateOf(0.5f)
+    val isIslandShadowDynamic = mutableStateOf(false)
+    val isIslandShadowInvertDark = mutableStateOf(false)
+    val islandShadowWhen = mutableStateOf(SettingsRepository.ISLAND_SHADOW_WHEN_ALWAYS)
     val isIslandPulseShadow = mutableStateOf(false)
     val islandPulseShadowBlur = mutableFloatStateOf(20f)
     val islandPulseShadowSpread = mutableFloatStateOf(6f)
@@ -623,6 +637,8 @@ class MainViewModel : ViewModel() {
     val freezeAppTagMap = mutableStateOf<Map<String, List<String>>>(emptyMap())
     val isFreezeTagColorCodedEnabled = mutableStateOf(false)
     val freezeSort = mutableStateOf(com.sameerasw.essentials.domain.model.AppSort.NAME)
+    val isFreezeSaveLastSelection = mutableStateOf(false)
+    val freezeSelectedTagId = mutableStateOf<String?>(null)
 
     // Search state
     val searchQuery = mutableStateOf("")
@@ -1078,8 +1094,14 @@ class MainViewModel : ViewModel() {
                     SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE_SPLIT ->
                         isIslandSecondaryBubbleSplit.value = settingsRepository.isIslandSecondaryBubbleSplitEnabled()
 
+                    SettingsRepository.KEY_ISLAND_LIVE_ORDER ->
+                        islandLiveOrder.value = settingsRepository.getIslandLiveOrder()
+
                     SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SILENT ->
                         isIslandNotifSkipSilent.value = settingsRepository.isIslandNotifSkipSilentEnabled()
+
+                    SettingsRepository.KEY_ISLAND_NOTIF_SHOW_TIME ->
+                        isIslandNotifShowTime.value = settingsRepository.isIslandNotifShowTimeEnabled()
 
                     SettingsRepository.KEY_ISLAND_NOTIF_FOLLOW_DND ->
                         isIslandNotifFollowDnd.value = settingsRepository.isIslandNotifFollowDndEnabled()
@@ -1925,8 +1947,17 @@ class MainViewModel : ViewModel() {
                     it.packageName,
                 )
             }
-        settingsRepository.saveShutUpConfigs(newConfigs)
+        val tileConfig = currentConfigs[com.sameerasw.essentials.domain.model.ShutUpAppConfig.TILE_PACKAGE]
+        settingsRepository.saveShutUpConfigs(listOfNotNull(tileConfig) + newConfigs)
         loadShutUpConfigs()
+    }
+
+    fun ensureShutUpTileConfig() {
+        val tilePackage = com.sameerasw.essentials.domain.model.ShutUpAppConfig.TILE_PACKAGE
+        if (settingsRepository.loadShutUpConfigs().none { it.packageName == tilePackage }) {
+            settingsRepository.updateShutUpConfig(com.sameerasw.essentials.domain.model.ShutUpAppConfig(tilePackage))
+            loadShutUpConfigs()
+        }
     }
 
     fun createShutUpShortcut(
@@ -2556,6 +2587,7 @@ class MainViewModel : ViewModel() {
         duoCameraSize.floatValue = settingsRepository.getDuoCameraSize()
         duoArcThickness.floatValue = settingsRepository.getDuoArcThickness()
         isDuoOutline.value = settingsRepository.isDuoOutlineEnabled()
+        isDuoShadow.value = settingsRepository.isDuoShadowEnabled()
         duoOutlineThickness.floatValue = settingsRepository.getDuoOutlineThickness()
         duoOutlineOpacity.floatValue = settingsRepository.getDuoOutlineOpacity()
         duoOutlineColorMode.intValue = settingsRepository.getDuoOutlineColorMode()
@@ -2642,6 +2674,7 @@ class MainViewModel : ViewModel() {
         isIslandSecondaryBubble.value = settingsRepository.isIslandSecondaryBubbleEnabled()
         islandMaxItems.value = settingsRepository.getIslandMaxItems()
         isIslandAlwaysGestures.value = settingsRepository.isIslandAlwaysGesturesEnabled()
+        isIslandAlwaysGesturesPortraitOnly.value = settingsRepository.isIslandAlwaysGesturesPortraitOnlyEnabled()
         isIslandDismissible.value = settingsRepository.isIslandDismissibleEnabled()
         isIslandSwipeSwitchBubbles.value = settingsRepository.isIslandSwipeSwitchBubblesEnabled()
         isIslandExpandedBubbles.value = settingsRepository.isIslandLiveUpdatesExpandedEnabled()
@@ -2667,6 +2700,7 @@ class MainViewModel : ViewModel() {
         islandAlarmWindowHours.intValue = settingsRepository.getIslandAlarmWindowHours()
         isIslandShowTravel.value = settingsRepository.isIslandShowTravelEnabled()
         isDuoIslandCombined.value = settingsRepository.isDuoIslandCombinedSetting()
+        duoIslandCombinedMode.value = settingsRepository.getDuoIslandCombinedMode()
         isDuoTapForBrief.value = settingsRepository.isDuoTapForBriefEnabled()
         isDuoHideOnShade.value = settingsRepository.isDuoHideOnShadeEnabled()
         isDuoShowWhenIslandDismissed.value = settingsRepository.isDuoShowWhenIslandDismissedEnabled()
@@ -2685,6 +2719,7 @@ class MainViewModel : ViewModel() {
         isIslandShowDevices.value = settingsRepository.isIslandShowDevicesEnabled()
         isIslandBriefEnabled.value = settingsRepository.isIslandBriefEnabled()
         isLiveUpdatesEnabled.value = settingsRepository.isLiveUpdatesEnabled()
+        isMediaChipEnabled.value = settingsRepository.isMediaChipEnabled()
         isIslandBriefShowAlarm.value = settingsRepository.isIslandBriefShowAlarmEnabled()
         islandBriefEventCount.intValue = settingsRepository.getIslandBriefEventCount()
         islandDevicesBatteryOrder.value = settingsRepository.getIslandDevicesBatteryOrder()
@@ -2723,7 +2758,9 @@ class MainViewModel : ViewModel() {
         isIslandNotifQueue.value = settingsRepository.isIslandNotifQueueEnabled()
         islandSecondaryBubbleSide.value = settingsRepository.getIslandSecondaryBubbleSide()
         isIslandSecondaryBubbleSplit.value = settingsRepository.isIslandSecondaryBubbleSplitEnabled()
+        islandLiveOrder.value = settingsRepository.getIslandLiveOrder()
         isIslandNotifSkipSilent.value = settingsRepository.isIslandNotifSkipSilentEnabled()
+        isIslandNotifShowTime.value = settingsRepository.isIslandNotifShowTimeEnabled()
         isIslandNotifFollowDnd.value = settingsRepository.isIslandNotifFollowDndEnabled()
         isIslandNotifFilterApps.value = settingsRepository.isIslandNotifFilterAppsEnabled()
         isIslandShowNotifications.value = settingsRepository.isIslandShowNotificationsEnabled()
@@ -2753,6 +2790,14 @@ class MainViewModel : ViewModel() {
         isIslandBorderOutlineDynamic.value = settingsRepository.isIslandBorderOutlineDynamicEnabled()
         islandBorderOutlineThickness.floatValue = settingsRepository.getIslandBorderOutlineThickness()
         isIslandBorderOutlineHiddenWhenExpanded.value = settingsRepository.isIslandBorderOutlineHiddenWhenExpanded()
+        isIslandShadow.value = settingsRepository.isIslandShadowEnabled()
+        islandShadowBlur.floatValue = settingsRepository.getIslandShadowBlur()
+        islandShadowSpread.floatValue = settingsRepository.getIslandShadowSpread()
+        islandShadowOffsetY.floatValue = settingsRepository.getIslandShadowOffsetY()
+        islandShadowOpacity.floatValue = settingsRepository.getIslandShadowOpacity()
+        isIslandShadowDynamic.value = settingsRepository.isIslandShadowDynamicEnabled()
+        isIslandShadowInvertDark.value = settingsRepository.isIslandShadowInvertDarkEnabled()
+        islandShadowWhen.value = settingsRepository.getIslandShadowWhen()
         isIslandPulseShadow.value = settingsRepository.isIslandPulseShadowEnabled()
         islandPulseShadowBlur.floatValue = settingsRepository.getIslandPulseShadowBlur()
         islandPulseShadowSpread.floatValue = settingsRepository.getIslandPulseShadowSpread()
@@ -2945,10 +2990,18 @@ class MainViewModel : ViewModel() {
             settingsRepository.getBoolean(SettingsRepository.KEY_FREEZE_SHOW_IN_LAUNCHER, true)
         freezeTags.value = settingsRepository.getFreezeTags()
         freezeAppTagMap.value = settingsRepository.getFreezeAppTagMap()
+        isFreezeSaveLastSelection.value =
+            settingsRepository.getBoolean(SettingsRepository.KEY_FREEZE_SAVE_LAST_SELECTION, false)
         freezeSort.value =
-            com.sameerasw.essentials.domain.model.AppSort.fromName(
-                settingsRepository.getString(SettingsRepository.KEY_FREEZE_SORT),
-            )
+            if (isFreezeSaveLastSelection.value) {
+                com.sameerasw.essentials.domain.model.AppSort.fromName(
+                    settingsRepository.getString(SettingsRepository.KEY_FREEZE_SORT),
+                )
+            } else {
+                com.sameerasw.essentials.domain.model.AppSort.NAME
+            }
+        freezeSelectedTagId.value =
+            if (isFreezeSaveLastSelection.value) settingsRepository.getString(SettingsRepository.KEY_FREEZE_SELECTED_TAG) else null
         isFreezeTagColorCodedEnabled.value =
             settingsRepository.getBoolean(
                 SettingsRepository.KEY_FREEZE_TAG_COLOR_CODED_ENABLED,
@@ -5689,6 +5742,11 @@ class MainViewModel : ViewModel() {
         isIslandHiddenInCurrentOrientation.value = hidden
     }
 
+    fun setDuoShadow(enabled: Boolean) {
+        isDuoShadow.value = enabled
+        settingsRepository.setDuoShadowEnabled(enabled)
+    }
+
     fun setDuoOutline(enabled: Boolean) {
         isDuoOutline.value = enabled
         settingsRepository.setDuoOutlineEnabled(enabled)
@@ -5915,6 +5973,11 @@ class MainViewModel : ViewModel() {
         settingsRepository.setDuoTapForBriefEnabled(enabled)
     }
 
+    fun setDuoIslandCombinedMode(mode: String) {
+        duoIslandCombinedMode.value = mode
+        settingsRepository.setDuoIslandCombinedMode(mode)
+    }
+
     fun setDuoIslandCombined(enabled: Boolean) {
         isDuoIslandCombined.value = enabled
         settingsRepository.setDuoIslandCombined(enabled)
@@ -6024,6 +6087,11 @@ class MainViewModel : ViewModel() {
     fun setIslandBriefEnabled(enabled: Boolean) {
         isIslandBriefEnabled.value = enabled
         settingsRepository.setIslandBriefEnabled(enabled)
+    }
+
+    fun setMediaChipEnabled(enabled: Boolean) {
+        isMediaChipEnabled.value = enabled
+        settingsRepository.setMediaChipEnabled(enabled)
     }
 
     fun setLiveUpdatesEnabled(enabled: Boolean) {
@@ -6251,6 +6319,11 @@ class MainViewModel : ViewModel() {
     fun setIslandAlwaysGestures(enabled: Boolean) {
         isIslandAlwaysGestures.value = enabled
         settingsRepository.setIslandAlwaysGesturesEnabled(enabled)
+    }
+
+    fun setIslandAlwaysGesturesPortraitOnly(enabled: Boolean) {
+        isIslandAlwaysGesturesPortraitOnly.value = enabled
+        settingsRepository.setIslandAlwaysGesturesPortraitOnlyEnabled(enabled)
     }
 
     fun setIslandMaxItems(value: Int) {
@@ -6583,6 +6656,11 @@ class MainViewModel : ViewModel() {
         settingsRepository.setIslandSecondaryBubbleSplitEnabled(enabled)
     }
 
+    fun setIslandLiveOrder(order: String) {
+        islandLiveOrder.value = order
+        settingsRepository.setIslandLiveOrder(order)
+    }
+
     fun setIslandSecondaryBubbleSide(side: String) {
         islandSecondaryBubbleSide.value = side
         settingsRepository.setIslandSecondaryBubbleSide(side)
@@ -6599,6 +6677,11 @@ class MainViewModel : ViewModel() {
         settingsRepository.setIslandNotifSkipSilentEnabled(enabled)
     }
 
+    fun setIslandNotifShowTime(enabled: Boolean) {
+        isIslandNotifShowTime.value = enabled
+        settingsRepository.setIslandNotifShowTimeEnabled(enabled)
+    }
+
     fun setIslandNotifFollowDnd(enabled: Boolean) {
         isIslandNotifFollowDnd.value = enabled
         settingsRepository.setIslandNotifFollowDndEnabled(enabled)
@@ -6607,6 +6690,16 @@ class MainViewModel : ViewModel() {
     fun setIslandNotifFilterApps(enabled: Boolean) {
         isIslandNotifFilterApps.value = enabled
         settingsRepository.setIslandNotifFilterAppsEnabled(enabled)
+    }
+
+    fun loadIslandNotifSkipChatPictureApps(): List<AppSelection> = settingsRepository.loadIslandNotifSkipChatPictureApps()
+
+    fun saveIslandNotifSkipChatPictureApps(apps: List<AppSelection>) {
+        settingsRepository.saveIslandNotifSkipChatPictureApps(apps)
+    }
+
+    fun updateIslandNotifSkipChatPictureApp(packageName: String, enabled: Boolean) {
+        settingsRepository.updateIslandNotifSkipChatPictureAppSelection(packageName, enabled)
     }
 
     fun loadIslandNotifExpandApps(): List<AppSelection> = settingsRepository.loadIslandNotifExpandApps()
@@ -6717,6 +6810,46 @@ class MainViewModel : ViewModel() {
     fun setIslandBorderOutlineHiddenWhenExpanded(hidden: Boolean) {
         isIslandBorderOutlineHiddenWhenExpanded.value = hidden
         settingsRepository.setIslandBorderOutlineHiddenWhenExpanded(hidden)
+    }
+
+    fun setIslandShadow(enabled: Boolean) {
+        isIslandShadow.value = enabled
+        settingsRepository.setIslandShadowEnabled(enabled)
+    }
+
+    fun setIslandShadowBlur(value: Float) {
+        islandShadowBlur.floatValue = value
+        settingsRepository.setIslandShadowBlur(value)
+    }
+
+    fun setIslandShadowSpread(value: Float) {
+        islandShadowSpread.floatValue = value
+        settingsRepository.setIslandShadowSpread(value)
+    }
+
+    fun setIslandShadowOffsetY(value: Float) {
+        islandShadowOffsetY.floatValue = value
+        settingsRepository.setIslandShadowOffsetY(value)
+    }
+
+    fun setIslandShadowOpacity(value: Float) {
+        islandShadowOpacity.floatValue = value
+        settingsRepository.setIslandShadowOpacity(value)
+    }
+
+    fun setIslandShadowWhen(value: String) {
+        islandShadowWhen.value = value
+        settingsRepository.setIslandShadowWhen(value)
+    }
+
+    fun setIslandShadowInvertDark(enabled: Boolean) {
+        isIslandShadowInvertDark.value = enabled
+        settingsRepository.setIslandShadowInvertDarkEnabled(enabled)
+    }
+
+    fun setIslandShadowDynamic(enabled: Boolean) {
+        isIslandShadowDynamic.value = enabled
+        settingsRepository.setIslandShadowDynamicEnabled(enabled)
     }
 
     fun setIslandPulseShadow(enabled: Boolean) {
@@ -9059,7 +9192,19 @@ class MainViewModel : ViewModel() {
 
     fun setFreezeSort(sort: com.sameerasw.essentials.domain.model.AppSort) {
         freezeSort.value = sort
-        settingsRepository.putString(SettingsRepository.KEY_FREEZE_SORT, sort.name)
+        if (isFreezeSaveLastSelection.value) settingsRepository.putString(SettingsRepository.KEY_FREEZE_SORT, sort.name)
+    }
+
+    fun setFreezeSelectedTag(tagId: String?) {
+        freezeSelectedTagId.value = tagId
+        if (isFreezeSaveLastSelection.value) settingsRepository.putString(SettingsRepository.KEY_FREEZE_SELECTED_TAG, tagId.orEmpty())
+    }
+
+    fun setFreezeSaveLastSelection(enabled: Boolean) {
+        isFreezeSaveLastSelection.value = enabled
+        settingsRepository.putBoolean(SettingsRepository.KEY_FREEZE_SAVE_LAST_SELECTION, enabled)
+        settingsRepository.putString(SettingsRepository.KEY_FREEZE_SORT, if (enabled) freezeSort.value.name else "")
+        settingsRepository.putString(SettingsRepository.KEY_FREEZE_SELECTED_TAG, if (enabled) freezeSelectedTagId.value.orEmpty() else "")
     }
 
     private fun sameFreezeApps(
@@ -10239,7 +10384,7 @@ class MainViewModel : ViewModel() {
         settingsRepository.savePrivateDnsPresets(current)
     }
 
-    private fun updateAddedQSTiles(context: Context) {
+    fun updateAddedQSTiles(context: Context) {
         var tilesString = ""
         try {
             tilesString = Settings.Secure.getString(context.contentResolver, "sysui_qs_tiles") ?: ""

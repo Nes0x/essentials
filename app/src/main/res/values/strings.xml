@@ -4630,4 +4630,126 @@
     <string name="modules_news_battery">Hiding this feature can now pause its battery notification service.</string>
     <string name="modules_news_calendar">Calendar synchronization now stops when this module is unavailable.</string>
     <string name="modules_news_diy">Pausing automations preserves your rules and prevents new rule execution. Other features may still use shared components.</string>
+    <string name="diy_action_clear_recents">Clear recents</string>
+
+    <string name="app_tasker_island" translatable="false">Tasker Island Integration</string>
+
+    <string name="live_wallpaper_loop">Loop</string>
+
+    <string name="shut_up_add_qs_tile">Add a QS tile for common use</string>
+
+    <string name="shut_up_tile_config_title">Quick settings tile</string>
+
+    <string name="island_notif_show_time_title">Show time</string>
+
+    <string name="island_time_ago_now">now</string>
+
+    <string name="island_time_ago_min">%d min</string>
+
+    <string name="island_time_ago_hr">%d hr</string>
+
+    <string name="island_time_ago_day">%d d</string>
+
+    <string name="feat_media_chip_title">Media chip</string>
+
+    <string name="feat_media_chip_desc">Show the app and track in a system chip when media plays</string>
+
+    <string name="about_desc_media_chip">Shows a system chip with the app icon and the track when media starts, changes or resumes. This is a very experimental feature built around a very strict system pop up, so the wording is fixed and it may behave differently across devices and Android versions. Requires Shizuku.</string>
+
+    <string name="media_chip_new_track">New track</string>
+
+    <string name="media_chip_resume">Resume</string>
+
+    <string name="media_chip_duration">Duration</string>
+
+    <string name="media_chip_undo">Undo</string>
+
+    <string name="island_brief_app_search_bubbles_title">Bubble apps</string>
+
+    <string name="setting_force_mobile_layout_title">Force mobile layout</string>
+
+    <string name="island_notif_skip_chat_pictures_title">Skip chat pictures for</string>
+
+    <string name="island_always_gestures_portrait_only_title">Only when portrait</string>
+
+    <string name="duo_island_combine_mode_title">Combined mode</string>
+
+    <string name="duo_island_combine_mode_single">Single</string>
+
+    <string name="duo_island_combine_mode_dynamic">Dynamic</string>
+
+    <string name="app_sort_recent">Recent</string>
+
+    <string name="freeze_save_last_selection_title">Save last selection</string>
+
+    <string name="freeze_save_last_selection_desc">Keep last used sort and filters in freeze apps</string>
+
+    <string name="island_live_order_title">Ordering</string>
+
+    <string name="island_live_order_recent">Recent</string>
+
+    <string name="island_live_order_priority">Priority</string>
+
+    <string name="diy_action_bluetooth_on">Turn On Bluetooth</string>
+
+    <string name="diy_action_bluetooth_off">Turn Off Bluetooth</string>
+
+    <string name="diy_action_bluetooth_toggle">Toggle Bluetooth</string>
+
+    <string name="island_shadow_title">Island shadow</string>
+
+    <string name="island_shadow_blur_title">Blur</string>
+
+    <string name="island_shadow_spread_title">Spread</string>
+
+    <string name="island_shadow_offset_y_title">Vertical offset</string>
+
+    <string name="island_shadow_opacity_title">Opacity</string>
+
+    <string name="island_shadow_dynamic_title">Use accent color</string>
+
+    <string name="island_shadow_when_title">Show shadow</string>
+
+    <string name="island_shadow_when_always">Always</string>
+
+    <string name="island_shadow_when_compact">Compact</string>
+
+    <string name="island_shadow_when_expanded">Expanded</string>
+
+    <string name="island_shadow_invert_dark_title">Invert in dark theme</string>
+
+    <string name="island_brief_sections_title">Sections</string>
+
+    <string name="island_brief_section_cards">Plugin cards</string>
+
+    <string name="island_brief_phone_battery_title">Phone battery in device battery</string>
+
+    <string name="island_brief_wifi_name_title">Show Wi-Fi name</string>
+
+    <string name="island_brief_carousel_prefers_title">Brief carousel prefers</string>
+
+    <string name="island_brief_carousel_last">Last selection</string>
+
+    <string name="island_brief_wide_font_title">Wide clock font</string>
+
+    <string name="island_brief_translucent_cards_title">Translucent cards</string>
+
+    <string name="island_brief_square_alone_message">Square cards look best in pairs. Add one more, or this one sits alone.</string>
+
+    <string name="island_brief_square_save_anyway">Save anyway</string>
+
+    <string name="island_brief_availability_title">Availability</string>
+
+    <string name="island_brief_carousel_hidden_items">Hidden items</string>
+
+    <string name="island_devices_alerts_title">Show connection alerts for</string>
+
+    <string name="island_devices_alerts_new">New devices</string>
+
+    <string name="island_providers_new">New</string>
+
+    <string name="island_timers_peek_on_start_title">Peek on start</string>
+
+    <string name="duo_shadow_title">Shadow</string>
+
 </resources>
