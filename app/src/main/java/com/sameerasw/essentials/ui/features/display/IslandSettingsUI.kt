@@ -87,6 +87,7 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.cards.FeatureCard
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
@@ -143,6 +144,23 @@ fun IslandSettingsUI(
     val presenceMap by IslandItemsState.presence.collectAsState()
     val torchBlocked = DeviceUtils.isTorchRestrictedDevice() &&
         !(viewModel.isEnableUnsupportedFeatures.value && viewModel.isForceFlashlightControls.value)
+    val flashlightMessageRes = when {
+        torchBlocked || flashlightStatus == IslandFlashlightStatus.BlockedByDevice ->
+            R.string.island_flashlight_device_blocked
+        flashlightStatus == IslandFlashlightStatus.NoFlash -> R.string.island_flashlight_no_flash
+        flashlightStatus == IslandFlashlightStatus.CannotObserve -> R.string.island_flashlight_observation_failed
+        flashlightStatus == IslandFlashlightStatus.Unavailable -> R.string.island_flashlight_unavailable
+        flashlightStatus == IslandFlashlightStatus.Off -> R.string.island_flashlight_waiting
+        else -> null
+    }
+    val flashlightMessageSeverity = when {
+        torchBlocked ||
+            flashlightStatus == IslandFlashlightStatus.BlockedByDevice ||
+            flashlightStatus == IslandFlashlightStatus.NoFlash ||
+            flashlightStatus == IslandFlashlightStatus.Unavailable -> MessageSeverity.Warning
+        flashlightStatus == IslandFlashlightStatus.CannotObserve -> MessageSeverity.Error
+        else -> MessageSeverity.Information
+    }
 
 
     val prioritySettings = remember { SettingsRepository(context) }
@@ -460,17 +478,9 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_flashlight_on_24,
                         title = stringResource(R.string.feat_flashlight_title),
-                        description = stringResource(
-                            when {
-                                torchBlocked || flashlightStatus == IslandFlashlightStatus.BlockedByDevice ->
-                                    R.string.island_flashlight_device_blocked
-                                flashlightStatus == IslandFlashlightStatus.NoFlash -> R.string.island_flashlight_no_flash
-                                flashlightStatus == IslandFlashlightStatus.CannotObserve -> R.string.island_flashlight_observation_failed
-                                flashlightStatus == IslandFlashlightStatus.Unavailable -> R.string.island_flashlight_unavailable
-                                flashlightStatus == IslandFlashlightStatus.Off -> R.string.island_flashlight_waiting
-                                else -> R.string.island_flashlight_source_desc
-                            },
-                        ),
+                        description = stringResource(R.string.island_flashlight_source_desc),
+                        infoText = flashlightMessageRes?.let { stringResource(it) },
+                        infoSeverity = flashlightMessageSeverity,
                         isChecked = viewModel.isIslandShowFlashlight.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -484,15 +494,27 @@ fun IslandSettingsUI(
                         iconRes = R.drawable.rounded_timer_24,
                         title = stringResource(R.string.island_show_timers_title),
                         description = stringResource(
-                            when {
-                                !viewModel.isIslandShowTimers.value -> R.string.island_timers_source_desc
-                                !hasNotificationAccess -> R.string.island_status_notification_access_missing
-                                timerStatus == IslandTimerStatus.Filtered -> R.string.island_timers_filtered
-                                timerStatus == IslandTimerStatus.Waiting -> R.string.island_timers_waiting
-                                presenceMap["timer"] == IslandPresence.Hidden -> R.string.island_status_detected_hidden
-                                else -> R.string.island_timers_source_desc
+                            if (viewModel.isIslandShowTimers.value && !hasNotificationAccess) {
+                                R.string.island_status_notification_access_missing
+                            } else {
+                                R.string.island_timers_source_desc
                             },
                         ),
+                        infoText = when {
+                            !viewModel.isIslandShowTimers.value || !hasNotificationAccess -> null
+                            timerStatus == IslandTimerStatus.Filtered -> stringResource(R.string.island_timers_filtered)
+                            timerStatus == IslandTimerStatus.Waiting -> stringResource(R.string.island_timers_waiting)
+                            presenceMap["timer"] == IslandPresence.Hidden ->
+                                stringResource(R.string.island_status_detected_hidden)
+                            else -> null
+                        },
+                        infoSeverity = if (
+                            timerStatus == IslandTimerStatus.Filtered || presenceMap["timer"] == IslandPresence.Hidden
+                        ) {
+                            MessageSeverity.Warning
+                        } else {
+                            MessageSeverity.Information
+                        },
                         isChecked = viewModel.isIslandShowTimers.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -561,15 +583,27 @@ fun IslandSettingsUI(
                         iconRes = R.drawable.rounded_calendar_today_24,
                         title = stringResource(R.string.status_glance_show_calendar_title),
                         description = stringResource(
-                            when {
-                                !viewModel.isCalendarPermissionGranted.value -> R.string.island_calendar_permission_missing
-                                calendarStatus == IslandCalendarStatus.NoMatchingEvents ->
-                                    R.string.island_calendar_no_matching_events
-                                calendarStatus == IslandCalendarStatus.Hidden || presenceMap["calendar"] == IslandPresence.Hidden ->
-                                    R.string.island_status_detected_hidden
-                                else -> R.string.status_glance_show_calendar_desc
+                            if (!viewModel.isCalendarPermissionGranted.value) {
+                                R.string.island_calendar_permission_missing
+                            } else {
+                                R.string.status_glance_show_calendar_desc
                             },
                         ),
+                        infoText = when {
+                            !viewModel.isCalendarPermissionGranted.value -> null
+                            calendarStatus == IslandCalendarStatus.NoMatchingEvents ->
+                                stringResource(R.string.island_calendar_no_matching_events)
+                            calendarStatus == IslandCalendarStatus.Hidden || presenceMap["calendar"] == IslandPresence.Hidden ->
+                                stringResource(R.string.island_status_detected_hidden)
+                            else -> null
+                        },
+                        infoSeverity = if (
+                            calendarStatus == IslandCalendarStatus.Hidden || presenceMap["calendar"] == IslandPresence.Hidden
+                        ) {
+                            MessageSeverity.Warning
+                        } else {
+                            MessageSeverity.Information
+                        },
                         isChecked = viewModel.isIslandShowCalendar.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -623,15 +657,30 @@ fun IslandSettingsUI(
                         iconRes = R.drawable.round_navigation_24,
                         title = stringResource(R.string.island_show_navigation_title),
                         description = stringResource(
-                            when {
-                                !viewModel.isIslandShowNavigation.value -> R.string.island_navigation_source_desc
-                                !hasNotificationAccess -> R.string.island_status_notification_access_missing
-                                navigationStatus == IslandNavigationStatus.HiddenInAndroidAuto -> R.string.island_navigation_android_auto_hidden
-                                navigationStatus == IslandNavigationStatus.Waiting -> R.string.island_navigation_waiting
-                                presenceMap["navigation"] == IslandPresence.Hidden -> R.string.island_status_detected_hidden
-                                else -> R.string.island_navigation_source_desc
+                            if (viewModel.isIslandShowNavigation.value && !hasNotificationAccess) {
+                                R.string.island_status_notification_access_missing
+                            } else {
+                                R.string.island_navigation_source_desc
                             },
                         ),
+                        infoText = when {
+                            !viewModel.isIslandShowNavigation.value || !hasNotificationAccess -> null
+                            navigationStatus == IslandNavigationStatus.HiddenInAndroidAuto ->
+                                stringResource(R.string.island_navigation_android_auto_hidden)
+                            navigationStatus == IslandNavigationStatus.Waiting ->
+                                stringResource(R.string.island_navigation_waiting)
+                            presenceMap["navigation"] == IslandPresence.Hidden ->
+                                stringResource(R.string.island_status_detected_hidden)
+                            else -> null
+                        },
+                        infoSeverity = if (
+                            navigationStatus == IslandNavigationStatus.HiddenInAndroidAuto ||
+                            presenceMap["navigation"] == IslandPresence.Hidden
+                        ) {
+                            MessageSeverity.Warning
+                        } else {
+                            MessageSeverity.Information
+                        },
                         isChecked = viewModel.isIslandShowNavigation.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
