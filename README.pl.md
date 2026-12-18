@@ -10,6 +10,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 - **Wybierasz, co się rozwija.** Wiadomości z komunikatora mogą zostać jako ikony, inna aplikacja może pokazywać jedną linię, a na pełnym ekranie możesz ukrywać powiadomienia. Wejdź w **Island → Reguły wyświetlania** i użyj opcji **Sprawdź zachowanie**.
 - **Masz czas na przeczytanie wiadomości.** Możesz ustawić osobny czas wyświetlania dla każdej aplikacji. Jeśli włączysz panel powiadomień, otworzysz go przytrzymaniem ikony.
+- **Czytasz bez opuszczania wyspy.** Panel pokazuje podgląd tekstu i dostępnych zdjęć, a szczegóły rozwija na miejscu. Nadal możesz usunąć pojedyncze powiadomienie lub wyczyścić wszystkie możliwe do usunięcia.
 - **Łatwiej znaleźć ustawienia po polsku.** Poprawiłem nazwy, opisy i hasła wyszukiwania.
 
 Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z oryginału nadal są w aplikacji. Więcej znajdziesz w [przewodniku po wyspie (EN)](docs/ISLAND_FORK.md) i [wiki oryginalnego Essentials](https://github.com/sameerasw/essentials/wiki).

@@ -10,6 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 - **Choose what opens.** Keep chat messages as icons, show one line from another app or hide alerts in full-screen apps. Open **Island → Display rules** and use **Check behavior** to see how a rule applies.
 - **Give yourself time to read.** Set how long alerts from each app stay on screen. There's also an optional notification panel you can open by holding an icon.
+- **Read without leaving the Island.** The notification panel previews message text and photos, and expands full details in place. You can still remove one notification or clear all dismissible ones.
 - **Use it in Polish.** I've reworked Polish labels and search terms so settings are easier to find.
 
 I also tune existing features, such as the flashlight and timers. The original tools are still part of the app. See the [Island guide](docs/ISLAND_FORK.md) or the [original Essentials wiki](https://github.com/sameerasw/essentials/wiki).

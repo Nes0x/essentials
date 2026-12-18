@@ -1252,7 +1252,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     sourcePackage = alert.packageName,
                     contentId = "notification_panel",
                     expanded = ExpandedContent { scope ->
-                        NotificationPanel(scope, rows, ::select, ::clearPanel) { entry ->
+                        NotificationPanel(scope, rows, ::clearPanel) { entry ->
                             AlertIcon(entry, stackBitmap(entry), 26.dp, circle = true)
                         }
                     },
