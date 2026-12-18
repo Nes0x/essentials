@@ -50,3 +50,11 @@ Keep upstream ancestry, `versionName` and the Android `versionCode` for repeat b
 ## Repository settings
 
 Protect main from deletion and force pushes. Require relevant checks while allowing docs-only PRs. Review dependency updates manually, enable private vulnerability reporting and review alerts. Pin Actions by commit, verify downloads and grant minimum permissions.
+
+## Builds after merging
+
+Eligible app PRs from the owner or Copilot merge only after the terminal CI gate passes. Workflow, repository policy, dependency, signing, security, and other protected changes still require manual review. A skipped merge is explained in the workflow summary.
+
+- GitHub Actions dispatches Build explicitly after an automatic merge. After a normal main push from a manual merge, the post-merge workflow verifies the exact merged PR and requests Build only if Android inputs changed. It does not rely on the deleted feature branch or a merge label. Dependabot and outside forks stay outside both automatic paths.
+- Automated Build dispatches specify the expected main commit. A newer main commit is never built as if it were the older merge. A Build does not publish a release.
+- GitHub's automatic branch deletion stays enabled. After an automatic merge, the same job also deletes the verified merged branch if GitHub left it behind and no open PR still uses it. The exact commit is required, so a branch that moved is not deleted.
