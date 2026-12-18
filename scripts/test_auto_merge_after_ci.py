@@ -46,6 +46,8 @@ class AutoMergeAfterCITest(unittest.TestCase):
             return [self.timeline]
         if path == f"{PATH}/files?per_page=100":
             return [[{"filename": self.filename}]]
+        if path == f"{PREFIX}/actions/runs/600":
+            return {"check_suite_id": 123}
         if path.startswith(f"{PREFIX}/actions/runs?"):
             return [{"workflow_runs": list(self.runs.values())}]
         if path.endswith("/jobs?filter=latest&per_page=100"):
@@ -135,3 +137,39 @@ class AutoMergeAfterCITest(unittest.TestCase):
         with self.assertRaises(gate.NotReady):
             self.execute()
         self.assertEqual(len(self.writes), 1)
+    def test_terminal_trigger_only_accepts_documentation_gate(self):
+        self.event["workflow_run"]["workflow_id"] = gate.CONFIG[REPO][1]
+        self.rejected()
+
+    def test_join_does_not_wait_on_its_own_documentation_run(self):
+        docs = gate.CONFIG[REPO][0]
+        self.runs[docs]["status"] = "in_progress"
+        self.check_rows = [{"name": "wait-for-peer-ci", "id": 8, "status": "in_progress",
+                            "check_suite": {"id": 123}}]
+        with patch.object(gate, "api", side_effect=self.mock_api):
+            self.run_join()
+        self.assertEqual(self.writes, [])
+
+    def test_join_waits_for_android_failure_to_be_retried(self):
+        android = gate.CONFIG[REPO][2]
+        self.runs[android]["conclusion"] = "failure"
+        def recover(_):
+            self.runs[android]["conclusion"] = "success"
+        with patch.object(gate, "api", side_effect=self.mock_api), patch.object(
+            gate.time, "sleep", side_effect=recover
+        ) as sleep:
+            self.run_join()
+        sleep.assert_called_once_with(20)
+        self.assertEqual(self.writes, [])
+
+    def test_join_fails_closed_when_peer_ci_never_passes(self):
+        self.runs.pop(gate.CONFIG[REPO][2])
+        with patch.object(gate, "api", side_effect=self.mock_api), patch.object(
+            gate.time, "monotonic", side_effect=[0, 1700]
+        ), self.assertRaises(gate.NotReady):
+            self.run_join()
+        self.assertEqual(self.writes, [])
+
+    def run_join(self):
+        with patch.dict(gate.os.environ, {"GITHUB_RUN_ID": "600"}):
+            gate.wait_for_peer_ci({"pull_request": self.pr}, REPO)
