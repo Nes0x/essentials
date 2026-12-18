@@ -278,7 +278,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_skip_next_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_track),
-                description = stringResource(R.string.duo_action_horizontal_slide_track_desc),
+                infoText = stringResource(R.string.duo_action_horizontal_slide_track_desc),
                 isChecked = viewModel.isIslandSlideTrack.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -357,7 +357,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_touch_app_24,
                 title = stringResource(R.string.island_always_gestures_title),
-                description = stringResource(R.string.island_always_gestures_desc),
+                infoText = stringResource(R.string.island_always_gestures_desc),
                 isChecked = viewModel.isIslandAlwaysGestures.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)

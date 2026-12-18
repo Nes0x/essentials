@@ -29,6 +29,8 @@ The fork's code is based on **23.0-beta.4**. The stable download is still **22.1
 - Beta 4 also improves Island bubble and carousel animations, adds Bluetooth actions for DIY, and lets compatible providers draw Brief cards. Tasker Island Integration remains a separate provider.
 - The beta also includes startup and performance work and installation through Google Play for supported apps.
 
+Beta 4 highlights mark the changed settings. The Modules menu also lists the changes until you mark them as read.
+
 [Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
 ### What I've added in this fork

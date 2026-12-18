@@ -1,0 +1,31 @@
+package com.sameerasw.essentials.domain
+
+import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.domain.registry.FeatureRegistry
+import com.sameerasw.essentials.domain.registry.WhatsNewItem
+import com.sameerasw.essentials.domain.registry.WhatsNewRegistry
+import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+
+class WhatsNewRegistryTest {
+    @Test fun beta4HasItsOwnHighlights() {
+        val version = "23.0-beta.4"
+        val release = WhatsNewRegistry.releaseKey(version)
+        val items = WhatsNewRegistry.releases.getValue(release)
+        assertEquals(version, release)
+        assertTrue(WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED) in items)
+        assertTrue(WhatsNewItem("Media chip") in items)
+        assertEquals(items.size, items.toSet().size)
+        val features = FeatureRegistry.ALL_FEATURES.map { it.id }.toSet()
+        assertTrue(items.all { it.featureId in features })
+    }
+
+    @Test fun beta4HighlightsDoNotLeakIntoOtherVersions() {
+        assertFalse(WhatsNewRegistry.releaseKey("23.0") in WhatsNewRegistry.releases)
+        assertFalse(WhatsNewRegistry.releaseKey("23.0-beta.3") in WhatsNewRegistry.releases)
+        assertEquals("22.1", WhatsNewRegistry.releaseKey("22.1"))
+    }
+}

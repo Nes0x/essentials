@@ -675,7 +675,7 @@ fun IslandPlacementSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_mobile_rotate_24,
                         title = stringResource(R.string.island_settings_landscape_link),
-                        description = stringResource(R.string.island_settings_landscape_link_desc),
+                        infoText = stringResource(R.string.island_settings_landscape_link_desc),
                         showToggle = false,
                         onClick = { Destinations.openFeature(context, ISLAND_BEHAVIOR_FEATURE_ID, "island_keep_on_landscape") },
                         modifier = Modifier.highlight("island_keep_on_landscape", highlightSetting),
@@ -1102,7 +1102,7 @@ fun IslandVisualsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_linear_24,
                 title = stringResource(R.string.island_progressive_blur_title),
-                description = stringResource(R.string.island_progressive_blur_light_desc),
+                infoText = stringResource(R.string.island_progressive_blur_light_desc),
                 isChecked = viewModel.isIslandProgressiveBlur.value,
                 enabled = viewModel.isIslandTransparency.value,
                 onCheckedChange = { checked ->
@@ -1115,7 +1115,8 @@ fun IslandVisualsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.island_progressive_blur_exact_title),
-                description = stringResource(R.string.island_progressive_blur_exact_desc),
+                infoText = stringResource(R.string.island_progressive_blur_exact_desc),
+                infoWarning = true,
                 isChecked = viewModel.isIslandExactProgressiveBlur.value,
                 enabled = viewModel.isIslandTransparency.value && viewModel.isIslandProgressiveBlur.value,
                 onCheckedChange = { checked ->
@@ -1402,7 +1403,7 @@ fun IslandDurationSettingsUI(
                 settingKey = SettingsRepository.KEY_ISLAND_NOTIF_KEEP_READING,
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.island_notif_keep_reading_title),
-                description = stringResource(R.string.island_notif_keep_reading_desc),
+                infoText = stringResource(R.string.island_notif_keep_reading_desc),
                 defaultValue = ForkNotificationSettings.DEFAULT_KEEP_READING,
                 modifier = Modifier.highlight("island_notif_keep_reading", highlightSetting),
             )
@@ -1414,7 +1415,8 @@ fun IslandDurationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.island_catch_up_title),
-                description = stringResource(if (hubEnabled) R.string.island_settings_hub_keeps_icons else R.string.island_catch_up_desc),
+                infoText = stringResource(if (hubEnabled) R.string.island_settings_hub_keeps_icons else R.string.island_catch_up_desc),
+                infoWarning = hubEnabled,
                 isChecked = hubEnabled || viewModel.isIslandCatchUpEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -1556,7 +1558,7 @@ fun IslandBehaviorSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_mobile_rotate_24,
                     title = stringResource(R.string.island_keep_on_landscape_title),
-                    description = stringResource(R.string.island_settings_landscape_desc),
+                    infoText = stringResource(R.string.island_settings_landscape_desc),
                     isChecked = viewModel.isIslandKeepOnLandscape.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)
@@ -1590,7 +1592,8 @@ fun IslandBehaviorSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_music_note_24,
                 title = stringResource(R.string.island_hide_media_in_owner_app_title),
-                description = stringResource(if (viewModel.isIslandHideInOwnerApp.value) R.string.island_settings_owner_inherited else R.string.island_settings_media_owner_desc),
+                infoText = stringResource(if (viewModel.isIslandHideInOwnerApp.value) R.string.island_settings_owner_inherited else R.string.island_settings_media_owner_desc),
+                infoWarning = viewModel.isIslandHideInOwnerApp.value,
                 isChecked = viewModel.isIslandHideInOwnerApp.value || viewModel.isIslandHideMediaInOwnerApp.value,
                 enabled = !viewModel.isIslandHideInOwnerApp.value,
                 onCheckedChange = { checked ->
@@ -1603,7 +1606,8 @@ fun IslandBehaviorSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_visibility_off_24,
                 title = stringResource(R.string.island_rule_navigation),
-                description = stringResource(if (viewModel.isIslandHideInOwnerApp.value) R.string.island_settings_owner_inherited else R.string.island_settings_navigation_owner_desc),
+                infoText = stringResource(if (viewModel.isIslandHideInOwnerApp.value) R.string.island_settings_owner_inherited else R.string.island_settings_navigation_owner_desc),
+                infoWarning = viewModel.isIslandHideInOwnerApp.value,
                 isChecked = viewModel.isIslandHideInOwnerApp.value || viewModel.isIslandNavigationHideInApp.value,
                 enabled = !viewModel.isIslandHideInOwnerApp.value,
                 onCheckedChange = { checked ->
@@ -1619,7 +1623,7 @@ fun IslandBehaviorSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_motion_play_24,
                 title = stringResource(R.string.island_line_peek_title),
-                description = stringResource(R.string.island_line_peek_desc),
+                infoText = stringResource(R.string.island_line_peek_desc),
                 isChecked = viewModel.isIslandLineStageEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -1853,7 +1857,7 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.island_notif_hub_title),
-                description = stringResource(R.string.island_notif_hub_desc),
+                infoText = stringResource(R.string.island_notif_hub_desc),
                 isChecked = viewModel.isIslandNotifHub.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -1868,7 +1872,7 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_filter_alt_24,
                 title = stringResource(R.string.island_notif_filter_apps_title),
-                description = stringResource(R.string.island_notif_filter_apps_desc),
+                infoText = stringResource(R.string.island_notif_filter_apps_desc),
                 isChecked = viewModel.isIslandNotifFilterApps.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -1897,7 +1901,7 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_notifications_off_24,
                 title = stringResource(R.string.island_notif_skip_silent_title),
-                description = stringResource(R.string.island_notif_skip_silent_desc),
+                infoText = stringResource(R.string.island_notif_skip_silent_desc),
                 isChecked = viewModel.isIslandNotifSkipSilent.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -1914,13 +1918,13 @@ fun IslandNotificationSettingsUI(
                     HapticUtil.performVirtualKeyHaptic(view)
                     viewModel.setIslandNotifShowTime(checked)
                 },
-                modifier = Modifier.highlight("island_notif_show_time", highlightSetting),
+                modifier = Modifier.whatsNewSetting("island_notif_show_time").highlight("island_notif_show_time", highlightSetting),
             )
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_do_not_disturb_on_24,
                 title = stringResource(R.string.island_notif_follow_dnd_title),
-                description = stringResource(R.string.island_notif_follow_dnd_desc),
+                infoText = stringResource(R.string.island_notif_follow_dnd_desc),
                 isChecked = viewModel.isIslandNotifFollowDnd.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -2043,7 +2047,7 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.island_notif_conversations_title),
-                description = stringResource(R.string.island_notif_conversations_desc),
+                infoText = stringResource(R.string.island_notif_conversations_desc),
                 isChecked = conversations,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -2057,7 +2061,7 @@ fun IslandNotificationSettingsUI(
                 settingKey = SettingsRepository.KEY_ISLAND_NOTIF_SKIP_SHOWN,
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.island_notif_skip_shown_title),
-                description = stringResource(R.string.island_notif_skip_shown_desc),
+                infoText = stringResource(R.string.island_notif_skip_shown_desc),
                 defaultValue = true,
                 modifier = Modifier.highlight("island_notif_skip_shown", highlightSetting),
             )
@@ -2067,7 +2071,8 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.island_notif_queue_title),
-                description = stringResource(if (viewModel.isIslandNotifHub.value) R.string.island_settings_queue_hub else R.string.island_notif_queue_desc),
+                infoText = stringResource(if (viewModel.isIslandNotifHub.value) R.string.island_settings_queue_hub else R.string.island_notif_queue_desc),
+                infoWarning = viewModel.isIslandNotifHub.value,
                 isChecked = viewModel.isIslandNotifHub.value || viewModel.isIslandNotifQueue.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -2080,7 +2085,7 @@ fun IslandNotificationSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_timer_24,
                 title = stringResource(R.string.island_section_duration),
-                description = stringResource(R.string.island_settings_notification_timing_link),
+                infoText = stringResource(R.string.island_settings_notification_timing_link),
                 showToggle = false,
                 onClick = { Destinations.openFeature(context, ISLAND_DURATION_FEATURE_ID, highlightSetting?.takeIf { it == "island_catch_up_timeout" } ?: "island_catch_up") },
                 modifier = Modifier.highlight(highlightSetting == "island_catch_up" || highlightSetting == "island_catch_up_timeout"),

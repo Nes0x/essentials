@@ -29,6 +29,8 @@ Kod forka bazuje już na **23.0-beta.4**. Stabilne wydanie do pobrania to nadal 
 - Beta 4 poprawia animacje dymków i karuzeli, dodaje akcje Bluetooth do DIY oraz obsługę kart Brief rysowanych przez zgodne dodatki. Tasker Island Integration nadal jest osobnym dodatkiem.
 - W becie są też poprawki uruchamiania i wydajności oraz instalowanie obsługiwanych aplikacji przez Google Play.
 
+W becie 4 zmienione ustawienia są wyróżnione. W menu modułów znajdziesz też listę nowości, dopóki nie oznaczysz jej jako przeczytanej.
+
 [Opisy oryginalnych wersji: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
 ### Moje zmiany w forku
