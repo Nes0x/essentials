@@ -33,12 +33,6 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.utils.HapticUtil
 
-enum class MessageSeverity {
-    Information,
-    Warning,
-    Error,
-}
-
 @Composable
 fun MessageIcon(
     message: String?,

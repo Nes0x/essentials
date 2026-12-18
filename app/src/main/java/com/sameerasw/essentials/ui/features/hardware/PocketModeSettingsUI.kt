@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Button
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
@@ -32,6 +31,7 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.modifiers.highlight
@@ -70,6 +70,8 @@ fun PocketModeSettingsUI(
             IconToggleItem(
                 title = stringResource(R.string.feat_pocket_mode_title),
                 description = stringResource(R.string.feat_pocket_mode_desc),
+                infoText = stringResource(R.string.pocket_mode_warning),
+                infoSeverity = MessageSeverity.Warning,
                 isChecked = viewModel.isPocketModeEnabled.value,
                 onCheckedChange = { isChecked ->
                     viewModel.setPocketModeEnabled(isChecked)
@@ -153,39 +155,6 @@ fun PocketModeSettingsUI(
                 },
                 context = context,
             )
-        }
-
-        androidx.compose.foundation.layout
-            .Spacer(modifier = Modifier.padding(8.dp))
-
-        RoundedCardContainer(
-            modifier = Modifier.fillMaxWidth(),
-            containerColor = MaterialTheme.colorScheme.errorContainer,
-            cornerRadius = 24.dp,
-        ) {
-            androidx.compose.foundation.layout.Row(
-                modifier =
-                    Modifier
-                        .fillMaxWidth()
-                        .padding(16.dp),
-                verticalAlignment = androidx.compose.ui.Alignment.CenterVertically,
-            ) {
-                androidx.compose.material3.Icon(
-                    painter =
-                        androidx.compose.ui.res
-                            .painterResource(id = R.drawable.rounded_info_24),
-                    contentDescription = stringResource(R.string.content_desc_warning),
-                    tint = MaterialTheme.colorScheme.onErrorContainer,
-                    modifier = Modifier.size(24.dp),
-                )
-                androidx.compose.foundation.layout
-                    .Spacer(modifier = Modifier.width(16.dp))
-                TranslatableText(
-                    stringResId = R.string.pocket_mode_warning,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onErrorContainer,
-                )
-            }
         }
     }
 }

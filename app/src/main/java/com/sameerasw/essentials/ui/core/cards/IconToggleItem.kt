@@ -83,13 +83,24 @@ fun IconToggleItem(
     infoSeverity: MessageSeverity? = null,
     dragHandle: (@Composable () -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
+    statusMessage: FeatureMessage? = null,
+    requiredAction: String? = null,
 ) {
     val view = LocalView.current
     val finalIconRes = icon ?: iconRes
-    val finalDescription = subtitle ?: description
+    val finalDescription = featureSupportingText(subtitle ?: description, infoText, statusMessage, requiredAction)
     val finalIsChecked = checked ?: isChecked
     val finalInfoSeverity = infoSeverity ?: if (infoWarning) MessageSeverity.Warning else MessageSeverity.Information
     val isTranslationModeActive by TranslationManager.isTranslationModeEnabled
+
+    val renderMessage: @Composable () -> Unit = {
+        val status = statusMessage
+        if (status != null) {
+            MessageIcon(message = status.text, severity = status.severity)
+        } else if (infoText != null || onInfoClick != null) {
+            MessageIcon(message = infoText, severity = finalInfoSeverity, onClick = onInfoClick)
+        }
+    }
 
     var showMenu by remember { mutableStateOf(false) }
     var translationSheetKey by remember { mutableStateOf<String?>(null) }
@@ -206,13 +217,7 @@ fun IconToggleItem(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(16.dp),
                         ) {
-                            if (infoText != null || onInfoClick != null) {
-                                MessageIcon(
-                                    message = infoText,
-                                    severity = finalInfoSeverity,
-                                    onClick = onInfoClick,
-                                )
-                            }
+                            renderMessage()
                             VerticalDivider(
                                 modifier =
                                     Modifier
@@ -305,14 +310,8 @@ fun IconToggleItem(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
                         ) {
-                            if (infoText != null || onInfoClick != null) {
-                                MessageIcon(
-                                    message = infoText,
-                                    severity = finalInfoSeverity,
-                                    onClick = onInfoClick,
-                                )
-                            }
-                            LocalIconToggleStatus.current?.invoke()
+                            renderMessage()
+                            if (statusMessage == null) LocalIconToggleStatus.current?.invoke()
                             if (onSettingsClick != null && enabled && finalIsChecked) {
                                 IconButton(
                                     onClick = {
@@ -399,7 +398,16 @@ fun IconToggleItem(
                     } else {
                         null
                     },
-                trailingContent = trailingContent,
+                trailingContent = if (statusMessage != null || infoText != null || onInfoClick != null) {
+                    {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            renderMessage()
+                            trailingContent?.invoke()
+                        }
+                    }
+                } else {
+                    trailingContent
+                },
                 colors =
                     cardListItemColors(),
                 content = {

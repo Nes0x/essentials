@@ -49,7 +49,9 @@ import com.sameerasw.essentials.domain.model.AppSelection
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.components.CategoryExpandableSection
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
+import com.sameerasw.essentials.ui.core.cards.FeatureMessage
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.ColorSwatchPicker
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
@@ -692,6 +694,9 @@ fun DuoSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_mobile_off_24,
                 title = stringResource(R.string.duo_hide_when_screen_off_title),
+                statusMessage = if (!areUnsupportedFeaturesEnabled) {
+                    FeatureMessage(stringResource(R.string.duo_aod_burn_in_protection_desc), MessageSeverity.Warning)
+                } else null,
                 isChecked = if (areUnsupportedFeaturesEnabled) viewModel.isDuoHideWhenScreenOff.value else true,
                 enabled = areUnsupportedFeaturesEnabled,
                 onCheckedChange = { checked ->
@@ -720,15 +725,6 @@ fun DuoSettingsUI(
                     viewModel.setDuoHideWhenLocked(checked)
                 },
                 modifier = Modifier.highlight("duo_hide_when_locked", highlightSetting),
-            )
-        }
-
-        if (!viewModel.isEnableUnsupportedFeatures.value) {
-            TranslatableText(
-                stringResId = R.string.duo_aod_burn_in_protection_desc,
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 4.dp),
             )
         }
 

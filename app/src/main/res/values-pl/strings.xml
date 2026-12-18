@@ -3429,6 +3429,7 @@
     <string name="island_navigation_waiting">Wyspa czeka na wskazówki. Rozpocznij trasę w Mapach lub innej aplikacji, która wysyła powiadomienia o nawigacji.</string>
     <string name="island_navigation_android_auto_hidden">Wyspa ukrywa nawigację, ponieważ działa Android Auto. Możesz to zmienić w opcjach nawigacji.</string>
     <string name="island_calendar_permission_missing">Zezwól Essentials na odczyt kalendarza, aby wyświetlać nadchodzące wydarzenia.</string>
+    <string name="island_calendar_permission_action">Zezwól na dostęp do kalendarza</string>
     <string name="island_calendar_no_matching_events">Brak wydarzeń na wyspie. Sprawdź wybrane kalendarze, zakres czasu i ukryte wydarzenia.</string>
     <string name="island_show_timers_title">Minutniki i stopery</string>
     <string name="island_timer_diagnostic_title">Kopiuj raport diagnostyczny liczników</string>

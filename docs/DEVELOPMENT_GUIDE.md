@@ -100,3 +100,17 @@ Leverage the rich design system components in `app/src/main/java/com/sameerasw/e
 ### 11. Code Style & Technical Documentation
 - Write clean, concise, and idiomatic Kotlin.
 - Use clear, technical comments where complex architecture, system settings, or low-level hardware interactions benefit from explanation.
+
+## Settings messages
+
+Use an adjacent `MessageIcon` rather than a paragraph below an individual setting for contextual help, status, limitations, and errors:
+
+| Severity | Icon | Examples |
+| --- | --- | --- |
+| Information | Question mark | Waiting for directions, how an option works |
+| Warning | Warning triangle | Filtered items, missing access, device limitations |
+| Error | Error symbol | A failed operation or a feature blocked on this device |
+
+In `IconToggleItem` and `ConfigPickerItem`, pass transient annotations via `statusMessage` (`FeatureMessage`). The supporting description is only shown without a status. Do not copy the dialog text into `description`. Use `infoText` for separate, permanent help that can coexist with a neutral description. Choose severity in the same branch as the message so a waiting state does not inherit a warning color.
+
+Keep essential access and recovery actions discoverable without opening the icon. Use a short `requiredAction` or keep an existing permission button visible; put the full explanation in the icon. Keep security limitations, confirmations for risky actions, and important recovery prompts visible where the user needs to act. This standard does not move normal control labels, task feedback, or screen-level instructions into icons.

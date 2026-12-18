@@ -5,6 +5,7 @@ Check `git status -sb`, remotes and recent history against current `origin/main`
 Read the relevant [fork regression checks](docs/FORK.md#fork-regression-map) and tests before editing. See the [development guide](docs/DEVELOPMENT_GUIDE.md) for architecture. Keep upstream contributions, published release migrations (including betas) and fork changes separate. Preserve merge ancestry.
 
 - Preserve app identity, preferences, upstream behavior and older Island clients. For SDK changes follow the [compatibility checks](docs/FORK.md#sdk-compatibility).
+- Use the shared `MessageIcon` for feature annotations: question mark for help or waiting, warning for limitations, error for failures or blocked features. Pass transient text as `FeatureMessage` in settings rows instead of repeating it under the title. Keep short required actions, recovery instructions, and consequential confirmations visible. See the [settings message standard](docs/DEVELOPMENT_GUIDE.md#settings-messages).
 - Update the affected regression row and both root READMEs (EN/PL). Keep other documentation in English. Put Polish strings in `values-pl` and keep `values-pl-rPL` empty.
 
 ## Release notes
