@@ -70,7 +70,7 @@ fun IslandBorderOutlineOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_visibility_off_24,
                     title = stringResource(R.string.island_border_outline_hide_expanded_title),
-                    description = stringResource(R.string.island_border_outline_hide_expanded_desc),
+                    infoText = stringResource(R.string.island_border_outline_hide_expanded_desc),
                     isChecked = viewModel.isIslandBorderOutlineHiddenWhenExpanded.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)

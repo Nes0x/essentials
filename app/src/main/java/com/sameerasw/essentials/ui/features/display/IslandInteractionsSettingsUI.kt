@@ -278,7 +278,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_skip_next_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_track),
-                description = stringResource(R.string.duo_action_horizontal_slide_track_desc),
+                infoText = stringResource(R.string.duo_action_horizontal_slide_track_desc),
                 isChecked = viewModel.isIslandSlideTrack.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)

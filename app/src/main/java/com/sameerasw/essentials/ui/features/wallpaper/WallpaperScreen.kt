@@ -1783,8 +1783,8 @@ fun WallpaperHelpBottomSheet(
                             stringResId = R.string.label_how_to_use,
                             style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
                         )
-                        Text(
-                            text = "1. Choose one of our high quality default loops or add a custom video from your gallery.\n2. Adjust when the video should play (on Unlock or when Screen On) using the options arrow.\n3. Click Apply to set it via the system picker.",
+                        TranslatableText(
+                            stringResId = R.string.live_wallpaper_how_to_use,
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )

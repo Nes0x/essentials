@@ -119,7 +119,7 @@ fun SmartPixelsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_cast_24,
                 title = stringResource(R.string.smart_pixels_disable_on_cast_title),
-                description = stringResource(R.string.smart_pixels_disable_on_cast_desc),
+                infoText = stringResource(R.string.smart_pixels_disable_on_cast_desc),
                 isChecked = viewModel.isSmartPixelsDisableOnCastEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performUIHaptic(view)

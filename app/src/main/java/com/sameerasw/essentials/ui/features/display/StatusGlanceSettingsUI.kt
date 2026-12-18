@@ -247,7 +247,7 @@ fun StatusGlanceSettingsUI(
                     }
                     IconToggleItem(
                         title = stringResource(R.string.status_glance_auto_detect_button_title),
-                        description = stringResource(R.string.status_glance_auto_detect_button_desc),
+                        infoText = stringResource(R.string.status_glance_auto_detect_button_desc),
                         iconRes = R.drawable.rounded_center_focus_strong_24,
                         showToggle = false,
                         onClick = {
@@ -471,7 +471,7 @@ fun StatusGlanceSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_skip_next_24,
                         title = stringResource(R.string.status_glance_action_swipe_right_title),
-                        description = stringResource(R.string.status_glance_action_swipe_right_desc),
+                        infoText = stringResource(R.string.status_glance_action_swipe_right_desc),
                         showToggle = false,
                         modifier = Modifier.highlight("status_glance_action_swipe_right_title", highlightSetting),
                     )
@@ -490,7 +490,7 @@ fun StatusGlanceSettingsUI(
                 ) {
                     IconToggleItem(
                         title = stringResource(R.string.status_glance_bold_text_title),
-                        description = stringResource(R.string.status_glance_bold_text_desc),
+                        infoText = stringResource(R.string.status_glance_bold_text_desc),
                         iconRes = R.drawable.rounded_mobile_text_24,
                         isChecked = viewModel.isStatusGlanceBoldText.value,
                         onCheckedChange = {
@@ -502,7 +502,7 @@ fun StatusGlanceSettingsUI(
 
                     IconToggleItem(
                         title = stringResource(R.string.status_glance_background_pill_title),
-                        description = stringResource(R.string.status_glance_background_pill_desc),
+                        infoText = stringResource(R.string.status_glance_background_pill_desc),
                         iconRes = R.drawable.rounded_circle_24,
                         isChecked = viewModel.isStatusGlanceBackgroundPill.value,
                         onCheckedChange = {
@@ -514,7 +514,7 @@ fun StatusGlanceSettingsUI(
 
                     IconToggleItem(
                         title = stringResource(R.string.status_glance_album_art_colors_title),
-                        description = stringResource(R.string.status_glance_album_art_colors_desc),
+                        infoText = stringResource(R.string.status_glance_album_art_colors_desc),
                         iconRes = R.drawable.rounded_palette_24,
                         isChecked = viewModel.isStatusGlanceAlbumArtColors.value,
                         onCheckedChange = {
@@ -537,7 +537,7 @@ fun StatusGlanceSettingsUI(
 
                     IconToggleItem(
                         title = stringResource(R.string.status_glance_hide_when_locked_title),
-                        description = stringResource(R.string.status_glance_hide_when_locked_desc),
+                        infoText = stringResource(R.string.status_glance_hide_when_locked_desc),
                         iconRes = R.drawable.rounded_lock_24,
                         isChecked = viewModel.isStatusGlanceHideWhenLocked.value,
                         onCheckedChange = {
@@ -771,7 +771,7 @@ fun StatusGlanceSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_blur_on_24,
                         title = stringResource(R.string.flashlight_fade_title),
-                        description = stringResource(R.string.flashlight_fade_desc),
+                        infoText = stringResource(R.string.flashlight_fade_desc),
                         isChecked = viewModel.isFlashlightFadeEnabled.value,
                         onCheckedChange = { viewModel.setFlashlightFadeEnabled(it, context) },
                         modifier = Modifier.highlight("flashlight_fade_title_2", highlightSetting),
@@ -780,7 +780,7 @@ fun StatusGlanceSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_flashlight_on_24,
                         title = stringResource(R.string.flashlight_always_off_title),
-                        description = stringResource(R.string.flashlight_always_off_desc),
+                        infoText = stringResource(R.string.flashlight_always_off_desc),
                         isChecked = viewModel.isFlashlightAlwaysTurnOffEnabled.value,
                         onCheckedChange = {
                             viewModel.setFlashlightAlwaysTurnOffEnabled(it, context)

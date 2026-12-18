@@ -268,7 +268,7 @@ fun StatusBarIconSettingsUI(
                                 IconToggleItem(
                                     iconRes = R.drawable.rounded_wifi_calling_bar_3_24,
                                     title = stringResource(R.string.icon_motorola_ims),
-                                    description = stringResource(R.string.icon_motorola_ims_desc),
+                                    infoText = stringResource(R.string.icon_motorola_ims_desc),
                                     isChecked = !viewModel.isMotorolaImsHidden.value,
                                     onCheckedChange = { checked ->
                                         viewModel.setMotorolaImsHidden(!checked, context)
@@ -302,7 +302,7 @@ fun StatusBarIconSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_cell_wifi_24,
                     title = stringResource(R.string.smart_wifi_title),
-                    description = stringResource(R.string.smart_wifi_desc),
+                    infoText = stringResource(R.string.smart_wifi_desc),
                     isChecked = viewModel.isSmartWiFiEnabled.value,
                     onCheckedChange = { isChecked ->
                         viewModel.setSmartWiFiEnabled(isChecked, context)
@@ -331,7 +331,7 @@ fun StatusBarIconSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_android_cell_dual_5_bar_alert_24,
                         title = stringResource(R.string.smart_data_title),
-                        description = stringResource(R.string.smart_data_desc),
+                        infoText = stringResource(R.string.smart_data_desc),
                         isChecked = viewModel.isSmartDataEnabled.value,
                         onCheckedChange = { isChecked ->
                             val hasPermission =

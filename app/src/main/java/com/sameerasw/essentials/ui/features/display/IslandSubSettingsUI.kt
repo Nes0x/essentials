@@ -1102,7 +1102,7 @@ fun IslandVisualsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_linear_24,
                 title = stringResource(R.string.island_progressive_blur_title),
-                description = stringResource(R.string.island_progressive_blur_light_desc),
+                infoText = stringResource(R.string.island_progressive_blur_light_desc),
                 isChecked = viewModel.isIslandProgressiveBlur.value,
                 enabled = viewModel.isIslandTransparency.value,
                 onCheckedChange = { checked ->
@@ -1115,7 +1115,8 @@ fun IslandVisualsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.island_progressive_blur_exact_title),
-                description = stringResource(R.string.island_progressive_blur_exact_desc),
+                infoText = stringResource(R.string.island_progressive_blur_exact_desc),
+                infoWarning = true,
                 isChecked = viewModel.isIslandExactProgressiveBlur.value,
                 enabled = viewModel.isIslandTransparency.value && viewModel.isIslandProgressiveBlur.value,
                 onCheckedChange = { checked ->

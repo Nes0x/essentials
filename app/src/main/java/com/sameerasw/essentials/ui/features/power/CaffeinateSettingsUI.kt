@@ -150,7 +150,7 @@ fun CaffeinateSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.caffeinate_skip_countdown_title),
-                description = stringResource(R.string.caffeinate_skip_countdown_desc),
+                infoText = stringResource(R.string.caffeinate_skip_countdown_desc),
                 isChecked = viewModel.skipCountdown.value,
                 onCheckedChange = { viewModel.setSkipCountdown(it, context) },
                 iconRes = R.drawable.rounded_timer_off_24,
@@ -161,7 +161,7 @@ fun CaffeinateSettingsUI(
         RoundedCardContainer {
             IconToggleItem(
                 title = stringResource(R.string.caffeinate_timeout_presets_title),
-                description = stringResource(R.string.caffeinate_timeout_presets_desc),
+                infoText = stringResource(R.string.caffeinate_timeout_presets_desc),
                 isChecked = true,
                 onCheckedChange = { },
                 iconRes = R.drawable.rounded_timer_24,

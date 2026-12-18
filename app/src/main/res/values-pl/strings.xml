@@ -332,7 +332,7 @@
     <string name="like_song_toast_enabled">Pokaż krótki komunikat</string>
     <string name="like_song_aod_overlay_title">Pokaż nakładkę na AOD</string>
     <string name="feat_essentials_on_display_title">Essentials na ekranie</string>
-    <string name="feat_essentials_on_display_desc">Sprawdzaj informacje o odtwarzanych multimediach na ekranie Always On Display.</string>
+    <string name="feat_essentials_on_display_desc">Pokazuj informacje o odtwarzaniu na wygaszonym ekranie.</string>
     <string name="essentials_on_display_docked_mode_title">Tryb stacji dokującej</string>
     <string name="essentials_on_display_docked_mode_desc">Bez limitu czasu</string>
     <string name="essentials_on_display_respect_notifications_title">Uwzględniaj nowe powiadomienia</string>
@@ -516,7 +516,7 @@
     <string name="flashlight_overheat_desc">Zmniejszaj jasność, gdy latarka długo pozostaje włączona</string>
     <string name="content_desc_settings">Ustawienia</string>
     <string name="feat_text_snippets_title">Skróty tekstowe</string>
-    <string name="feat_text_snippets_desc">Rozwiń skrót</string>
+    <string name="feat_text_snippets_desc">Zamieniaj krótkie hasła w dłuższy tekst podczas pisania.</string>
     <string name="about_desc_text_snippets">Twórz skróty do całych zwrotów, linków lub szablonów. Aby wstawić tekst, wpisz znak poprzedzający i słowo kluczowe. Jeśli wybierzesz spację, naciśnij ją po wpisaniu słowa kluczowego.</string>
     <string name="snippets_trigger_prefix">Znak poprzedzający skrót</string>
     <string name="snippets_saved_title">Zapisane skróty tekstowe (%1$d)</string>
@@ -845,7 +845,7 @@
     <string name="icon_phone_signal">Zasięg sieci komórkowej</string>
     <string name="icon_volte">VoLTE/VoNR</string>
     <string name="icon_motorola_ims">Ikona IMS Motoroli</string>
-    <string name="icon_motorola_ims_desc">Pokazuje ikonę stanu IMS, jeśli system ją obsługuje. Wyłączenie ukrywa ikonę bez wyłączania usług VoLTE ani IMS.</string>
+    <string name="icon_motorola_ims_desc">Ukrywa lub pokazuje ikonę IMS na obsługiwanych telefonach Motorola. Nie wyłącza usług IMS, takich jak VoLTE.</string>
     <string name="icon_wifi_calling">Połączenia Wi-Fi / VoWiFi</string>
     <string name="icon_call_status">Stan połączenia/synchronizacja</string>
     <string name="icon_tty">TTY</string>
@@ -983,7 +983,7 @@
     <string name="feat_maps_power_saving_title">Oszczędzanie energii w Mapach Google</string>
     <string name="feat_maps_power_saving_desc">Na dowolne urządzenie z Androidem</string>
     <string name="feat_notification_lighting_title">Podświetlenie powiadomień</string>
-    <string name="feat_notification_lighting_desc">Podświetl powiadomienia</string>
+    <string name="feat_notification_lighting_desc">Sygnalizuj nowe powiadomienia światłem.</string>
     <string name="feat_flashlight_pulse_desc">Sygnalizuj nowe powiadomienia pulsowaniem latarki</string>
     <string name="feat_sound_mode_tile_title">Kafelek trybu dźwiękowego</string>
     <string name="feat_call_vibrations_title">Wibracje podczas połączeń</string>
@@ -3422,10 +3422,10 @@
     <string name="island_flashlight_unavailable">Android zgłasza, że latarka jest niedostępna. Spróbuj zamknąć aplikacje korzystające z aparatu.</string>
     <string name="island_flashlight_waiting">Latarka jest wyłączona. Ikona pojawi się po jej włączeniu.</string>
     <string name="island_flashlight_source_desc">Gdy latarka jest włączona, na wyspie pojawiają się przyciski sterowania.</string>
-    <string name="island_timers_source_desc">Wyspa pokazuje czas z powiadomień obsługiwanych minutników i stoperów.</string>
+    <string name="island_timers_source_desc">Pokazuje czas z powiadomień obsługiwanych minutników i stoperów.</string>
     <string name="island_timers_waiting">Wyspa czeka na powiadomienie minutnika lub stopera. Jeśli czas widać już w panelu powiadomień, wyspa może nie rozpoznawać formatu tego powiadomienia.</string>
     <string name="island_timers_filtered">Filtry ukrywają wykryte liczniki. Sprawdź listę aplikacji i opcję „Pokazuj nagrywanie ekranu”.</string>
-    <string name="island_navigation_source_desc">Wyspa pokazuje następny manewr i odległość do niego na podstawie powiadomienia z aplikacji do nawigacji.</string>
+    <string name="island_navigation_source_desc">Pokazuje następny manewr i odległość do niego na podstawie powiadomienia z aplikacji nawigacyjnej.</string>
     <string name="island_navigation_waiting">Wyspa czeka na wskazówki. Rozpocznij trasę w Mapach lub innej aplikacji, która wysyła powiadomienia o nawigacji.</string>
     <string name="island_navigation_android_auto_hidden">Wyspa ukrywa nawigację, ponieważ działa Android Auto. Możesz to zmienić w opcjach nawigacji.</string>
     <string name="island_calendar_permission_missing">Zezwól Essentials na odczyt kalendarza, aby widzieć nadchodzące wydarzenia na wyspie.</string>
@@ -4608,4 +4608,5 @@
     <string name="modules_news_beta4_brief">Zmień kolejność sekcji Podsumowania, zostaw je rozwinięte i uwzględnij aplikacje z dymkami w wynikach wyszukiwania.</string>
     <string name="modules_news_beta4_island">Wybierz urządzenia, o których połączeniu wyspa ma powiadamiać. Możesz też pokazać minutnik na chwilę po uruchomieniu.</string>
     <string name="modules_news_beta4_media_chip">Android może pokazać aplikację i tytuł odtwarzanego utworu. Funkcja jest eksperymentalna.</string>
+    <string name="live_wallpaper_how_to_use">1. Wybierz gotową animację albo film z galerii.\n2. W opcjach odtwarzania wybierz, kiedy film ma się uruchamiać: po odblokowaniu telefonu albo po włączeniu ekranu.\n3. Dotknij „Zastosuj” i potwierdź wybór w systemowych ustawieniach tapety.</string>
 </resources>

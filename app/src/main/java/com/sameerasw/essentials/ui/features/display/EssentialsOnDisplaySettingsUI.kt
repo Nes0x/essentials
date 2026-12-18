@@ -91,7 +91,7 @@ fun EssentialsOnDisplaySettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.feat_essentials_on_display_title),
-                description = stringResource(R.string.feat_essentials_on_display_desc),
+                infoText = stringResource(R.string.feat_essentials_on_display_desc),
                 isChecked = viewModel.ambientGlance.enabled.value,
                 onCheckedChange = { viewModel.ambientGlance.setEnabled(it) },
                 enabled = isPermissionGranted,
@@ -102,7 +102,7 @@ fun EssentialsOnDisplaySettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_mobile_charge_24,
                 title = stringResource(R.string.essentials_on_display_docked_mode_title),
-                description = stringResource(R.string.essentials_on_display_docked_mode_desc),
+                infoText = stringResource(R.string.essentials_on_display_docked_mode_desc),
                 isChecked = viewModel.ambientGlance.dockedMode.value,
                 onCheckedChange = { viewModel.ambientGlance.setDockedMode(it) },
                 enabled = isPermissionGranted && viewModel.ambientGlance.enabled.value,
@@ -118,7 +118,7 @@ fun EssentialsOnDisplaySettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notification_sound_24,
                     title = stringResource(R.string.essentials_on_display_respect_notifications_title),
-                    description = stringResource(R.string.essentials_on_display_respect_notifications_desc),
+                    infoText = stringResource(R.string.essentials_on_display_respect_notifications_desc),
                     isChecked = viewModel.ambientGlance.respectNotifications.value,
                     onCheckedChange = {
                         viewModel.ambientGlance.setRespectNotifications(
@@ -160,7 +160,7 @@ fun EssentialsOnDisplaySettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.outline_interests_24,
                         title = stringResource(R.string.essentials_on_display_random_shapes_title),
-                        description = stringResource(R.string.essentials_on_display_random_shapes_desc),
+                        infoText = stringResource(R.string.essentials_on_display_random_shapes_desc),
                         isChecked = viewModel.ambientGlance.randomShapes.value,
                         onCheckedChange = { viewModel.ambientGlance.setRandomShapes(it) },
                         modifier = Modifier.highlight("essentials_on_display_random_shapes_title", highlightSetting),
@@ -234,7 +234,7 @@ fun EssentialsOnDisplaySettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_battery_android_frame_plus_24,
                         title = stringResource(R.string.essentials_on_display_force_fill_while_charging_title),
-                        description = stringResource(R.string.essentials_on_display_force_fill_while_charging_desc),
+                        infoText = stringResource(R.string.essentials_on_display_force_fill_while_charging_desc),
                         isChecked = viewModel.ambientGlance.forceFillWhileCharging.value,
                         onCheckedChange = {
                             viewModel.ambientGlance.setForceFillWhileCharging(
