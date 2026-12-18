@@ -6,6 +6,7 @@ import subprocess
 import sys
 import time
 from collections import defaultdict
+from urllib.parse import quote
 
 CONFIG = {
     "Nes0x/essentials": (448637691, 453343179, 448663726, 452348810, "fork-release.yml"),
@@ -13,6 +14,7 @@ CONFIG = {
 }
 AUTHORS = {(66802265, "User"), (198982749, "Bot")}
 LABEL = "auto-merge"
+VETO_LABELS = {"no-auto-merge", "do-not-merge"}
 ANDROID_JOBS = {"plan", "debug", "release", "emulator"}
 SHA = re.compile(r"[0-9a-f]{40}").fullmatch
 
@@ -48,7 +50,7 @@ def eligible_pr(pr, repo, sha):
         and (pr.get("base") or {}).get("ref") == "main"
         and ((pr.get("head") or {}).get("repo") or {}).get("full_name") == repo
         and pr["head"].get("sha") == sha
-        and not labels & {"no-auto-merge", "do-not-merge"}
+        and not labels & VETO_LABELS
         and not pr.get("requested_reviewers") and not pr.get("requested_teams")
     )
 
@@ -76,7 +78,7 @@ def classify_files(rows, count):
                 and parts[2] in {"main", "test", "androidTest"}
                 and parts[3] in {"java", "kotlin", "res"}
                 and not any(word in name.casefold() for word in ("permission", "signing", "keystore", "certificate", "security")),
-                "A changed file requires manual review",
+                "A changed file requires manual review (repository policy, CI, SDK, dependencies, or another protected path)",
             )
             app_change = True
     return app_change
@@ -201,6 +203,128 @@ def wait_for_peer_ci(event, repo):
             print("All applicable peer workflows passed.")
             return
 
+def summary(message):
+    print(message, flush=True)
+    path = os.environ.get("GITHUB_STEP_SUMMARY")
+    if path:
+        with open(path, "a", encoding="utf-8") as output:
+            output.write(message + "\n")
+
+
+def dispatch_build(prefix, repo, commit):
+    require(SHA(commit), "Invalid merge commit")
+    main = api(f"{prefix}/git/ref/heads/main")["object"]["sha"]
+    require(main == commit, "Main advanced beyond this merge; no Build requested for the wrong commit")
+    api(f"{prefix}/actions/workflows/{CONFIG[repo][4]}/dispatches", "POST",
+        {"ref": "main", "inputs": {"release_mode": "build", "expected_merge_sha": commit}})
+    summary(f"Requested Build for `{commit[:12]}`; no publication.")
+
+
+def git_remote(*args):
+    # Use the workflow token only for GitHub via gh's credential helper; never persist it.
+    return subprocess.run(
+        ["git", "-c", "credential.helper=", "-c", "credential.helper=!gh auth git-credential", *args],
+        text=True, capture_output=True, check=True, timeout=90,
+    ).stdout
+
+
+def delete_merged_head(prefix, repo, number, branch, sha, commit):
+    settings = api(prefix)
+    if settings.get("delete_branch_on_merge") is not True:
+        summary("Branch cleanup skipped: automatic deletion is disabled in repository settings.")
+        return
+    if not branch or branch.casefold() in {"main", (settings.get("default_branch") or "main").casefold()}:
+        summary("Branch cleanup skipped: default or missing branch.")
+        return
+    pr = api(f"{prefix}/pulls/{number}")
+    head = pr.get("head") or {}
+    require(pr.get("merged") is True and pr.get("merge_commit_sha") == commit
+            and head.get("ref") == branch and head.get("sha") == sha
+            and (head.get("repo") or {}).get("full_name") == repo
+            and (pr.get("base") or {}).get("ref") == "main",
+            "Branch cleanup skipped: GitHub did not confirm the exact merged head")
+    require(SHA(sha) and SHA(commit), "Branch cleanup skipped: invalid commit")
+    comparison = api(f"{prefix}/compare/{sha}...{commit}")
+    require((comparison.get("merge_base_commit") or {}).get("sha") == sha,
+            "Branch cleanup skipped: PR head is not included in the merge commit")
+    pages = api(f"{prefix}/pulls?state=open&per_page=100", paginate=True)
+    for page in pages:
+        for other in page:
+            for side in ("head", "base"):
+                ref = other.get(side) or {}
+                if ref.get("ref") == branch and (ref.get("repo") or {}).get("full_name") == repo:
+                    summary("Branch cleanup skipped: an open PR still uses this branch.")
+                    return
+    full_ref = f"refs/heads/{branch}"
+    git_remote("check-ref-format", full_ref)
+    remote = f"https://github.com/{repo}.git"
+    live = git_remote("ls-remote", "--refs", remote, full_ref).strip()
+    if not live:
+        summary("GitHub already deleted the merged head branch.")
+        return
+    if live != f"{sha}\t{full_ref}":
+        summary("Branch cleanup skipped: the head branch changed after merging.")
+        return
+    # Compare-and-delete on the server. An intervening push must not lose new commits.
+    try:
+        git_remote("push", f"--force-with-lease={full_ref}:{sha}", remote, f":{full_ref}")
+    except subprocess.CalledProcessError:
+        remaining = git_remote("ls-remote", "--refs", remote, full_ref).strip()
+        if not remaining:
+            summary("GitHub already deleted the merged head branch.")
+            return
+        if remaining != live:
+            summary("Branch cleanup skipped: the head branch changed during cleanup.")
+            return
+        raise
+    summary("Deleted the verified merged head branch.")
+
+
+BUILD_SCRIPTS = {
+    "scripts/ci_gradle.py", "scripts/test_emulator.sh", "scripts/summarize_tests.py",
+    "scripts/release_notes.py", ".github/scripts/release_candidate.py",
+    "config/essentials-sdk.toml", "scripts/sdk_revision.py", "scripts/sync_essentials.py",
+}
+
+
+def changes_build(rows, count, workflow):
+    require(0 < count == len(rows), "Incomplete PR file list")
+    return any(
+        name.startswith(("app/", "gradle/", "island-sdk/", "island-sdk-compose/", "stub/"))
+        or name in BUILD_SCRIPTS or name in {"gradle.properties", f".github/workflows/{workflow}"}
+        or ("/" not in name and (name.endswith(".gradle.kts") or name.startswith("gradlew")))
+        for row in rows
+        for name in (row["filename"], row.get("previous_filename") or "")
+    )
+
+
+def build_manual_merge(event, repo):
+    """Only real main pushes can use this route; workflow-token merges dispatch in main()."""
+    commit = event.get("after") or ""
+    require(repo in CONFIG and event.get("ref") == "refs/heads/main" and SHA(commit),
+            "Not a main update")
+    prefix = f"repos/{repo}"
+    pages = api(f"{prefix}/commits/{commit}/pulls?per_page=100", paginate=True)
+    candidates = [p for page in pages for p in page if p.get("merge_commit_sha") == commit]
+    require(len(candidates) == 1, "No unique PR merged at this main update")
+    pr = api(f"{prefix}/pulls/{int(candidates[0]['number'])}")
+    number = int(pr["number"])
+    labels = {row["name"].casefold() for row in pr.get("labels", [])}
+    author = pr.get("user") or {}
+    head = pr.get("head") or {}
+    require(pr.get("merged") is True and pr.get("merge_commit_sha") == commit
+            and (pr.get("base") or {}).get("ref") == "main"
+            and (head.get("repo") or {}).get("full_name") == repo
+            and (author.get("id"), author.get("type")) in AUTHORS
+            and (pr.get("merged_by") or {}).get("login") != "github-actions[bot]"
+            and not labels & VETO_LABELS,
+            "Not an in-scope manual merge")
+    pages = api(f"{prefix}/pulls/{number}/files?per_page=100", paginate=True)
+    require(changes_build([row for page in pages for row in page], pr["changed_files"], CONFIG[repo][4]),
+            "No Android Build inputs changed")
+    dispatch_build(prefix, repo, commit)
+
+
 def main(event, repo):
     require(repo in CONFIG, "Repository is not opted in")
     prefix = f"repos/{repo}"
@@ -236,27 +360,36 @@ def main(event, repo):
     check_reviews(repo, number, sha)
     require(pr_ready(api(path), repo, sha) and not opt_out(prefix, number), "PR changed before merge")
     result = api(f"{path}/merge", "PUT", {"sha": sha, "merge_method": "merge"})
-    require(result.get("merged") is True, "GitHub did not merge the PR")
-    print(f"Merged PR #{number} at {result['sha']}.")
-    if app_change:
-        # GITHUB_TOKEN merges do not fire another pull-request workflow. Dispatch Build explicitly.
-        workflow = CONFIG[repo][4]
-        api(f"{prefix}/actions/workflows/{workflow}/dispatches", "POST",
-            {"ref": "main", "inputs": {"release_mode": "build"}})
-        print("Requested Build on main; no publication.")
-    else:
-        print("Documentation-only merge; no Android build.")
+    require(result.get("merged") is True and SHA(result.get("sha") or ""), "GitHub did not confirm the PR merge")
+    commit = result["sha"]
+    summary(f"Merged PR #{number} at `{commit[:12]}`.")
+    # GITHUB_TOKEN merges do not generate the ordinary post-merge push workflow.
+    # Attempt cleanup even if Build dispatch failed, and never let cleanup delay Build.
+    try:
+        if app_change:
+            dispatch_build(prefix, repo, commit)
+        else:
+            summary("Documentation-only merge; no Android Build.")
+    except NotReady as exc:
+        summary(f"Build not requested: {exc}")
+    finally:
+        try:
+            delete_merged_head(prefix, repo, number, current["head"].get("ref"), sha, commit)
+        except NotReady as exc:
+            summary(str(exc))
 
 if __name__ == "__main__":
     try:
         with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
-            (wait_for_peer_ci if "--wait-for-peer-ci" in sys.argv else main)(
-                json.load(source), os.environ["GITHUB_REPOSITORY"]
-            )
+            handler = {
+                "--wait-for-peer-ci": wait_for_peer_ci,
+                "--build-manual-merge": build_manual_merge,
+            }.get(sys.argv[1] if len(sys.argv) > 1 else "", main)
+            handler(json.load(source), os.environ["GITHUB_REPOSITORY"])
     except NotReady as exc:
         if "--wait-for-peer-ci" in sys.argv:
             raise SystemExit(str(exc)) from None
-        print(f"No change: {exc}")
+        summary(f"**Skipped without changes:** {exc}")
     except subprocess.CalledProcessError:
         # Do not leak credentials, request headers, or echo untrusted GitHub text.
         raise SystemExit("GitHub API request failed; check the current merge/build state before retrying.") from None

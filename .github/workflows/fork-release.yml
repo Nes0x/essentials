@@ -25,6 +25,11 @@ on:
         type: choice
         default: build
         options: [build, draft, prerelease, stable]
+      expected_merge_sha:
+        description: Optional expected main commit for automated Build only
+        type: string
+        required: false
+        default: ''
       release_notes:
         description: Optional English replacement (## headings and bullets, use \n for line breaks)
         type: string
@@ -53,6 +58,16 @@ jobs:
       artifact: ${{ steps.candidate.outputs.artifact }}
       digest: ${{ steps.candidate.outputs.digest }}
     steps:
+      - name: Confirm the requested Build revision
+        if: github.event_name == 'workflow_dispatch' && inputs.expected_merge_sha != ''
+        env:
+          EXPECTED_MERGE_SHA: ${{ inputs.expected_merge_sha }}
+          RELEASE_MODE: ${{ inputs.release_mode }}
+        run: |
+          if [[ "$RELEASE_MODE" != build || "$GITHUB_SHA" != "$EXPECTED_MERGE_SHA" ]]; then
+            echo "::error::Automated Build no longer matches the specified main commit."
+            exit 1
+          fi
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0

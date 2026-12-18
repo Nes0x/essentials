@@ -1,0 +1,44 @@
+name: Build after a manual merge
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'gradle/**'
+      - '*.gradle.kts'
+      - 'gradle.properties'
+      - 'gradlew*'
+      - 'scripts/ci_gradle.py'
+      - 'scripts/test_emulator.sh'
+      - 'scripts/summarize_tests.py'
+      - 'scripts/release_notes.py'
+      - '.github/scripts/release_candidate.py'
+      - '.github/workflows/fork-release.yml'
+      - 'island-sdk*/**'
+      - 'stub/**'
+
+permissions: {}
+
+concurrency:
+  group: manual-merge-build-${{ github.sha }}
+  cancel-in-progress: false
+
+jobs:
+  dispatch:
+    if: github.repository == 'Nes0x/essentials' && github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: write
+    steps:
+      # Trusted main only; never check out the PR branch.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - run: python3 -B scripts/auto_merge_after_ci.py --build-manual-merge
+        env:
+          GH_TOKEN: ${{ github.token }}
