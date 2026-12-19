@@ -16,7 +16,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
     def setUp(self):
         # Simulated merges must not write production workflow summaries.
         self.summary = self.enterContext(patch.object(gate, "summary"))
-        android, self.workflow = gate.CONFIG[REPO]
+        android = gate.CONFIG[REPO]
         self.event = {"workflow_run": {
             "event": "pull_request", "conclusion": "success", "head_sha": HEAD,
             "workflow_id": android, "head_repository": {"full_name": REPO},
@@ -25,7 +25,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
             "number": PR, "state": "open", "draft": False, "mergeable": True,
             "user": {"id": 198982749, "type": "Bot"}, "base": {"ref": "main"},
             "head": {"sha": HEAD, "repo": {"full_name": REPO}, "ref": BRANCH},
-            "labels": [], "changed_files": 1,
+            "labels": [], "changed_files": 1, "body": "## Release notes\nNone",
         }
         self.filename = "app/src/main/java/example/Pill.kt"
         self.timeline = []
@@ -108,24 +108,16 @@ class AutoMergeAfterCITest(unittest.TestCase):
         ):
             gate.main(self.event, REPO)
 
-    def manual_build(self):
-        self.pr.update(merged=True, merge_commit_sha=MERGED, state="closed",
-                       merged_by={"login": "Nes0x"})
-        with patch.object(gate, "api", side_effect=self.mock_api):
-            gate.build_manual_merge({"ref": "refs/heads/main", "after": MERGED}, REPO)
-
     def rejected(self):
         with self.assertRaises(gate.NotReady):
             self.execute()
         self.assertEqual(self.writes, [])
 
-    def test_green_current_app_pr_labels_merges_and_dispatches_build_only(self):
+    def test_green_current_app_pr_labels_and_merges(self):
         self.execute()
         self.assertEqual(self.writes, [
             (f"{PREFIX}/issues/{PR}/labels", "POST", {"labels": ["auto-merge"]}),
             (f"{PATH}/merge", "PUT", {"sha": HEAD, "merge_method": "merge"}),
-            (f"{PREFIX}/actions/workflows/{self.workflow}/dispatches", "POST",
-             {"ref": "main", "inputs": {"release_mode": "build", "expected_merge_sha": MERGED}}),
         ])
         self.assertEqual(len(self.deleted), 1)
         self.summary.assert_any_call(f"Merged PR #{PR} at `{MERGED[:12]}`.")
@@ -147,7 +139,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
         self.rejected()
 
     def test_older_green_run_does_not_override_current_failure(self):
-        android = gate.CONFIG[REPO][0]
+        android = gate.CONFIG[REPO]
         self.runs[9999] = dict(self.runs[android], id=9999999999, conclusion="failure")
         self.rejected()
 
@@ -179,7 +171,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
     def test_consolidated_retry_is_a_valid_completion_signal(self):
         self.event["workflow_run"]["run_attempt"] = 2
         self.execute()
-        self.assertEqual(len(self.writes), 3)
+        self.assertEqual(len(self.writes), 2)
 
     def test_draft_never_merges_even_with_green_workflows(self):
         self.pr["draft"] = True
@@ -194,27 +186,31 @@ class AutoMergeAfterCITest(unittest.TestCase):
         for run in self.runs.values():
             run["created_at"] = ready
         self.execute()
-        self.assertEqual(len(self.writes), 3)
+        self.assertEqual(len(self.writes), 2)
+
+    def test_invalid_current_release_notes_block_merge(self):
+        self.pr["body"] = "No notes section"
+        self.rejected()
 
     def test_unrelated_workflow_cannot_trigger_merge(self):
         self.event["workflow_run"]["workflow_id"] = -1
         self.rejected()
 
     def test_not_green_after_ready_does_not_merge(self):
-        self.runs[gate.CONFIG[REPO][0]]["conclusion"] = "failure"
+        self.runs[gate.CONFIG[REPO]]["conclusion"] = "failure"
         self.rejected()
 
     def test_workflow_does_not_remove_a_branch_reused_by_another_pr(self):
         self.branch_users = [{"base": {"ref": BRANCH, "repo": {"full_name": REPO}}}]
         self.execute()
         self.assertEqual(self.deleted, [])
-        self.assertTrue(self.writes[-1][0].endswith("/dispatches"))
+        self.assertTrue(self.writes[-1][0].endswith("/merge"))
 
     def test_workflow_does_not_remove_an_updated_branch(self):
         self.remote_ref = f"{'c' * 40}\t{REF}\n"
         self.execute()
         self.assertEqual(self.deleted, [])
-        self.assertTrue(self.writes[-1][0].endswith("/dispatches"))
+        self.assertTrue(self.writes[-1][0].endswith("/merge"))
 
     def test_native_deletion_absent_ref_and_disabled_setting_are_respected(self):
         self.remote_ref = ""
@@ -230,30 +226,6 @@ class AutoMergeAfterCITest(unittest.TestCase):
         self.execute()
         self.assertEqual(self.deleted, [])
 
-    def test_advanced_main_does_not_build_wrong_commit_or_block_cleanup(self):
-        self.main_sha = "c" * 40
-        self.execute()
-        self.assertEqual(len(self.deleted), 1)
-        self.assertFalse(any(path.endswith("/dispatches") for path, _, _ in self.writes))
-
-    def test_manual_android_merge_dispatches_only_build_without_label(self):
-        self.filename = "config/essentials-sdk.toml"
-        self.manual_build()
-        self.assertEqual(self.writes, [
-            (f"{PREFIX}/actions/workflows/{self.workflow}/dispatches", "POST",
-             {"ref": "main", "inputs": {"release_mode": "build", "expected_merge_sha": MERGED}}),
-        ])
-
-    def test_manual_build_ignores_docs_and_excluded_author(self):
-        self.filename = "README.md"
-        with self.assertRaises(gate.NotReady):
-            self.manual_build()
-        self.filename = "app/build.gradle.kts"
-        self.pr["user"] = {"id": 49699333, "type": "Bot"}
-        with self.assertRaises(gate.NotReady):
-            self.manual_build()
-        self.assertEqual(self.writes, [])
-
     def test_branch_deleted_during_cleanup_is_not_reported_as_failure(self):
         def race(*args):
             if args[0] == "push":
@@ -264,11 +236,4 @@ class AutoMergeAfterCITest(unittest.TestCase):
             gate, "git_remote", side_effect=race
         ):
             gate.main(self.event, REPO)
-        self.assertTrue(self.writes[-1][0].endswith("/dispatches"))
-
-    def test_automation_suppresses_duplicate_bot_merge_build(self):
-        self.pr.update(merged=True, merge_commit_sha=MERGED, state="closed",
-                       merged_by={"login": "github-actions[bot]"})
-        with patch.object(gate, "api", side_effect=self.mock_api), self.assertRaises(gate.NotReady):
-            gate.build_manual_merge({"ref": "refs/heads/main", "after": MERGED}, REPO)
-        self.assertEqual(self.writes, [])
+        self.assertTrue(self.writes[-1][0].endswith("/merge"))

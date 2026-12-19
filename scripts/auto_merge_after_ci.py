@@ -3,13 +3,14 @@ import json
 import os
 import re
 import subprocess
-import sys
 from collections import defaultdict
 from urllib.parse import quote
 
+from release_notes import pr_notes
+
 CONFIG = {
-    "Nes0x/essentials": (448663726, "fork-release.yml"),
-    "Nes0x/TaskerIslandIntegration": (451572054, "android-release.yml"),
+    "Nes0x/essentials": 448663726,
+    "Nes0x/TaskerIslandIntegration": 451572054,
 }
 AUTHORS = {(66802265, "User"), (198982749, "Bot")}
 LABEL = "auto-merge"
@@ -101,7 +102,7 @@ def latest_runs(runs, needed, repo, sha, ready_since=None):
     return latest
 
 def check_workflows(prefix, repo, sha, number, app_change, ready_since=None):
-    workflow, _ = CONFIG[repo]
+    workflow = CONFIG[repo]
     results = api(f"{prefix}/actions/runs?head_sha={sha}&event=pull_request&per_page=100", paginate=True)
     latest = latest_runs([run for page in results for run in page["workflow_runs"]], {workflow}, repo, sha, ready_since)
     run = latest[workflow]
@@ -181,15 +182,6 @@ def summary(message):
             output.write(message + "\n")
 
 
-def dispatch_build(prefix, repo, commit):
-    require(SHA(commit), "Invalid merge commit")
-    main = api(f"{prefix}/git/ref/heads/main")["object"]["sha"]
-    require(main == commit, "Main advanced beyond this merge; no Build requested for the wrong commit")
-    api(f"{prefix}/actions/workflows/{CONFIG[repo][1]}/dispatches", "POST",
-        {"ref": "main", "inputs": {"release_mode": "build", "expected_merge_sha": commit}})
-    summary(f"Requested Build for `{commit[:12]}`; no publication.")
-
-
 def git_remote(*args):
     # Use the workflow token only for GitHub via gh's credential helper; never persist it.
     return subprocess.run(
@@ -250,49 +242,11 @@ def delete_merged_head(prefix, repo, number, branch, sha, commit):
     summary("Deleted the verified merged head branch.")
 
 
-BUILD_SCRIPTS = {
-    "scripts/ci_gradle.py", "scripts/test_emulator.sh", "scripts/summarize_tests.py",
-    "scripts/release_notes.py", ".github/scripts/release_candidate.py",
-    "config/essentials-sdk.toml", "scripts/sdk_revision.py", "scripts/sync_essentials.py",
-}
-
-
-def changes_build(rows, count, workflow):
-    require(0 < count == len(rows), "Incomplete PR file list")
-    return any(
-        name.startswith(("app/", "gradle/", "island-sdk/", "island-sdk-compose/", "stub/"))
-        or name in BUILD_SCRIPTS or name in {"gradle.properties", f".github/workflows/{workflow}"}
-        or ("/" not in name and (name.endswith(".gradle.kts") or name.startswith("gradlew")))
-        for row in rows
-        for name in (row["filename"], row.get("previous_filename") or "")
-    )
-
-
-def build_manual_merge(event, repo):
-    """Only real main pushes can use this route; workflow-token merges dispatch in main()."""
-    commit = event.get("after") or ""
-    require(repo in CONFIG and event.get("ref") == "refs/heads/main" and SHA(commit),
-            "Not a main update")
-    prefix = f"repos/{repo}"
-    pages = api(f"{prefix}/commits/{commit}/pulls?per_page=100", paginate=True)
-    candidates = [p for page in pages for p in page if p.get("merge_commit_sha") == commit]
-    require(len(candidates) == 1, "No unique PR merged at this main update")
-    pr = api(f"{prefix}/pulls/{int(candidates[0]['number'])}")
-    number = int(pr["number"])
-    labels = {row["name"].casefold() for row in pr.get("labels", [])}
-    author = pr.get("user") or {}
-    head = pr.get("head") or {}
-    require(pr.get("merged") is True and pr.get("merge_commit_sha") == commit
-            and (pr.get("base") or {}).get("ref") == "main"
-            and (head.get("repo") or {}).get("full_name") == repo
-            and (author.get("id"), author.get("type")) in AUTHORS
-            and (pr.get("merged_by") or {}).get("login") != "github-actions[bot]"
-            and not labels & VETO_LABELS,
-            "Not an in-scope manual merge")
-    pages = api(f"{prefix}/pulls/{number}/files?per_page=100", paginate=True)
-    require(changes_build([row for page in pages for row in page], pr["changed_files"], CONFIG[repo][1]),
-            "No Android Build inputs changed")
-    dispatch_build(prefix, repo, commit)
+def check_pr_notes(pr):
+    try:
+        pr_notes(pr.get("body"))
+    except ValueError:
+        raise NotReady("Current PR has missing or invalid Release notes") from None
 
 
 def main(event, repo):
@@ -302,7 +256,7 @@ def main(event, repo):
     sha = trigger.get("head_sha") or ""
     require(trigger.get("event") == "pull_request" and SHA(sha)
             and trigger.get("conclusion") == "success"
-            and trigger.get("workflow_id") == CONFIG[repo][0]
+            and trigger.get("workflow_id") == CONFIG[repo]
             and (trigger.get("head_repository") or {}).get("full_name") == repo,
             "Not a successful CI event for an internal PR")
     require(api(prefix).get("allow_auto_merge") is True, "Repository auto-merge is off")
@@ -313,6 +267,7 @@ def main(event, repo):
     path = f"{prefix}/pulls/{number}"
     pr = api(path)
     require(pr_ready(pr, repo, sha), "PR is not eligible")
+    check_pr_notes(pr)
     timeline = pr_timeline(prefix, number)
     require(not opt_out(prefix, number, timeline), "Owner removed the opt-in label")
     ready_since = latest_ready(timeline)
@@ -331,37 +286,27 @@ def main(event, repo):
     check_ci(prefix, repo, sha, number, app_change, ready_since)
     check_reviews(repo, number, sha)
     latest_timeline = pr_timeline(prefix, number)
-    require(pr_ready(api(path), repo, sha) and not opt_out(prefix, number, latest_timeline)
+    current = api(path)
+    check_pr_notes(current)
+    require(pr_ready(current, repo, sha) and not opt_out(prefix, number, latest_timeline)
             and latest_ready(latest_timeline) == ready_since, "PR changed before merge")
     result = api(f"{path}/merge", "PUT", {"sha": sha, "merge_method": "merge"})
     require(result.get("merged") is True and SHA(result.get("sha") or ""), "GitHub did not confirm the PR merge")
     commit = result["sha"]
     summary(f"Merged PR #{number} at `{commit[:12]}`.")
-    # GITHUB_TOKEN merges do not generate the ordinary post-merge push workflow.
-    # Prefer GitHub's automatic deletion; fall back only for the verified merged head.
+    # Build selection runs separately for new main revisions.
     try:
-        try:
-            delete_merged_head(prefix, repo, number, current["head"].get("ref"), sha, commit)
-        except NotReady as exc:
-            summary(str(exc))
-    finally:
-        try:
-            if app_change:
-                dispatch_build(prefix, repo, commit)
-            else:
-                summary("Documentation-only merge; no Android Build.")
-        except NotReady as exc:
-            summary(f"Build not requested: {exc}")
+        delete_merged_head(prefix, repo, number, current["head"].get("ref"), sha, commit)
+    except NotReady as exc:
+        summary(str(exc))
+
 
 if __name__ == "__main__":
     try:
         with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
-            handler = {
-                "--build-manual-merge": build_manual_merge,
-            }.get(sys.argv[1] if len(sys.argv) > 1 else "", main)
-            handler(json.load(source), os.environ["GITHUB_REPOSITORY"])
+            main(json.load(source), os.environ["GITHUB_REPOSITORY"])
     except NotReady as exc:
         summary(f"**Skipped without changes:** {exc}")
     except subprocess.CalledProcessError:
         # Do not leak credentials, request headers, or echo untrusted GitHub text.
-        raise SystemExit("GitHub API request failed; check the current merge/build state before retrying.") from None
+        raise SystemExit("GitHub API request failed; check the current merge state before retrying.") from None

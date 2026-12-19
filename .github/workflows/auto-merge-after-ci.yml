@@ -27,7 +27,7 @@ jobs:
       issues: write
       checks: read
       statuses: read
-      actions: write
+      actions: read
     steps:
       # Run only trusted policy from the default branch. Do not fetch PR code, artifacts or caches.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

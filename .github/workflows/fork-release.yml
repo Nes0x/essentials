@@ -27,7 +27,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-release-${{ github.ref }}
+  group: android-release-${{ github.ref }}-${{ github.event_name == 'workflow_dispatch' && inputs.release_mode != 'build' && 'publish' || 'build' }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -47,11 +47,6 @@ jobs:
           persist-credentials: false
       - id: paths
         if: github.event_name == 'pull_request'
-        env:
-          ANDROID_PATHS: >-
-            ["app/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_emulator.sh", "scripts/summarize_tests.py", "scripts/release_notes.py", ".github/scripts/release_candidate.py", ".github/workflows/fork-release.yml", "island-sdk*/**", "stub/**"]
-          COMPATIBILITY_PATHS: >-
-            ["island-sdk*/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_ci_gradle.py", ".github/workflows/compatibility.yml"]
         run: |
           python3 .github/scripts/pr_ci_scope.py
 
@@ -60,6 +55,7 @@ jobs:
     uses: ./.github/workflows/validate-translations.yml
     permissions:
       contents: read
+      pull-requests: read
 
   security:
     if: github.event_name == 'pull_request'
@@ -140,6 +136,7 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
       - name: Validate project and release tooling
+        if: github.event_name == 'workflow_dispatch'
         run: bash scripts/verify.sh static
       - name: Plan version and tested APK reuse
         id: candidate

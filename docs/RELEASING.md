@@ -55,8 +55,8 @@ Protect main from deletion and force pushes. Require relevant checks while allow
 
 Eligible app PRs from the owner or Copilot merge only after the terminal CI gate passes. Workflow, repository policy, dependency, signing, security, and other protected changes still require manual review. A skipped merge is explained in the workflow summary.
 
-- GitHub Actions dispatches Build explicitly after an automatic merge. After a normal main push from a manual merge, the post-merge workflow verifies the exact merged PR and requests Build only if Android inputs changed. It does not rely on the deleted feature branch or a merge label. Dependabot and outside forks stay outside both automatic paths.
-- Automated Build dispatches specify the expected main commit. A newer main commit is never built as if it were the older merge. A Build does not publish a release.
+- Build on main reconciles the latest revision after a direct main push or the completion of auto-merge. It compares Android build inputs against the last successful or pending Build, so documentation-only changes and duplicate signals do not recompile the app. It does not depend on the PR author, labels, or merge method.
+- An automatic dispatch is always Build. GitHub snapshots the latest main when it accepts the request; this can include a concurrent push. A later reconciliation coalesces onto the latest revision. Build and manually requested publishing have separate concurrency groups. No automatic dispatch can publish a release.
 - GitHub's automatic branch deletion stays enabled. After an automatic merge, the same job also deletes the verified merged branch if GitHub left it behind and no open PR still uses it. The exact commit is required, so a branch that moved is not deleted.
 
 ## PR readiness and Build
@@ -65,4 +65,6 @@ The author or authorized client marks a complete change Ready for review. Draft 
 
 Documentation and security are jobs in the same PR workflow as the applicable Android and SDK compatibility tests. Only completion of that workflow can trigger Auto-merge after CI. The terminal PR CI gate fails if any applicable job fails or is unexpectedly skipped, and is re-evaluated when failed jobs are retried. The exact head, latest Ready event, other checks and review rules are still verified before merge.
 
-GitHub's automatic branch deletion remains enabled. If a GitHub Actions merge leaves a branch, remove only the verified merged ref with an exact lease. Request only Build for the verified merge commit afterwards; if main already advanced, do not build a different revision or publish. Human merges follow the existing main-push Build path.
+If a workflow-token merge leaves the branch behind, only the verified merged ref is removed with an exact lease.
+
+Editing a PR body runs only the release-note validator, not Android CI. If the original PR CI failed on notes, fix the body and re-run the failed jobs: a retry reads the current PR body. Before an automatic merge, the latest body is checked again. Drafts are promoted only by the author or an authorized client that knows the work is finished; a green run is not evidence that a draft is ready.
