@@ -4,7 +4,7 @@
 
 This is my version of [Sameera Sandakelum's Essentials](https://github.com/sameerasw/essentials). I mostly work on the Island, the small area around your camera, so you can decide which notifications open, which stay as icons and how long they stay on screen.
 
-[Download the stable APK](https://github.com/Nes0x/essentials/releases/latest) · [See the project and examples](https://nes0x.github.io/EssentialsProjects/?lang=en#projects)
+[See the project and examples](https://nes0x.github.io/EssentialsProjects/?lang=en#projects)
 
 ## What this fork changes
 
@@ -16,33 +16,26 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 I also tune existing features, such as the flashlight and timers. The original tools are still part of the app. See the [Island guide](docs/ISLAND_FORK.md) or the [original Essentials wiki](https://github.com/sameerasw/essentials/wiki).
 
-## Version 23 preview
+## What’s new in version 23
 
-The source is synced to upstream **23.0**. The [stable download](https://github.com/Nes0x/essentials/releases/latest) is still **22.1, Build 75** until the fork's 23.0 release is published. Read the [reviewed changes since Build 75](docs/releases/23.0.md).
+[Full notes since 22.1, Build 75](docs/releases/23.0.md). The fork is based on [original Essentials 23.0](https://github.com/sameerasw/essentials/releases/tag/v23.0).
 
 ### From the original Essentials
 
-- Share and browse configurations in the community gallery, search for apps inside Brief and split the Island bubbles across both sides of the camera.
-- Use the redesigned music player, choose which media buttons are shown, and set which apps' notifications always expand.
-- Trigger DIY actions from Tasker or MacroDroid. This is part of Essentials and doesn't require my separate Tasker add-on.
-- Brief now has a redesigned layout with configurable sections and provider cards. Island apps can filter device alerts, keep Brief expanded, and show a timer peek when it starts.
-- Beta 4 also improves Island bubble and carousel animations, adds Bluetooth actions for DIY, and lets compatible providers draw Brief cards. Tasker Island Integration remains a separate provider.
-- Group timers from a single clock notification, find recently used apps in Brief, and copy actions between supported DIY editors.
+- Share and browse configurations in the community gallery, search for apps inside the redesigned Brief, and show live provider cards.
+- Use the redesigned music player, choose which controls are shown, and set which apps’ notifications always expand.
+- Group timers from a single clock notification, split Island bubbles across both sides of the camera, and trigger DIY actions from Tasker or MacroDroid.
 
-Version 23 highlights mark changed settings. **Settings → App modules** groups features by category and keeps a separate list of updates. Before hiding a feature, the app shows whether any background tasks will pause.
+### Changes in the Nes0x fork
 
-[Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
-
-### What I've added in this fork
-
-- **Fewer things in the menu.** Hide features you don't use, including by holding some feature cards. Supported features, such as screenshot cleanup, also stop their background work without losing your settings. [Module changes](https://github.com/Nes0x/essentials/pull/59)
+- **Fewer things in the menu.** App modules has clearer categories and shows which background tasks will pause. Hide tools you don't use without losing their settings. [Module changes](https://github.com/Nes0x/essentials/pull/59)
 - **Fewer duplicate rules.** A single Island rule can cover several apps, item types or screen modes. [Display rules](https://github.com/Nes0x/essentials/pull/54)
 - **More predictable notifications.** There's better handling for edited messages, and a queued notification set to icons only or a short preview no longer inherits the previous alert's expanded card. [Edited messages](https://github.com/Nes0x/essentials/pull/60) · [Notification queue](https://github.com/Nes0x/essentials/pull/67)
 - **More control over effects.** Choose a performance preset or adjust blur, animations and rim lighting yourself. Brief can still show the clock and date on separate lines. On Motorola, you can hide the IMS/VoLTE icon without turning off the service. [Visual settings](https://github.com/Nes0x/essentials/pull/52) · [Motorola icons](https://github.com/Nes0x/essentials/pull/64)
 
 ## Installation
 
-1. Download the [signed APK](https://github.com/Nes0x/essentials/releases/latest). The app supports Android 8 or later; some features need a newer version or extra permissions.
+1. Install the signed Nes0x APK. The app supports Android 8 or later; some features need a newer version or extra permissions.
 2. If you already use this fork, you can normally update over it without losing settings. If you're switching from the original Essentials or another build signed with a different key, **export your settings first**. Android may require uninstalling the old app, which can erase its data.
 3. Open Essentials, turn on **Island** and grant the permissions for the features you want to use.
 
