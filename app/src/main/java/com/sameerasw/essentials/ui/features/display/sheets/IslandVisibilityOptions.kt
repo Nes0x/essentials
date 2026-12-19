@@ -61,9 +61,9 @@ fun IslandVisibilityOptions(
             options =
                 listOf(
                     SettingsRepository.ISLAND_LOCK_ALWAYS to stringResource(R.string.island_lock_mode_always),
-                    SettingsRepository.ISLAND_LOCK_UNLOCKED to stringResource(R.string.island_device_state_unlocked),
+                    SettingsRepository.ISLAND_LOCK_UNLOCKED to stringResource(R.string.island_lock_mode_after_lock_screen),
                     SettingsRepository.ISLAND_LOCK_UNLOCKED_KEYGUARD to stringResource(R.string.island_lock_mode_unlocked_keyguard),
-                    SettingsRepository.ISLAND_LOCK_LOCKED to stringResource(R.string.island_device_state_locked),
+                    SettingsRepository.ISLAND_LOCK_LOCKED to stringResource(R.string.island_lock_mode_on_lock_screen),
                 ),
             onSelected = {
                 lockMode = it
