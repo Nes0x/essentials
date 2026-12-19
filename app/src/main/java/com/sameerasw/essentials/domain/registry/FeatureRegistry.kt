@@ -947,21 +947,6 @@ object FeatureRegistry {
                             "island_show_notifications",
                         ),
                         SearchSetting(
-                            R.string.island_notif_hub_title,
-                            R.string.island_notification_options_title,
-                            "island_notif_hub",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_themed_bubble_title,
-                            R.string.island_notif_hub_title,
-                            "island_notif_hub",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_force_dismiss_on_open,
-                            R.string.island_notif_hub_title,
-                            "island_notif_hub",
-                        ),
-                        SearchSetting(
                             R.string.island_show_calls_title,
                             R.string.island_call_incoming,
                             "island_show_calls",
@@ -1075,6 +1060,11 @@ object FeatureRegistry {
                             R.string.island_persistent_order_title,
                             R.string.island_section_visuals,
                             "island_persistent_order",
+                        ),
+                        SearchSetting(
+                            R.string.island_other_pulse_title,
+                            R.string.island_other_pulse_description,
+                            "island_pulse_shadow_on_notification",
                         ),
                         SearchSetting(R.string.island_progressive_blur_title, R.string.island_progressive_blur_light_desc, "island_progressive_blur"),
                         SearchSetting(R.string.island_progressive_blur_exact_title, R.string.island_progressive_blur_exact_desc, "island_progressive_blur_exact"),
@@ -1336,6 +1326,26 @@ object FeatureRegistry {
                 isVisibleInMain = false,
                 searchableSettings =
                     listOf(
+                        SearchSetting(
+                            R.string.island_notif_hub_title,
+                            R.string.island_notif_hub_desc,
+                            "island_notif_hub",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_themed_bubble_title,
+                            R.string.island_notif_hub_title,
+                            "island_notification_hub_options_island_notif_themed_bubble_title",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_force_dismiss_on_open,
+                            R.string.island_notif_hub_title,
+                            "island_notification_hub_options_island_notif_force_dismiss_on_open",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_skip_chat_pictures_title,
+                            R.string.island_notif_section_messages,
+                            "island_notif_skip_chat_pictures",
+                        ),
                         SearchSetting(
                             R.string.island_notif_filter_apps_title,
                             R.string.island_notif_filter_apps_desc,

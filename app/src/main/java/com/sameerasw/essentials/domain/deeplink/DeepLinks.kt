@@ -162,6 +162,7 @@ object DeepLinks {
         val destination = when (featureId) {
             "Island" -> when (second) {
                 "island_media_peek_song_change", "island_media_show_previous", "island_media_show_like" -> "Island media"
+                "island_notif_hub" -> "Island notifications"
                 else -> featureId
             }
             "Island behavior" -> when (second) {
@@ -169,6 +170,7 @@ object DeepLinks {
                 "island_swipe_switch_bubbles" -> "Island interactions"
                 else -> featureId
             }
+            "Island notifications" -> if (second == "island_show_notifications") "Island" else featureId
             "Island interactions" -> if (second == "island_brief_app_search") "Island" else featureId
             else -> featureId
         }

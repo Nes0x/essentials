@@ -120,13 +120,40 @@ val ISLAND_SUB_PAGE_IDS = setOf(
 )
 
 internal val ISLAND_SUB_PAGES = listOf(
+    Triple(ISLAND_NOTIFICATIONS_FEATURE_ID, R.string.island_section_notifications, R.drawable.rounded_notifications_unread_24),
+    Triple(ISLAND_BEHAVIOR_FEATURE_ID, R.string.island_section_behavior, R.drawable.rounded_settings_motion_mode_24),
+    Triple(ISLAND_DURATION_FEATURE_ID, R.string.island_section_duration, R.drawable.rounded_timer_24),
     Triple(ISLAND_PLACEMENT_FEATURE_ID, R.string.island_section_placement, R.drawable.rounded_center_focus_strong_24),
     Triple(ISLAND_VISUALS_FEATURE_ID, R.string.island_section_visuals, R.drawable.rounded_palette_24),
-    Triple(ISLAND_DURATION_FEATURE_ID, R.string.island_section_duration, R.drawable.rounded_timer_24),
-    Triple(ISLAND_BEHAVIOR_FEATURE_ID, R.string.island_section_behavior, R.drawable.rounded_settings_motion_mode_24),
     Triple(ISLAND_INTERACTIONS_FEATURE_ID, R.string.island_section_interactions, R.drawable.rounded_touch_app_24),
-    Triple(ISLAND_NOTIFICATIONS_FEATURE_ID, R.string.island_section_notifications, R.drawable.rounded_notifications_unread_24),
 )
+
+@Composable
+private fun IslandSettingsShortcut(
+    iconRes: Int,
+    titleRes: Int,
+    descriptionRes: Int,
+    featureId: String,
+    settingKey: String,
+    modifier: Modifier = Modifier,
+) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    IconToggleItem(
+        iconRes = iconRes,
+        title = stringResource(titleRes),
+        description = stringResource(descriptionRes),
+        showToggle = false,
+        onClick = {
+            HapticUtil.performVirtualKeyHaptic(view)
+            Destinations.openFeature(context, featureId, settingKey)
+        },
+        trailingContent = {
+            Icon(painterResource(R.drawable.rounded_chevron_right_24), contentDescription = null)
+        },
+        modifier = modifier,
+    )
+}
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -522,7 +549,7 @@ fun IslandPlacementSettingsUI(
             )
         }
 
-        IslandSettingsSection(R.string.island_secondary_bubble_title) {
+        IslandSettingsSection(R.string.island_bubbles_layout_section) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.island_secondary_bubble_title),
@@ -664,12 +691,12 @@ fun IslandPlacementSettingsUI(
                         modifier = Modifier.highlight("island_keep_on_landscape", highlightSetting),
                     )
                 } else {
-                    IconToggleItem(
+                    IslandSettingsShortcut(
                         iconRes = R.drawable.rounded_mobile_rotate_24,
-                        title = stringResource(R.string.island_settings_landscape_link),
-                        description = stringResource(R.string.island_settings_landscape_link_desc),
-                        showToggle = false,
-                        onClick = { Destinations.openFeature(context, ISLAND_BEHAVIOR_FEATURE_ID, "island_keep_on_landscape") },
+                        titleRes = R.string.island_settings_landscape_link,
+                        descriptionRes = R.string.island_settings_landscape_link_desc,
+                        featureId = ISLAND_BEHAVIOR_FEATURE_ID,
+                        settingKey = "island_keep_on_landscape",
                         modifier = Modifier.highlight("island_keep_on_landscape", highlightSetting),
                     )
                 }
@@ -938,18 +965,6 @@ fun IslandVisualsSettingsUI(
                 onSettingsClick = { showGlowSheet = true },
                 modifier = Modifier.highlight("island_show_glow", highlightSetting),
             )
-
-            IconToggleItem(
-                iconRes = R.drawable.rounded_blur_on_24,
-                title = stringResource(R.string.island_other_pulse_title),
-                isChecked = viewModel.isIslandPulseShadow.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandPulseShadow(checked)
-                },
-                onSettingsClick = { showPulseShadowSheet = true },
-                modifier = Modifier.highlight("island_pulse_shadow_on_notification", highlightSetting),
-            )
         }
 
         Column {
@@ -1082,7 +1097,8 @@ fun IslandVisualsSettingsUI(
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_filter_tilt_shift_24,
-                title = stringResource(R.string.island_pulse_shadow_title),
+                title = stringResource(R.string.island_other_pulse_title),
+                description = stringResource(R.string.island_other_pulse_description),
                 isChecked = viewModel.isIslandPulseShadow.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -1832,22 +1848,22 @@ fun IslandNotificationSettingsUI(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        com.sameerasw.essentials.ui.features.display.sheets.IslandVisibilityOptions(
-            "notifications",
-            onLockModeChanged = { lockedDisabled = it == SettingsRepository.ISLAND_LOCK_UNLOCKED },
-        )
         val notificationSettings = remember(context) { SettingsRepository(context) }
         IslandSettingsSection(R.string.island_notif_section_in_island) {
-            IconToggleItem(
-                iconRes = R.drawable.rounded_notifications_unread_24,
-                title = stringResource(R.string.island_notif_show_title),
-                isChecked = viewModel.isIslandShowNotifications.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandShowNotifications(checked)
-                },
-                modifier = Modifier.highlight("island_show_notifications", highlightSetting),
-            )
+            if (!viewModel.isIslandShowNotifications.value || highlightSetting == "island_show_notifications") {
+                IslandSettingsShortcut(
+                    iconRes = R.drawable.rounded_notifications_unread_24,
+                    titleRes = R.string.island_notif_main_switch_title,
+                    descriptionRes = if (viewModel.isIslandShowNotifications.value) {
+                        R.string.island_notif_main_switch_location
+                    } else {
+                        R.string.island_notif_main_switch_off
+                    },
+                    featureId = "Island",
+                    settingKey = "island_show_notifications",
+                    modifier = Modifier.highlight("island_show_notifications", highlightSetting),
+                )
+            }
 
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
@@ -1862,6 +1878,17 @@ fun IslandNotificationSettingsUI(
                 modifier = Modifier.highlight("island_notif_hub", highlightSetting),
             )
         }
+
+        TranslatableText(
+            stringResId = R.string.island_notif_visibility_section,
+            style = MaterialTheme.typography.titleSmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.padding(start = 8.dp),
+        )
+        com.sameerasw.essentials.ui.features.display.sheets.IslandVisibilityOptions(
+            "notifications",
+            onLockModeChanged = { lockedDisabled = it == SettingsRepository.ISLAND_LOCK_UNLOCKED },
+        )
 
         IslandSettingsSection(R.string.island_notif_section_sources) {
             IconToggleItem(
@@ -1967,6 +1994,19 @@ fun IslandNotificationSettingsUI(
             }
         }
 
+        if (!linePeekOn) {
+            IslandSettingsSection(R.string.island_notif_section_heads_up) {
+                IslandSettingsShortcut(
+                    iconRes = R.drawable.rounded_motion_play_24,
+                    titleRes = R.string.island_line_peek_title,
+                    descriptionRes = R.string.island_notif_preview_off_hint,
+                    featureId = ISLAND_BEHAVIOR_FEATURE_ID,
+                    settingKey = "island_line_stage_enabled",
+                    modifier = Modifier.highlight("island_notif_peek_style", highlightSetting),
+                )
+            }
+        }
+
         AnimatedVisibility(
             visible = linePeekOn,
             enter = fadeIn() + expandVertically(),
@@ -2035,21 +2075,21 @@ fun IslandNotificationSettingsUI(
                         modifier = Modifier.highlight("island_notif_expand_apps", highlightSetting),
                     )
                 }
-
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_person_24,
-                    title = stringResource(R.string.island_notif_skip_chat_pictures_title),
-                    showToggle = false,
-                    onClick = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        showSkipChatPicturesSheet = true
-                    },
-                    modifier = Modifier.whatsNewSetting("island_notif_skip_chat_pictures"),
-                )
             }
         }
 
         IslandSettingsSection(R.string.island_notif_section_messages) {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_person_24,
+                title = stringResource(R.string.island_notif_skip_chat_pictures_title),
+                showToggle = false,
+                onClick = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    showSkipChatPicturesSheet = true
+                },
+                modifier = Modifier.highlight("island_notif_skip_chat_pictures", highlightSetting),
+            )
+
             var conversations by remember(notificationSettings) {
                 mutableStateOf(notificationSettings.isIslandNotifConversationsEnabled())
             }
@@ -2092,12 +2132,12 @@ fun IslandNotificationSettingsUI(
                 modifier = Modifier.highlight("island_notif_queue", highlightSetting),
             )
 
-            IconToggleItem(
+            IslandSettingsShortcut(
                 iconRes = R.drawable.rounded_timer_24,
-                title = stringResource(R.string.island_section_duration),
-                description = stringResource(R.string.island_settings_notification_timing_link),
-                showToggle = false,
-                onClick = { Destinations.openFeature(context, ISLAND_DURATION_FEATURE_ID, highlightSetting?.takeIf { it == "island_catch_up_timeout" } ?: "island_catch_up") },
+                titleRes = R.string.island_section_duration,
+                descriptionRes = R.string.island_settings_notification_timing_link,
+                featureId = ISLAND_DURATION_FEATURE_ID,
+                settingKey = highlightSetting?.takeIf { it == "island_catch_up_timeout" } ?: "island_catch_up",
                 modifier = Modifier.highlight(highlightSetting == "island_catch_up" || highlightSetting == "island_catch_up_timeout"),
             )
 

@@ -39,11 +39,30 @@ class DeepLinksTest {
             Triple("island-behavior", "Island placement", "island_expanded_bubbles"),
             Triple("island-behavior", "Island interactions", "island_swipe_switch_bubbles"),
             Triple("island-interactions", "Island", "island_brief_app_search"),
+            Triple("island", "Island notifications", "island_notif_hub"),
+            Triple("island-notifications", "Island", "island_show_notifications"),
         )
         for ((slug, screen, key) in moves) {
             assertEquals(
                 DeepLinkTarget.Feature(screen, key),
                 DeepLinks.parseSegments(listOf(DeepLinks.HOST, slug, key)),
+            )
+        }
+    }
+
+    @Test
+    fun islandSearchUsesTheScreenThatOwnsEachSetting() {
+        val owners = mapOf(
+            "island_show_notifications" to "Island",
+            "island_notif_hub" to "Island notifications",
+            "island_notif_skip_chat_pictures" to "Island notifications",
+            "island_notification_hub_options_island_notif_themed_bubble_title" to "Island notifications",
+            "island_pulse_shadow_on_notification" to "Island visuals",
+        )
+        for ((key, owner) in owners) {
+            assertEquals(
+                listOf(owner),
+                features.filter { feature -> feature.searchableSettings.any { it.targetSettingHighlightKey == key } }.map { it.id },
             )
         }
     }
