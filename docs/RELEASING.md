@@ -11,6 +11,8 @@
 
 ## Release notes
 
+Do not add new entries to the historical backfill. Fix the source PR description for lasting corrections; use the workflow override only for a single run.
+
 In each PR description, use this format or write `None` under `## Release notes` for internal work. Documentation & Validation checks the section on PR creation and edits.
 
 ```markdown
