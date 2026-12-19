@@ -206,7 +206,7 @@ fun WatchfaceSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_palette_24,
                 title = stringResource(R.string.watchface_clock_dual_tone_title),
-                description = stringResource(R.string.watchface_clock_dual_tone_desc),
+                infoText = stringResource(R.string.watchface_clock_dual_tone_desc),
                 isChecked = clockDualTone,
                 onCheckedChange = {
                     clockDualTone = it
@@ -219,7 +219,7 @@ fun WatchfaceSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_circles_24,
                 title = stringResource(R.string.watchface_clock_outline_title),
-                description = stringResource(R.string.watchface_clock_outline_desc),
+                infoText = stringResource(R.string.watchface_clock_outline_desc),
                 isChecked = clockOutline,
                 onCheckedChange = {
                     clockOutline = it
@@ -262,7 +262,7 @@ fun WatchfaceSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_battery_android_frame_6_24,
                 title = stringResource(R.string.watchface_hide_battery_title),
-                description = stringResource(R.string.watchface_hide_battery_desc),
+                infoText = stringResource(R.string.watchface_hide_battery_desc),
                 isChecked = hideBattery,
                 onCheckedChange = {
                     hideBattery = it
@@ -274,7 +274,7 @@ fun WatchfaceSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_mobile_24,
                 title = stringResource(R.string.watchface_hide_device_icons_title),
-                description = stringResource(R.string.watchface_hide_device_icons_desc),
+                infoText = stringResource(R.string.watchface_hide_device_icons_desc),
                 isChecked = hideDeviceIcons,
                 onCheckedChange = {
                     hideDeviceIcons = it
@@ -299,7 +299,7 @@ fun WatchfaceSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_widgets_24,
                 title = stringResource(R.string.watchface_show_complications_title),
-                description = stringResource(R.string.watchface_show_complications_desc),
+                infoText = stringResource(R.string.watchface_show_complications_desc),
                 isChecked = showComplications,
                 onCheckedChange = {
                     showComplications = it
@@ -312,7 +312,7 @@ fun WatchfaceSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_dark_mode_24,
                     title = stringResource(R.string.watchface_complications_on_aod_title),
-                    description = stringResource(R.string.watchface_complications_on_aod_desc),
+                    infoText = stringResource(R.string.watchface_complications_on_aod_desc),
                     isChecked = complicationsOnAod,
                     onCheckedChange = {
                         complicationsOnAod = it
@@ -324,7 +324,7 @@ fun WatchfaceSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_circles_24,
                     title = stringResource(R.string.watchface_complication_outline_title),
-                    description = stringResource(R.string.watchface_complication_outline_desc),
+                    infoText = stringResource(R.string.watchface_complication_outline_desc),
                     isChecked = complicationOutline,
                     onCheckedChange = {
                         complicationOutline = it

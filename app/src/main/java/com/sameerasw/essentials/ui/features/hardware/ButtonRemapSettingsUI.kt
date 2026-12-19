@@ -174,7 +174,7 @@ fun ButtonRemapSettingsUI(
                     IconToggleItem(
                         iconRes = if (isRootEnabled) R.drawable.rounded_numbers_24 else R.drawable.rounded_adb_24,
                         title = stringResource(R.string.button_remap_use_shizuku_title),
-                        description = stringResource(R.string.button_remap_use_shizuku_desc),
+                        infoText = stringResource(R.string.button_remap_use_shizuku_desc),
                         isChecked = viewModel.isButtonRemapUseShizuku.value,
                         onCheckedChange = { enabled ->
                             if (enabled) {

@@ -50,6 +50,8 @@ W becie 4 zmienione ustawienia są wyróżnione. W menu modułów znajdziesz te�
 
 W samej aplikacji dostaniesz aktualizacje forka. Numer najnowszej wersji oryginału jest wyświetlany osobno, dla informacji. [Szczegóły instalacji i wymagania (EN)](https://github.com/sameerasw/essentials/wiki/Installation#system-requirements)
 
+Opisy ustawień, ostrzeżenia i błędy otworzysz ikoną obok funkcji. Wybrane wartości nadal są widoczne.
+
 ## Island i Tasker
 
 Chcesz pokazać na wyspie własne informacje, np. procent baterii z Taskera? Zainstaluj osobno [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) i włącz dodatek w **Island → Island apps**.

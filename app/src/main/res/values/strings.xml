@@ -3580,7 +3580,6 @@
     <string name="island_navigation_waiting">Waiting for directions. Start a route in Maps or another app that sends navigation notifications.</string>
     <string name="island_navigation_android_auto_hidden">Hidden because Android Auto is connected. You can change this in the navigation options.</string>
     <string name="island_calendar_permission_missing">Allow Essentials to read your calendar to show upcoming events.</string>
-    <string name="island_calendar_permission_action">Grant calendar access</string>
     <string name="island_calendar_no_matching_events">No events on Island. Check the selected calendars, time range and hidden events.</string>
     <string name="island_show_timers_title">Timers and stopwatches</string>
     <string name="island_timer_diagnostic_title">Copy clock diagnostics</string>
@@ -4571,9 +4570,12 @@
     <string name="modules_runtime_section">Availability and activity</string>
     <string name="modules_menu_section">Menu visibility only</string>
     <string name="modules_menu_desc">These sections can be hidden without changing existing Android settings or stopping their background behavior.</string>
-    <string name="modules_diy_summary">%1$d enabled · %2$d saved. Turning off pauses automations and hides the tab.</string>
-    <string name="modules_freeze_summary">%1$d selected apps. Hiding does not unfreeze apps.</string>
-    <string name="modules_modes_summary">%1$d active · %2$d saved modes. Hiding does not deactivate them.</string>
+    <string name="modules_diy_summary">%1$d enabled · %2$d saved</string>
+    <string name="modules_diy_help">Turning this off pauses automations and hides the tab.</string>
+    <string name="modules_freeze_summary">%1$d selected apps</string>
+    <string name="modules_freeze_help">Hiding this tab does not unfreeze apps.</string>
+    <string name="modules_modes_summary">%1$d active · %2$d saved modes</string>
+    <string name="modules_modes_help">Hiding this tab does not deactivate modes.</string>
     <string name="modules_menu_only">Hides the menu entry only. Background activity continues.</string>
     <string name="modules_confirm_title">Hide %1$s?</string>
     <string name="modules_diy_confirm">You have %1$d enabled and %2$d saved automations. New triggers and shortcuts will not run while paused. Existing actions may finish and previous system changes may remain. Saved rules and their individual switches are preserved. Android Modes are unaffected.</string>

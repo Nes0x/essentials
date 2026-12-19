@@ -173,7 +173,7 @@ fun FloatingWithContent(
             // 3. Expiring URL Shortener
             IconToggleItem(
                 title = stringResource(R.string.shorten_url_title),
-                description = stringResource(R.string.shorten_url_desc),
+                infoText = stringResource(R.string.shorten_url_desc),
                 iconRes = R.drawable.rounded_smart_button_24,
                 showToggle = false,
                 onClick = {
@@ -1102,7 +1102,7 @@ fun ShortenUrlSheet(
                     // Auto-copy
                     IconToggleItem(
                         title = stringResource(R.string.shorten_settings_auto_copy_title),
-                        description = stringResource(R.string.shorten_settings_auto_copy_desc),
+                        infoText = stringResource(R.string.shorten_settings_auto_copy_desc),
                         iconRes = R.drawable.rounded_content_copy_24,
                         isChecked = autoCopySetting,
                         onCheckedChange = {
@@ -1114,7 +1114,7 @@ fun ShortenUrlSheet(
                     // Auto-strip tracking
                     IconToggleItem(
                         title = stringResource(R.string.shorten_settings_auto_strip_title),
-                        description = stringResource(R.string.shorten_settings_auto_strip_desc),
+                        infoText = stringResource(R.string.shorten_settings_auto_strip_desc),
                         iconRes = R.drawable.rounded_cancel_24,
                         isChecked = autoStripSetting,
                         onCheckedChange = {
@@ -1126,7 +1126,7 @@ fun ShortenUrlSheet(
                     // Notification
                     IconToggleItem(
                         title = stringResource(R.string.shorten_settings_notification_title),
-                        description = stringResource(R.string.shorten_settings_notification_desc),
+                        infoText = stringResource(R.string.shorten_settings_notification_desc),
                         iconRes = R.drawable.rounded_notification_settings_24,
                         isChecked = notificationSetting,
                         onCheckedChange = {

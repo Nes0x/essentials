@@ -34,13 +34,13 @@ internal fun NotificationTimingSettings(settings: SettingsRepository) {
         settingKey = SettingsRepository.KEY_ISLAND_NOTIF_TOUCH_PAUSE,
         iconRes = R.drawable.rounded_timer_24,
         title = stringResource(R.string.island_touch_pause),
-        description = stringResource(R.string.island_touch_pause_desc),
+        infoText = stringResource(R.string.island_touch_pause_desc),
         defaultValue = ForkNotificationSettings.DEFAULT_TOUCH_PAUSE,
     )
     IconToggleItem(
         iconRes = R.drawable.rounded_apps_24,
         title = stringResource(R.string.island_app_durations),
-        description = stringResource(R.string.island_app_durations_desc),
+        infoText = stringResource(R.string.island_app_durations_desc),
         showToggle = false,
         onClick = { picking = true },
     )

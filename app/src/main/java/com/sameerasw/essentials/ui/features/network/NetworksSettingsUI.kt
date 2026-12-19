@@ -256,7 +256,7 @@ fun NetworksSettingsUI(
 
             ConfigSliderItem(
                 title = stringResource(R.string.feat_network_download_rate_limit_title),
-                description = stringResource(R.string.feat_network_download_rate_limit_desc),
+                infoText = stringResource(R.string.feat_network_download_rate_limit_desc),
                 value = sliderValue,
                 onValueChange = { floatVal ->
                     sliderValue = floatVal
@@ -288,7 +288,7 @@ fun NetworksSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_mobile_data_always_on_title),
-                description = stringResource(R.string.feat_mobile_data_always_on_desc),
+                infoText = stringResource(R.string.feat_mobile_data_always_on_desc),
                 isChecked = viewModel.isMobileDataAlwaysOnEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isHasWritePermission) {
@@ -313,7 +313,7 @@ fun NetworksSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_wireless_display_certification_title),
-                description = stringResource(R.string.feat_wireless_display_certification_desc),
+                infoText = stringResource(R.string.feat_wireless_display_certification_desc),
                 isChecked = viewModel.isWirelessDisplayCertificationEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isHasWritePermission) {
@@ -365,7 +365,7 @@ fun NetworksSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_sim_names_title),
-                description = stringResource(R.string.feat_sim_names_desc),
+                infoText = stringResource(R.string.feat_sim_names_desc),
                 iconRes = R.drawable.rounded_android_cell_dual_4_bar_24,
                 showToggle = false,
                 onClick = {

@@ -58,7 +58,7 @@ fun NotificationSnoozingSettingsUI(
         RoundedCardContainer(spacing = 2.dp) {
             IconToggleItem(
                 title = stringResource(R.string.feat_notification_snoozing_title),
-                description = stringResource(R.string.feat_notification_snoozing_desc),
+                infoText = stringResource(R.string.feat_notification_snoozing_desc),
                 isChecked = isSnoozeEnabled,
                 onCheckedChange = {
                     viewModel.setShowNotificationSnoozeEnabled(context, it)

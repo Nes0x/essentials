@@ -123,6 +123,7 @@ import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenuItem
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.cards.FeatureCard
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.ui.core.pickers.PrivilegedModePicker
 import com.sameerasw.essentials.ui.core.cards.PermissionCard
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
@@ -597,7 +598,7 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_mobile_check_24,
                 title = stringResource(R.string.label_auto_check_updates),
                 modifier = Modifier.settingRow(AppSettingsRegistry.AUTO_CHECK_UPDATES, highlightSetting),
-                description = stringResource(R.string.desc_auto_check_updates),
+                infoText = stringResource(R.string.desc_auto_check_updates),
                 isChecked = isAutoUpdateEnabled,
                 onCheckedChange = { viewModel.setAutoUpdateEnabled(it, context) },
             )
@@ -605,7 +606,8 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_experiment_24,
                 title = context.getString(R.string.check_pre_releases_label),
                 modifier = Modifier.settingRow(AppSettingsRegistry.PRE_RELEASES, highlightSetting),
-                description = context.getString(R.string.check_pre_releases_desc),
+                infoText = context.getString(R.string.check_pre_releases_desc),
+                infoWarning = true,
                 isChecked = isPreReleaseCheckEnabled,
                 onCheckedChange = { targetState ->
                     pendingPreReleaseState = targetState
@@ -747,7 +749,7 @@ fun SettingsContent(
             IconToggleItem(
                 iconRes = R.drawable.rounded_apps_24,
                 title = stringResource(R.string.modules_title),
-                description = stringResource(R.string.modules_desc),
+                infoText = stringResource(R.string.modules_desc),
                 showToggle = false,
                 onClick = { showModuleManagement = true },
                 modifier = Modifier.settingRow(AppSettingsRegistry.OPTIONAL_MODULES, highlightSetting),
@@ -886,7 +888,7 @@ fun SettingsContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_settings_motion_mode_24,
                     title = stringResource(R.string.label_adaptive_visual_quality),
-                    description = stringResource(R.string.desc_adaptive_visual_quality),
+                    infoText = stringResource(R.string.desc_adaptive_visual_quality),
                     modifier = Modifier.settingRow(AppSettingsRegistry.ADAPTIVE_VISUAL_QUALITY, highlightSetting),
                     isChecked = viewModel.isAdaptiveVisualQuality.value,
                     onCheckedChange = { viewModel.setAdaptiveVisualQuality(it) },
@@ -908,7 +910,8 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.label_use_blur),
                 modifier = Modifier.settingRow(AppSettingsRegistry.BLUR, highlightSetting),
-                description =
+                infoSeverity = if (isBlurProblematic) MessageSeverity.Error else MessageSeverity.Information,
+                infoText =
                     if (isBlurProblematic) {
                         stringResource(R.string.msg_blur_compatibility_error)
                     } else {
@@ -935,7 +938,7 @@ fun SettingsContent(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_linear_24,
                 title = stringResource(R.string.label_app_light_edge_effect),
-                description = stringResource(R.string.desc_app_light_edge_effect),
+                infoText = stringResource(R.string.desc_app_light_edge_effect),
                 modifier = Modifier.settingRow(AppSettingsRegistry.APP_LIGHT_EDGE_EFFECT, highlightSetting),
                 isChecked = viewModel.isAppLightEdgeEffect.value,
                 enabled = viewModel.isBlurSettingEnabled.value && !isBlurProblematic,
@@ -955,7 +958,7 @@ fun SettingsContent(
             IconToggleItem(
                 iconRes = R.drawable.rounded_settings_motion_mode_24,
                 title = stringResource(R.string.label_reduced_visual_cost),
-                description = stringResource(R.string.desc_reduced_visual_cost),
+                infoText = stringResource(R.string.desc_reduced_visual_cost),
                 modifier = Modifier.settingRow(AppSettingsRegistry.REDUCED_VISUAL_COST, highlightSetting),
                 isChecked = viewModel.isReducedVisualCost.value,
                 onCheckedChange = { viewModel.setReducedVisualCost(it) },
@@ -964,7 +967,7 @@ fun SettingsContent(
             IconToggleItem(
                 iconRes = R.drawable.rounded_settings_motion_mode_24,
                 title = stringResource(R.string.label_motion_blur),
-                description = stringResource(R.string.desc_motion_blur_scope),
+                infoText = stringResource(R.string.desc_motion_blur_scope),
                 modifier = Modifier.settingRow(AppSettingsRegistry.MOTION_BLUR, highlightSetting),
                 isChecked = viewModel.isMotionBlurSettingEnabled.value,
                 onCheckedChange = { viewModel.setMotionBlurEnabled(it, context) },
@@ -986,7 +989,7 @@ fun SettingsContent(
             IconToggleItem(
                 iconRes = R.drawable.rounded_styler_24,
                 title = stringResource(R.string.label_new_feature_glow),
-                description = stringResource(R.string.desc_new_feature_glow),
+                infoText = stringResource(R.string.desc_new_feature_glow),
                 modifier = Modifier.settingRow(AppSettingsRegistry.NEW_FEATURE_GLOW, highlightSetting),
                 isChecked = viewModel.isNewFeatureGlowEnabled.value,
                 onCheckedChange = { viewModel.setNewFeatureGlowEnabled(it) },
@@ -995,7 +998,7 @@ fun SettingsContent(
             IconToggleItem(
                 iconRes = R.drawable.rounded_settings_motion_mode_24,
                 title = stringResource(R.string.label_animated_new_feature_glow),
-                description = stringResource(R.string.desc_animated_new_feature_glow),
+                infoText = stringResource(R.string.desc_animated_new_feature_glow),
                 modifier = Modifier.settingRow(AppSettingsRegistry.ANIMATED_NEW_FEATURE_GLOW, highlightSetting),
                 isChecked = viewModel.isAnimatedNewFeatureGlowEnabled.value,
                 onCheckedChange = { viewModel.setAnimatedNewFeatureGlowEnabled(it) },
@@ -1280,7 +1283,7 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_data_usage_24,
                 title = stringResource(R.string.setting_use_usage_access_title),
                 modifier = Modifier.settingRow(AppSettingsRegistry.USAGE_ACCESS, highlightSetting),
-                description = stringResource(R.string.setting_use_usage_access_desc),
+                infoText = stringResource(R.string.setting_use_usage_access_desc),
                 isChecked = viewModel.isUseUsageAccess.value,
                 onCheckedChange = { viewModel.setUseUsageAccess(it, context) },
             )
@@ -1290,7 +1293,7 @@ fun SettingsContent(
                     iconRes = R.drawable.rounded_auto_awesome_24,
                     title = stringResource(R.string.settings_genai_automation_title),
                     modifier = Modifier.settingRow(AppSettingsRegistry.GENAI_AUTOMATION, highlightSetting),
-                    description = stringResource(R.string.settings_genai_automation_desc),
+                    infoText = stringResource(R.string.settings_genai_automation_desc),
                     isChecked = isGenAIAutomationEnabled,
                     onCheckedChange = { viewModel.setGenAIAutomationEnabled(it, context) },
                 )
@@ -1334,7 +1337,7 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_release_alert_24,
                 title = stringResource(R.string.setting_enable_unsupported_features_title),
                 modifier = Modifier.settingRow(AppSettingsRegistry.UNSUPPORTED_FEATURES, highlightSetting),
-                description = stringResource(R.string.setting_enable_unsupported_features_desc),
+                infoText = stringResource(R.string.setting_enable_unsupported_features_desc),
                 isChecked = viewModel.isEnableUnsupportedFeatures.value,
                 onCheckedChange = { enabled ->
                     if (enabled) {
@@ -1360,7 +1363,8 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_archive_24,
                 title = stringResource(R.string.setting_show_legacy_features_title),
                 modifier = Modifier.settingRow(AppSettingsRegistry.LEGACY_FEATURES, highlightSetting),
-                description = stringResource(R.string.setting_show_legacy_features_desc),
+                infoText = stringResource(R.string.setting_show_legacy_features_desc),
+                infoWarning = true,
                 isChecked = viewModel.isShowLegacyFeatures.value,
                 onCheckedChange = { enabled -> viewModel.setShowLegacyFeatures(enabled, context) },
             )
@@ -1530,7 +1534,8 @@ fun SettingsContent(
                 iconRes = R.drawable.rounded_translate_24,
                 title = stringResource(R.string.settings_translate_mode),
                 modifier = Modifier.settingRow(AppSettingsRegistry.TRANSLATION_MODE, highlightSetting),
-                description =
+                infoWarning = isEnglishApp,
+                infoText =
                     if (isEnglishApp) {
                         stringResource(R.string.translation_english_app_desc)
                     } else {
@@ -1914,7 +1919,7 @@ fun SettingsContent(
                     iconRes = R.drawable.rounded_settings_accessibility_24,
                     title = stringResource(R.string.feat_auto_accessibility_title),
                     modifier = Modifier.settingRow(AppSettingsRegistry.AUTO_ACCESSIBILITY, highlightSetting),
-                    description = stringResource(R.string.feat_auto_accessibility_desc),
+                    infoText = stringResource(R.string.feat_auto_accessibility_desc),
                     isChecked = viewModel.isAutoAccessibilityEnabled.value,
                     onCheckedChange = { viewModel.setAutoAccessibilityEnabled(it, context) },
                 )

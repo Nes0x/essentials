@@ -80,7 +80,7 @@ fun ScreenLockedSecuritySettingsUI(
         ) {
             IconToggleItem(
                 title = stringResource(R.string.screen_locked_security_title),
-                description = stringResource(R.string.screen_locked_security_desc),
+                infoText = stringResource(R.string.screen_locked_security_desc),
                 isChecked = viewModel.isScreenLockedSecurityEnabled.value,
                 onCheckedChange = { isChecked ->
                     if (!isShellGranted) {
@@ -120,7 +120,7 @@ fun ScreenLockedSecuritySettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.screen_locked_disable_notification_interactions_title),
-                description = stringResource(R.string.screen_locked_disable_notification_interactions_desc),
+                infoText = stringResource(R.string.screen_locked_disable_notification_interactions_desc),
                 isChecked = viewModel.isDisableNotificationInteractions.value && isShellGranted,
                 onCheckedChange = { isChecked ->
                     if (!isShellGranted) {

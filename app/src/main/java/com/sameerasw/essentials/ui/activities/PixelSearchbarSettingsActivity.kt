@@ -80,6 +80,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.zIndex
 import androidx.lifecycle.viewmodel.compose.viewModel
+import com.sameerasw.essentials.ui.core.cards.MessageIcon
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.domain.model.Feature
 import com.sameerasw.essentials.services.widgets.WidgetScraperService
@@ -471,7 +472,7 @@ fun PixelSearchbarSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_search_24,
                 title = stringResource(R.string.feat_pixel_searchbar_title),
-                description = stringResource(R.string.feat_pixel_searchbar_desc),
+                infoText = stringResource(R.string.feat_pixel_searchbar_desc),
                 isChecked = isEnabled,
                 onCheckedChange = { enabled ->
                     if (viewModel.isWriteSecureSettingsEnabled.value ||
@@ -706,7 +707,7 @@ fun PixelSearchbarSettingsUI(
                             IconToggleItem(
                                 iconRes = R.drawable.rounded_rounded_corner_24,
                                 title = stringResource(R.string.pixel_searchbar_background_pill_title),
-                                description = stringResource(R.string.pixel_searchbar_background_pill_desc),
+                                infoText = stringResource(R.string.pixel_searchbar_background_pill_desc),
                                 isChecked = viewModel.pixelSearchbarBackgroundPill.value,
                                 onCheckedChange = { enabled ->
                                     viewModel.setPixelSearchbarBackgroundPill(enabled, context)
@@ -817,27 +818,16 @@ fun PixelSearchbarSettingsUI(
                             )
                         },
                         trailingContent = {
-                            Switch(
-                                checked = tapActionEnabled,
-                                onCheckedChange = { enabled ->
-                                    HapticUtil.performVirtualKeyHaptic(view)
-                                    viewModel.setPixelSearchbarTapActionEnabled(enabled, context)
-                                },
-                            )
-                        },
-                        supportingContent = {
-                            TranslatableText(
-                                stringResId = R.string.pixel_searchbar_tap_action_enabled_desc,
-                                style = MaterialTheme.typography.labelMedium,
-                                color =
-                                    if (tapActionEnabled) {
-                                        MaterialTheme.colorScheme.onSurfaceVariant
-                                    } else {
-                                        MaterialTheme.colorScheme.onSurfaceVariant.copy(
-                                            alpha = 0.38f,
-                                        )
+                            Row(verticalAlignment = Alignment.CenterVertically) {
+                                MessageIcon(message = stringResource(R.string.pixel_searchbar_tap_action_enabled_desc))
+                                Switch(
+                                    checked = tapActionEnabled,
+                                    onCheckedChange = { enabled ->
+                                        HapticUtil.performVirtualKeyHaptic(view)
+                                        viewModel.setPixelSearchbarTapActionEnabled(enabled, context)
                                     },
-                            )
+                                )
+                            }
                         },
                         colors =
                             cardListItemColors(),
@@ -878,7 +868,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_apps_24,
                         title = stringResource(R.string.pixel_search_results_apps_title),
-                        description = stringResource(R.string.pixel_search_results_apps_desc),
+                        infoText = stringResource(R.string.pixel_search_results_apps_desc),
                         isChecked = appsEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -890,7 +880,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_image_24,
                         title = stringResource(R.string.pixel_search_results_media_title),
-                        description = stringResource(R.string.pixel_search_results_media_desc),
+                        infoText = stringResource(R.string.pixel_search_results_media_desc),
                         isChecked = mediaEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -911,7 +901,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_description_24,
                         title = stringResource(R.string.pixel_search_results_files_title),
-                        description = stringResource(R.string.pixel_search_results_files_desc),
+                        infoText = stringResource(R.string.pixel_search_results_files_desc),
                         isChecked = filesEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -934,7 +924,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_call_24,
                         title = stringResource(R.string.pixel_search_results_contacts_title),
-                        description = stringResource(R.string.pixel_search_results_contacts_desc),
+                        infoText = stringResource(R.string.pixel_search_results_contacts_desc),
                         isChecked = contactsEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -959,7 +949,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_settings_24,
                         title = stringResource(R.string.pixel_search_results_settings_title),
-                        description = stringResource(R.string.pixel_search_results_settings_desc),
+                        infoText = stringResource(R.string.pixel_search_results_settings_desc),
                         isChecked = settingsEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -971,7 +961,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_rocket_launch_24,
                         title = stringResource(R.string.pixel_search_results_shortcuts_title),
-                        description = stringResource(R.string.pixel_search_results_shortcuts_desc),
+                        infoText = stringResource(R.string.pixel_search_results_shortcuts_desc),
                         isChecked = shortcutsEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -983,7 +973,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_web_24,
                         title = stringResource(R.string.pixel_search_results_web_title),
-                        description = stringResource(R.string.pixel_search_results_web_desc),
+                        infoText = stringResource(R.string.pixel_search_results_web_desc),
                         isChecked = webEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -1009,7 +999,7 @@ fun PixelSearchbarSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_bubble_24,
                         title = stringResource(R.string.pixel_search_use_bubbles_title),
-                        description = stringResource(R.string.pixel_search_use_bubbles_desc),
+                        infoText = stringResource(R.string.pixel_search_use_bubbles_desc),
                         isChecked = bubblesWebEnabled,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -1022,7 +1012,7 @@ fun PixelSearchbarSettingsUI(
                         ConfigPickerItem(
                             iconRes = R.drawable.rounded_search_24,
                             title = stringResource(R.string.pixel_search_engine_title),
-                            description = stringResource(R.string.pixel_search_engine_desc),
+                            infoText = stringResource(R.string.pixel_search_engine_desc),
                             selectedValue = searchEngine,
                             modifier = Modifier.highlight("pixel_search_engine_title"),
                         ) {

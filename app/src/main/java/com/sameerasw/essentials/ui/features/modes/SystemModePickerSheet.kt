@@ -36,6 +36,8 @@ import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.sameerasw.essentials.ui.core.cards.MessageIcon
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.R
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Icon
@@ -108,7 +110,7 @@ internal fun SystemModePickerSheet(
                     PickerRow(
                         icon = rememberSystemModeIconPainter(mode),
                         title = mode.name,
-                        subtitle = if (mode.isEnabled) null else stringResource(R.string.diy_set_mode_disabled),
+                        warning = if (mode.isEnabled) null else stringResource(R.string.diy_set_mode_disabled),
                         selected = selectedId == mode.id,
                         onClick = { onSelect(mode) },
                     )
@@ -138,7 +140,7 @@ private fun PickerRow(
     title: String,
     selected: Boolean,
     onClick: () -> Unit,
-    subtitle: String? = null,
+    warning: String? = null,
 ) {
     val view = LocalView.current
     Row(
@@ -172,13 +174,7 @@ private fun PickerRow(
                 style = MaterialTheme.typography.bodyLarge,
                 color = if (selected) MaterialTheme.colorScheme.onSurface else MaterialTheme.colorScheme.onSurfaceVariant,
             )
-            if (subtitle != null) {
-                Text(
-                    text = subtitle,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
+        if (warning != null) MessageIcon(message = warning, severity = MessageSeverity.Warning)
     }
 }

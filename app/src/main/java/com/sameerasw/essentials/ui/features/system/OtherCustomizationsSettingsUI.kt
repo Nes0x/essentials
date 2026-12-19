@@ -209,7 +209,7 @@ fun OtherCustomizationsSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_disable_rotation_suggestion_title),
-                description = stringResource(R.string.feat_disable_rotation_suggestion_desc),
+                infoText = stringResource(R.string.feat_disable_rotation_suggestion_desc),
                 isChecked = viewModel.isDisableRotationSuggestionEnabled.value,
                 onCheckedChange = { enabled ->
                     if (viewModel.isWriteSecureSettingsEnabled.value ||
@@ -236,7 +236,7 @@ fun OtherCustomizationsSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_allow_overlays_in_settings_title),
-                description = stringResource(R.string.feat_allow_overlays_in_settings_desc),
+                infoText = stringResource(R.string.feat_allow_overlays_in_settings_desc),
                 isChecked = viewModel.isAllowOverlaysInSettingsEnabled.value,
                 onCheckedChange = { enabled ->
                     if (viewModel.isWriteSecureSettingsEnabled.value ||
@@ -276,7 +276,7 @@ fun OtherCustomizationsSettingsUI(
         ) {
             IconToggleItem(
                 title = stringResource(R.string.feat_prefer_gpu_composing_title),
-                description = stringResource(R.string.feat_prefer_gpu_composing_desc),
+                infoText = stringResource(R.string.feat_prefer_gpu_composing_desc),
                 isChecked = viewModel.isPreferGpuComposingEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted) {

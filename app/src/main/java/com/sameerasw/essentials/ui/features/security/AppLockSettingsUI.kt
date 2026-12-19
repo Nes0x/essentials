@@ -125,7 +125,7 @@ fun AppLockSettingsUI(
 
             FeatureCard(
                 title = stringResource(R.string.app_lock_select_apps_title),
-                description = stringResource(R.string.app_lock_select_apps_desc),
+                infoText = stringResource(R.string.app_lock_select_apps_desc),
                 iconRes = R.drawable.rounded_app_registration_24,
                 isEnabled = isAppLockEnabled,
                 showToggle = false,
@@ -137,7 +137,7 @@ fun AppLockSettingsUI(
 
             ConfigPickerItem(
                 title = stringResource(R.string.app_lock_auto_lock_delay_title),
-                description = stringResource(R.string.app_lock_auto_lock_delay_desc),
+                infoText = stringResource(R.string.app_lock_auto_lock_delay_desc),
                 iconRes = R.drawable.rounded_lock_clock_24,
                 isEnabled = isAppLockEnabled,
                 selectedValue = delayLabels[viewModel.appLockAutoLockDelayIndex.intValue],

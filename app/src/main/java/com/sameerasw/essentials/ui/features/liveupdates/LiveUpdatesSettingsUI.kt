@@ -69,7 +69,8 @@ fun LiveUpdatesSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_downloading_24,
                 title = stringResource(R.string.island_live_updates_title),
-                description = stringResource(R.string.live_updates_android_version_desc),
+                infoText = stringResource(R.string.live_updates_android_version_desc),
+                infoWarning = true,
                 showToggle = false,
             )
         }
@@ -162,7 +163,8 @@ fun LiveUpdatesSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_open_in_new_24,
                     title = stringResource(R.string.island_status_permissions_title),
-                    description = stringResource(R.string.live_updates_permissions_missing),
+                    infoText = stringResource(R.string.live_updates_permissions_missing),
+                    infoWarning = true,
                     showToggle = false,
                     onClick = { requestingPermissions = missingPermissions },
                 )

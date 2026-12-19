@@ -57,11 +57,10 @@ fun ConfigPickerItem(
     options: List<Any> = emptyList(),
     infoText: String? = null,
     statusMessage: FeatureMessage? = null,
-    requiredAction: String? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val view = LocalView.current
-    val supportingText = featureSupportingText(description, infoText, statusMessage, requiredAction)
+    val supportingText = featureSupportingText(description, infoText, statusMessage)
     val isTranslationModeActive by TranslationManager.isTranslationModeEnabled
 
     var isMenuExpanded by remember { mutableStateOf(false) }
@@ -92,7 +91,7 @@ fun ConfigPickerItem(
             }
         },
         onLongClick = onLongClickAction,
-        enabled = isEnabled,
+        enabled = isEnabled || (onDisabledClick != null && (statusMessage != null || infoText != null)),
         modifier = modifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically,
         leadingContent =
@@ -163,7 +162,7 @@ fun ConfigPickerItem(
                     if (isTranslationModeActive) {
                         com.sameerasw.essentials.translation.ui.TranslationMenuItems(
                             title = title,
-                            description = description,
+                            description = statusMessage?.text ?: infoText ?: description,
                             options = options,
                             onSelectKey = { key ->
                                 isMenuExpanded = false

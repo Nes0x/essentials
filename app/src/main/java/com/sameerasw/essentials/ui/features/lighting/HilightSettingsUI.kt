@@ -155,7 +155,7 @@ fun HilightNotificationsSettingsUI(
             )
             ConfigSliderItem(
                 title = stringResource(R.string.hilight_cooldown_title),
-                description = stringResource(R.string.hilight_cooldown_desc),
+                infoText = stringResource(R.string.hilight_cooldown_desc),
                 value = viewModel.hilightCooldownSeconds.intValue.toFloat(),
                 onValueChange = { viewModel.setHilightCooldownSeconds(it.toInt()) },
                 valueRange = 0f..300f,

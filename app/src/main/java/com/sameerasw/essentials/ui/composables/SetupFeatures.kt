@@ -1168,7 +1168,7 @@ fun SetupFeatures(
                                                     showSheet = true
                                                 }
                                             },
-                                            description = feature.description,
+                                            infoText = feature.description,
                                             isBeta = feature.isBeta,
                                             isLegacy = feature.isLegacy,
                                             isUnsupported = !feature.isDeviceSupported(context),

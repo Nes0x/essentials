@@ -135,7 +135,8 @@ internal fun ModuleCatalog(viewModel: MainViewModel, unreadFeatures: Set<String>
                         iconRes = feature.iconRes,
                         title = stringResource(feature.title) +
                             if (id in unreadFeatures) " · " + stringResource(R.string.modules_news_label) else "",
-                        description = if (blockers.isEmpty()) effect else stringResource(
+                        infoWarning = blockers.isNotEmpty(),
+                        infoText = if (blockers.isEmpty()) effect else stringResource(
                             R.string.modules_requires, blockers.joinToString { context.getString(it) },
                         ),
                         isChecked = id !in hidden,

@@ -67,7 +67,7 @@ fun WaitSettingsSheet(
             RoundedCardContainer {
                 ConfigSliderItem(
                     title = stringResource(R.string.diy_wait_duration),
-                    description = stringResource(R.string.diy_wait_desc),
+                    infoText = stringResource(R.string.diy_wait_desc),
                     value = stepIndex.toFloat(),
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)

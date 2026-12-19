@@ -96,7 +96,7 @@ fun PowerAndBatterySettingsUI(
         RoundedCardContainer(spacing = 2.dp) {
             ConfigSliderItem(
                 title = stringResource(R.string.label_low_power_trigger_level),
-                description = stringResource(R.string.desc_low_power_trigger_level),
+                infoText = stringResource(R.string.desc_low_power_trigger_level),
                 value = viewModel.lowPowerTriggerLevel.intValue.toFloat(),
                 onValueChange = {
                     viewModel.setLowPowerTriggerLevel(context, it.toInt())
@@ -111,7 +111,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_advertise_is_enabled),
-                description = stringResource(R.string.desc_advertise_is_enabled),
+                infoText = stringResource(R.string.desc_advertise_is_enabled),
                 isChecked = getBool("advertise_is_enabled", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -127,7 +127,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_enable_firewall),
-                description = stringResource(R.string.desc_enable_firewall),
+                infoText = stringResource(R.string.desc_enable_firewall),
                 isChecked = getBool("enable_firewall", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(context, "enable_firewall", it.toString())
@@ -139,7 +139,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_force_all_apps_standby),
-                description = stringResource(R.string.desc_force_all_apps_standby),
+                infoText = stringResource(R.string.desc_force_all_apps_standby),
                 isChecked = getBool("force_all_apps_standby", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -155,7 +155,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_force_background_check),
-                description = stringResource(R.string.desc_force_background_check),
+                infoText = stringResource(R.string.desc_force_background_check),
                 isChecked = getBool("force_background_check", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -182,7 +182,7 @@ fun PowerAndBatterySettingsUI(
             val brightnessAdjust = getBool("enable_brightness_adjustment", true)
             IconToggleItem(
                 title = stringResource(R.string.label_enable_brightness_adjustment),
-                description = stringResource(R.string.desc_enable_brightness_adjustment),
+                infoText = stringResource(R.string.desc_enable_brightness_adjustment),
                 isChecked = brightnessAdjust,
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -223,7 +223,7 @@ fun PowerAndBatterySettingsUI(
             }
             IconToggleItem(
                 title = stringResource(R.string.label_disable_animation),
-                description = stringResource(R.string.desc_disable_animation),
+                infoText = stringResource(R.string.desc_disable_animation),
                 isChecked = getBool("disable_animation", false),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -239,7 +239,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_disable_aod),
-                description = stringResource(R.string.desc_disable_aod),
+                infoText = stringResource(R.string.desc_disable_aod),
                 isChecked = getBool("disable_aod", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(context, "disable_aod", it.toString())
@@ -251,7 +251,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_enable_night_mode),
-                description = stringResource(R.string.desc_enable_night_mode),
+                infoText = stringResource(R.string.desc_enable_night_mode),
                 isChecked = getBool("enable_night_mode", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -277,7 +277,7 @@ fun PowerAndBatterySettingsUI(
         RoundedCardContainer(spacing = 2.dp) {
             IconToggleItem(
                 title = stringResource(R.string.label_disable_launch_boost),
-                description = stringResource(R.string.desc_disable_launch_boost),
+                infoText = stringResource(R.string.desc_disable_launch_boost),
                 isChecked = getBool("disable_launch_boost", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -293,7 +293,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_enable_quick_doze),
-                description = stringResource(R.string.desc_enable_quick_doze),
+                infoText = stringResource(R.string.desc_enable_quick_doze),
                 isChecked = getBool("enable_quick_doze", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -309,7 +309,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_disable_optional_sensors),
-                description = stringResource(R.string.desc_disable_optional_sensors),
+                infoText = stringResource(R.string.desc_disable_optional_sensors),
                 isChecked = getBool("disable_optional_sensors", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -335,7 +335,7 @@ fun PowerAndBatterySettingsUI(
         RoundedCardContainer(spacing = 2.dp) {
             IconToggleItem(
                 title = stringResource(R.string.label_enable_datasaver),
-                description = stringResource(R.string.desc_enable_datasaver),
+                infoText = stringResource(R.string.desc_enable_datasaver),
                 isChecked = getBool("enable_datasaver", false),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(context, "enable_datasaver", it.toString())
@@ -347,7 +347,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_defer_full_backup),
-                description = stringResource(R.string.desc_defer_full_backup),
+                infoText = stringResource(R.string.desc_defer_full_backup),
                 isChecked = getBool("defer_full_backup", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -363,7 +363,7 @@ fun PowerAndBatterySettingsUI(
             )
             IconToggleItem(
                 title = stringResource(R.string.label_defer_keyvalue_backup),
-                description = stringResource(R.string.desc_defer_keyvalue_backup),
+                infoText = stringResource(R.string.desc_defer_keyvalue_backup),
                 isChecked = getBool("defer_keyvalue_backup", true),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -389,7 +389,7 @@ fun PowerAndBatterySettingsUI(
         RoundedCardContainer(spacing = 2.dp) {
             IconToggleItem(
                 title = stringResource(R.string.label_disable_vibration),
-                description = stringResource(R.string.desc_disable_vibration),
+                infoText = stringResource(R.string.desc_disable_vibration),
                 isChecked = getBool("disable_vibration", false),
                 onCheckedChange = {
                     viewModel.updateBatterySaverConstant(
@@ -408,7 +408,7 @@ fun PowerAndBatterySettingsUI(
             val soundTriggerValue = getInt("soundtrigger_mode", 1)
             com.sameerasw.essentials.ui.core.cards.ConfigPickerItem(
                 title = stringResource(R.string.label_soundtrigger_mode),
-                description = stringResource(R.string.desc_soundtrigger_mode),
+                infoText = stringResource(R.string.desc_soundtrigger_mode),
                 selectedValue =
                     when (soundTriggerValue) {
                         0 -> stringResource(R.string.soundtrigger_mode_allow)
@@ -461,7 +461,7 @@ fun PowerAndBatterySettingsUI(
 
             com.sameerasw.essentials.ui.core.cards.ConfigPickerItem(
                 title = stringResource(R.string.label_location_mode),
-                description = stringResource(R.string.desc_location_mode),
+                infoText = stringResource(R.string.desc_location_mode),
                 selectedValue = selectedLabel,
                 iconRes = R.drawable.rounded_location_on_24,
                 isEnabled = isEnabled,
