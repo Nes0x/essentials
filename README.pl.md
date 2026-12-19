@@ -4,7 +4,7 @@
 
 To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://github.com/sameerasw/essentials). Najwięcej zmieniam na wyspie, czyli w małym obszarze przy aparacie. Możesz ustawić, które powiadomienia mają się rozwijać, które zostaną jako ikony i jak długo będą widoczne.
 
-[Pobierz stabilne APK](https://github.com/Nes0x/essentials/releases/latest) · [Strona projektu i przykłady](https://nes0x.github.io/EssentialsProjects/?lang=pl#projects)
+[Strona projektu i przykłady](https://nes0x.github.io/EssentialsProjects/?lang=pl#projects)
 
 ## Co zmienia ten fork?
 
@@ -16,20 +16,26 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z oryginału nadal są w aplikacji. Więcej znajdziesz w [przewodniku po wyspie (EN)](docs/ISLAND_FORK.md) i [wiki oryginalnego Essentials](https://github.com/sameerasw/essentials/wiki).
 
-[Zapowiedź wersji 23 (EN)](README.md#version-23-preview)
+## Co nowego w wersji 23?
 
-W **Ustawieniach → Moduły aplikacji** znajdziesz funkcje pogrupowane w kategorie. Przed ukryciem funkcji zobaczysz, które zadania w tle mogą się zatrzymać.
+[Pełna lista zmian od 22.1, Build 75 (EN)](docs/releases/23.0.md).
+
+### Z oryginalnego Essentials
+
+- Nowe Podsumowanie z wyszukiwarką aplikacji i kartami na żywo.
+- Galeria ustawień, nowy odtwarzacz i wspólny podgląd kilku minutników.
+- Więcej akcji w DIY, które możesz uruchamiać z Taskera lub MacroDroida.
 
 ### Moje zmiany w forku
 
-- **Mniej rzeczy w menu.** Nieużywane funkcje możesz ukrywać, część także przez przytrzymanie kafelka. Wybrane funkcje, np. automatyczne sprzątanie zrzutów, wstrzymują też pracę w tle, zachowując ustawienia. [Zmiany modułów (EN)](https://github.com/Nes0x/essentials/pull/59)
+- **Czytelniejsze moduły.** Kafelki mają większe ikony i krótsze opisy. Przed ukryciem funkcji zobaczysz, które zadania w tle mogą się zatrzymać. Ustawienia zostaną. [Zmiany modułów (EN)](https://github.com/Nes0x/essentials/pull/59)
 - **Mniej powtarzania reguł.** Jedna reguła wyspy może obejmować kilka aplikacji, rodzajów elementów lub trybów ekranu. [Reguły wyświetlania (EN)](https://github.com/Nes0x/essentials/pull/54)
 - **Powiadomienia zachowują się bardziej przewidywalnie.** Poprawiłem obsługę edytowanych wiadomości. Powiadomienie z kolejki ustawione jako ikona albo krótki podgląd nie przejmuje już rozwiniętej karty poprzedniej wiadomości. [Edycje wiadomości (EN)](https://github.com/Nes0x/essentials/pull/60) · [Kolejka (EN)](https://github.com/Nes0x/essentials/pull/67)
 - **Więcej kontroli nad efektami.** Możesz wybrać profil wydajności albo samodzielnie ustawić rozmycie, animacje i podświetlenie obrysu. W Brief nadal ustawisz zegar i datę w dwóch wierszach. Na Motoroli możesz ukryć ikonę IMS/VoLTE bez wyłączania samej usługi. [Efekty (EN)](https://github.com/Nes0x/essentials/pull/52) · [Ikona na Motoroli (EN)](https://github.com/Nes0x/essentials/pull/64)
 
 ## Instalacja
 
-1. Pobierz [podpisany APK](https://github.com/Nes0x/essentials/releases/latest). Aplikacja działa od Androida 8, ale niektóre funkcje potrzebują nowszego systemu lub dodatkowych uprawnień.
+1. Zainstaluj podpisany APK wersji Nes0x. Aplikacja działa od Androida 8, ale niektóre funkcje potrzebują nowszego systemu lub dodatkowych uprawnień.
 2. Jeśli masz już ten fork, zwykle możesz go zaktualizować bez utraty ustawień. Jeśli przechodzisz z oryginału albo wersji podpisanej innym kluczem, **najpierw wyeksportuj ustawienia**. Android może wymagać odinstalowania starej aplikacji, co może usunąć jej dane.
 3. Otwórz Essentials, włącz **Island** i przyznaj uprawnienia potrzebne do wybranych funkcji.
 
