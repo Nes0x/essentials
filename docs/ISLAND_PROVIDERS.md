@@ -172,7 +172,7 @@ Requests over the limits are silently dropped.
 
 Provide `briefCards = listOf(BriefCardPayload(...))` in the payload to appear in the Brief overview. A card has a title, subtitle, icon, optional trailing icon and text, and an optional `pageHeightDp`. With a page height, tapping the card opens a page whose surface key is `IslandSurfaceKey.brief(card.key)`; return content for it from `ExpandedContent` the same way as for items.
 
-Set `shape = IslandCardShape.SQUARE` for a half-width square card. Two squares next to each other in your card order share a row, and a lone one keeps to half the width. The user orders each provider's cards in Brief settings and can pick either shape there, so write titles and subtitles that read well in both. Hosts that predate shapes show every card as wide.
+Set `shape = IslandCardShape.SQUARE` for a half-width square card. Square entries can share a row. A lone square widens when nothing else can share its row. In **Island → Brief → Sections → Edit**, the user can choose a shape for the entire provider; that choice overrides individual card preferences. Write titles and subtitles that work in either layout. Hosts that predate shapes show every card as wide.
 
 Older hosts ignore `shape` and `drawsContent`. `HostInfo.supportsCardShapes` is true on hosts that understand them, if a card only makes sense there.
 

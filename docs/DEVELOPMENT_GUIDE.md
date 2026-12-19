@@ -8,6 +8,15 @@ Clone `https://github.com/Nes0x/essentials.git` for fork work. Use Android Studi
 
 Some device tests require [Shizuku](https://shizuku.rikka.app/) or root. For UI work check Material 3, dynamic color, dark mode, scalable text, accessibility labels and errors in both languages.
 
+## UI defaults
+
+Use the fork's current Jetpack Compose and Material 3 Expressive screens as the reference. Start with the adjacent screen and shared `ui/core` components, not a new design system. The [README gallery](../README.md#screenshots) shows upstream Essentials; don't use it as evidence of fork-specific layouts.
+
+- **Settings and modules:** Use rounded groups with comfortable space between sections. Reuse [`IconToggleItem`](../app/src/main/java/com/sameerasw/essentials/ui/core/cards/IconToggleItem.kt) for a normal setting and [`ModuleManagementSheet`](../app/src/main/java/com/sameerasw/essentials/ui/core/sheets/ModuleManagementSheet.kt) for the module layout. Keep a plain title and a short description when it adds meaning. The Island calendar switch intentionally has no subtitle. Keep hide, pause and restore distinct in confirmations.
+- **Icons:** Reuse the project's Material-style rounded icons. Use a single semantic leading icon for a main setting or section, not another copy at every nested row or beside a switch that already conveys the action. Keep labels visible. Put status and actionable help next to the relevant control using [`MessageIcon`](../app/src/main/java/com/sameerasw/essentials/ui/core/cards/MessageIcon.kt) as described in [Settings messages](#settings-messages). Don't move useful descriptions or required warnings into a tooltip.
+- **Theme and accessibility:** Use the existing Material color roles and shapes rather than fixed green or new color tokens. Verify light, dark, dynamic color and Pitch Black. Give icon-only buttons localized accessibility labels and a 48 dp touch target; decorative icons next to a label should not be announced twice. Keep actions readable at large font sizes and avoid using color alone for status.
+- **Island-specific surfaces:** Reuse the existing Island/Brief layouts and distinguish icon or line previews from expanded content. Check wide and square cards against the [provider contract](ISLAND_PROVIDERS.md#6-brief-cards), and keep screen size and placement settings in mind. Check affected screens in English and Polish on a narrow device; record whether evidence is from previews, an emulator or a phone.
+
 ## Core Architectural & Development Principles
 
 ### 1. State Management & ViewModel Integration
