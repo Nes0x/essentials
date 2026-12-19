@@ -37,6 +37,8 @@ class SharedSettingSchemaTest {
             "island_lock_mode_",
             "island_chip_",
             "island_brief_only_",
+            // Recently opened package names stay on this device.
+            "island_brief_recent_apps",
             "island_bubble_",
             // Device addresses, provider IDs, local UI state, and a legacy carousel fallback.
             "island_devices_alerts_muted",
@@ -67,6 +69,14 @@ class SharedSettingSchemaTest {
         assertTrue("Add to SharedSettingSchema or notShared: $unlisted", unlisted.isEmpty())
         val leaked = notShared.filter { SharedSettingSchema.specOf(it) != null }
         assertTrue("Should not be shared: $leaked", leaked.isEmpty())
+    }
+
+    @Test
+    fun timerAndDeviceAlertOptionsAreShareableButRecentAppPackagesAreNot() {
+        assertTrue(SharedSettingSchema.specOf("island_timers_stack") != null)
+        assertTrue(SharedSettingSchema.specOf("island_notif_peek_on_landscape") != null)
+        assertTrue(SharedSettingSchema.specOf("island_devices_alerts_new") != null)
+        assertTrue(SharedSettingSchema.specOf("island_brief_recent_apps") == null)
     }
 
     @Test

@@ -51,6 +51,14 @@ class CompactCell(
     val content: @Composable () -> Unit,
 )
 
+class IslandLiveCard(
+    val key: String,
+    val icon: @Composable () -> Unit,
+    val value: String,
+    val label: String,
+    val onClick: (() -> Unit)? = null,
+)
+
 class LineContent(
     val icon: @Composable () -> Unit,
     start: String,
@@ -59,6 +67,8 @@ class LineContent(
     val showLeftIcon: Boolean = true,
     // Icon + title only on line peek
     val condensed: Boolean = false,
+    val counter: Boolean = false,
+    val inlineText: String? = null,
 ) {
     val start: String = start.singleLine()
     val end: String = end.singleLine()
@@ -214,6 +224,10 @@ class IslandItem(
     val expandedParticles: Boolean = false,
     val chipLabel: String? = null,
     val chipProgress: Float? = null,
+    val chipStacked: Boolean = false,
+    val holdsExpanded: Boolean = false,
+    val liveCards: List<IslandLiveCard> = emptyList(),
+    val inlinePeek: Boolean = false,
 ) {
     var userPriority: Int? = null
 
@@ -261,6 +275,30 @@ class IslandItem(
         expandedParticles = expandedParticles,
         chipLabel = chipLabel,
         chipProgress = chipProgress,
+        chipStacked = chipStacked,
+        holdsExpanded = holdsExpanded,
+        liveCards = liveCards,
+        inlinePeek = inlinePeek,
+    ).also { it.userPriority = userPriority }
+
+    fun asInlinePeek(cells: List<CompactCell>) = IslandItem(
+        key = key,
+        priority = priority,
+        placement = CompactPlacement.Dynamic,
+        compact = cells,
+        line = line,
+        expanded = expanded,
+        accent = accent,
+        outlineAccent = outlineAccent,
+        outlineEffect = outlineEffect,
+        shake = shake,
+        onOpen = onOpen,
+        interactions = interactions,
+        sourcePackage = sourcePackage,
+        contentId = contentId,
+        updateKey = updateKey,
+        chip = false,
+        inlinePeek = true,
     ).also { it.userPriority = userPriority }
 
     fun withChip(value: Boolean) = IslandItem(
@@ -307,6 +345,10 @@ class IslandItem(
         expandedParticles = expandedParticles,
         chipLabel = chipLabel,
         chipProgress = chipProgress,
+        chipStacked = chipStacked,
+        holdsExpanded = holdsExpanded,
+        liveCards = liveCards,
+        inlinePeek = inlinePeek,
     ).also { it.userPriority = userPriority }
 
     val effectivePriority: Int get() = priorityOverride ?: userPriority ?: priority

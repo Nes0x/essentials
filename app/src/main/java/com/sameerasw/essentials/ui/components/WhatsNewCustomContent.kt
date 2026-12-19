@@ -18,10 +18,14 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -35,6 +39,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -43,6 +48,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.domain.configshare.ConfigGallery
 import com.sameerasw.essentials.island.remote.OvercastLink
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
@@ -56,63 +62,53 @@ private data class ReleaseHighlight(
     val titleRes: Int,
     val summaryRes: Int,
     val bodyRes: Int,
+    val showGalleryLink: Boolean = false,
 )
 
 private val releaseHighlights =
     listOf(
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_cake_24,
-            titleRes = R.string.whats_new_birthday_title,
-            summaryRes = R.string.whats_new_birthday_summary,
-            bodyRes = R.string.whats_new_birthday_body,
-        ),
-        ReleaseHighlight(
-            iconRes = R.drawable.rounded_photo_filter_24,
-            titleRes = R.string.whats_new_modes_title,
-            summaryRes = R.string.whats_new_modes_summary,
-            bodyRes = R.string.whats_new_modes_body,
-        ),
-        ReleaseHighlight(
             iconRes = R.drawable.rounded_share_24,
-            titleRes = R.string.whats_new_share_island_title,
-            summaryRes = R.string.whats_new_share_island_summary,
-            bodyRes = R.string.whats_new_share_island_body,
+            titleRes = R.string.whats_new_23_sharing_title,
+            summaryRes = R.string.whats_new_23_sharing_summary,
+            bodyRes = R.string.whats_new_23_sharing_body,
+            showGalleryLink = true,
         ),
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_repartition_24,
-            titleRes = R.string.whats_new_order_title,
-            summaryRes = R.string.whats_new_order_summary,
-            bodyRes = R.string.whats_new_order_body,
+            iconRes = R.drawable.rounded_bubble_chart_24,
+            titleRes = R.string.whats_new_23_split_title,
+            summaryRes = R.string.whats_new_23_split_summary,
+            bodyRes = R.string.whats_new_23_split_body,
         ),
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_apps_24,
-            titleRes = R.string.whats_new_island_apps_title,
-            summaryRes = R.string.whats_new_island_apps_summary,
-            bodyRes = R.string.whats_new_island_apps_body,
+            iconRes = R.drawable.rounded_search_24,
+            titleRes = R.string.whats_new_23_brief_title,
+            summaryRes = R.string.whats_new_23_brief_summary,
+            bodyRes = R.string.whats_new_23_brief_body,
         ),
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_wallpaper_24,
-            titleRes = R.string.whats_new_wallpaper_title,
-            summaryRes = R.string.whats_new_wallpaper_summary,
-            bodyRes = R.string.whats_new_wallpaper_body,
+            iconRes = R.drawable.rounded_invert_colors_24,
+            titleRes = R.string.whats_new_23_contrast_title,
+            summaryRes = R.string.whats_new_23_contrast_summary,
+            bodyRes = R.string.whats_new_23_contrast_body,
         ),
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_admin_panel_settings_24,
-            titleRes = R.string.whats_new_ops_title,
-            summaryRes = R.string.whats_new_ops_summary,
-            bodyRes = R.string.whats_new_ops_body,
+            iconRes = R.drawable.rounded_watch_24,
+            titleRes = R.string.whats_new_23_wear_title,
+            summaryRes = R.string.whats_new_23_wear_summary,
+            bodyRes = R.string.whats_new_23_wear_body,
         ),
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_palette_24,
-            titleRes = R.string.whats_new_appearance_title,
-            summaryRes = R.string.whats_new_appearance_summary,
-            bodyRes = R.string.whats_new_appearance_body,
+            iconRes = R.drawable.rounded_music_note_24,
+            titleRes = R.string.whats_new_23_media_title,
+            summaryRes = R.string.whats_new_23_media_summary,
+            bodyRes = R.string.whats_new_23_media_body,
         ),
         ReleaseHighlight(
-            iconRes = R.drawable.rounded_celebration_24,
-            titleRes = R.string.whats_new_tour_title,
-            summaryRes = R.string.whats_new_tour_summary,
-            bodyRes = R.string.whats_new_tour_body,
+            iconRes = R.drawable.rounded_extension_24,
+            titleRes = R.string.whats_new_23_providers_title,
+            summaryRes = R.string.whats_new_23_providers_summary,
+            bodyRes = R.string.whats_new_23_providers_body,
         ),
     )
 
@@ -127,6 +123,7 @@ fun WhatsNewCustomContent(
 ) {
     val context = LocalContext.current
     val view = LocalView.current
+    val uriHandler = LocalUriHandler.current
     val overcastInstalled = OvercastLink.isInstalled(context)
     var expandedSection by rememberSaveable { mutableStateOf<Int?>(0) }
 
@@ -157,6 +154,22 @@ fun WhatsNewCustomContent(
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (item.showGalleryLink) {
+                    FilledTonalButton(
+                        onClick = {
+                            HapticUtil.performUIHaptic(view)
+                            uriHandler.openUri(ConfigGallery.WEB_URL)
+                        },
+                    ) {
+                        Icon(
+                            painter = painterResource(R.drawable.rounded_photo_library_24),
+                            contentDescription = null,
+                            modifier = Modifier.size(ButtonDefaults.IconSize),
+                        )
+                        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                        TranslatableText(R.string.config_gallery_browse)
+                    }
+                }
             }
         }
 

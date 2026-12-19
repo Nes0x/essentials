@@ -2017,6 +2017,7 @@
     <string name="keep_in_full_screen_title">Держать в полном экране</string>
     <string name="disable_interactions_in_full_screen_title">Отключить жесты в полноэкранном режиме</string>
     <string name="island_balance_compact_title">Визуальная балансировка компактного острова</string>
+    <string name="island_balance_split_unavailable">Unavailable while secondary bubbles are split</string>
     <string name="island_neural_expressive_title">Анимация при расширении</string>
     <string name="island_neural_expressive_always_title">Всегда показывать при расширении</string>
     <string name="island_statusbar_aware_width_title">Ширина панели состояния </string>
@@ -2571,6 +2572,13 @@
     <string name="diy_share_copy">Copy</string>
     <string name="diy_share_copied">Copied to clipboard</string>
     <string name="diy_import_paste">Paste from clipboard</string>
+    <string name="diy_paste_action_empty">No copied action to paste</string>
+    <string name="island_timers_stack_title">Stack individual timers</string>
+    <string name="island_brief_live_activities_title">Live activities</string>
+    <string name="island_brief_square_hint">Tiles will be squared when there are at least 2 available</string>
+    <string name="island_notif_peek_on_landscape_title">Line peek on landscape</string>
+    <string name="island_timers_stack_info">Some clock apps send all running timers as a single notification.\n\nOff: each timer is its own live activity.\n\nOn: the timers share one live activity. The compact view shows the countdown with the lowest time left, and the expanded card lists them all.\n\nButtons come from the clock app. With several timers running, Google Clock only offers one that resets all of them, so it affects every timer wherever you tap it.</string>
+    <string name="diy_paste_action_unsupported">This action can\'t be used here</string>
     <string name="diy_import_clipboard_empty">Clipboard is empty</string>
     <string name="diy_import_sheet_title">Import automation</string>
     <string name="diy_import_action">Import</string>
@@ -2776,6 +2784,19 @@
     <string name="diy_external_broadcast">Broadcast</string>
     <string name="diy_external_broadcast_action">Intent action</string>
     <string name="diy_external_broadcast_package">Package name (optional)</string>
+    <string name="diy_external_broadcast_class">Class name (optional)</string>
+    <string name="diy_external_broadcast_data">Data URI (optional)</string>
+    <string name="diy_external_broadcast_mime_type">MIME type (optional)</string>
+    <string name="diy_external_broadcast_category">Category (optional)</string>
+    <string name="diy_external_extra_add">Add extra</string>
+    <string name="diy_external_extra_type">Extra type</string>
+    <string name="diy_external_extra_key">Extra key</string>
+    <string name="diy_external_extra_type_string">Text</string>
+    <string name="diy_external_extra_type_boolean">True or false</string>
+    <string name="diy_external_extra_type_int">Integer</string>
+    <string name="diy_external_extra_type_long">Long integer</string>
+    <string name="diy_external_extra_type_float">Decimal</string>
+    <string name="diy_external_extra_type_uri">URI</string>
     <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
     <string name="island_section_compact_layout">Compact layout</string>
     <string name="app_developer_name">Sameera Wijerathna</string>
@@ -2830,8 +2851,6 @@
     <string name="island_brief_carousel_last">Последний выбор</string>
     <string name="island_brief_wide_font_title">Широкий шрифт часов</string>
     <string name="island_brief_translucent_cards_title">Полупрозрачные карточки</string>
-    <string name="island_brief_square_alone_message">Квадратные карточки лучше смотрятся парами. Добавьте ещё одну, иначе эта будет одна.</string>
-    <string name="island_brief_square_save_anyway">Всё равно сохранить</string>
     <string name="island_brief_availability_title">Доступность</string>
     <string name="island_brief_carousel_hidden_items">Скрытые элементы</string>
     <string name="island_devices_alerts_title">Показывать уведомления о подключении для</string>
@@ -2839,4 +2858,16 @@
     <string name="island_providers_new">Новое</string>
     <string name="island_timers_peek_on_start_title">Показывать при запуске</string>
     <string name="duo_shadow_title">Тень</string>
+    <string name="island_gesture_visuals_hint">Включите функцию «Время и заряд батареи», чтобы отслеживать изменения громкости, яркости и режима звука на острове</string>
+    <string name="island_battery_percentage_conditional_title">% o показывать только при процентах ниже уровня...</string>
+    <string name="island_devices_manage_in_batteries">устройства </string>
+    <string name="island_battery_status_icon_title">Показать значок</string>
+    <string name="setting_hidden_debugging_help_1">в Android 17 QPR1 Google представила изменение В Android 17 QPR1 Google внесла изменение, при котором статус параметров разработчика и отладки по USB скрыт для сторонних приложений и всегда отображается как 0.</string>
+    <string name="setting_hidden_debugging_help_2">This helps to counter the garbage banking and other Это помогает противостоять некачественным банковским и другим приложениям с нелепыми мерами безопасности, которым мы также противодействуем с помощью функции «Заткнись».</string>
+    <string name="setting_hidden_debugging_help_3">But this also breaks the detection for Essentials. In this case, enable this option to use Shizuku shell to Но это также нарушает обнаружение для Essentials. В этом случае включите эту опцию, чтобы использовать оболочку Shizuku для определения статуса, что по-прежнему возможно. Имейте в виду, что беспроводная отладка не скрыта.</string>
+    <string name="bt_order_separator">устройства ниже скрыты </string>
+    <string name="status_glance_calendar_options_title">Параметры ивентов календаря</string>
+    <string name="duo_tap_for_brief_title">касание для сводки</string>
+    <string name="downloading_update_progress">Скачиваем обновление (%1$d%%)</string>
+    <string name="app_tasker_island">Интеграция Tasker</string>
 </resources>

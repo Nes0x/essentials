@@ -15,6 +15,7 @@ import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.ui.activityBubbleIcons
 import com.sameerasw.essentials.island.ui.OVERLAP_MAX
 import com.sameerasw.essentials.island.ui.inlineBubbleCell
+import com.sameerasw.essentials.island.ui.inlinePeekCells
 import com.sameerasw.essentials.island.ui.overlapMinFactor
 import com.sameerasw.essentials.island.ui.overlapSlots
 import kotlin.math.abs
@@ -164,7 +165,7 @@ class IslandController(
                 if (expandedKey == null) return
                 clearFocus()
                 if (next.line != null) {
-                    startPeek(focused, request.durationMs, request.sticky, automatic = true)
+                    startPeek(next, request.durationMs, request.sticky, automatic = true)
                 }
             }
             else -> Unit
@@ -231,6 +232,7 @@ class IslandController(
     private fun allowedByVisibilityRules(group: String, item: IslandItem): Boolean {
         val launcherOk =
             item.bypassLauncherOnly ||
+                item.key == expandedKey ||
                 when (launcherModes[group]) {
                     SettingsRepository.ISLAND_LAUNCHER_HIDE -> !onLauncher
                     SettingsRepository.ISLAND_LAUNCHER_ONLY -> onLauncher
@@ -322,6 +324,7 @@ class IslandController(
             }
             Presentation.EXPANDED -> Unit
         }
+        if (expandedKey?.let { it != key && holdsExpanded(it) } == true) return
         expand(key, sticky, automatic = true)
         if (expandedKey == key) onAutoExpand?.invoke()
     }
@@ -408,6 +411,8 @@ class IslandController(
         recompute()
     }
 
+    fun holdsExpanded(itemKey: String): Boolean = allItems(includeBriefOnly = true)[itemKey]?.holdsExpanded == true
+
     fun canExpand(itemKey: String): Boolean = !suppressed && allItems(includeBriefOnly = true)[itemKey]?.expanded != null
 
     fun expand(itemKey: String, sticky: Boolean = false, manual: Boolean = false, automatic: Boolean = false) {
@@ -427,13 +432,25 @@ class IslandController(
         if ((!lineStageEnabled && !force) || suppressed || expandedKey != null) return
         val item = allItems()[itemKey] ?: return
         if (item.line == null) return
-        startPeek(itemKey, durationMs, sticky, automatic)
+        startPeek(item, durationMs, sticky, automatic)
         recompute()
     }
 
-    private fun startPeek(itemKey: String, durationMs: Long, sticky: Boolean, automatic: Boolean) {
+    private fun startPeek(item: IslandItem, durationMs: Long, sticky: Boolean, automatic: Boolean) {
+        val itemKey = item.key
         pendingCollapse = null
         cancelPeek()
+        if (item.inlinePeek) {
+            inlineKey = itemKey
+            inlineTimer = scheduler.schedule(durationMs) {
+                if (inlineKey == itemKey) {
+                    inlineKey = null
+                    recompute()
+                }
+            }
+            recompute()
+            return
+        }
         peekKey = itemKey
         automaticFocus = automatic
         stickyFocus = sticky
@@ -442,6 +459,9 @@ class IslandController(
     }
 
     private var userHold = false
+
+    private var inlineKey: String? = null
+    private var inlineTimer: Cancellable? = null
 
     fun setUserHold(held: Boolean) {
         if (userHold == held) return
@@ -489,6 +509,9 @@ class IslandController(
     }
 
     private fun cancelPeek() {
+        inlineTimer?.cancel()
+        inlineTimer = null
+        inlineKey = null
         peekTimer?.cancel()
         peekTimer = null
         peekKey = null
@@ -511,7 +534,7 @@ class IslandController(
                     .filter { presentation(source, it) != Presentation.HIDDEN }
                     .filter { allowedByVisibilityRules(it.priorityGroup ?: source, it) }
                     .map { item -> chipOverrides[item.priorityGroup ?: source]?.takeIf { it != item.chip }?.let(item::withChip) ?: item }
-                    .filter { !isUpdateOnly(source, it) || it.key in revealTimers }
+                    .filter { !isUpdateOnly(source, it) || it.key in revealTimers || it.key == expandedKey }
                     .filter { includeBriefOnly || it.key == expandedKey || (it.priorityGroup ?: source) !in briefOnlySources }
             }
             .map(::inlineBubbleIfDisabled)
@@ -534,6 +557,7 @@ class IslandController(
             pendingCollapse = null
             cancelPeek()
         }
+        val inline = inlineKey?.let { items[it] }?.takeIf { it.line != null }?.let { it.asInlinePeek(inlinePeekCells(it)) }
 
         val liveProgress = items.values.any { item ->
             item.sideBubble?.let { it.priority == SideBubblePriority.PROGRESS && !it.whenOccupiedOnly && it.icons.isNotEmpty() } == true
@@ -545,6 +569,7 @@ class IslandController(
             bubbledSources.flatMap { itemsBySource[it].orEmpty() }
                 .mapNotNull { items[it.key] }
                 .filter { it.compactVisible && it.compact.isNotEmpty() && it.sideBubble == null }
+                .filterNot { inline != null && it.key.substringBefore('.') == inline.key.substringBefore('.') }
                 .sortedBy { it.effectivePriority }
         } else {
             emptyList()
@@ -567,10 +592,18 @@ class IslandController(
         val mediaBubble = mediaItem?.sideBubble?.takeIf { secondaryBubbleEnabled && (split || !liveProgress) }
         val bubbleOwner = if (split) notificationOwner else ownerFor(false)
         val chipKeys = chips.mapTo(HashSet()) { it.key }
-        val merged = mergedBubble(items, bubbleOwner.takeUnless { split }, mediaBubble, chips)
+        val roomyMerged = mergedBubble(items, bubbleOwner.takeUnless { split }, mediaBubble, chips, single = false)
+        val shrink = inline != null && !inlineFits(
+            inline,
+            hub = if (split) bubbleOwner?.sideBubble else roomyMerged ?: bubbleOwner?.sideBubble,
+            activities = roomyMerged.takeIf { split },
+            hubOnRight = bubbleOnRight && center,
+        )
+        val merged = if (shrink) mergedBubble(items, bubbleOwner.takeUnless { split }, mediaBubble, chips, single = true) else roomyMerged
         val usesBubbleOnly = (split || merged == null) && bubbleOwner?.sideBubble?.whenOccupiedOnly == true
-        val hub = if (split) bubbleOwner?.sideBubble else merged ?: bubbleOwner?.sideBubble
-        val activities = merged.takeIf { split }
+        fun SideBubble?.fitted() = if (shrink) this?.singleIcon() else this
+        val hub = (if (split) bubbleOwner?.sideBubble else merged ?: bubbleOwner?.sideBubble).fitted()
+        val activities = merged.takeIf { split }.fitted()
         val hubFactor = hub?.let { overlapMinFactor(it.icons) } ?: 0f
         val activityFactor = activities?.let { overlapMinFactor(it.icons) } ?: 0f
         val hubCells = if (hub != null) ceil(hubFactor).toInt() else 0
@@ -583,10 +616,11 @@ class IslandController(
         val mirrored = center && if (!split && leftWidth != rightWidth) rightWidth > leftWidth else bubbleOnRight
         fun CompactArrangement.flipped() = if (mirrored) CompactArrangement(after, before, visibleItems) else this
         val bubbleCount = listOfNotNull(hub, activities).size
+        val pool = inline?.let(::listOf) ?: items.values.filter {
+            it.compactVisible && !(usesBubbleOnly && it.key == bubbleOwner?.key) && !(mediaBubble != null && it.key == mediaItem?.key) && it.key !in chipKeys
+        }
         val arrangement = CompactLayoutEngine.arrange(
-            items.values.filter {
-                it.compactVisible && !(usesBubbleOnly && it.key == bubbleOwner?.key) && !(mediaBubble != null && it.key == mediaItem?.key) && it.key !in chipKeys
-            }.map { item ->
+            pool.map { item ->
                 CompactEntry(
                     item.key,
                     item.effectivePriority,
@@ -622,6 +656,7 @@ class IslandController(
         val stage = when {
             feedbackActive && !suppressed && expandedKey == null && peekKey == null -> IslandStage.Compact
             items.isEmpty() -> IslandStage.Hidden
+            inline != null && expandedKey == null -> IslandStage.Compact
             expandedKey != null -> IslandStage.Expanded
             peekKey != null -> IslandStage.Line
             isDismissed -> IslandStage.Hidden
@@ -629,7 +664,8 @@ class IslandController(
             else -> IslandStage.Compact
         }
         val previous = _state.value.stage
-        val shownArrangement = if (isDismissed) CompactArrangement.Empty else arrangement
+        val shownArrangement = if (isDismissed && inline == null) CompactArrangement.Empty else arrangement
+        val shownItems = if (inline != null) items + (inline.key to inline) else items
         val bubble = hub.takeUnless { isDismissed }
         // Adding/removing media must not animate the entire notification stack out and back in.
         val bubbleKey = when {
@@ -640,7 +676,7 @@ class IslandController(
         }
         val splitBubble = activities.takeUnless { isDismissed }
         _state.value = IslandUiState(
-            stage, items, shownArrangement, focusedKey, bubble, bubbleKey,
+            stage, shownItems, shownArrangement, focusedKey, bubble, bubbleKey,
             splitBubble, ACTIVITY_BUBBLE_KEY.takeIf { splitBubble != null },
         )
         val shownKeys = if (isDismissed) {
@@ -682,7 +718,48 @@ class IslandController(
         return liveOrder.mapNotNull(byKey::get)
     }
 
-    private fun mergedBubble(items: Map<String, IslandItem>, owner: IslandItem?, media: SideBubble?, chips: List<IslandItem>): SideBubble? {
+    private fun inlineFits(
+        inline: IslandItem,
+        hub: SideBubble?,
+        activities: SideBubble?,
+        hubOnRight: Boolean,
+    ): Boolean {
+        val fits = compactFits ?: return true
+        val hubFactor = hub?.let { overlapMinFactor(it.icons) } ?: 0f
+        val activityFactor = activities?.let { overlapMinFactor(it.icons) } ?: 0f
+        val left = if (hubOnRight) activityFactor else hubFactor
+        val right = if (hubOnRight) hubFactor else activityFactor
+        val first = inline.compact.take(1).map { it.key }
+        val rest = inline.compact.drop(1).map { it.key }
+        return fits(first, rest, left, right, false) != null || fits(rest, first, left, right, false) != null
+    }
+
+    private fun SideBubble.singleIcon(): SideBubble =
+        if (icons.isEmpty()) {
+            this
+        } else {
+            SideBubble(
+                priority = priority,
+                onOpen = onOpen,
+                icons = icons.take(1),
+                content = content,
+                whenOccupiedOnly = whenOccupiedOnly,
+                onDismiss = onDismiss,
+                maxIcons = 1,
+                overflow = QueueOverflow.None,
+                liveCount = minOf(liveCount, 1),
+                onCycle = onCycle,
+                rotation = rotation,
+            )
+        }
+
+    private fun mergedBubble(
+        items: Map<String, IslandItem>,
+        owner: IslandItem?,
+        media: SideBubble?,
+        chips: List<IslandItem>,
+        single: Boolean,
+    ): SideBubble? {
         if (!secondaryBubbleEnabled) return null
         val progress = items.values
             .filter { item -> item.sideBubble?.let { it.priority == SideBubblePriority.PROGRESS && !it.whenOccupiedOnly && it.icons.isNotEmpty() } == true }
@@ -704,7 +781,7 @@ class IslandController(
         val notifications = owner?.sideBubble?.takeIf { it.priority != SideBubblePriority.PROGRESS }
         val front = live.first()
         val expandFront = if (front.key == media?.icons?.firstOrNull()?.key) wideMediaBubble else expandedBubbles
-        val liveIcons = listOf(front.wide?.takeIf { expandFront } ?: front.narrow) +
+        val liveIcons = listOf(front.wide?.takeIf { expandFront && !single } ?: front.narrow) +
             live.drop(1).take(OVERLAP_MAX - 1).map { it.narrow }
         val icons = liveIcons + notifications?.icons.orEmpty()
         val notificationCount = notifications?.icons?.size ?: 0

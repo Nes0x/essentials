@@ -870,15 +870,22 @@ fun IslandVisualsSettingsUI(
         }
 
         IslandSettingsSection(R.string.island_section_compact_layout) {
+            val balanceForced = viewModel.isIslandSecondaryBubble.value && viewModel.isIslandSecondaryBubbleSplit.value
+            val balance = balanceForced || viewModel.isIslandBalanceCompact.value
+            val balanceForcedMessage = stringResource(R.string.island_balance_split_unavailable)
+            val context = LocalContext.current
+
             IslandCompactLayoutPreviewCard(
-                balance = viewModel.isIslandBalanceCompact.value,
+                balance = balance,
                 persistentOrder = viewModel.isIslandPersistentOrder.value,
             )
 
             IconToggleItem(
                 iconRes = R.drawable.rounded_format_align_center_24,
                 title = stringResource(R.string.island_balance_compact_title),
-                isChecked = viewModel.isIslandBalanceCompact.value,
+                isChecked = balance,
+                enabled = !balanceForced,
+                onDisabledClick = { Toast.makeText(context, balanceForcedMessage, Toast.LENGTH_SHORT).show() },
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
                     viewModel.setIslandBalanceCompact(checked)
@@ -2000,6 +2007,19 @@ fun IslandNotificationSettingsUI(
                 }
 
                 AnimatedVisibility(
+                    visible = peekStyle == SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED,
+                    enter = fadeIn() + expandVertically(),
+                    exit = fadeOut() + shrinkVertically(),
+                ) {
+                    IslandPrefToggle(
+                        settingKey = SettingsRepository.KEY_ISLAND_NOTIF_PEEK_ON_LANDSCAPE,
+                        iconRes = R.drawable.rounded_mobile_rotate_24,
+                        title = stringResource(R.string.island_notif_peek_on_landscape_title),
+                        modifier = Modifier.highlight("island_notif_peek_on_landscape", highlightSetting),
+                    )
+                }
+
+                AnimatedVisibility(
                     visible = peekStyle != SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED,
                     enter = fadeIn() + expandVertically(),
                     exit = fadeOut() + shrinkVertically(),
@@ -2024,6 +2044,7 @@ fun IslandNotificationSettingsUI(
                         HapticUtil.performVirtualKeyHaptic(view)
                         showSkipChatPicturesSheet = true
                     },
+                    modifier = Modifier.whatsNewSetting("island_notif_skip_chat_pictures"),
                 )
             }
         }

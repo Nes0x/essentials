@@ -6,6 +6,7 @@ import com.sameerasw.essentials.island.model.QueueOverflow
 
 import com.sameerasw.essentials.island.model.QueueInfo
 import com.sameerasw.essentials.island.model.StackIcon
+import android.content.res.Configuration
 import android.widget.Toast
 import android.os.SystemClock
 import kotlin.math.ceil
@@ -154,6 +155,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     override val settingKeys = setOf(
         SettingsRepository.KEY_ISLAND_CATCH_UP_ENABLED,
         SettingsRepository.KEY_ISLAND_NOTIF_PEEK_STYLE,
+        SettingsRepository.KEY_ISLAND_NOTIF_PEEK_ON_LANDSCAPE,
         SettingsRepository.KEY_ISLAND_SECONDARY_BUBBLE,
         SettingsRepository.KEY_ISLAND_LINE_STAGE_ENABLED,
         SettingsRepository.KEY_ISLAND_SHOW_GLOW,
@@ -814,7 +816,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val otpNeedsExpand = isOtp(alert) && !settings.isIslandOtpTapToCopyEnabled()
         val lineAvailable = style == Presentation.LINE ||
             settings.isIslandLineStageEnabled() && !otpNeedsExpand &&
-            peekStyle() != SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED &&
+            (peekStyle() != SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED ||
+                style == Presentation.NORMAL && peeksForLandscape()) &&
             !alwaysExpands(alert)
         return if (lineAvailable) PluginRequest.Peek(ITEM_KEY, timeoutMs(), sticky = true)
         else PluginRequest.Expand(ITEM_KEY)
@@ -1335,6 +1338,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
             SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_FULL
         }
     }
+
+    private fun peeksForLandscape(): Boolean =
+        context.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE &&
+            settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_PEEK_ON_LANDSCAPE, false)
 
     private fun condensedLine() = peekStyle() == SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_COMPACT
 

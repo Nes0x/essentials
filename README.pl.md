@@ -16,22 +16,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z oryginału nadal są w aplikacji. Więcej znajdziesz w [przewodniku po wyspie (EN)](docs/ISLAND_FORK.md) i [wiki oryginalnego Essentials](https://github.com/sameerasw/essentials/wiki).
 
-## Co nadejdzie w wersji 23?
-
-Kod forka bazuje już na **23.0-beta.4**. Stabilne wydanie do pobrania to nadal **22.1, Build 75**. Poniżej są zmiany obecne w kodzie, a nie obiecana data ani ostateczna lista funkcji stabilnej wersji.
-
-### Zmiany Sameery i współtwórców Essentials
-
-- Galeria społeczności do udostępniania ustawień, wyszukiwanie aplikacji w Brief i możliwość rozdzielenia dymków po obu stronach aparatu.
-- Nowy wygląd odtwarzacza, wybór widocznych przycisków i opcja automatycznego rozwijania powiadomień z wybranych aplikacji.
-- Uruchamianie akcji DIY z Taskera lub MacroDroida. To funkcja Essentials i nie wymaga mojego osobnego dodatku.
-- Brief ma nowy wygląd, konfigurowalne sekcje i karty dodatków. Aplikacje wyspy mogą filtrować alerty o urządzeniach, pozostawiać Brief rozwinięty i pokazywać minutnik po uruchomieniu.
-- Beta 4 poprawia animacje dymków i karuzeli, dodaje akcje Bluetooth do DIY oraz obsługę kart Brief rysowanych przez zgodne dodatki. Tasker Island Integration nadal jest osobnym dodatkiem.
-- W becie są też poprawki uruchamiania i wydajności oraz instalowanie obsługiwanych aplikacji przez Google Play.
-
-W becie 4 zmienione ustawienia są wyróżnione. W menu modułów znajdziesz też listę nowości, dopóki nie oznaczysz jej jako przeczytanej.
-
-[Opisy oryginalnych wersji: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
+[Version 23 preview](README.md#version-23-preview)
 
 ### Moje zmiany w forku
 
@@ -51,8 +36,6 @@ Opis działania opcji znajdziesz pod jej nazwą. Stuknij ikonę, żeby wyświetl
 ### Aktualizowanie forka
 
 W samej aplikacji dostaniesz aktualizacje forka. Numer najnowszej wersji oryginału jest wyświetlany osobno, dla informacji. [Szczegóły instalacji i wymagania (EN)](https://github.com/sameerasw/essentials/wiki/Installation#system-requirements)
-
-Opisy ustawień, ostrzeżenia i błędy otworzysz ikoną obok funkcji. Wybrane wartości nadal są widoczne.
 
 ## Island i Tasker
 
