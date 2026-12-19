@@ -27,4 +27,9 @@ class BriefAppMatchTest {
         val apps = listOf("Notes", "Notes", "Daily.Notes", "Denotes")
         assertEquals(listOf(0, 1, 2), matchApps(apps, "notes"))
     }
+
+    @Test
+    fun returnsNoResultsForAnEmptyAppList() {
+        assertEquals(emptyList<Int>(), matchApps(emptyList(), "notes"))
+    }
 }
