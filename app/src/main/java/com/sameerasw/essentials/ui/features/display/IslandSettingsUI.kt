@@ -155,6 +155,8 @@ fun IslandSettingsUI(
             featureMessage(R.string.island_flashlight_unavailable, MessageSeverity.Warning)
         viewModel.isIslandShowFlashlight.value && flashlightStatus == IslandFlashlightStatus.Off ->
             featureMessage(R.string.island_flashlight_waiting)
+        presenceMap["flashlight"] == IslandPresence.Hidden ->
+            featureMessage(R.string.island_status_detected_hidden, MessageSeverity.Warning)
         else -> null
     }
 
@@ -441,9 +443,10 @@ fun IslandSettingsUI(
                         title = stringResource(R.string.island_progress_notifications_title),
                         description = stringResource(R.string.island_progress_notifications_desc),
                         statusMessage = when {
-                            !viewModel.isIslandNotifKeepProgress.value -> null
-                            !hasNotificationAccess ->
+                            viewModel.isIslandNotifKeepProgress.value && !hasNotificationAccess ->
                                 featureMessage(R.string.island_status_notification_access_missing, MessageSeverity.Warning)
+                            presenceMap["progress"] == IslandPresence.Hidden ->
+                                featureMessage(R.string.island_status_detected_hidden, MessageSeverity.Warning)
                             else -> null
                         },
                         isChecked = viewModel.isIslandNotifKeepProgress.value,
@@ -979,7 +982,7 @@ fun IslandSettingsUI(
 
 @Composable
 private fun featureMessage(id: Int, severity: MessageSeverity = MessageSeverity.Information) =
-    FeatureMessage(stringResource(id), severity)
+    FeatureMessage(stringResource(id), severity, replacesDescription = true)
 
 @Composable
 private fun IslandPresenceIndicator(presence: IslandPresence?) {
