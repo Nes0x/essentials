@@ -16,6 +16,7 @@ import com.sameerasw.essentials.BuildConfig
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.liveupdates.LiveUpdatesNotifier
+import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
@@ -124,6 +125,19 @@ object WhatsNewRegistry {
                     WhatsNewItem(DIY),
                     WhatsNewItem(SETTINGS, AppSettingsRegistry.MARQUEE_SPEED),
                     WhatsNewItem(SETTINGS, "force_mobile_layout"),
+                    // Fork changes since the last stable 22.1 release.
+                    WhatsNewItem(SETTINGS, AppSettingsRegistry.OPTIONAL_MODULES),
+                    WhatsNewItem(SETTINGS, AppSettingsRegistry.VISUAL_PRESETS),
+                    WhatsNewItem(SETTINGS, AppSettingsRegistry.APP_BLUR_SCALE),
+                    WhatsNewItem(SETTINGS, AppSettingsRegistry.APP_LIGHT_EDGE_EFFECT),
+                    WhatsNewItem(SETTINGS, AppSettingsRegistry.REDUCED_VISUAL_COST),
+                    WhatsNewItem(SETTINGS, AppSettingsRegistry.ADAPTIVE_VISUAL_QUALITY),
+                    WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_display_rules"),
+                    WhatsNewItem(ISLAND_VISUALS_FEATURE_ID, "island_progressive_blur_exact"),
+                    WhatsNewItem(ISLAND_VISUALS_FEATURE_ID, "island_progressive_blur_strength"),
+                    WhatsNewItem(ISLAND_VISUALS_FEATURE_ID, "island_progressive_blur_reach"),
+                    WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
+                    WhatsNewItem("Statusbar icons", "motorola_ims"),
                 ),
             "22.1" to
                 listOf(

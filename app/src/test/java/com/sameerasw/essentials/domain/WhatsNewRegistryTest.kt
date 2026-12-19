@@ -1,10 +1,13 @@
 package com.sameerasw.essentials.domain
 
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.domain.registry.AppSettingsRegistry
 import com.sameerasw.essentials.domain.registry.FeatureRegistry
 import com.sameerasw.essentials.domain.registry.WhatsNewItem
 import com.sameerasw.essentials.domain.registry.WhatsNewRegistry
+import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -32,5 +35,20 @@ class WhatsNewRegistryTest {
         assertTrue(WhatsNewItem("Island", "island_timer_options_island_timers_stack_title") in stable)
         assertTrue(WhatsNewItem("Island", "island_app_pl.nes0x.taskerislandintegration") in stable)
         assertEquals(stable.size, stable.toSet().size)
+    }
+
+    @Test fun stableVersionHighlightsForkSettingsAlongsideUpstream() {
+        val stable = WhatsNewRegistry.releases.getValue("23.0")
+        val beta = WhatsNewRegistry.releases.getValue("23.0-beta.4")
+        val previous = WhatsNewRegistry.releases.getValue("22.1")
+        val fork = listOf(
+            WhatsNewItem(WhatsNewRegistry.SETTINGS, AppSettingsRegistry.OPTIONAL_MODULES),
+            WhatsNewItem(WhatsNewRegistry.SETTINGS, AppSettingsRegistry.VISUAL_PRESETS),
+            WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_display_rules"),
+            WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
+            WhatsNewItem("Statusbar icons", "motorola_ims"),
+        )
+        assertTrue(fork.all { it in stable })
+        assertTrue(fork.none { it in beta || it in previous })
     }
 }

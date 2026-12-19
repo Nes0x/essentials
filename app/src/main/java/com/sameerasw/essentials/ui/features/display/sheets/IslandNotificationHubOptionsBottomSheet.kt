@@ -22,7 +22,9 @@ import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
+import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.modifiers.highlight
+import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
 
@@ -82,6 +84,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                         HapticUtil.performVirtualKeyHaptic(view)
                         viewModel.setIslandNotifHubPanel(it)
                     },
+                    modifier = Modifier.whatsNewSetting("island_notif_hub_panel", ISLAND_NOTIFICATIONS_FEATURE_ID),
                 )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_off_24,
