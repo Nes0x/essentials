@@ -33,7 +33,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Settings messages | FeatureMessage, MessageIcon, IconToggleItem, ConfigPickerItem | FeatureMessageTest; check that the Island calendar has no subtitle, its missing-access warning appears once under the icon, and its switch opens the permission prompt. Check that progress notifications also have no subtitle but keep the settings button, switch and status icon. Navigation, timers and flashlight restore the description when their status clears; verify slider descriptions and values stay visible. |
 | SDK/Tasker | IslandPayload, PayloadValidator, RemoteItemMapper | Older payloads; expandedTimeoutMs, onExpandedTimeout and onDismiss |
 | Remote surfaces | RemoteSurfaceSession, RemoteSurfaceLifetime | RemoteSurfaceLifetimeTest; provider disconnect/reconnect, stale callbacks, bounded retries, resize and release |
-| Optional modules | ModulePreferences, ModuleRegistry, ModuleCatalog | ModulePreferencesTest, ModuleRegistryTest, ModuleNewsTest and WhatsNewRegistryTest. Verify beta 4 highlights without resetting read module news. Toggle one tab with unknown IDs saved, restore a category with exclusions and check the confirmation for each profile. |
+| Optional modules | ModulePreferences, ModuleRegistry, ModuleCatalog | ModulePreferencesTest, ModuleRegistryTest, ModuleNewsTest and WhatsNewRegistryTest. Verify beta 4 highlights without resetting read module news. Toggle one tab with unknown IDs saved and restore a category with exclusions. Check that long-press and profile confirmations separate hidden items, paused tasks and restored features. Check the Polish layout at large font sizes. |
 | Text/search | values/strings.xml, values-pl/strings.xml, FeatureRegistry | Validator, DeepLinksTest, search and Polish number forms |
 
 ## Island preferences
@@ -124,7 +124,7 @@ Island file sharing keeps display rules and app-specific durations. Both may con
 
 ## Optional modules
 
-Hold a feature card in the menu, search results or a group to hide it or pause its tasks. The same action appears on Quick Settings tiles linked to a feature. The confirmation lists affected features, indexed settings and tasks. Select **Only disabled and hidden items** in Settings → Optional modules to restore features or tabs. Hiding a favorite preserves its pinned position.
+Hold a feature card in the menu, search results or a group to hide it or pause its tasks. The same action appears on Quick Settings tiles linked to a feature. The confirmation separates paused tasks from hidden or restored features. Expand the affected settings list to see indexed settings. Select **Only disabled and hidden items** in Settings → Optional modules to restore features or tabs. Hiding a favorite preserves its pinned position.
 
 Watch notifications, calls, sound mode control and journey progress can be paused separately. Phone tracking continues. Hiding Screenshots stops detection and cancels pending automatic cleanup, including shared screenshots. Restoring it skips images captured during the pause. It does not recreate canceled cleanup jobs.
 

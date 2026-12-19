@@ -218,9 +218,10 @@ fun IconToggleItem(
                         } else {
                         Row(
                             verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(if (trailingContent == null) 16.dp else 8.dp),
                         ) {
                             renderMessage()
+                            trailingContent?.invoke()
                             VerticalDivider(
                                 modifier =
                                     Modifier
