@@ -10,6 +10,7 @@ enum class MessageSeverity {
 data class FeatureMessage(
     val text: String,
     val severity: MessageSeverity = MessageSeverity.Information,
+    val replacesDescription: Boolean = false,
 )
 
 internal fun featureSupportingText(
@@ -17,4 +18,6 @@ internal fun featureSupportingText(
     iconText: String?,
     status: FeatureMessage?,
 ): String? =
-    description?.takeUnless { it.trim() == (status?.text ?: iconText)?.trim() }
+    description?.takeUnless {
+        status?.replacesDescription == true || it.trim() == (status?.text ?: iconText)?.trim()
+    }
