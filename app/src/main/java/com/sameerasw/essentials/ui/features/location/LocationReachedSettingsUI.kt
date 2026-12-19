@@ -221,7 +221,7 @@ fun LocationReachedSettingsUI(
                 ) {
                     IconToggleItem(
                         title = stringResource(R.string.setting_location_reached_full_screen_alarm_title),
-                        description = stringResource(R.string.setting_location_reached_full_screen_alarm_desc),
+                        infoText = stringResource(R.string.setting_location_reached_full_screen_alarm_desc),
                         isChecked = isFullScreenAlarmEnabled,
                         onCheckedChange = { enabled ->
                             HapticUtil.performUIHaptic(view)
@@ -243,7 +243,8 @@ fun LocationReachedSettingsUI(
                     ) {
                         IconToggleItem(
                             title = stringResource(R.string.location_reached_fsi_title),
-                            description = stringResource(R.string.location_reached_fsi_desc),
+                            infoText = stringResource(R.string.location_reached_fsi_desc),
+                            infoWarning = true,
                             isChecked = false,
                             onCheckedChange = {
                                 mainViewModel.requestFullScreenIntentPermission(

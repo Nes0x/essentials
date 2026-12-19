@@ -613,7 +613,7 @@ fun StatusBarIconSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_android_24,
                 title = stringResource(R.string.hide_all_system_icons_title),
-                description = stringResource(R.string.hide_all_system_icons_desc),
+                infoText = stringResource(R.string.hide_all_system_icons_desc),
                 isChecked = viewModel.isHideSystemIconsEnabled.value ||
                     com.sameerasw.essentials.data.repository.SettingsRepository.ISLAND_HIDE_ICON_SYSTEM in viewModel.islandHiddenIcons.value,
                 onCheckedChange = { checked ->
@@ -639,7 +639,7 @@ fun StatusBarIconSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_lock_clock_24,
                 title = stringResource(R.string.hide_system_icons_locked_only_title),
-                description = stringResource(R.string.hide_system_icons_locked_only_desc),
+                infoText = stringResource(R.string.hide_system_icons_locked_only_desc),
                 isChecked = viewModel.isHideSystemIconsLockedOnlyEnabled.value,
                 onCheckedChange = { checked ->
                     if (!isAdvancedEnabled) {
@@ -664,7 +664,7 @@ fun StatusBarIconSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_nest_clock_farsight_analog_24,
                 title = stringResource(R.string.hide_clock_title),
-                description = stringResource(R.string.hide_clock_desc),
+                infoText = stringResource(R.string.hide_clock_desc),
                 isChecked = viewModel.isHideClockEnabled.value ||
                     com.sameerasw.essentials.data.repository.SettingsRepository.ISLAND_HIDE_ICON_CLOCK in viewModel.islandHiddenIcons.value,
                 onCheckedChange = { checked ->
@@ -705,7 +705,7 @@ fun StatusBarIconSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.outline_circle_notifications_24,
                 title = stringResource(R.string.hide_notification_icons_title),
-                description = stringResource(R.string.hide_notification_icons_desc),
+                infoText = stringResource(R.string.hide_notification_icons_desc),
                 isChecked = viewModel.isHideNotificationIconsEnabled.value ||
                     com.sameerasw.essentials.data.repository.SettingsRepository.ISLAND_HIDE_ICON_NOTIFICATIONS in viewModel.islandHiddenIcons.value,
                 onCheckedChange = { checked ->

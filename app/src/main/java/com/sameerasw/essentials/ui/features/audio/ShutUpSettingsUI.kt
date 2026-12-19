@@ -92,7 +92,7 @@ fun ShutUpSettingsUI(
                 increment = 1f,
                 valueFormatter = { "${it.toInt()}s" },
                 iconRes = R.drawable.rounded_timer_24,
-                subtitle = stringResource(R.string.shut_up_restore_delay_desc),
+                infoText = stringResource(R.string.shut_up_restore_delay_desc),
                 modifier = Modifier.highlight("shut_up_restore_delay_title", highlightKey),
             )
 
@@ -141,7 +141,7 @@ fun ShutUpSettingsUI(
 
             FeatureCard(
                 title = stringResource(R.string.shut_up_select_apps_title),
-                description = stringResource(R.string.shut_up_select_apps_desc),
+                infoText = stringResource(R.string.shut_up_select_apps_desc),
                 iconRes = R.drawable.rounded_app_registration_24,
                 isEnabled = true,
                 showToggle = false,

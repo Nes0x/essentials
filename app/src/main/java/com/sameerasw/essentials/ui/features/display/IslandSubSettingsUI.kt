@@ -411,7 +411,7 @@ fun IslandPlacementSettingsUI(
             ) {
                 ConfigSliderItem(
                     title = stringResource(R.string.island_expanded_scale_title),
-                    description = stringResource(R.string.island_expanded_scale_desc),
+                    infoText = stringResource(R.string.island_expanded_scale_desc),
                     value = viewModel.islandExpandedScale.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)
@@ -1357,7 +1357,7 @@ fun IslandDurationSettingsUI(
         IslandSettingsSection(R.string.island_settings_preview_stage) {
             ConfigSliderItem(
                 title = stringResource(R.string.island_timeout_title),
-                description = stringResource(R.string.island_settings_preview_duration_desc),
+                infoText = stringResource(R.string.island_settings_preview_duration_desc),
                 value = (viewModel.islandTimeoutMs.longValue / 1000f),
                 onValueChange = {
                     HapticUtil.performUIHaptic(view)
@@ -1387,7 +1387,7 @@ fun IslandDurationSettingsUI(
             val infinityText = stringResource(R.string.island_timeout_infinity)
             ConfigSliderItem(
                 title = stringResource(R.string.island_expanded_timeout_title),
-                description = stringResource(R.string.island_expanded_timeout_desc),
+                infoText = stringResource(R.string.island_expanded_timeout_desc),
                 value = (viewModel.islandExpandedTimeoutMs.longValue / 1000f),
                 onValueChange = {
                     HapticUtil.performUIHaptic(view)
@@ -1434,7 +1434,7 @@ fun IslandDurationSettingsUI(
                 val infinityText = stringResource(R.string.island_timeout_infinity)
                 ConfigSliderItem(
                     title = stringResource(if (dynamicHub) R.string.island_settings_dynamic_pin_duration else R.string.island_catch_up_timeout_title),
-                    description = stringResource(if (dynamicHub) R.string.island_settings_dynamic_pin_desc else R.string.island_settings_icon_duration_desc),
+                    infoText = stringResource(if (dynamicHub) R.string.island_settings_dynamic_pin_desc else R.string.island_settings_icon_duration_desc),
                     value = catchUpStepIndex(viewModel.islandCatchUpTimeoutMs.longValue).toFloat(),
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)

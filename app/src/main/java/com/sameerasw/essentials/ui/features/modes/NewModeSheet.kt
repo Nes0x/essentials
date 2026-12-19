@@ -168,7 +168,8 @@ fun NewModeSheet(
                                             modifier = Modifier.size(24.dp),
                                         )
                                     },
-                                    description = if (systemMode.isEnabled) null else stringResource(R.string.diy_set_mode_disabled),
+                                    infoText = if (systemMode.isEnabled) null else stringResource(R.string.diy_set_mode_disabled),
+                    infoWarning = true,
                                     showToggle = false,
                                     onClick = { link(systemMode) },
                                 )

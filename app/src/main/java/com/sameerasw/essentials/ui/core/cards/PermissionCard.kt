@@ -192,20 +192,10 @@ private fun PermissionCardContent(
                         )
                     },
                     supportingContent =
-                        if (resolvedDescription != null || dependentFeatures.isNotEmpty()) {
+                        if (dependentFeatures.isNotEmpty()) {
                             {
                                 Column {
-                                    if (resolvedDescription != null) {
-                                        Text(
-                                            text = resolvedDescription,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                        )
-                                    }
                                     if (dependentFeatures.isNotEmpty()) {
-                                        if (resolvedDescription != null) {
-                                            Spacer(modifier = Modifier.height(8.dp))
-                                        }
                                         TranslatableText(stringResId = R.string.permission_required_for, style = MaterialTheme.typography.bodySmall)
                                         Spacer(modifier = Modifier.height(4.dp))
                                         dependentFeatures.forEach { f ->
@@ -226,6 +216,14 @@ private fun PermissionCardContent(
                         } else {
                             null
                         },
+                    trailingContent = if (resolvedDescription != null && resolvedDescription != resolvedInstructions) {
+                        {
+                            MessageIcon(
+                                message = resolvedDescription,
+                                severity = if (isGranted) MessageSeverity.Information else MessageSeverity.Warning,
+                            )
+                        }
+                    } else null,
                     content = {
                         Text(
                             text = resolvedTitle,

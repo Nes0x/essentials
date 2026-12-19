@@ -74,6 +74,8 @@ import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sameerasw.essentials.translation.TranslatableText
 import kotlinx.coroutines.delay
+import com.sameerasw.essentials.ui.core.cards.MessageIcon
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.WidgetStackRepository
 import com.sameerasw.essentials.domain.model.WidgetStackConfig
@@ -386,12 +388,14 @@ class WidgetStackConfigureActivity : ComponentActivity() {
                             )
                         },
                         headlineContent = { TranslatableText(R.string.widget_stack_add_widget) },
-                        supportingContent =
-                            if (isFull) {
-                                { TranslatableText(R.string.widget_stack_max_reached, formatArgs = listOf(WidgetStackConfig.MAX_WIDGETS)) }
-                            } else {
-                                null
-                            },
+                        trailingContent = if (isFull) {
+                            {
+                                MessageIcon(
+                                    message = stringResource(R.string.widget_stack_max_reached, WidgetStackConfig.MAX_WIDGETS),
+                                    severity = MessageSeverity.Warning,
+                                )
+                            }
+                        } else null,
                         colors = cardListItemColors(),
                     )
                 }
@@ -486,12 +490,9 @@ class WidgetStackConfigureActivity : ComponentActivity() {
                                 }
                             }
                         },
-                        supportingContent =
-                            if (config.controls == WidgetStackConfig.ControlsMode.AUTO_HIDE) {
-                                { TranslatableText(R.string.widget_stack_controls_auto_hide_desc) }
-                            } else {
-                                null
-                            },
+                        trailingContent = if (config.controls == WidgetStackConfig.ControlsMode.AUTO_HIDE) {
+                            { MessageIcon(message = stringResource(R.string.widget_stack_controls_auto_hide_desc)) }
+                        } else null,
                         colors = cardListItemColors(),
                     )
                 }
@@ -566,19 +567,17 @@ class WidgetStackConfigureActivity : ComponentActivity() {
                 }
             },
             headlineContent = { Text(label) },
-            supportingContent = {
-                when {
-                    isUnsupported ->
-                        TranslatableText(
-                            R.string.widget_stack_unsupported_short,
-                            color = MaterialTheme.colorScheme.error,
-                        )
-                    appName != null -> Text(appName)
-                }
-            },
+            supportingContent = if (appName != null) {
+                { Text(appName) }
+            } else null,
             trailingContent = {
                 Row {
-                    if (!isUnsupported) {
+                    if (isUnsupported) {
+                        MessageIcon(
+                            message = stringResource(R.string.widget_stack_unsupported_short),
+                            severity = MessageSeverity.Warning,
+                        )
+                    } else {
                         IconButton(onClick = onToggleSize) {
                             Icon(
                                 painter =

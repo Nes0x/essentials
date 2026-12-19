@@ -32,6 +32,7 @@ fun SelectionCardItem(
     modifier: Modifier = Modifier,
     description: String? = null,
     iconRes: Int? = null,
+    message: FeatureMessage? = null,
 ) {
     val view = LocalView.current
 
@@ -51,6 +52,9 @@ fun SelectionCardItem(
             } else {
                 null
             },
+        trailingContent = if (message != null) {
+            { MessageIcon(message = message.text, severity = message.severity) }
+        } else null,
         leadingContent =
             if (iconRes != null && iconRes != 0) {
                 {

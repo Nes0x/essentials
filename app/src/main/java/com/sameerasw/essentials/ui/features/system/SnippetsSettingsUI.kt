@@ -62,6 +62,8 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.domain.model.Snippet
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.cards.FeatureMessage
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.ui.core.cards.SelectionCardItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
@@ -102,7 +104,10 @@ fun SnippetsSettingsUI(
             RoundedCardContainer(spacing = 2.dp) {
                 SelectionCardItem(
                     title = stringResource(R.string.perm_accessibility_title),
-                    description = stringResource(R.string.perm_accessibility_desc_common),
+                    message = FeatureMessage(
+                        stringResource(R.string.perm_accessibility_desc_common),
+                        MessageSeverity.Warning,
+                    ),
                     iconRes = R.drawable.rounded_settings_accessibility_24,
                     onClick = { showPermissionSheet = true },
                 )

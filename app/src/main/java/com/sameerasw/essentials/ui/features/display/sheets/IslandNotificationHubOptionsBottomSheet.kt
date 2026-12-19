@@ -127,7 +127,8 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_invert_colors_24,
                     title = stringResource(R.string.island_notif_themed_bubble_title),
-                    description = if (themedAppIcons) null else stringResource(R.string.island_notif_themed_bubble_needs_themed_icons),
+                    infoText = if (themedAppIcons) null else stringResource(R.string.island_notif_themed_bubble_needs_themed_icons),
+                    infoWarning = true,
                     isChecked = viewModel.isIslandNotifThemedBubble.value && themedAppIcons,
                     enabled = themedAppIcons,
                     onCheckedChange = {

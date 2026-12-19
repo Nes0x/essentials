@@ -108,6 +108,7 @@ fun FeatureCard(
     oneUiAppIcon: Boolean = false,
     whatsNewId: String? = null,
     colorKey: Any? = null,
+    infoText: Any? = null,
 ) {
     val useAppIcon = oneUiAppIcon && LocalUiDesign.current == UiDesign.ONE_UI
     val selectedContainer by androidx.compose.animation.animateColorAsState(
@@ -338,6 +339,14 @@ fun FeatureCard(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.End,
             ) {
+                val help = when (infoText) {
+                    is Int -> stringResource(infoText)
+                    is String -> infoText
+                    else -> null
+                }
+                if (!help.isNullOrBlank()) {
+                    MessageIcon(message = help)
+                }
                 if (showToggle && hasMoreSettings) {
                     VerticalDivider(
                         modifier =
@@ -442,7 +451,7 @@ fun FeatureCard(
                 if (isTranslationModeActive) {
                     com.sameerasw.essentials.translation.ui.TranslationMenuItems(
                         title = title,
-                        description = description ?: descriptionOverride,
+                        description = infoText ?: description ?: descriptionOverride,
                         onSelectKey = { key ->
                             showMenu = false
                             translationSheetKey = key

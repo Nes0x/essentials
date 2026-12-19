@@ -82,7 +82,7 @@ fun TextAnimationsSettingsUI(
         RoundedCardContainer {
             com.sameerasw.essentials.ui.core.cards.IconToggleItem(
                 title = stringResource(R.string.label_increase_touch_sensitivity),
-                subtitle = stringResource(R.string.desc_increase_touch_sensitivity),
+                infoText = stringResource(R.string.desc_increase_touch_sensitivity),
                 icon = R.drawable.rounded_touch_app_24,
                 checked = viewModel.isTouchSensitivityEnabled.value,
                 onCheckedChange = { viewModel.setTouchSensitivityEnabled(it) },
@@ -90,7 +90,7 @@ fun TextAnimationsSettingsUI(
             )
             com.sameerasw.essentials.ui.core.cards.IconToggleItem(
                 title = stringResource(R.string.label_auto_rotate),
-                subtitle = stringResource(R.string.desc_auto_rotate),
+                infoText = stringResource(R.string.desc_auto_rotate),
                 icon = R.drawable.rounded_mobile_rotate_24,
                 checked = viewModel.isAutoRotateEnabled.value,
                 onCheckedChange = { viewModel.setAutoRotateEnabled(it) },

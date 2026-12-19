@@ -89,6 +89,7 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                         title = stringResource(DIYTabs.DIY.displayTitle) +
                             if (DIYTabs.DIY in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
                         description = stringResource(R.string.modules_diy_summary, automations.count { it.isEnabled }, automations.size),
+                        infoText = stringResource(R.string.modules_diy_help),
                         isChecked = DIYTabs.DIY !in disabled,
                         onCheckedChange = { change(DIYTabs.DIY, it) },
                     )
@@ -107,8 +108,15 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                             description = when (tab) {
                                 DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_summary, freezeApps.size)
                                 DIYTabs.MODES -> stringResource(R.string.modules_modes_summary, activeModes.size, modes.size)
-                                else -> stringResource(R.string.modules_menu_only)
+                                else -> null
                             },
+                            infoText = stringResource(
+                                when (tab) {
+                                    DIYTabs.FREEZE -> R.string.modules_freeze_help
+                                    DIYTabs.MODES -> R.string.modules_modes_help
+                                    else -> R.string.modules_menu_only
+                                },
+                            ),
                             isChecked = tab !in disabled,
                             onCheckedChange = { change(tab, it) },
                         )

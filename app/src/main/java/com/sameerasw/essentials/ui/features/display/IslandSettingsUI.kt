@@ -279,10 +279,11 @@ fun IslandSettingsUI(
             if (viewModel.isIslandEnabled.value && missingIslandPermissions.isNotEmpty()) {
                 IconToggleItem(
                     title = stringResource(R.string.island_status_permissions_title),
-                    description = stringResource(
+                    infoText = stringResource(
                         if (!viewModel.isAccessibilityEnabled.value) R.string.island_status_accessibility_missing
                         else R.string.island_status_notification_access_missing,
                     ),
+                    infoWarning = true,
                     iconRes = R.drawable.rounded_open_in_new_24,
                     showToggle = false,
                     onClick = { requestingPermissionsFor = R.string.island_title to missingIslandPermissions },
@@ -295,7 +296,7 @@ fun IslandSettingsUI(
                 FeatureCard(
                     whatsNewId = featureId,
                     title = titleRes,
-                    description = when (featureId) {
+                    infoText = when (featureId) {
                         ISLAND_PLACEMENT_FEATURE_ID -> R.string.island_settings_placement_summary
                         ISLAND_VISUALS_FEATURE_ID -> R.string.island_settings_visuals_summary
                         ISLAND_DURATION_FEATURE_ID -> R.string.island_settings_duration_summary
@@ -611,9 +612,6 @@ fun IslandSettingsUI(
                                 featureMessage(R.string.island_calendar_no_matching_events)
                             else -> null
                         },
-                        requiredAction = if (!viewModel.isCalendarPermissionGranted.value) {
-                            stringResource(R.string.island_calendar_permission_action)
-                        } else null,
                         isChecked = viewModel.isIslandShowCalendar.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)

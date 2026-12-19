@@ -16,9 +16,7 @@ internal fun featureSupportingText(
     description: String?,
     helpText: String?,
     status: FeatureMessage?,
-    requiredAction: String?,
 ): String? =
-    requiredAction
-        ?: description?.takeUnless {
-            status != null || (helpText != null && it.trim() == helpText.trim())
-        }
+    description?.takeUnless {
+        status != null || (helpText != null && it.trim() == helpText.trim())
+    }

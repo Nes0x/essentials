@@ -314,7 +314,7 @@ fun NavigationSettingsUI(
                     valueRange = 14f..120f,
                     increment = 2f,
                     iconRes = R.drawable.rounded_border_bottom_24,
-                    description = stringResource(R.string.feat_circle_to_search_gesture_height_desc),
+                    infoText = stringResource(R.string.feat_circle_to_search_gesture_height_desc),
                     valueFormatter = { "${it.toInt()} dp" },
                     modifier = Modifier.highlight("feat_circle_to_search_gesture_height_title", highlightSetting),
                 )
@@ -332,7 +332,7 @@ fun NavigationSettingsUI(
                     valueRange = 80f..280f,
                     increment = 4f,
                     iconRes = R.drawable.rounded_border_bottom_24,
-                    description = stringResource(R.string.feat_circle_to_search_gesture_width_desc),
+                    infoText = stringResource(R.string.feat_circle_to_search_gesture_width_desc),
                     valueFormatter = { "${it.toInt()} dp" },
                     modifier = Modifier.highlight("feat_circle_to_search_gesture_width_title", highlightSetting),
                 )
@@ -367,7 +367,7 @@ fun NavigationSettingsUI(
         ) {
             FeatureCard(
                 title = R.string.feat_back_gesture_title,
-                description = R.string.feat_back_gesture_desc,
+                infoText = R.string.feat_back_gesture_desc,
                 iconRes = R.drawable.rounded_arrow_back_24,
                 isEnabled = true,
                 showToggle = false,

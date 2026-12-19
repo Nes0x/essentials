@@ -296,7 +296,7 @@ fun GestureActionPickerSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_blur_on_24,
                         title = stringResource(R.string.flashlight_fade_title),
-                        description = stringResource(R.string.flashlight_fade_desc),
+                        infoText = stringResource(R.string.flashlight_fade_desc),
                         isChecked = viewModel.isFlashlightFadeEnabled.value,
                         onCheckedChange = { viewModel.setFlashlightFadeEnabled(it, context) },
                     )
@@ -304,7 +304,7 @@ fun GestureActionPickerSheet(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_flashlight_on_24,
                         title = stringResource(R.string.flashlight_always_off_title),
-                        description = stringResource(R.string.flashlight_always_off_desc),
+                        infoText = stringResource(R.string.flashlight_always_off_desc),
                         isChecked = viewModel.isFlashlightAlwaysTurnOffEnabled.value,
                         onCheckedChange = {
                             viewModel.setFlashlightAlwaysTurnOffEnabled(it, context)

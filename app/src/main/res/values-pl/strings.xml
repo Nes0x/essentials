@@ -3429,7 +3429,6 @@
     <string name="island_navigation_waiting">Wyspa czeka na wskazówki. Rozpocznij trasę w Mapach lub innej aplikacji, która wysyła powiadomienia o nawigacji.</string>
     <string name="island_navigation_android_auto_hidden">Wyspa ukrywa nawigację, ponieważ działa Android Auto. Możesz to zmienić w opcjach nawigacji.</string>
     <string name="island_calendar_permission_missing">Zezwól Essentials na odczyt kalendarza, aby widzieć nadchodzące wydarzenia na wyspie.</string>
-    <string name="island_calendar_permission_action">Zezwól na dostęp do kalendarza</string>
     <string name="island_calendar_no_matching_events">Brak wydarzeń na wyspie. Sprawdź wybrane kalendarze, zakres czasu i ukryte wydarzenia.</string>
     <string name="island_show_timers_title">Minutniki i stopery</string>
     <string name="island_timer_diagnostic_title">Kopiuj raport diagnostyczny liczników</string>
@@ -4423,9 +4422,12 @@
     <string name="modules_runtime_section">Automatyzacje</string>
     <string name="modules_menu_section">Widoczność sekcji</string>
     <string name="modules_menu_desc">Ukrycie sekcji nie zmienia ustawień Androida ani działania w tle.</string>
-    <string name="modules_diy_summary">Włączone reguły: %1$d z %2$d. Wyłączenie ukrywa zakładkę i wstrzymuje reguły.</string>
-    <string name="modules_freeze_summary">Wybrane aplikacje: %1$d. Ukrycie nie odmraża aplikacji.</string>
-    <string name="modules_modes_summary">Aktywne tryby: %1$d z %2$d. Ukrycie sekcji nie wyłącza trybów.</string>
+    <string name="modules_diy_summary">Włączone reguły: %1$d z %2$d</string>
+    <string name="modules_diy_help">Wyłączenie ukrywa zakładkę i wstrzymuje reguły.</string>
+    <string name="modules_freeze_summary">Wybrane aplikacje: %1$d</string>
+    <string name="modules_freeze_help">Ukrycie zakładki nie odmraża aplikacji.</string>
+    <string name="modules_modes_summary">Aktywne tryby: %1$d z %2$d</string>
+    <string name="modules_modes_help">Ukrycie zakładki nie wyłącza trybów.</string>
     <string name="modules_menu_only">Ukrywa tylko pozycję w menu. Działanie w tle się nie zmieni.</string>
     <string name="modules_confirm_title">Ukryć sekcję „%1$s”?</string>
     <string name="modules_diy_confirm">Włączone reguły: %1$d z %2$d. Skróty i automatyzacje przestaną uruchamiać nowe akcje. Rozpoczęte akcje mogą się zakończyć. Zachowasz reguły i ich ustawienia. Tryby Androida nadal będą działać.</string>

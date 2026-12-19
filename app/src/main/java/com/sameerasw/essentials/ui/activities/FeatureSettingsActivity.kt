@@ -690,7 +690,8 @@ private fun FeatureSettingsContent(
                             IconToggleItem(
                                 iconRes = R.drawable.rounded_warning_24,
                                 title = stringResource(R.string.feature_device_unsupported_title),
-                                description = stringResource(R.string.feature_device_unsupported_desc),
+                                infoText = stringResource(R.string.feature_device_unsupported_desc),
+                                infoWarning = true,
                                 showToggle = false,
                             )
                         }
@@ -1038,7 +1039,7 @@ private fun FeatureSettingsContent(
                                         whatsNewId = child.id,
                                         title = child.title,
                                         isSelected = child.id in LocalSelectedFeatureIds.current,
-                                        description = child.description,
+                                        infoText = child.description,
                                         iconRes = child.iconRes,
                                         isEnabled =
                                             when (child.id) {

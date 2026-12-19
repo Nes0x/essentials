@@ -50,6 +50,8 @@ Beta 4 highlights mark the changed settings. The Modules menu also lists the cha
 
 The app offers updates for this fork. It shows the original version separately for reference. [Installation details and system requirements](https://github.com/sameerasw/essentials/wiki/Installation#system-requirements)
 
+Settings help, warnings and errors are available from the icon next to the setting. Selected values stay visible.
+
 ## Using Island and Tasker
 
 Want to show something of your own on the Island, like a battery reading from Tasker? Install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately, then enable it under **Island → Island apps**.

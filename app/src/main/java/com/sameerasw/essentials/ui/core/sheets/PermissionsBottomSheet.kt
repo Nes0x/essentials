@@ -153,7 +153,7 @@ fun PermissionsBottomSheet(
                             shizukuActionEnabled = perm.shizukuActionEnabled,
                             onShizukuActionClick = { perm.shizukuAction?.invoke() },
                             instructions = perm.instructions,
-                            description = null,
+                            description = perm.description,
                         )
                     }
                 }
@@ -192,7 +192,7 @@ fun PermissionsBottomSheet(
                                 shizukuActionEnabled = perm.shizukuActionEnabled,
                                 onShizukuActionClick = { perm.shizukuAction?.invoke() },
                                 instructions = perm.instructions,
-                                description = null,
+                                description = perm.description,
                             )
                         }
                     }

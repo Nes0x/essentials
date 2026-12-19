@@ -95,6 +95,7 @@ import com.sameerasw.essentials.ui.components.WhatsNewCustomContent
 import com.sameerasw.essentials.ui.components.WhatsNewToggleItem
 import com.sameerasw.essentials.ui.components.text.SimpleMarkdown
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.cards.MessageSeverity
 import com.sameerasw.essentials.ui.core.pickers.PrivilegedModePicker
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.CrashReportingPicker
@@ -1118,7 +1119,7 @@ fun PreferencesStepContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_invert_colors_24,
                     title = stringResource(R.string.setting_pitch_black_theme_title),
-                    description = stringResource(R.string.setting_pitch_black_theme_desc),
+                    infoText = stringResource(R.string.setting_pitch_black_theme_desc),
                     isChecked = isPitchBlackThemeEnabled,
                     onCheckedChange = { viewModel.setPitchBlackThemeEnabled(it, context) },
                 )
@@ -1126,7 +1127,8 @@ fun PreferencesStepContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_blur_on_24,
                     title = stringResource(R.string.label_use_blur),
-                    description =
+                    infoSeverity = if (isBlurProblematic) MessageSeverity.Error else MessageSeverity.Information,
+                    infoText =
                         if (isBlurProblematic) {
                             stringResource(R.string.msg_blur_compatibility_error)
                         } else {
@@ -1160,7 +1162,7 @@ fun PreferencesStepContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_mobile_check_24,
                     title = stringResource(R.string.label_auto_check_updates),
-                    description = stringResource(R.string.desc_auto_check_updates),
+                    infoText = stringResource(R.string.desc_auto_check_updates),
                     isChecked = isAutoUpdateEnabled,
                     onCheckedChange = { viewModel.setAutoUpdateEnabled(it, context) },
                 )

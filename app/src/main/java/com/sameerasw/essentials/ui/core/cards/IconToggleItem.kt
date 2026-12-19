@@ -84,11 +84,14 @@ fun IconToggleItem(
     dragHandle: (@Composable () -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
     statusMessage: FeatureMessage? = null,
-    requiredAction: String? = null,
 ) {
     val view = LocalView.current
     val finalIconRes = icon ?: iconRes
-    val finalDescription = featureSupportingText(subtitle ?: description, infoText, statusMessage, requiredAction)
+    val finalDescription = featureSupportingText(subtitle ?: description, infoText, statusMessage)
+    val hasMessage = statusMessage != null || infoText != null || onInfoClick != null
+    // A full-row touch overlay would cover the message button. Keep the row actionable
+    // when it opens a permission prompt, but leave the switch itself disabled.
+    val rowEnabled = enabled || (hasMessage && onDisabledClick != null)
     val finalIsChecked = checked ?: isChecked
     val finalInfoSeverity = infoSeverity ?: if (infoWarning) MessageSeverity.Warning else MessageSeverity.Information
     val isTranslationModeActive by TranslationManager.isTranslationModeEnabled
@@ -144,7 +147,7 @@ fun IconToggleItem(
             if (isTranslationModeActive) {
                 com.sameerasw.essentials.translation.ui.TranslationMenuItems(
                     title = title,
-                    description = finalDescription,
+                    description = statusMessage?.text ?: infoText ?: finalDescription,
                     onSelectKey = { key ->
                         showMenu = false
                         translationSheetKey = key
@@ -174,7 +177,7 @@ fun IconToggleItem(
                         }
                     },
                     onLongClick = onLongClickAction,
-                    enabled = enabled,
+                    enabled = rowEnabled,
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     leadingContent =
@@ -267,7 +270,7 @@ fun IconToggleItem(
                         }
                     },
                     onLongClick = onLongClickAction,
-                    enabled = enabled,
+                    enabled = rowEnabled,
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     leadingContent =
@@ -368,7 +371,7 @@ fun IconToggleItem(
             ListItem(
                 onClick = onClickAction,
                 onLongClick = onLongClickAction,
-                enabled = enabled,
+                enabled = rowEnabled,
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
                 leadingContent =
@@ -421,7 +424,7 @@ fun IconToggleItem(
             )
         }
 
-        if (!enabled && onDisabledClick != null) {
+        if (!enabled && onDisabledClick != null && !hasMessage) {
             Box(
                 modifier =
                     Modifier

@@ -174,7 +174,7 @@ fun AppVolumeSettingsUI(
 
             FeatureCard(
                 title = R.string.app_volume_add_app,
-                description = R.string.app_volume_add_app_desc,
+                infoText = R.string.app_volume_add_app_desc,
                 iconRes = R.drawable.rounded_add_24,
                 isEnabled = true,
                 onToggle = {},
