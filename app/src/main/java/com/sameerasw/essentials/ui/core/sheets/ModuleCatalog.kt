@@ -3,6 +3,7 @@ package com.sameerasw.essentials.ui.core.sheets
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Icon
@@ -57,7 +58,7 @@ private fun categoryIcon(category: Int) = when (category) {
 }
 
 @Composable
-internal fun ModuleCatalog(viewModel: MainViewModel, unreadFeatures: Set<String>, disabledOnly: Boolean) {
+internal fun ModuleCatalog(unreadFeatures: Set<String>, disabledOnly: Boolean) {
     val context = LocalContext.current
     val disabled by ModuleManager.disabled.collectAsState()
     val hidden by ModuleManager.unavailable.collectAsState()
@@ -78,17 +79,18 @@ internal fun ModuleCatalog(viewModel: MainViewModel, unreadFeatures: Set<String>
 
     if (!disabledOnly) RoundedCardContainer {
         IconToggleItem(
-            iconRes = current?.icon ?: R.drawable.rounded_checklist_24,
+            leadingIcon = { ModuleIcon(current?.icon ?: R.drawable.rounded_checklist_24) },
             title = stringResource(R.string.modules_profiles),
             description = stringResource(current?.title ?: R.string.modules_custom),
             showToggle = false,
             onClick = { profilesOpen = !profilesOpen },
+            trailingContent = { ModuleChevron(profilesOpen) },
         )
         if (profilesOpen) {
             Text(stringResource(R.string.modules_profile_note), Modifier.padding(12.dp), style = MaterialTheme.typography.bodyMedium)
             FeatureProfile.entries.forEach { profile ->
                 IconToggleItem(
-                    iconRes = profile.icon,
+                    leadingIcon = { ModuleIcon(profile.icon, 36.dp, 23.dp, accent = profile == current) },
                     title = stringResource(profile.title),
                     showToggle = false,
                     enabled = profile != current,
@@ -101,42 +103,36 @@ internal fun ModuleCatalog(viewModel: MainViewModel, unreadFeatures: Set<String>
         }
     }
 
-    if (!disabledOnly || hidden.any { it != "Freeze" }) Text(stringResource(R.string.modules_features), style = MaterialTheme.typography.titleMedium)
-    if (!disabledOnly) Text(stringResource(R.string.modules_intro), style = MaterialTheme.typography.bodyMedium)
+    if (!disabledOnly || hidden.any { it != "Freeze" }) {
+        ModuleSectionTitle(stringResource(R.string.modules_features))
+    }
     ModuleRegistry.groups.forEach { (category, rows) ->
         val key = ModuleRegistry.categoryKey(category)
         val count = rows.count { it.id !in hidden }
         if (disabledOnly && count == rows.size && key !in disabled) return@forEach
         val open = disabledOnly || expanded == category
-        val action = stringResource(if (open) R.string.action_collapse else R.string.action_expand)
         RoundedCardContainer {
             IconToggleItem(
-                iconRes = categoryIcon(category),
+                leadingIcon = { ModuleIcon(categoryIcon(category), accent = count > 0) },
                 title = stringResource(category),
-                description = stringResource(R.string.modules_expand, count, rows.size) + (if (disabledOnly) "" else " · " + action) +
+                description = stringResource(R.string.modules_expand, count, rows.size) +
                     if (rows.any { it.id in unreadFeatures }) " · " + stringResource(R.string.modules_news_label) else "",
                 isChecked = if (key == null) count > 0 else key !in disabled,
                 onCheckedChange = { select(if (key == null) rows.map { it.id }.toSet() else setOf(key), it) },
                 onClick = if (disabledOnly) null else ({ expanded = if (open) null else category }),
+                trailingContent = if (disabledOnly) null else ({ ModuleChevron(open) }),
             )
             if (open) {
                 rows.filter { !disabledOnly || it.id in hidden }.forEach { (id, depth) ->
                     val feature = ModuleRegistry.features.getValue(id)
                     val blockers = ModuleRegistry.blockedBy(id, disabled)
-                    val effect = stringResource(
-                        when {
-                            id in ModuleRegistry.managed -> ModuleRegistry.effects.getValue(id)
-                            id in ModuleRegistry.affectsBackground -> R.string.modules_group_effect
-                            else -> feature.description
-                        },
-                    )
                     IconToggleItem(
-                        modifier = Modifier.padding(start = (12 + 16 * depth.coerceAtMost(2)).dp),
-                        iconRes = feature.iconRes,
+                        modifier = Modifier.padding(start = (6 + 8 * depth.coerceAtMost(2)).dp),
+                        leadingIcon = { ModuleIcon(feature.iconRes, 36.dp, 23.dp, accent = id !in hidden) },
                         title = stringResource(feature.title) +
                             if (id in unreadFeatures) " · " + stringResource(R.string.modules_news_label) else "",
                         infoWarning = blockers.isNotEmpty(),
-                        description = effect,
+                        description = stringResource(feature.description),
                         infoText = if (blockers.isNotEmpty()) {
                             stringResource(R.string.modules_requires, blockers.joinToString { context.getString(it) })
                         } else null,
@@ -148,7 +144,7 @@ internal fun ModuleCatalog(viewModel: MainViewModel, unreadFeatures: Set<String>
         }
     }
 
-    pending?.let { ModuleConfirmation(viewModel, it) { pending = null } }
+    pending?.let { ModuleConfirmation(it) { pending = null } }
 }
 
 // Use FeatureCard's existing long-press slot. Keep the dialog outside the dismissed popup.
@@ -165,16 +161,27 @@ internal fun moduleMenu(
         if (section != null) TabConfirmation(viewModel, section) { pending = false }
         else {
             val disabled by ModuleManager.disabled.collectAsState()
-            ModuleConfirmation(viewModel, disabled + checkNotNull(id)) { pending = false }
+            ModuleConfirmation(disabled + checkNotNull(id)) { pending = false }
         }
     }
     return { dismiss ->
         val pauses = section == DIYTabs.DIY || (id != null && id in ModuleRegistry.affectsBackground &&
             ModuleRegistry.impact(ModuleManager.disabled.value, ModuleManager.disabled.value + id).paused.isNotEmpty())
         SegmentedDropdownMenuItem(
-            text = { Text(stringResource(if (pauses) R.string.modules_pause else R.string.modules_hide_feature)) },
+            text = {
+                Text(stringResource(when {
+                    pauses -> R.string.modules_pause
+                    section != null -> R.string.modules_hide
+                    else -> R.string.modules_hide_feature
+                }))
+            },
             leadingIcon = {
-                Icon(painterResource(if (pauses) R.drawable.rounded_pause_24 else R.drawable.rounded_visibility_off_24), null)
+                ModuleIcon(
+                    if (pauses) R.drawable.rounded_pause_24 else R.drawable.rounded_visibility_off_24,
+                    size = 40.dp,
+                    glyph = 27.dp,
+                    accent = pauses,
+                )
             },
             onClick = {
                 dismiss()
@@ -185,54 +192,91 @@ internal fun moduleMenu(
 }
 
 @Composable
-private fun ModuleConfirmation(viewModel: MainViewModel, selection: Set<String>, close: () -> Unit) {
+internal fun ModuleChevron(expanded: Boolean) {
+    Icon(
+        painterResource(if (expanded) R.drawable.ic_chevron_up_bold_24 else R.drawable.ic_chevron_down_bold_24),
+        contentDescription = stringResource(if (expanded) R.string.action_collapse else R.string.action_expand),
+        modifier = Modifier.size(18.dp),
+        tint = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
+@Composable
+private fun ModuleConfirmation(selection: Set<String>, close: () -> Unit) {
     val context = LocalContext.current
     val disabled by ModuleManager.disabled.collectAsState()
     val impact = remember(disabled, selection) { ModuleRegistry.impact(disabled, selection) }
-    val removed = impact.removed
-    val restored = impact.restored
-    val active = removed.filter { id ->
-        val feature = ModuleRegistry.features.getValue(id)
-        when (id) {
-            ModuleRegistry.BATTERIES -> viewModel.isBatteryNotificationEnabled.value
-            ModuleRegistry.WALLPAPER -> viewModel.isDailyWallpaperAutoUpdateEnabled.value
-            ModuleRegistry.WATCH -> DeviceInfoSyncManager.isInitialized
-            ModuleRegistry.SCREENSHOTS -> viewModel.isScreenshotAutoCleanEnabled.value || viewModel.isScreenshotShareCleanupEnabled.value
-            else -> feature.showToggle && feature.isEnabled(viewModel)
-        }
+    val (removed, restored) = impact
+    val paused = impact.paused
+    var detailsOpen by rememberSaveable { mutableStateOf(false) }
+    fun names(ids: Collection<String>) =
+        ids.joinToString(", ") { context.getString(ModuleRegistry.features.getValue(it).title) }
+    val action = when {
+        removed.isNotEmpty() && restored.isNotEmpty() -> R.string.btn_apply
+        paused.isNotEmpty() -> R.string.modules_pause
+        removed.isNotEmpty() -> R.string.modules_hide_feature
+        restored.isNotEmpty() -> R.string.modules_restore_action
+        else -> R.string.btn_apply
     }
-    fun names(ids: Collection<String>) = ids.joinToString { context.getString(ModuleRegistry.features.getValue(it).title) }
     AlertDialog(
         onDismissRequest = close,
+        icon = {
+            ModuleIcon(when {
+                paused.isNotEmpty() -> R.drawable.rounded_pause_24
+                removed.isNotEmpty() -> R.drawable.rounded_visibility_off_24
+                restored.isNotEmpty() -> R.drawable.rounded_visibility_24
+                else -> R.drawable.rounded_checklist_24
+            })
+        },
         title = { Text(stringResource(R.string.modules_changes)) },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 if (removed.isNotEmpty()) {
-                    val paused = impact.paused
-                    Text(stringResource(if (paused.isEmpty()) R.string.modules_hide_only else R.string.modules_kept))
-                    paused.forEach { Text(stringResource(ModuleRegistry.effects.getValue(it))) }
-                    if (active.isNotEmpty()) Text(stringResource(R.string.modules_active, names(active)))
-                    Text(stringResource(R.string.modules_removed), style = MaterialTheme.typography.titleSmall)
-                    removed.forEach { id ->
-                        val feature = ModuleRegistry.features.getValue(id)
-                        Text(stringResource(feature.title), style = MaterialTheme.typography.labelLarge)
-                        val settings = feature.searchableSettings.map { context.getString(it.title) }.distinct()
-                        val detail = if (settings.isEmpty()) stringResource(feature.description) else settings.joinToString()
-                        Text(detail, style = MaterialTheme.typography.bodySmall)
+                    if (paused.isNotEmpty()) {
+                        ModuleDetailBlock(
+                            R.drawable.rounded_pause_24,
+                            stringResource(R.string.modules_paused_heading),
+                            accent = true,
+                        ) {
+                            paused.forEach { id ->
+                                Text(stringResource(ModuleRegistry.features.getValue(id).title), style = MaterialTheme.typography.labelLarge)
+                                ModuleDetailText(stringResource(ModuleRegistry.effects.getValue(id)))
+                            }
+                        }
+                    }
+                    ModuleDetailBlock(R.drawable.rounded_visibility_off_24, stringResource(R.string.modules_removed)) {
+                        ModuleDetailText(names(removed))
+                    }
+                    ModuleDetailText(stringResource(if (paused.isEmpty()) R.string.modules_hide_only else R.string.modules_kept))
+                    val settings = removed.associateWith { id ->
+                        ModuleRegistry.features.getValue(id).searchableSettings.map { context.getString(it.title) }.distinct()
+                    }.filterValues { it.isNotEmpty() }
+                    if (settings.isNotEmpty()) {
+                        TextButton(onClick = { detailsOpen = !detailsOpen }) {
+                            Text(stringResource(if (detailsOpen) R.string.action_collapse else R.string.modules_affected_settings))
+                        }
+                        if (detailsOpen) {
+                            settings.forEach { (id, titles) ->
+                                Text(names(listOf(id)), style = MaterialTheme.typography.labelLarge)
+                                ModuleDetailText(titles.joinToString(", "))
+                            }
+                        }
                     }
                 }
                 if (restored.isNotEmpty()) {
-                    Text(stringResource(R.string.modules_restore))
-                    Text(names(restored))
+                    ModuleDetailBlock(R.drawable.rounded_visibility_24, stringResource(R.string.modules_restore_action)) {
+                        Text(names(restored), style = MaterialTheme.typography.labelLarge)
+                        ModuleDetailText(stringResource(R.string.modules_restore))
+                    }
                 }
-                if (removed.isEmpty() && restored.isEmpty()) Text(stringResource(R.string.modules_unchanged))
+                if (removed.isEmpty() && restored.isEmpty()) ModuleDetailText(stringResource(R.string.modules_unchanged))
             }
         },
         confirmButton = {
             TextButton(onClick = {
                 ModuleManager.applySelection(context, selection)
                 close()
-            }) { Text(stringResource(R.string.btn_apply)) }
+            }) { Text(stringResource(action)) }
         },
         dismissButton = { TextButton(onClick = close) { Text(stringResource(android.R.string.cancel)) } },
     )
@@ -243,7 +287,7 @@ internal fun ModuleDiagnostics() {
     var open by rememberSaveable { mutableStateOf(false) }
     RoundedCardContainer {
         IconToggleItem(
-            iconRes = R.drawable.rounded_monitor_heart_24,
+            leadingIcon = { ModuleIcon(R.drawable.rounded_monitor_heart_24, accent = false) },
             title = stringResource(R.string.modules_diagnostics),
             showToggle = false,
             onClick = { open = true },

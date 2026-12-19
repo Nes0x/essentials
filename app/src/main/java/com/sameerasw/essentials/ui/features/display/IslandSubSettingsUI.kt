@@ -445,6 +445,7 @@ fun IslandPlacementSettingsUI(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.island_carousel_scale_title),
+                    description = stringResource(R.string.island_carousel_scale_desc),
                     value = viewModel.islandCarouselScale.floatValue,
                     onValueChange = {
                         HapticUtil.performUIHaptic(view)

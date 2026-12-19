@@ -16,7 +16,9 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 Dopracowuję też istniejące funkcje, np. latarkę i minutniki. Narzędzia z oryginału nadal są w aplikacji. Więcej znajdziesz w [przewodniku po wyspie (EN)](docs/ISLAND_FORK.md) i [wiki oryginalnego Essentials](https://github.com/sameerasw/essentials/wiki).
 
-[Version 23 preview](README.md#version-23-preview)
+[Zapowiedź wersji 23 (EN)](README.md#version-23-preview)
+
+W **Ustawieniach → Moduły aplikacji** znajdziesz funkcje pogrupowane w kategorie. Przed ukryciem funkcji zobaczysz, które zadania w tle mogą się zatrzymać.
 
 ### Moje zmiany w forku
 

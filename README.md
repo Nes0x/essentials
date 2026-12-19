@@ -29,7 +29,7 @@ The source is synced to upstream **23.0**. The [stable download](https://github.
 - Beta 4 also improves Island bubble and carousel animations, adds Bluetooth actions for DIY, and lets compatible providers draw Brief cards. Tasker Island Integration remains a separate provider.
 - Group timers from a single clock notification, find recently used apps in Brief, and copy actions between supported DIY editors.
 
-Version 23 highlights mark changed settings. The Modules menu keeps its separate unread list.
+Version 23 highlights mark changed settings. **Settings → App modules** groups features by category and keeps a separate list of updates. Before hiding a feature, the app shows whether any background tasks will pause.
 
 [Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
