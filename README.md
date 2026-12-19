@@ -18,7 +18,7 @@ I also tune existing features, such as the flashlight and timers. The original t
 
 ## Version 23 preview
 
-The source is synced to upstream **23.0**. The [stable download](https://github.com/Nes0x/essentials/releases/latest) is still **22.1, Build 75** until the fork's 23.0 release is published.
+The source is synced to upstream **23.0**. The [stable download](https://github.com/Nes0x/essentials/releases/latest) is still **22.1, Build 75** until the fork's 23.0 release is published. Read the [reviewed changes since Build 75](docs/releases/23.0.md).
 
 ### From the original Essentials
 
