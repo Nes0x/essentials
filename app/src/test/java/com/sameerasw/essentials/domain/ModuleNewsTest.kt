@@ -37,8 +37,8 @@ class ModuleNewsTest {
     }
 
     @Test fun beta4NewsIsUnreadWithoutResettingAcknowledgement() {
-        val (beta, earlier) = ModuleNews.entries.partition { it.id.startsWith("beta4-") }
-        val read = ModuleNews.acknowledge(emptySet(), earlier)
+        val (beta, other) = ModuleNews.entries.partition { it.id.startsWith("beta4-") }
+        val read = ModuleNews.acknowledge(emptySet(), other)
         assertEquals(3, beta.size)
         assertEquals(beta, ModuleNews.unread(read))
     }
@@ -48,5 +48,14 @@ class ModuleNewsTest {
         ModuleNews.entries.forEach {
             assertTrue(it.featureId?.let { id -> id in ModuleRegistry.features } ?: (it.tab in DIYTabs.MOVABLE))
         }
+    }
+
+    @Test fun stableUpdatesRemainUnreadAndKeepTheirSourceAfterBetaWasRead() {
+        val (stable, older) = ModuleNews.entries.partition { it.id.startsWith("23-") }
+        assertEquals(4, stable.size)
+        assertEquals(stable, ModuleNews.unread(ModuleNews.acknowledge(emptySet(), older)))
+        assertEquals(2, stable.count { it.source == ModuleNewsSource.FORK })
+        assertEquals(2, stable.count { it.source == ModuleNewsSource.UPSTREAM })
+        assertTrue(ModuleNews.entries.filter { it.id.startsWith("beta4-") }.all { it.source == ModuleNewsSource.UPSTREAM })
     }
 }

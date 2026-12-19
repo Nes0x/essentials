@@ -65,7 +65,7 @@ private data class ReleaseHighlight(
     val showGalleryLink: Boolean = false,
 )
 
-private val releaseHighlights =
+private val upstreamHighlights =
     listOf(
         ReleaseHighlight(
             iconRes = R.drawable.rounded_share_24,
@@ -112,7 +112,44 @@ private val releaseHighlights =
         ),
     )
 
-private val previousUpdatesStart = releaseHighlights.size
+private val forkHighlights = listOf(
+    ReleaseHighlight(
+        R.drawable.rounded_apps_24,
+        R.string.whats_new_fork_modules_title,
+        R.string.whats_new_fork_modules_summary,
+        R.string.whats_new_fork_modules_body,
+    ),
+    ReleaseHighlight(
+        R.drawable.rounded_notifications_unread_24,
+        R.string.whats_new_fork_island_title,
+        R.string.whats_new_fork_island_summary,
+        R.string.whats_new_fork_island_body,
+    ),
+    ReleaseHighlight(
+        R.drawable.rounded_settings_motion_mode_24,
+        R.string.whats_new_fork_visuals_title,
+        R.string.whats_new_fork_visuals_summary,
+        R.string.whats_new_fork_visuals_body,
+    ),
+    ReleaseHighlight(
+        R.drawable.rounded_wifi_calling_bar_3_24,
+        R.string.whats_new_fork_motorola_title,
+        R.string.whats_new_fork_motorola_summary,
+        R.string.whats_new_fork_motorola_body,
+    ),
+    ReleaseHighlight(
+        R.drawable.rounded_translate_24,
+        R.string.whats_new_fork_polish_title,
+        R.string.whats_new_fork_polish_summary,
+        R.string.whats_new_fork_polish_body,
+    ),
+)
+
+private val releaseSections = listOf(
+    R.string.whats_new_fork_heading to forkHighlights,
+    R.string.whats_new_upstream_heading to upstreamHighlights,
+)
+private val previousUpdatesStart = releaseSections.sumOf { it.second.size }
 
 /**
  * Slot for custom content to be displayed in the "What's New" screen.
@@ -141,36 +178,46 @@ fun WhatsNewCustomContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
         modifier = Modifier.fillMaxWidth(),
     ) {
-        releaseHighlights.forEachIndexed { index, item ->
-            WhatsNewSectionCard(
-                title = stringResource(item.titleRes),
-                summary = stringResource(item.summaryRes),
-                expanded = expandedSection == index,
-                onToggle = { toggle(index) },
-                icon = { SectionIcon(item.iconRes) },
-            ) {
-                Text(
-                    text = stringResource(item.bodyRes),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-                if (item.showGalleryLink) {
-                    FilledTonalButton(
-                        onClick = {
-                            HapticUtil.performUIHaptic(view)
-                            uriHandler.openUri(ConfigGallery.WEB_URL)
-                        },
-                    ) {
-                        Icon(
-                            painter = painterResource(R.drawable.rounded_photo_library_24),
-                            contentDescription = null,
-                            modifier = Modifier.size(ButtonDefaults.IconSize),
-                        )
-                        Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
-                        TranslatableText(R.string.config_gallery_browse)
+        var offset = 0
+        releaseSections.forEach { (heading, highlights) ->
+            TranslatableText(
+                stringResId = heading,
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.padding(start = 8.dp, top = 8.dp),
+            )
+            highlights.forEachIndexed { itemIndex, item ->
+                val index = offset + itemIndex
+                WhatsNewSectionCard(
+                    title = stringResource(item.titleRes),
+                    summary = stringResource(item.summaryRes),
+                    expanded = expandedSection == index,
+                    onToggle = { toggle(index) },
+                    icon = { SectionIcon(item.iconRes) },
+                ) {
+                    Text(
+                        text = stringResource(item.bodyRes),
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                    if (item.showGalleryLink) {
+                        FilledTonalButton(
+                            onClick = {
+                                HapticUtil.performUIHaptic(view)
+                                uriHandler.openUri(ConfigGallery.WEB_URL)
+                            },
+                        ) {
+                            Icon(
+                                painter = painterResource(R.drawable.rounded_photo_library_24),
+                                contentDescription = null,
+                                modifier = Modifier.size(ButtonDefaults.IconSize),
+                            )
+                            Spacer(modifier = Modifier.width(ButtonDefaults.IconSpacing))
+                            TranslatableText(R.string.config_gallery_browse)
+                        }
                     }
                 }
             }
+            offset += highlights.size
         }
 
         TranslatableText(

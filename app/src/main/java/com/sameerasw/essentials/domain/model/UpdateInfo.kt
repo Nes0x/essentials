@@ -20,4 +20,8 @@ data class UpdateInfo(
     @SerializedName("releaseUrl") val releaseUrl: String = "",
     @SerializedName("isUpdateAvailable") val isUpdateAvailable: Boolean = false,
     @SerializedName("sha256") val sha256: String? = null,
-)
+) {
+    /** The startup highlights describe the installed build, not a pending or earlier download. */
+    fun releaseNotesForInstalledBuild(version: String, build: Int): String? =
+        releaseNotes.takeIf { build > 0 && versionName == "$version-build.$build" && it.isNotBlank() }
+}

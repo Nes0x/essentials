@@ -2,7 +2,14 @@ package com.sameerasw.essentials.domain
 
 import android.content.Context
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
+
+internal enum class ModuleNewsSource(val heading: Int) {
+    FORK(R.string.whats_new_fork_heading),
+    UPSTREAM(R.string.whats_new_upstream_heading),
+}
 
 /** Append-only, user-visible change IDs. Never reuse an ID or tie it to the APK build number. */
 internal data class ModuleNewsEntry(
@@ -10,6 +17,7 @@ internal data class ModuleNewsEntry(
     val description: Int,
     val featureId: String? = null,
     val tab: DIYTabs? = null,
+    val source: ModuleNewsSource = ModuleNewsSource.FORK,
 ) {
     init { require((featureId == null) != (tab == null)) }
 
@@ -27,12 +35,16 @@ internal object ModuleNews {
         ModuleNewsEntry("battery-runtime-pause-1", R.string.modules_news_battery, featureId = ModuleRegistry.BATTERIES),
         ModuleNewsEntry("calendar-runtime-pause-1", R.string.modules_news_calendar, featureId = ModuleRegistry.CALENDAR),
         ModuleNewsEntry("diy-runtime-pause-1", R.string.modules_news_diy, tab = DIYTabs.DIY),
-        ModuleNewsEntry("screenshots-pause-1", R.string.modules_screenshots, featureId = ModuleRegistry.SCREENSHOTS),
-        ModuleNewsEntry("watch-notifications-pause-1", R.string.modules_notifications, featureId = ModuleRegistry.NOTIFICATIONS),
-        ModuleNewsEntry("watch-calls-pause-1", R.string.modules_calls, featureId = ModuleRegistry.CALLS),
-        ModuleNewsEntry("beta4-brief", R.string.modules_news_beta4_brief, featureId = ISLAND_BRIEF_FEATURE_ID),
-        ModuleNewsEntry("beta4-island-timer-and-devices", R.string.modules_news_beta4_island, featureId = "Island"),
-        ModuleNewsEntry("beta4-media-chip", R.string.modules_news_beta4_media_chip, featureId = "Media chip"),
+        ModuleNewsEntry("screenshots-pause-1", R.string.modules_news_screenshots, featureId = ModuleRegistry.SCREENSHOTS),
+        ModuleNewsEntry("watch-notifications-pause-1", R.string.modules_news_notifications, featureId = ModuleRegistry.NOTIFICATIONS),
+        ModuleNewsEntry("watch-calls-pause-1", R.string.modules_news_calls, featureId = ModuleRegistry.CALLS),
+        ModuleNewsEntry("beta4-brief", R.string.modules_news_beta4_brief, featureId = ISLAND_BRIEF_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
+        ModuleNewsEntry("beta4-island-timer-and-devices", R.string.modules_news_beta4_island, featureId = "Island", source = ModuleNewsSource.UPSTREAM),
+        ModuleNewsEntry("beta4-media-chip", R.string.modules_news_beta4_media_chip, featureId = "Media chip", source = ModuleNewsSource.UPSTREAM),
+        ModuleNewsEntry("23-fork-display-rules", R.string.modules_news_23_rules, featureId = ISLAND_BEHAVIOR_FEATURE_ID),
+        ModuleNewsEntry("23-fork-notification-panel", R.string.modules_news_23_notification_panel, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
+        ModuleNewsEntry("23-upstream-timer-stacks", R.string.modules_news_23_timers, featureId = "Island", source = ModuleNewsSource.UPSTREAM),
+        ModuleNewsEntry("23-upstream-brief-live-cards", R.string.modules_news_23_brief, featureId = ISLAND_BRIEF_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
     )
 
     fun unread(read: Set<String>, catalog: List<ModuleNewsEntry> = entries): List<ModuleNewsEntry> =

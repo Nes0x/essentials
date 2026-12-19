@@ -860,7 +860,7 @@ fun WhatsNewStepContent(
             Spacer(modifier = Modifier.height(16.dp))
 
             Text(
-                text = stringResource(R.string.whats_new_read_more),
+                text = stringResource(R.string.whats_new_fork_release_notes),
                 style = MaterialTheme.typography.titleSmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier =
@@ -890,7 +890,10 @@ fun WhatsNewStepContent(
                         CircularProgressIndicator()
                     }
                 } else {
-                    val content = updateInfo?.releaseNotes
+                    val content = updateInfo?.releaseNotesForInstalledBuild(
+                        com.sameerasw.essentials.BuildConfig.VERSION_NAME,
+                        com.sameerasw.essentials.BuildConfig.FORK_BUILD,
+                    )
                     if (content.isNullOrEmpty()) {
                         Column(
                             modifier =
@@ -900,7 +903,7 @@ fun WhatsNewStepContent(
                             horizontalAlignment = Alignment.CenterHorizontally,
                         ) {
                             TranslatableText(
-                                stringResId = R.string.msg_error_load_release_notes,
+                                stringResId = R.string.whats_new_fork_notes_unavailable,
                                 style = MaterialTheme.typography.bodyLarge,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                                 textAlign = TextAlign.Center,
@@ -908,9 +911,7 @@ fun WhatsNewStepContent(
 
                             Spacer(modifier = Modifier.height(16.dp))
 
-                            val webUrl =
-                                updateInfo?.releaseUrl
-                                    ?: "https://github.com/Nes0x/essentials/releases"
+                            val webUrl = "https://github.com/Nes0x/essentials/releases"
                             TextButton(
                                 onClick = {
                                     HapticUtil.performVirtualKeyHaptic(view)
