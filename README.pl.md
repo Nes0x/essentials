@@ -70,4 +70,4 @@ Zrzuty z oryginalnego Essentials:
 
 Zacząłem rozwijać ten fork na własnym telefonie. Przy swoich zmianach korzystam z Codexa i GitHub Copilota, bo chciałem się nauczyć z nimi pracować. Oryginalne Essentials stworzył [Sameera Sandakelum](https://github.com/sameerasw) ze [współtwórcami](https://github.com/sameerasw/essentials/graphs/contributors).
 
-[Zgłoś błąd forka](https://github.com/Nes0x/essentials/issues) · [Dokumentacja (EN)](docs/README.md) · [Kompilacja i rozwój (EN)](docs/DEVELOPMENT_GUIDE.md) · [Licencja MIT](LICENSE)
+[Zgłoś błąd forka](https://github.com/Nes0x/essentials/issues) · [Dokumentacja (EN)](docs/README.md) · [Kompilacja i rozwój (EN)](docs/DEVELOPMENT_GUIDE.md) · [Licencja MIT](LICENSE) · [Testy PR-ów i kompilacja (EN)](docs/RELEASING.md#pr-readiness-and-build)
