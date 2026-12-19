@@ -3653,7 +3653,7 @@
     <string name="island_notif_peek_style_expanded">Rozwinięty</string>
     <string name="island_notif_peek_style_search_desc">Wybierz szeroki lub wąski podgląd powiadomień.</string>
     <string name="island_notif_show_title">Pokazuj powiadomienia</string>
-    <string name="island_notif_hub_desc">Zachowuje ikony aktywnych powiadomień na Wyspie, dopóki Android ich nie usunie. Włącza też powiadomienia na Wyspie.</string>
+    <string name="island_notif_hub_desc">Zachowuje ikony aktywnych powiadomień na wyspie, dopóki Android ich nie usunie. Włącza też powiadomienia na wyspie.</string>
     <string name="island_notif_hub_chat_pictures">Preferuj zdjęcia rozmówców</string>
     <string name="island_notif_hub_overflow_title">Wskaźnik dodatkowych powiadomień</string>
     <string name="island_notif_hub_overflow_number">Liczba</string>
@@ -3672,7 +3672,7 @@
     <string name="island_notif_hub_order_priority">Według priorytetu</string>
     <string name="island_notif_hub_order_recent">Od najnowszych</string>
     <string name="island_notif_section_sources">Źródła powiadomień</string>
-    <string name="island_notif_section_heads_up">Podgląd powiadomień na Wyspie</string>
+    <string name="island_notif_section_heads_up">Podgląd powiadomień na wyspie</string>
     <string name="island_notif_section_in_island">Na wyspie</string>
     <string name="island_notif_section_lock_screen">Ekran blokady</string>
     <string name="island_notif_lock_hidden_title">Ukryj powiadomienia</string>
@@ -4268,7 +4268,7 @@
     <string name="island_settings_placement_summary">Położenie aparatu, rozmiar i odstępy</string>
     <string name="island_settings_visuals_summary">Kolory, efekty, tekst i animacje</string>
     <string name="island_settings_duration_summary">Czas podglądu, karty i ikon</string>
-    <string name="island_settings_behavior_summary">Kiedy Wyspa się pojawia, podgląd i reguły wyświetlania</string>
+    <string name="island_settings_behavior_summary">Kiedy wyspa się pojawia, podgląd i reguły wyświetlania</string>
     <string name="island_settings_interactions_summary">Dotknięcia, przytrzymanie i przesuwanie</string>
     <string name="island_settings_notifications_summary">Aplikacje, podgląd, panel i prywatność na ekranie blokady</string>
     <string name="island_settings_daily_summary">Podsumowanie dnia</string>
@@ -4293,7 +4293,7 @@
     <string name="island_settings_icon_duration_desc">Gdy centrum powiadomień wyspy jest wyłączone, ikona znika po tym czasie od zamknięcia podglądu.</string>
     <string name="island_settings_notification_timing_link">Ustaw, jak długo widać podgląd, rozwiniętą kartę i ikony.</string>
     <string name="island_settings_landscape_link">Wyspa w poziomie</string>
-    <string name="island_settings_landscape_link_desc">Przejdź do „Zachowania”, aby ustawić, kiedy Wyspa ma się pojawiać w poziomie.</string>
+    <string name="island_settings_landscape_link_desc">Przejdź do „Zachowania”, aby ustawić, kiedy wyspa ma się pojawiać w poziomie.</string>
     <string name="island_settings_landscape_desc">Zezwól na wyświetlanie wyspy w poziomie. Reguły wyświetlania mogą zmieniać to domyślne zachowanie.</string>
     <string name="island_settings_owner_inherited">Element jest już ukrywany przez ustawienie powyżej.</string>
     <string name="island_settings_media_owner_desc">Ukrywaj odtwarzacz tylko wtedy, gdy korzystasz z aplikacji odtwarzającej.</string>
@@ -4398,8 +4398,8 @@
     <string name="island_media_button_dislike_title">Nie lubię</string>
     <string name="island_media_button_playlist_title">Dodaj do playlisty</string>
     <string name="island_media_button_radio_title">Uruchom radio</string>
-    <string name="island_carousel_scale_title">Rozmiar paska pod Wyspą</string>
-    <string name="island_carousel_scale_desc">Zmienia wielkość paska, który pojawia się pod rozwiniętą Wyspą.</string>
+    <string name="island_carousel_scale_title">Rozmiar paska pod wyspą</string>
+    <string name="island_carousel_scale_desc">Zmienia wielkość paska, który pojawia się pod rozwiniętą wyspą.</string>
     <string name="island_notif_expand_apps_title">Zawsze rozwijaj dla</string>
     <string name="diy_action_external_app">Aplikacja zewnętrzna</string>
     <string name="diy_external_shortcut">Skrót</string>
@@ -4512,7 +4512,7 @@
 
     <string name="island_notif_skip_chat_pictures_title">Ukrywaj zdjęcia rozmów w wybranych aplikacjach</string>
 
-    <string name="island_always_gestures_portrait_only_title">Gesty przy ukrytej Wyspie tylko w pionie</string>
+    <string name="island_always_gestures_portrait_only_title">Gesty przy ukrytej wyspie tylko w pionie</string>
 
     <string name="duo_island_combine_mode_title">Kiedy wyspa zastępuje Duo</string>
 
@@ -4578,7 +4578,7 @@
 
     <string name="island_brief_wifi_name_title">Pokaż nazwę Wi-Fi</string>
 
-    <string name="island_brief_carousel_prefers_title">Co pokazać na pasku pod Wyspą?</string>
+    <string name="island_brief_carousel_prefers_title">Co pokazać na pasku pod wyspą?</string>
 
     <string name="island_brief_carousel_last">Ostatnio otwarty widok</string>
 
@@ -4642,7 +4642,7 @@
     <string name="diy_external_extra_type_float">Liczba dziesiętna</string>
     <string name="diy_external_extra_type_uri">Adres URI</string>
     <string name="whats_new_23_sharing_title">Galeria społeczności</string>
-    <string name="whats_new_23_sharing_summary">Udostępniaj ustawienia Wyspy, Duo i paska stanu</string>
+    <string name="whats_new_23_sharing_summary">Udostępniaj ustawienia wyspy, Duo i paska stanu</string>
     <string name="whats_new_23_sharing_body">Podziel się swoimi ustawieniami lub wypróbuj konfigurację z galerii.</string>
     <string name="whats_new_23_split_title">Osobne dymki aktywności</string>
     <string name="whats_new_23_split_summary">Rozdziel informacje wokół aparatu</string>
@@ -4658,8 +4658,8 @@
     <string name="whats_new_23_wear_body">Sprawdź aktualizację i uruchom ją w aplikacji Essentials na telefonie.</string>
     <string name="whats_new_23_media_title">Nowe style odtwarzacza</string>
     <string name="whats_new_23_media_summary">Wybierz układ i przyciski</string>
-    <string name="whats_new_23_media_body">Wypróbuj różne układy i wybierz, które przyciski odtwarzania mają być widoczne na Wyspie.</string>
-    <string name="whats_new_23_providers_title">Więcej aplikacji na Wyspie</string>
+    <string name="whats_new_23_media_body">Wypróbuj różne układy i wybierz, które przyciski odtwarzania mają być widoczne na wyspie.</string>
+    <string name="whats_new_23_providers_title">Więcej aplikacji na wyspie</string>
     <string name="whats_new_23_providers_summary">Pokaż własne dane z Taskera</string>
     <string name="whats_new_23_providers_body">Zgodne aplikacje mogą dodawać karty do Podsumowania. Własne dane wyświetlisz za pomocą osobnego dodatku Tasker Island Integration.</string>
     <string name="whats_new_fork_heading">Zmiany w wersji Nes0x</string>
@@ -4693,8 +4693,8 @@
     <string name="island_bubbles_layout_section">Dymki przy aparacie</string>
     <string name="island_other_pulse_description">Wyspa na chwilę się rozświetli, gdy otworzy się lub zmieni np. karta minutnika albo nawigacji. Nie dotyczy powiadomień.</string>
     <string name="island_notif_visibility_section">Widoczność i miejsce powiadomień</string>
-    <string name="island_notif_main_switch_title">Przełącznik powiadomień na Wyspie</string>
-    <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie Wyspy. Pozostałe ustawienia zostaną bez zmian.</string>
-    <string name="island_notif_main_switch_location">Zmień to na głównym ekranie Wyspy.</string>
+    <string name="island_notif_main_switch_title">Przełącznik powiadomień na wyspie</string>
+    <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie wyspy. Pozostałe ustawienia zostaną bez zmian.</string>
+    <string name="island_notif_main_switch_location">Zmień to na głównym ekranie wyspy.</string>
     <string name="island_notif_preview_off_hint">Podgląd w jednym wierszu jest wyłączony. Włącz go w sekcji „Zachowanie”, żeby tutaj wybrać styl powiadomień.</string>
 </resources>
