@@ -26,6 +26,7 @@ import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.domain.ModulePreferences
 import com.sameerasw.essentials.domain.ModuleManager
 import com.sameerasw.essentials.domain.ModuleNews
+import com.sameerasw.essentials.domain.ModuleNewsSource
 import com.sameerasw.essentials.domain.diy.DIYRepository
 import com.sameerasw.essentials.domain.modes.ModesController
 import com.sameerasw.essentials.domain.modes.ModesRepository
@@ -69,12 +70,16 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                 onCheckedChange = { disabledOnly = it },
             )
             if (disabledOnly && disabled.isEmpty() && hidden.isEmpty()) Text(stringResource(R.string.modules_empty))
-            if (!disabledOnly && unread.isNotEmpty()) {
+            if (!disabledOnly) {
                 RoundedCardContainer {
                     IconToggleItem(
                         iconRes = R.drawable.rounded_apps_24,
                         title = stringResource(R.string.modules_news_title),
-                        description = stringResource(R.string.modules_news_summary, unread.size),
+                        description = if (unread.isEmpty()) {
+                            stringResource(R.string.modules_news_caught_up)
+                        } else {
+                            stringResource(R.string.modules_news_summary, unread.size)
+                        },
                         showToggle = false,
                         onClick = { newsOpen = true },
                     )
@@ -141,12 +146,24 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                     verticalArrangement = Arrangement.spacedBy(12.dp),
                 ) {
                     Text(stringResource(R.string.modules_news_explanation))
-                    unread.forEach { entry ->
-                        Column {
-                            Text(stringResource(entry.title), style = MaterialTheme.typography.titleMedium)
-                            Text(stringResource(entry.description))
-                            if (entry.isUnavailable(hidden, disabled)) {
-                                Text(stringResource(R.string.modules_news_hidden), style = MaterialTheme.typography.bodySmall)
+                    ModuleNewsSource.entries.forEach { source ->
+                        val entries = ModuleNews.entries.asReversed().filter { it.source == source }
+                        if (entries.isNotEmpty()) {
+                            Text(stringResource(source.heading), style = MaterialTheme.typography.titleMedium)
+                        }
+                        entries.groupBy { it.featureId to it.tab }.values.forEach { changes ->
+                            val module = changes.first()
+                            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                val title = stringResource(module.title)
+                                val isUnread = changes.any { it.id !in readNews }
+                                Text(
+                                    if (isUnread) stringResource(R.string.modules_news_unread_title, title) else title,
+                                    style = MaterialTheme.typography.titleSmall,
+                                )
+                                changes.forEach { Text(stringResource(it.description)) }
+                                if (module.isUnavailable(hidden, disabled)) {
+                                    Text(stringResource(R.string.modules_news_hidden), style = MaterialTheme.typography.bodySmall)
+                                }
                             }
                         }
                     }
@@ -154,12 +171,16 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
             },
             confirmButton = {
                 TextButton(onClick = {
-                    readNews = ModuleNews.markRead(context, unread)
+                    if (unread.isNotEmpty()) readNews = ModuleNews.markRead(context, unread)
                     newsOpen = false
-                }) { Text(stringResource(R.string.modules_news_read)) }
+                }) {
+                    Text(if (unread.isEmpty()) stringResource(android.R.string.ok) else stringResource(R.string.modules_news_read))
+                }
             },
             dismissButton = {
-                TextButton(onClick = { newsOpen = false }) { Text(stringResource(android.R.string.cancel)) }
+                if (unread.isNotEmpty()) {
+                    TextButton(onClick = { newsOpen = false }) { Text(stringResource(android.R.string.cancel)) }
+                }
             },
         )
     }
