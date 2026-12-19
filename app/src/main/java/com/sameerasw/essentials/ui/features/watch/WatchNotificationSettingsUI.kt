@@ -115,7 +115,7 @@ fun WatchNotificationSettingsUI(
         RoundedCardContainer {
             IconToggleItem(
                 title = stringResource(R.string.watch_notif_sync_title),
-                infoText = stringResource(R.string.watch_notif_sync_desc),
+                description = stringResource(R.string.watch_notif_sync_desc),
                 iconRes = R.drawable.rounded_sync_24,
                 isChecked = isSyncEnabled && isNotifSyncPermissionGranted,
                 onCheckedChange = { checked ->
@@ -138,7 +138,7 @@ fun WatchNotificationSettingsUI(
 
             FeatureCard(
                 title = stringResource(R.string.watch_notif_sync_choose_apps),
-                infoText = stringResource(R.string.watch_notif_sync_choose_apps_desc),
+                description = stringResource(R.string.watch_notif_sync_choose_apps_desc),
                 iconRes = R.drawable.rounded_apps_24,
                 isEnabled = isSyncEnabled,
                 showToggle = false,
@@ -164,7 +164,7 @@ fun WatchNotificationSettingsUI(
                 ) {
                     IconToggleItem(
                         title = stringResource(R.string.watch_notif_sync_silent_title),
-                        infoText = stringResource(R.string.watch_notif_sync_silent_desc),
+                        description = stringResource(R.string.watch_notif_sync_silent_desc),
                         iconRes = R.drawable.rounded_notifications_off_24,
                         checked = isSilentEnabled,
                         onCheckedChange = { checked ->
@@ -177,7 +177,7 @@ fun WatchNotificationSettingsUI(
 
                     IconToggleItem(
                         title = stringResource(R.string.watch_notif_sync_media_title),
-                        infoText = stringResource(R.string.watch_notif_sync_media_desc),
+                        description = stringResource(R.string.watch_notif_sync_media_desc),
                         iconRes = R.drawable.rounded_music_video_24,
                         checked = isMediaEnabled,
                         onCheckedChange = { checked ->
@@ -192,7 +192,7 @@ fun WatchNotificationSettingsUI(
                 RoundedCardContainer(modifier = Modifier.fillMaxWidth()) {
                     IconToggleItem(
                         title = stringResource(R.string.watch_notif_sound_title),
-                        infoText = stringResource(R.string.watch_notif_sound_desc),
+                        description = stringResource(R.string.watch_notif_sound_desc),
                         iconRes = R.drawable.rounded_volume_up_24,
                         showToggle = false,
                         isChecked = true,
@@ -230,7 +230,7 @@ fun WatchNotificationSettingsUI(
                 RoundedCardContainer(modifier = Modifier.fillMaxWidth()) {
                     FeatureCard(
                         title = stringResource(R.string.watch_notif_sync_now),
-                        infoText = stringResource(R.string.watch_notif_sync_now_desc),
+                        description = stringResource(R.string.watch_notif_sync_now_desc),
                         iconRes = R.drawable.rounded_sync_24,
                         isEnabled = isSyncEnabled,
                         showToggle = false,
@@ -266,7 +266,7 @@ fun WatchNotificationSettingsUI(
 
                     FeatureCard(
                         title = stringResource(R.string.watch_notif_sync_icons),
-                        infoText = stringResource(R.string.watch_notif_sync_icons_desc),
+                        description = stringResource(R.string.watch_notif_sync_icons_desc),
                         iconRes = R.drawable.rounded_apps_24,
                         isEnabled = isSyncEnabled,
                         showToggle = false,

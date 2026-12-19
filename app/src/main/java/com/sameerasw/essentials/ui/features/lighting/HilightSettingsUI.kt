@@ -144,7 +144,7 @@ fun HilightNotificationsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 title = stringResource(R.string.hilight_notifications_title),
-                infoText = stringResource(R.string.hilight_notifications_desc),
+                description = stringResource(R.string.hilight_notifications_desc),
                 isChecked = viewModel.isHilightNotificationsEnabled.value,
                 onCheckedChange = { viewModel.setHilightNotificationsEnabled(it) },
                 enabled = isHilightDevice,
@@ -155,7 +155,7 @@ fun HilightNotificationsSettingsUI(
             )
             ConfigSliderItem(
                 title = stringResource(R.string.hilight_cooldown_title),
-                infoText = stringResource(R.string.hilight_cooldown_desc),
+                description = stringResource(R.string.hilight_cooldown_desc),
                 value = viewModel.hilightCooldownSeconds.intValue.toFloat(),
                 onValueChange = { viewModel.setHilightCooldownSeconds(it.toInt()) },
                 valueRange = 0f..300f,
@@ -313,7 +313,7 @@ private fun HilightProgressSection(
         IconToggleItem(
             iconRes = R.drawable.rounded_downloading_24,
             title = stringResource(R.string.hilight_progress_toggle_title),
-            infoText = stringResource(R.string.hilight_progress_toggle_desc),
+            description = stringResource(R.string.hilight_progress_toggle_desc),
             isChecked = viewModel.isHilightProgressEnabled.value,
             onCheckedChange = { viewModel.setHilightProgressEnabled(it) },
             enabled = isHilightDevice,

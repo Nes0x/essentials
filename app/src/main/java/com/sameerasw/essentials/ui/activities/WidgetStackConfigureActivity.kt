@@ -490,9 +490,12 @@ class WidgetStackConfigureActivity : ComponentActivity() {
                                 }
                             }
                         },
-                        trailingContent = if (config.controls == WidgetStackConfig.ControlsMode.AUTO_HIDE) {
-                            { MessageIcon(message = stringResource(R.string.widget_stack_controls_auto_hide_desc)) }
-                        } else null,
+                        supportingContent =
+                            if (config.controls == WidgetStackConfig.ControlsMode.AUTO_HIDE) {
+                                { TranslatableText(R.string.widget_stack_controls_auto_hide_desc) }
+                            } else {
+                                null
+                            },
                         colors = cardListItemColors(),
                     )
                 }

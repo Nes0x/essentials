@@ -54,7 +54,6 @@ import com.sameerasw.essentials.translation.TranslationManager
 import com.sameerasw.essentials.translation.ui.TranslationBottomSheet
 import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenu
 import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenuItem
-import com.sameerasw.essentials.ui.core.cards.MessageIcon
 import com.sameerasw.essentials.ui.modifiers.CopyLinkMenuItem
 import com.sameerasw.essentials.ui.modifiers.rememberCopyLinkAction
 import com.sameerasw.essentials.utils.HapticUtil
@@ -81,7 +80,6 @@ fun ConfigSliderItem(
     showValue: Boolean = true,
     allowDecimals: Boolean = increment < 1f,
     trailingContent: (@Composable () -> Unit)? = null,
-    infoText: String? = null,
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -162,7 +160,6 @@ fun ConfigSliderItem(
                         )
                     }
                 }
-                if (infoText != null) MessageIcon(message = infoText)
                 trailingContent?.invoke()
             }
 
@@ -214,7 +211,7 @@ fun ConfigSliderItem(
                     if (isTranslationModeActive) {
                         com.sameerasw.essentials.translation.ui.TranslationMenuItems(
                             title = title,
-                            description = infoText ?: finalDescription,
+                            description = finalDescription,
                             onSelectKey = { key ->
                                 showMenu = false
                                 translationSheetKey = key

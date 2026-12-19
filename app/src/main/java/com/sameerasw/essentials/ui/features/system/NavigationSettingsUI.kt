@@ -199,7 +199,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_hide_gesture_bar_title),
-                infoText = stringResource(R.string.feat_hide_gesture_bar_desc),
+                description = stringResource(R.string.feat_hide_gesture_bar_desc),
                 isChecked = viewModel.isHideGestureBarEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted) {
@@ -220,7 +220,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_hide_gesture_bar_on_launcher_title),
-                infoText = stringResource(R.string.feat_hide_gesture_bar_on_launcher_desc),
+                description = stringResource(R.string.feat_hide_gesture_bar_on_launcher_desc),
                 isChecked = viewModel.isHideGestureBarOnLauncherEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted && isAppDetectionGranted) {
@@ -241,7 +241,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_circle_to_search_gesture_title),
-                infoText = stringResource(R.string.feat_circle_to_search_gesture_desc),
+                description = stringResource(R.string.feat_circle_to_search_gesture_desc),
                 isChecked = viewModel.isCircleToSearchGestureEnabled.value,
                 onCheckedChange = { enabled ->
                     HapticUtil.performUIHaptic(view)
@@ -261,7 +261,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_split_screen_gesture_title),
-                infoText = stringResource(R.string.feat_split_screen_gesture_desc),
+                description = stringResource(R.string.feat_split_screen_gesture_desc),
                 isChecked = viewModel.isSplitScreenGestureEnabled.value,
                 onCheckedChange = { enabled ->
                     HapticUtil.performUIHaptic(view)
@@ -283,7 +283,7 @@ fun NavigationSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.feat_transparent_navigation_bar_title),
-                infoText = stringResource(R.string.feat_transparent_navigation_bar_desc),
+                description = stringResource(R.string.feat_transparent_navigation_bar_desc),
                 isChecked = viewModel.isTransparentNavigationBarEnabled.value,
                 onCheckedChange = { enabled ->
                     if (isShellGranted) {
@@ -314,7 +314,7 @@ fun NavigationSettingsUI(
                     valueRange = 14f..120f,
                     increment = 2f,
                     iconRes = R.drawable.rounded_border_bottom_24,
-                    infoText = stringResource(R.string.feat_circle_to_search_gesture_height_desc),
+                    description = stringResource(R.string.feat_circle_to_search_gesture_height_desc),
                     valueFormatter = { "${it.toInt()} dp" },
                     modifier = Modifier.highlight("feat_circle_to_search_gesture_height_title", highlightSetting),
                 )
@@ -332,7 +332,7 @@ fun NavigationSettingsUI(
                     valueRange = 80f..280f,
                     increment = 4f,
                     iconRes = R.drawable.rounded_border_bottom_24,
-                    infoText = stringResource(R.string.feat_circle_to_search_gesture_width_desc),
+                    description = stringResource(R.string.feat_circle_to_search_gesture_width_desc),
                     valueFormatter = { "${it.toInt()} dp" },
                     modifier = Modifier.highlight("feat_circle_to_search_gesture_width_title", highlightSetting),
                 )
@@ -367,7 +367,7 @@ fun NavigationSettingsUI(
         ) {
             FeatureCard(
                 title = R.string.feat_back_gesture_title,
-                infoText = R.string.feat_back_gesture_desc,
+                description = R.string.feat_back_gesture_desc,
                 iconRes = R.drawable.rounded_arrow_back_24,
                 isEnabled = true,
                 showToggle = false,

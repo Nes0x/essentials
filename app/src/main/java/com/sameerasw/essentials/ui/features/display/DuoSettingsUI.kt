@@ -210,7 +210,7 @@ fun DuoSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_motion_play_24,
                 title = stringResource(R.string.duo_enable_title),
-                infoText = stringResource(R.string.duo_enable_desc),
+                description = stringResource(R.string.duo_enable_desc),
                 isChecked = viewModel.isDuoEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -260,7 +260,7 @@ fun DuoSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_center_focus_strong_24,
                 title = stringResource(R.string.duo_auto_detect_title),
-                infoText = stringResource(R.string.duo_auto_detect_desc),
+                description = stringResource(R.string.duo_auto_detect_desc),
                 isChecked = viewModel.isDuoAutoDetect.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -954,7 +954,7 @@ fun DuoSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_skip_next_24,
                         title = stringResource(R.string.duo_action_horizontal_slide_track),
-                        infoText = stringResource(R.string.duo_action_horizontal_slide_track_desc),
+                        description = stringResource(R.string.duo_action_horizontal_slide_track_desc),
                         isChecked = viewModel.isDuoSlideTrack.value,
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
@@ -1151,7 +1151,7 @@ fun DuoSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_blur_on_24,
                         title = stringResource(R.string.flashlight_fade_title),
-                        infoText = stringResource(R.string.flashlight_fade_desc),
+                        description = stringResource(R.string.flashlight_fade_desc),
                         isChecked = viewModel.isFlashlightFadeEnabled.value,
                         onCheckedChange = { viewModel.setFlashlightFadeEnabled(it, context) },
                         modifier = Modifier.highlight("flashlight_fade_title", highlightSetting),
@@ -1160,7 +1160,7 @@ fun DuoSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_flashlight_on_24,
                         title = stringResource(R.string.flashlight_always_off_title),
-                        infoText = stringResource(R.string.flashlight_always_off_desc),
+                        description = stringResource(R.string.flashlight_always_off_desc),
                         isChecked = viewModel.isFlashlightAlwaysTurnOffEnabled.value,
                         onCheckedChange = {
                             viewModel.setFlashlightAlwaysTurnOffEnabled(it, context)

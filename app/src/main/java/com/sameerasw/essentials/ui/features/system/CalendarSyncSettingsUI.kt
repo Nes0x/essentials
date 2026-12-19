@@ -92,7 +92,7 @@ fun CalendarSyncSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_sync_24,
                 title = stringResource(R.string.calendar_sync_periodic_title),
-                infoText = stringResource(R.string.calendar_sync_periodic_desc),
+                description = stringResource(R.string.calendar_sync_periodic_desc),
                 isChecked = isPeriodicEnabled,
                 onCheckedChange = { viewModel.setCalendarSyncPeriodicEnabled(it, context) },
                 enabled = isEnabled,
@@ -102,7 +102,7 @@ fun CalendarSyncSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_sync_24,
                 title = stringResource(R.string.calendar_sync_sync_now),
-                infoText = stringResource(R.string.calendar_sync_manual_sync_desc),
+                description = stringResource(R.string.calendar_sync_manual_sync_desc),
                 isChecked = false,
                 onCheckedChange = {
                     HapticUtil.performVirtualKeyHaptic(view)

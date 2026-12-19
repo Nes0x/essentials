@@ -69,8 +69,8 @@ fun PocketModeSettingsUI(
         ) {
             IconToggleItem(
                 title = stringResource(R.string.feat_pocket_mode_title),
-                infoText = stringResource(R.string.feat_pocket_mode_desc) + "\n\n" +
-                    stringResource(R.string.pocket_mode_warning),
+                description = stringResource(R.string.feat_pocket_mode_desc),
+                infoText = stringResource(R.string.pocket_mode_warning),
                 infoSeverity = MessageSeverity.Warning,
                 isChecked = viewModel.isPocketModeEnabled.value,
                 onCheckedChange = { isChecked ->
@@ -83,7 +83,7 @@ fun PocketModeSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.pocket_mode_use_light_title),
-                infoText = stringResource(R.string.pocket_mode_use_light_desc),
+                description = stringResource(R.string.pocket_mode_use_light_desc),
                 isChecked = viewModel.isPocketModeUseLightSensor.value,
                 onCheckedChange = { isChecked ->
                     viewModel.setPocketModeUseLightSensor(isChecked)
@@ -108,7 +108,7 @@ fun PocketModeSettingsUI(
 
             IconToggleItem(
                 title = stringResource(R.string.pocket_mode_lock_screen_only_title),
-                infoText = stringResource(R.string.pocket_mode_lock_screen_only_desc),
+                description = stringResource(R.string.pocket_mode_lock_screen_only_desc),
                 isChecked = viewModel.isPocketModeLockScreenOnly.value,
                 onCheckedChange = { viewModel.setPocketModeLockScreenOnly(it) },
                 enabled = viewModel.isPocketModeEnabled.value,

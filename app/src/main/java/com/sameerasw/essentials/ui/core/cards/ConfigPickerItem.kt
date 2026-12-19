@@ -162,7 +162,7 @@ fun ConfigPickerItem(
                     if (isTranslationModeActive) {
                         com.sameerasw.essentials.translation.ui.TranslationMenuItems(
                             title = title,
-                            description = statusMessage?.text ?: infoText ?: description,
+                            description = supportingText ?: statusMessage?.text ?: infoText,
                             options = options,
                             onSelectKey = { key ->
                                 isMenuExpanded = false

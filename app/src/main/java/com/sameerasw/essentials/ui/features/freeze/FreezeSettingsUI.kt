@@ -316,7 +316,7 @@ fun FreezeSettingsUI(
 
             FeatureCard(
                 title = R.string.freeze_pick_apps_title,
-                infoText = R.string.freeze_pick_apps_desc,
+                description = R.string.freeze_pick_apps_desc,
                 iconRes = R.drawable.rounded_app_registration_24,
                 isEnabled = true,
                 showToggle = false,
@@ -329,7 +329,7 @@ fun FreezeSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_mode_cool_24,
                 title = stringResource(R.string.freeze_show_in_launcher_title),
-                infoText = stringResource(R.string.freeze_show_in_launcher_desc),
+                subtitle = stringResource(R.string.freeze_show_in_launcher_desc),
                 isChecked = viewModel.isFreezeShowInLauncherEnabled.value,
                 onCheckedChange = { enabled ->
                     viewModel.setFreezeShowInLauncherEnabled(enabled, context)
@@ -341,7 +341,7 @@ fun FreezeSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_history_24,
                 title = stringResource(R.string.freeze_save_last_selection_title),
-                infoText = stringResource(R.string.freeze_save_last_selection_desc),
+                subtitle = stringResource(R.string.freeze_save_last_selection_desc),
                 isChecked = viewModel.isFreezeSaveLastSelection.value,
                 onCheckedChange = { enabled ->
                     viewModel.setFreezeSaveLastSelection(enabled)
@@ -613,7 +613,7 @@ fun FreezeSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_palette_24,
                 title = stringResource(R.string.freeze_tag_color_coded_title),
-                infoText = stringResource(R.string.freeze_tag_color_coded_desc),
+                description = stringResource(R.string.freeze_tag_color_coded_desc),
                 isChecked = viewModel.isFreezeTagColorCodedEnabled.value,
                 onCheckedChange = { isChecked ->
                     HapticUtil.performVirtualKeyHaptic(view)

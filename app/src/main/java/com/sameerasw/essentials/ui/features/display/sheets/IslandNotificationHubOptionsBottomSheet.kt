@@ -76,7 +76,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_unread_24,
                     title = stringResource(R.string.island_notif_hub_panel),
-                    infoText = stringResource(R.string.island_notif_hub_panel_desc),
+                    description = stringResource(R.string.island_notif_hub_panel_desc),
                     isChecked = viewModel.isIslandNotifHubPanel.value,
                     onCheckedChange = {
                         HapticUtil.performVirtualKeyHaptic(view)

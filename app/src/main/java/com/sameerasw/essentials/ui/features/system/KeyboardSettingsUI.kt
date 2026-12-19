@@ -349,7 +349,7 @@ fun KeyboardSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_edit_note_24,
                 title = stringResource(R.string.feat_text_snippets_title),
-                infoText = stringResource(R.string.feat_text_snippets_desc),
+                description = stringResource(R.string.feat_text_snippets_desc),
                 showToggle = false,
                 onClick = {
                     context.startActivity(

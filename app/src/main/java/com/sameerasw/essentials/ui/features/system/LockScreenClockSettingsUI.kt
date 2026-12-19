@@ -360,7 +360,7 @@ fun LockScreenClockSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_info_24,
                 title = stringResource(R.string.about_title),
-                infoText = stringResource(R.string.about_desc_lock_screen_clock),
+                description = stringResource(R.string.about_desc_lock_screen_clock),
                 isChecked = false,
                 onCheckedChange = {},
                 showToggle = false,
