@@ -5,20 +5,6 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
-    paths:
-      - 'app/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - 'gradlew*'
-      - 'scripts/ci_gradle.py'
-      - 'scripts/test_emulator.sh'
-      - 'scripts/summarize_tests.py'
-      - 'scripts/release_notes.py'
-      - '.github/scripts/release_candidate.py'
-      - '.github/workflows/fork-release.yml'
-      - 'island-sdk*/**'
-      - 'stub/**'
   workflow_dispatch:
     inputs:
       release_mode:
@@ -45,8 +31,88 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  pr-scope:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      android: ${{ steps.paths.outputs.android }}
+      compatibility: ${{ steps.paths.outputs.compatibility }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: github.event_name == 'pull_request'
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - id: paths
+        if: github.event_name == 'pull_request'
+        env:
+          ANDROID_PATHS: >-
+            ["app/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_emulator.sh", "scripts/summarize_tests.py", "scripts/release_notes.py", ".github/scripts/release_candidate.py", ".github/workflows/fork-release.yml", "island-sdk*/**", "stub/**"]
+          COMPATIBILITY_PATHS: >-
+            ["island-sdk*/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_ci_gradle.py", ".github/workflows/compatibility.yml"]
+        run: |
+          python3 .github/scripts/pr_ci_scope.py
+
+  documentation:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/validate-translations.yml
+    permissions:
+      contents: read
+
+  security:
+    if: github.event_name == 'pull_request'
+    uses: ./.github/workflows/security.yml
+    permissions:
+      contents: read
+
+  compatibility:
+    needs: pr-scope
+    if: github.event_name == 'pull_request' && needs.pr-scope.outputs.compatibility == 'true'
+    uses: ./.github/workflows/compatibility.yml
+    permissions:
+      contents: read
+
+  pr-ci-gate:
+    name: PR CI gate
+    if: always() && !cancelled() && github.event_name == 'pull_request'
+    needs: [pr-scope, documentation, security, compatibility, plan, release, debug, emulator]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions: {}
+    env:
+      JOBS: ${{ toJSON(needs) }}
+    steps:
+      - name: Require each applicable check
+        run: |
+          python3 - <<'PYTHON'
+          import json, os
+
+          jobs = json.loads(os.environ["JOBS"])
+          scope = jobs["pr-scope"]["outputs"]
+          required = {"pr-scope", "documentation", "security"}
+          for output, names in {
+              "android": {"plan", "release", "debug", "emulator"},
+              "compatibility": {"compatibility"},
+          }.items():
+              value = scope.get(output)
+              if value not in {"true", "false"}:
+                  raise SystemExit(f"Missing CI scope: {output}")
+              if value == "true":
+                  required.update(names)
+          bad = [name for name in sorted(jobs)
+                 if jobs[name]["result"] != ("success" if name in required else "skipped")]
+          if bad:
+              raise SystemExit(f"Unexpected result for: {', '.join(bad)}")
+          PYTHON
+
   plan:
-    if: github.repository == 'Nes0x/essentials' && (github.event_name == 'pull_request' || github.ref == 'refs/heads/main')
+    needs: pr-scope
+    if: >-
+      always() && !cancelled() && github.repository == 'Nes0x/essentials' &&
+      ((github.event_name == 'pull_request' && needs.pr-scope.result == 'success' && needs.pr-scope.outputs.android == 'true') ||
+       (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:

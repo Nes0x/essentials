@@ -1,4 +1,4 @@
-"""Merge an eligible current PR after its last CI workflow completes."""
+"""Merge an eligible current PR after its consolidated CI workflow completes."""
 import json
 import os
 import re
@@ -8,8 +8,8 @@ from collections import defaultdict
 from urllib.parse import quote
 
 CONFIG = {
-    "Nes0x/essentials": (448637691, 453343179, 448663726, 452348810, "fork-release.yml"),
-    "Nes0x/TaskerIslandIntegration": (451572055, 453343804, 451572054, 452348835, "android-release.yml"),
+    "Nes0x/essentials": (448663726, "fork-release.yml"),
+    "Nes0x/TaskerIslandIntegration": (451572054, "android-release.yml"),
 }
 AUTHORS = {(66802265, "User"), (198982749, "Bot")}
 LABEL = "auto-merge"
@@ -101,21 +101,21 @@ def latest_runs(runs, needed, repo, sha, ready_since=None):
     return latest
 
 def check_workflows(prefix, repo, sha, number, app_change, ready_since=None):
-    docs, security, android, compat, _ = CONFIG[repo]
-    needed = {security, docs}
-    if app_change:
-        needed.add(android)
-        if repo.endswith("/TaskerIslandIntegration"):
-            needed.add(compat)
+    workflow, _ = CONFIG[repo]
     results = api(f"{prefix}/actions/runs?head_sha={sha}&event=pull_request&per_page=100", paginate=True)
-    latest = latest_runs([run for page in results for run in page["workflow_runs"]], needed, repo, sha, ready_since)
-    for workflow, run in latest.items():
-        prs = {p["number"] for p in (run.get("pull_requests") or [])}
-        require(not prs or number in prs, "CI belongs to a different PR")
-        if workflow == android:
-            pages = api(f'{prefix}/actions/runs/{run["id"]}/jobs?filter=latest&per_page=100', paginate=True)
-            passed = {j["name"] for page in pages for j in page["jobs"] if j.get("conclusion") == "success"}
-            require(ANDROID_JOBS <= passed, "An Android build, test or emulator job did not pass")
+    latest = latest_runs([run for page in results for run in page["workflow_runs"]], {workflow}, repo, sha, ready_since)
+    run = latest[workflow]
+    prs = {p["number"] for p in (run.get("pull_requests") or [])}
+    require(not prs or number in prs, "CI belongs to a different PR")
+    pages = api(f'{prefix}/actions/runs/{run["id"]}/jobs?filter=latest&per_page=100', paginate=True)
+    passed = {j["name"] for page in pages for j in page["jobs"] if j.get("conclusion") == "success"}
+    require("PR CI gate" in passed, "The terminal PR CI gate did not pass")
+    if app_change:
+        require(ANDROID_JOBS <= passed, "An Android build, test or emulator job did not pass")
+        if repo.endswith("/TaskerIslandIntegration"):
+            require(any(name.startswith("compatibility / ") for name in passed),
+                    "Tasker compatibility did not run")
+
 
 def check_ci(prefix, repo, sha, number, app_change, ready_since):
     check_workflows(prefix, repo, sha, number, app_change, ready_since)
@@ -185,7 +185,7 @@ def dispatch_build(prefix, repo, commit):
     require(SHA(commit), "Invalid merge commit")
     main = api(f"{prefix}/git/ref/heads/main")["object"]["sha"]
     require(main == commit, "Main advanced beyond this merge; no Build requested for the wrong commit")
-    api(f"{prefix}/actions/workflows/{CONFIG[repo][4]}/dispatches", "POST",
+    api(f"{prefix}/actions/workflows/{CONFIG[repo][1]}/dispatches", "POST",
         {"ref": "main", "inputs": {"release_mode": "build", "expected_merge_sha": commit}})
     summary(f"Requested Build for `{commit[:12]}`; no publication.")
 
@@ -290,7 +290,7 @@ def build_manual_merge(event, repo):
             and not labels & VETO_LABELS,
             "Not an in-scope manual merge")
     pages = api(f"{prefix}/pulls/{number}/files?per_page=100", paginate=True)
-    require(changes_build([row for page in pages for row in page], pr["changed_files"], CONFIG[repo][4]),
+    require(changes_build([row for page in pages for row in page], pr["changed_files"], CONFIG[repo][1]),
             "No Android Build inputs changed")
     dispatch_build(prefix, repo, commit)
 
@@ -302,7 +302,7 @@ def main(event, repo):
     sha = trigger.get("head_sha") or ""
     require(trigger.get("event") == "pull_request" and SHA(sha)
             and trigger.get("conclusion") == "success"
-            and trigger.get("workflow_id") in CONFIG[repo][:4]
+            and trigger.get("workflow_id") == CONFIG[repo][0]
             and (trigger.get("head_repository") or {}).get("full_name") == repo,
             "Not a successful CI event for an internal PR")
     require(api(prefix).get("allow_auto_merge") is True, "Repository auto-merge is off")
