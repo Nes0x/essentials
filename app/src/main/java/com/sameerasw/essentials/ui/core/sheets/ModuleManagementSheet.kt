@@ -88,8 +88,10 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                         iconRes = DIYTabs.DIY.iconRes,
                         title = stringResource(DIYTabs.DIY.displayTitle) +
                             if (DIYTabs.DIY in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
-                        description = stringResource(R.string.modules_diy_summary, automations.count { it.isEnabled }, automations.size),
-                        infoText = stringResource(R.string.modules_diy_help),
+                        description = listOf(
+                            stringResource(R.string.modules_diy_help),
+                            stringResource(R.string.modules_diy_summary, automations.count { it.isEnabled }, automations.size),
+                        ).joinToString("\n"),
                         isChecked = DIYTabs.DIY !in disabled,
                         onCheckedChange = { change(DIYTabs.DIY, it) },
                     )
@@ -105,18 +107,20 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                             iconRes = tab.iconRes,
                             title = stringResource(tab.displayTitle) +
                                 if (tab in unreadTabs) " · " + stringResource(R.string.modules_news_label) else "",
-                            description = when (tab) {
-                                DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_summary, freezeApps.size)
-                                DIYTabs.MODES -> stringResource(R.string.modules_modes_summary, activeModes.size, modes.size)
-                                else -> null
-                            },
-                            infoText = stringResource(
+                            description = listOfNotNull(
+                                stringResource(
+                                    when (tab) {
+                                        DIYTabs.FREEZE -> R.string.modules_freeze_help
+                                        DIYTabs.MODES -> R.string.modules_modes_help
+                                        else -> R.string.modules_menu_only
+                                    },
+                                ),
                                 when (tab) {
-                                    DIYTabs.FREEZE -> R.string.modules_freeze_help
-                                    DIYTabs.MODES -> R.string.modules_modes_help
-                                    else -> R.string.modules_menu_only
+                                    DIYTabs.FREEZE -> stringResource(R.string.modules_freeze_summary, freezeApps.size)
+                                    DIYTabs.MODES -> stringResource(R.string.modules_modes_summary, activeModes.size, modes.size)
+                                    else -> null
                                 },
-                            ),
+                            ).joinToString("\n"),
                             isChecked = tab !in disabled,
                             onCheckedChange = { change(tab, it) },
                         )

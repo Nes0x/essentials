@@ -189,7 +189,7 @@ fun ConsciousGateSettingsUI(
 
             ConfigPickerItem(
                 title = stringResource(R.string.conscious_gate_delay_title),
-                infoText = stringResource(R.string.conscious_gate_delay_desc),
+                description = stringResource(R.string.conscious_gate_delay_desc),
                 iconRes = R.drawable.rounded_timer_24,
                 isEnabled = isConsciousGateEnabled,
                 selectedValue = delaySelectedLabel,
@@ -233,7 +233,7 @@ fun ConsciousGateSettingsUI(
 
             ConfigPickerItem(
                 title = stringResource(R.string.conscious_gate_reappear_title),
-                infoText = stringResource(R.string.conscious_gate_reappear_desc),
+                description = stringResource(R.string.conscious_gate_reappear_desc),
                 iconRes = R.drawable.rounded_lock_clock_24,
                 isEnabled = isConsciousGateEnabled,
                 selectedValue = reappearSelectedLabel,

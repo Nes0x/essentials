@@ -14,9 +14,7 @@ data class FeatureMessage(
 
 internal fun featureSupportingText(
     description: String?,
-    helpText: String?,
+    iconText: String?,
     status: FeatureMessage?,
 ): String? =
-    description?.takeUnless {
-        status != null || (helpText != null && it.trim() == helpText.trim())
-    }
+    description?.takeUnless { it.trim() == (status?.text ?: iconText)?.trim() }

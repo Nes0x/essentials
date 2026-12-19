@@ -192,7 +192,7 @@ fun ScreenOffWidgetConfigureOverlay(
             ) {
                 IconToggleItem(
                     title = stringResource(R.string.require_double_tap_title),
-                    infoText = stringResource(R.string.require_double_tap_desc),
+                    description = stringResource(R.string.require_double_tap_desc),
                     iconRes = R.drawable.rounded_touch_app_24,
                     isChecked = isDoubleTapRequired,
                     onCheckedChange = {

@@ -572,7 +572,7 @@ fun NotificationLightingSettingsUI(
                 if (viewModel.lighting.sweepRandomShapes.value) {
                     FeatureCard(
                         title = stringResource(R.string.notification_lighting_sweep_select_shapes_title),
-                        infoText = stringResource(R.string.notification_lighting_sweep_select_shapes_desc),
+                        description = stringResource(R.string.notification_lighting_sweep_select_shapes_desc),
                         iconRes = R.drawable.rounded_circles_24,
                         isEnabled = true,
                         showToggle = false,
@@ -640,7 +640,7 @@ fun NotificationLightingSettingsUI(
                 ) {
                     FeatureCard(
                         title = stringResource(R.string.notification_lighting_ripple_position_pick_title),
-                        infoText = stringResource(R.string.notification_lighting_ripple_position_pick_desc),
+                        description = stringResource(R.string.notification_lighting_ripple_position_pick_desc),
                         iconRes = R.drawable.rounded_target_24,
                         isEnabled = true,
                         showToggle = false,
@@ -996,7 +996,7 @@ fun NotificationLightingSettingsUI(
                 ) {
                     FeatureCard(
                         title = stringResource(R.string.app_colors_card_title),
-                        infoText = stringResource(R.string.app_colors_card_desc),
+                        description = stringResource(R.string.app_colors_card_desc),
                         iconRes = R.drawable.rounded_palette_24,
                         isEnabled = true,
                         showToggle = false,
@@ -1166,7 +1166,7 @@ fun NotificationLightingSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_nightlight_24,
                     title = stringResource(R.string.ambient_display_title),
-                    infoText = stringResource(R.string.ambient_display_desc),
+                    description = stringResource(R.string.ambient_display_desc),
                     isChecked = viewModel.isAmbientDisplayEnabled.value,
                     onCheckedChange = { checked ->
                         viewModel.setAmbientDisplayEnabled(checked, context)
@@ -1177,7 +1177,7 @@ fun NotificationLightingSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_mobile_lock_portrait_24,
                         title = stringResource(R.string.ambient_show_lock_screen_title),
-                        infoText = stringResource(R.string.ambient_show_lock_screen_desc),
+                        description = stringResource(R.string.ambient_show_lock_screen_desc),
                         isChecked = viewModel.isAmbientShowLockScreenEnabled.value,
                         onCheckedChange = { checked ->
                             viewModel.setAmbientShowLockScreenEnabled(checked, context)

@@ -572,7 +572,7 @@ fun BatteryInfoTabContent(
                 }
                 com.sameerasw.essentials.ui.core.cards.IconToggleItem(
                     title = stringResource(R.string.label_auto_reset_battery_stats_title),
-                    infoText = stringResource(R.string.label_auto_reset_battery_stats_desc),
+                    description = stringResource(R.string.label_auto_reset_battery_stats_desc),
                     isChecked = autoResetEnabled,
                     onCheckedChange = { isChecked ->
                         autoResetEnabled = isChecked

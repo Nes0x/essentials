@@ -350,7 +350,7 @@ fun SoundModeTileSettingsUI(
             RoundedCardContainer {
                 IconToggleItem(
                     title = stringResource(R.string.sound_mode_use_shizuku_title),
-                    infoText = stringResource(R.string.sound_mode_use_shizuku_desc),
+                    description = stringResource(R.string.sound_mode_use_shizuku_desc),
                     iconRes = R.drawable.rounded_code_24,
                     isChecked = useShizuku,
                     onCheckedChange = { checked ->

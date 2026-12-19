@@ -147,7 +147,7 @@ fun IconToggleItem(
             if (isTranslationModeActive) {
                 com.sameerasw.essentials.translation.ui.TranslationMenuItems(
                     title = title,
-                    description = statusMessage?.text ?: infoText ?: finalDescription,
+                    description = finalDescription ?: statusMessage?.text ?: infoText,
                     onSelectKey = { key ->
                         showMenu = false
                         translationSheetKey = key

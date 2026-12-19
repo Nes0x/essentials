@@ -227,7 +227,7 @@ fun BackGestureSettingsUI(
 
             FeatureCard(
                 title = R.string.back_gesture_add_app,
-                infoText = R.string.back_gesture_add_app_desc,
+                description = R.string.back_gesture_add_app_desc,
                 iconRes = R.drawable.rounded_add_24,
                 isEnabled = true,
                 onToggle = {},
@@ -413,7 +413,7 @@ private fun EdgeWidthSlider(
         steps = 9,
         increment = 0.1f,
         iconRes = if (left) R.drawable.rounded_border_left_24 else R.drawable.rounded_border_right_24,
-        infoText = stringResource(description),
+        description = stringResource(description),
         valueFormatter = { formatEdgeScale(it, offLabel) },
         modifier = modifier,
     )

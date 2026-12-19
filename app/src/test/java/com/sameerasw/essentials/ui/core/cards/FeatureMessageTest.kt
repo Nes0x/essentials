@@ -6,23 +6,27 @@ import org.junit.Test
 
 class FeatureMessageTest {
     @Test
-    fun transientStatusDoesNotRepeatAnInlineDescription() {
+    fun featureDescriptionRemainsVisibleAlongsideTechnicalMessages() {
         for (severity in MessageSeverity.entries) {
-            assertNull(featureSupportingText("Shows directions", null, FeatureMessage("Waiting", severity)))
+            assertEquals(
+                "Shows directions",
+                featureSupportingText("Shows directions", null, FeatureMessage("Waiting", severity)),
+            )
         }
     }
 
     @Test
-    fun helpAndAnIndependentValueCanCoexist() {
-        assertEquals("30 seconds", featureSupportingText("30 seconds", "Sets the preview time", null))
+    fun independentValueRemainsVisibleAndIdenticalIconTextIsNotRepeated() {
+        assertEquals("30 seconds", featureSupportingText("30 seconds", "Uses a system limit", null))
         assertEquals("Shows directions", featureSupportingText("Shows directions", null, null))
-        assertNull(featureSupportingText("More help ", "More help", null))
+        assertNull(featureSupportingText("Uses a system limit ", "Uses a system limit", null))
     }
 
     @Test
-    fun calendarPermissionWarningDoesNotProduceInlineCopy() {
-        val missingAccess = FeatureMessage("Allow Essentials to read the calendar", MessageSeverity.Warning)
-        assertNull(featureSupportingText(null, "Shows events", missingAccess))
-        assertNull(featureSupportingText("Grant calendar access", "Shows events", missingAccess))
+    fun calendarPermissionWarningDoesNotReplaceOrRepeatTheDescription() {
+        val missingAccess = FeatureMessage("Grant calendar access", MessageSeverity.Warning)
+        assertEquals("Shows events", featureSupportingText("Shows events", null, missingAccess))
+        assertNull(featureSupportingText("Grant calendar access ", null, missingAccess))
+        assertNull(featureSupportingText(null, null, missingAccess))
     }
 }

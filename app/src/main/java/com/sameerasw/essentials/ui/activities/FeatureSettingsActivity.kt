@@ -1039,7 +1039,7 @@ private fun FeatureSettingsContent(
                                         whatsNewId = child.id,
                                         title = child.title,
                                         isSelected = child.id in LocalSelectedFeatureIds.current,
-                                        infoText = child.description,
+                                        description = child.description,
                                         iconRes = child.iconRes,
                                         isEnabled =
                                             when (child.id) {

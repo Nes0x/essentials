@@ -68,7 +68,6 @@ import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.BackdropBlurUnavailableBottomSheet
 import com.sameerasw.essentials.ui.core.sheets.HideStatusBarInfoBottomSheet
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
-import com.sameerasw.essentials.ui.core.sheets.PreferStillIslandInfoBottomSheet
 import com.sameerasw.essentials.ui.core.sheets.StatusBarAwareWidthInfoBottomSheet
 import com.sameerasw.essentials.ui.features.consciousgate.CONSCIOUS_GATE_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.actions.GestureActionPickerSheet
@@ -278,7 +277,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_skip_next_24,
                 title = stringResource(R.string.duo_action_horizontal_slide_track),
-                infoText = stringResource(R.string.duo_action_horizontal_slide_track_desc),
+                description = stringResource(R.string.duo_action_horizontal_slide_track_desc),
                 isChecked = viewModel.isIslandSlideTrack.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -357,7 +356,7 @@ fun IslandInteractionsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_touch_app_24,
                 title = stringResource(R.string.island_always_gestures_title),
-                infoText = stringResource(R.string.island_always_gestures_desc),
+                description = stringResource(R.string.island_always_gestures_desc),
                 isChecked = viewModel.isIslandAlwaysGestures.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)

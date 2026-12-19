@@ -23,7 +23,6 @@ fun IslandPrefToggle(
     defaultValue: Boolean = false,
     enabled: Boolean = true,
     forceChecked: Boolean = false,
-    infoText: String? = null,
     onChanged: (Boolean) -> Unit = {}
 ) {
     val context = LocalContext.current
@@ -34,7 +33,6 @@ fun IslandPrefToggle(
         iconRes = iconRes,
         title = title,
         description = description,
-        infoText = infoText,
         isChecked = forceChecked || checked,
         enabled = enabled,
         onCheckedChange = {

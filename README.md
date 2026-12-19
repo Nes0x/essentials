@@ -46,6 +46,8 @@ Beta 4 highlights mark the changed settings. The Modules menu also lists the cha
 2. If you already use this fork, you can normally update over it without losing settings. If you're switching from the original Essentials or another build signed with a different key, **export your settings first**. Android may require uninstalling the old app, which can erase its data.
 3. Open Essentials, turn on **Island** and grant the permissions for the features you want to use.
 
+Settings explain what each option does right below its name. Tap an icon for a technical status or a warning, such as missing calendar access.
+
 ### Updating the fork
 
 The app offers updates for this fork. It shows the original version separately for reference. [Installation details and system requirements](https://github.com/sameerasw/essentials/wiki/Installation#system-requirements)

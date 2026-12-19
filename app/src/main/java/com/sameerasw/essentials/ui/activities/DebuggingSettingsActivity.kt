@@ -190,7 +190,7 @@ fun DebuggingSettingsOverlay(onDismiss: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.usb_debugging_24,
                     title = stringResource(R.string.usb_debugging_title),
-                    infoText = stringResource(R.string.usb_debugging_desc),
+                    description = stringResource(R.string.usb_debugging_desc),
                     isChecked = isUsbEnabled,
                     onCheckedChange = { enabled ->
                         HapticUtil.performUIHaptic(view)
@@ -202,7 +202,7 @@ fun DebuggingSettingsOverlay(onDismiss: () -> Unit) {
                 IconToggleItem(
                     iconRes = R.drawable.wireless_debugging_24,
                     title = stringResource(R.string.wireless_debugging_title),
-                    infoText = stringResource(R.string.wireless_debugging_desc),
+                    description = stringResource(R.string.wireless_debugging_desc),
                     isChecked = isWifiEnabled,
                     onCheckedChange = { enabled ->
                         HapticUtil.performUIHaptic(view)

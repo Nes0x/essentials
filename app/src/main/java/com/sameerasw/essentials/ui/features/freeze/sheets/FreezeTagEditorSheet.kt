@@ -199,7 +199,7 @@ fun FreezeTagEditorSheet(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_lock_clock_24,
                     title = stringResource(R.string.freeze_tag_never_auto_freeze_title),
-                    infoText = stringResource(R.string.freeze_tag_never_auto_freeze_desc),
+                    subtitle = stringResource(R.string.freeze_tag_never_auto_freeze_desc),
                     isChecked = neverAutoFreeze,
                     onCheckedChange = { neverAutoFreeze = it },
                     enabled = true,

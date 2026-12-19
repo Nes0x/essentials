@@ -91,7 +91,7 @@ fun ScreenshotsSettingsUI(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_share_24,
                     title = stringResource(R.string.feat_screenshot_share_cleanup_title),
-                    infoText = stringResource(R.string.feat_screenshot_share_cleanup_desc),
+                    description = stringResource(R.string.feat_screenshot_share_cleanup_desc),
                     isChecked = viewModel.isScreenshotShareCleanupEnabled.value,
                     onCheckedChange = { checked ->
                         HapticUtil.performVirtualKeyHaptic(view)

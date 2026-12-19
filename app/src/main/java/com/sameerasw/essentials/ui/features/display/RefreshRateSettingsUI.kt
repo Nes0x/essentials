@@ -94,7 +94,7 @@ fun RefreshRateSettingsUI(
             if (isFixedMode) {
                 ConfigSliderItem(
                     title = stringResource(R.string.refresh_rate_fixed_title),
-                    infoText = stringResource(R.string.refresh_rate_fixed_desc),
+                    description = stringResource(R.string.refresh_rate_fixed_desc),
                     value = viewModel.fixedRefreshRate.floatValue,
                     onValueChange = {
                         viewModel.updateFixedRefreshRate(it.roundToInt().toFloat())
@@ -114,7 +114,7 @@ fun RefreshRateSettingsUI(
             } else {
                 ConfigSliderItem(
                     title = stringResource(R.string.refresh_rate_min_title),
-                    infoText = stringResource(R.string.refresh_rate_min_desc),
+                    description = stringResource(R.string.refresh_rate_min_desc),
                     value = viewModel.minRefreshRate.floatValue,
                     onValueChange = {
                         viewModel.updateMinRefreshRate(it.roundToInt().toFloat())
@@ -134,7 +134,7 @@ fun RefreshRateSettingsUI(
 
                 ConfigSliderItem(
                     title = stringResource(R.string.refresh_rate_peak_title),
-                    infoText = stringResource(R.string.refresh_rate_peak_desc),
+                    description = stringResource(R.string.refresh_rate_peak_desc),
                     value = viewModel.peakRefreshRate.floatValue,
                     onValueChange = {
                         viewModel.updatePeakRefreshRate(it.roundToInt().toFloat())

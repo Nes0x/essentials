@@ -296,7 +296,7 @@ fun IslandSettingsUI(
                 FeatureCard(
                     whatsNewId = featureId,
                     title = titleRes,
-                    infoText = when (featureId) {
+                    description = when (featureId) {
                         ISLAND_PLACEMENT_FEATURE_ID -> R.string.island_settings_placement_summary
                         ISLAND_VISUALS_FEATURE_ID -> R.string.island_settings_visuals_summary
                         ISLAND_DURATION_FEATURE_ID -> R.string.island_settings_duration_summary
@@ -325,7 +325,7 @@ fun IslandSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_calendar_today_24,
                 title = stringResource(R.string.island_brief_title),
-                infoText = stringResource(R.string.island_brief_desc),
+                description = stringResource(R.string.island_brief_desc),
                 isChecked = viewModel.isIslandBriefEnabled.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -439,7 +439,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_downloading_24,
                         title = stringResource(R.string.island_progress_notifications_title),
-                        infoText = stringResource(R.string.island_progress_notifications_desc),
+                        description = stringResource(R.string.island_progress_notifications_desc),
                         statusMessage = when {
                             !viewModel.isIslandNotifKeepProgress.value -> null
                             !hasNotificationAccess ->
@@ -507,7 +507,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_flashlight_on_24,
                         title = stringResource(R.string.feat_flashlight_title),
-                        infoText = stringResource(R.string.island_flashlight_source_desc),
+                        description = stringResource(R.string.island_flashlight_source_desc),
                         statusMessage = flashlightMessage,
                         isChecked = viewModel.isIslandShowFlashlight.value,
                         onCheckedChange = { checked ->
@@ -521,7 +521,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_timer_24,
                         title = stringResource(R.string.island_show_timers_title),
-                        infoText = stringResource(R.string.island_timers_source_desc),
+                        description = stringResource(R.string.island_timers_source_desc),
                         statusMessage = when {
                             !viewModel.isIslandShowTimers.value -> null
                             !hasNotificationAccess ->
@@ -601,7 +601,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_calendar_today_24,
                         title = stringResource(R.string.status_glance_show_calendar_title),
-                        infoText = stringResource(R.string.status_glance_show_calendar_desc),
+                        description = stringResource(R.string.status_glance_show_calendar_desc),
                         statusMessage = when {
                             !viewModel.isCalendarPermissionGranted.value ->
                                 featureMessage(R.string.island_calendar_permission_missing, MessageSeverity.Warning)
@@ -664,7 +664,7 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.round_navigation_24,
                         title = stringResource(R.string.island_show_navigation_title),
-                        infoText = stringResource(R.string.island_navigation_source_desc),
+                        description = stringResource(R.string.island_navigation_source_desc),
                         statusMessage = when {
                             !viewModel.isIslandShowNavigation.value -> null
                             !hasNotificationAccess ->

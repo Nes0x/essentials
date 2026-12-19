@@ -101,7 +101,7 @@ fun ComplicationsSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_battery_alert_24,
                         title = stringResource(R.string.watchface_glance_comp_battery_alerts_title),
-                        infoText = stringResource(R.string.watchface_glance_comp_battery_alerts_desc),
+                        description = stringResource(R.string.watchface_glance_comp_battery_alerts_desc),
                         isChecked = glanceBatteryAlerts,
                         onCheckedChange = {
                             glanceBatteryAlerts = it
@@ -113,7 +113,7 @@ fun ComplicationsSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_distance_24,
                         title = stringResource(R.string.watchface_glance_comp_travel_title),
-                        infoText = stringResource(R.string.watchface_glance_comp_travel_desc),
+                        description = stringResource(R.string.watchface_glance_comp_travel_desc),
                         isChecked = glanceTravel,
                         onCheckedChange = {
                             glanceTravel = it
@@ -125,7 +125,7 @@ fun ComplicationsSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_calendar_today_24,
                         title = stringResource(R.string.watchface_glance_comp_events_title),
-                        infoText = stringResource(R.string.watchface_glance_comp_events_desc),
+                        description = stringResource(R.string.watchface_glance_comp_events_desc),
                         isChecked = glanceEvents,
                         onCheckedChange = {
                             glanceEvents = it
@@ -156,7 +156,7 @@ fun ComplicationsSettingsUI(
                     IconToggleItem(
                         iconRes = R.drawable.rounded_alarm_24,
                         title = stringResource(R.string.watchface_glance_comp_alarm_title),
-                        infoText = stringResource(R.string.watchface_glance_comp_alarm_desc),
+                        description = stringResource(R.string.watchface_glance_comp_alarm_desc),
                         isChecked = glanceAlarm,
                         onCheckedChange = {
                             glanceAlarm = it
@@ -189,7 +189,7 @@ fun ComplicationsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_widgets_24,
                 title = stringResource(R.string.watchface_glance_complications_title),
-                infoText = stringResource(R.string.watchface_glance_complications_desc),
+                description = stringResource(R.string.watchface_glance_complications_desc),
                 showToggle = false,
                 onClick = {
                     showGlanceComplicationsSheet = true
@@ -199,7 +199,7 @@ fun ComplicationsSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_blur_on_24,
                 title = stringResource(R.string.watchface_show_glow_title),
-                infoText = stringResource(R.string.watchface_show_glow_desc),
+                description = stringResource(R.string.watchface_show_glow_desc),
                 isChecked = showGlow,
                 onCheckedChange = {
                     showGlow = it

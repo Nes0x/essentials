@@ -46,6 +46,8 @@ W becie 4 zmienione ustawienia są wyróżnione. W menu modułów znajdziesz te�
 2. Jeśli masz już ten fork, zwykle możesz go zaktualizować bez utraty ustawień. Jeśli przechodzisz z oryginału albo wersji podpisanej innym kluczem, **najpierw wyeksportuj ustawienia**. Android może wymagać odinstalowania starej aplikacji, co może usunąć jej dane.
 3. Otwórz Essentials, włącz **Island** i przyznaj uprawnienia potrzebne do wybranych funkcji.
 
+Opis działania opcji znajdziesz pod jej nazwą. Stuknij ikonę, żeby wyświetlić komunikat techniczny lub ostrzeżenie, np. o braku dostępu do kalendarza.
+
 ### Aktualizowanie forka
 
 W samej aplikacji dostaniesz aktualizacje forka. Numer najnowszej wersji oryginału jest wyświetlany osobno, dla informacji. [Szczegóły instalacji i wymagania (EN)](https://github.com/sameerasw/essentials/wiki/Installation#system-requirements)

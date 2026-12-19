@@ -1119,7 +1119,7 @@ fun PreferencesStepContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_invert_colors_24,
                     title = stringResource(R.string.setting_pitch_black_theme_title),
-                    infoText = stringResource(R.string.setting_pitch_black_theme_desc),
+                    description = stringResource(R.string.setting_pitch_black_theme_desc),
                     isChecked = isPitchBlackThemeEnabled,
                     onCheckedChange = { viewModel.setPitchBlackThemeEnabled(it, context) },
                 )
@@ -1127,13 +1127,9 @@ fun PreferencesStepContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_blur_on_24,
                     title = stringResource(R.string.label_use_blur),
-                    infoSeverity = if (isBlurProblematic) MessageSeverity.Error else MessageSeverity.Information,
-                    infoText =
-                        if (isBlurProblematic) {
-                            stringResource(R.string.msg_blur_compatibility_error)
-                        } else {
-                            stringResource(R.string.desc_use_blur)
-                        },
+                    description = stringResource(R.string.desc_use_blur),
+                    infoText = if (isBlurProblematic) stringResource(R.string.msg_blur_compatibility_error) else null,
+                    infoSeverity = MessageSeverity.Error,
                     isChecked = isBlurSettingEnabled,
                     onCheckedChange = { viewModel.setBlurEnabled(it, context) },
                     enabled = !isBlurProblematic,
@@ -1162,7 +1158,7 @@ fun PreferencesStepContent(
                 IconToggleItem(
                     iconRes = R.drawable.rounded_mobile_check_24,
                     title = stringResource(R.string.label_auto_check_updates),
-                    infoText = stringResource(R.string.desc_auto_check_updates),
+                    description = stringResource(R.string.desc_auto_check_updates),
                     isChecked = isAutoUpdateEnabled,
                     onCheckedChange = { viewModel.setAutoUpdateEnabled(it, context) },
                 )
