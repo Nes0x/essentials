@@ -441,7 +441,6 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_downloading_24,
                         title = stringResource(R.string.island_progress_notifications_title),
-                        description = stringResource(R.string.island_progress_notifications_desc),
                         statusMessage = when {
                             viewModel.isIslandNotifKeepProgress.value && !hasNotificationAccess ->
                                 featureMessage(R.string.island_status_notification_access_missing, MessageSeverity.Warning)
