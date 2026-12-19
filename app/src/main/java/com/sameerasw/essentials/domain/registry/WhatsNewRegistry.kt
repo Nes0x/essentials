@@ -163,8 +163,12 @@ object WhatsNewRegistry {
                 ),
         )
 
-    internal fun releaseKey(versionName: String): String =
-        if (versionName in releases) versionName else versionName.substringBefore('-')
+    internal fun releaseKey(versionName: String): String {
+        if (versionName in releases) return versionName
+        val base = versionName.substringBefore('-')
+        // Versions with separately tracked prereleases do not inherit stable highlights.
+        return if (versionName != base && releases.keys.any { it.startsWith("$base-") }) versionName else base
+    }
 
     val currentRelease: String
         get() = releaseKey(BuildConfig.VERSION_NAME)
