@@ -21,4 +21,10 @@ class BriefAppMatchTest {
         assertEquals(listOf(1, 0, 2, 3), matchApps(apps, "not", limit = 4))
         assertEquals(emptyList<Int>(), matchApps(apps, "not", limit = 0))
     }
+
+    @Test
+    fun keepsAppsWithIdenticalLabelsSeparate() {
+        val apps = listOf("Notes", "Notes", "Daily.Notes", "Denotes")
+        assertEquals(listOf(0, 1, 2), matchApps(apps, "notes"))
+    }
 }
