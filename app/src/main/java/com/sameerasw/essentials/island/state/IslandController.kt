@@ -165,7 +165,7 @@ class IslandController(
                 if (expandedKey == null) return
                 clearFocus()
                 if (next.line != null) {
-                    startPeek(focused, request.durationMs, request.sticky, automatic = true)
+                    startPeek(next, request.durationMs, request.sticky, automatic = true)
                 }
             }
             else -> Unit
@@ -432,11 +432,12 @@ class IslandController(
         if ((!lineStageEnabled && !force) || suppressed || expandedKey != null) return
         val item = allItems()[itemKey] ?: return
         if (item.line == null) return
-        startPeek(itemKey, durationMs, sticky, automatic)
+        startPeek(item, durationMs, sticky, automatic)
         recompute()
     }
 
-    private fun startPeek(itemKey: String, durationMs: Long, sticky: Boolean, automatic: Boolean) {
+    private fun startPeek(item: IslandItem, durationMs: Long, sticky: Boolean, automatic: Boolean) {
+        val itemKey = item.key
         pendingCollapse = null
         cancelPeek()
         if (item.inlinePeek) {

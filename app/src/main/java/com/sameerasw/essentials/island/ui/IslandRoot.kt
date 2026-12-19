@@ -797,7 +797,7 @@ private fun IslandRootContent(
             snapshotFlow { collapse.value }.collect { c ->
                 if (c > 0.001f && current() != null) {
                     driven = true
-                    if (scrubsBubble) slot.catchUp.snapTo(compactReveal(c)) else slot.room.snapTo(c.coerceIn(0f, 1f))
+                    slot.catchUp.snapTo(compactReveal(c))
                 } else if (driven) {
                     driven = false
                     slot.catchUp.snapTo(0f)
