@@ -3653,7 +3653,7 @@
     <string name="island_notif_peek_style_expanded">Rozwinięty</string>
     <string name="island_notif_peek_style_search_desc">Wybierz szeroki lub wąski podgląd powiadomień.</string>
     <string name="island_notif_show_title">Pokazuj powiadomienia</string>
-    <string name="island_notif_hub_desc">Zachowuje ikony aktywnych powiadomień na Wyspie, dopóki Android ich nie usunie. Włącza też powiadomienia na Wyspie.</string>
+    <string name="island_notif_hub_desc">Zachowuje ikony aktywnych powiadomień na wyspie, dopóki Android ich nie usunie. Włącza też powiadomienia na wyspie.</string>
     <string name="island_notif_hub_chat_pictures">Preferuj zdjęcia rozmówców</string>
     <string name="island_notif_hub_overflow_title">Wskaźnik dodatkowych powiadomień</string>
     <string name="island_notif_hub_overflow_number">Liczba</string>
@@ -3672,7 +3672,7 @@
     <string name="island_notif_hub_order_priority">Według priorytetu</string>
     <string name="island_notif_hub_order_recent">Od najnowszych</string>
     <string name="island_notif_section_sources">Źródła powiadomień</string>
-    <string name="island_notif_section_heads_up">Podgląd powiadomień na Wyspie</string>
+    <string name="island_notif_section_heads_up">Podgląd powiadomień na wyspie</string>
     <string name="island_notif_section_in_island">Na wyspie</string>
     <string name="island_notif_section_lock_screen">Ekran blokady</string>
     <string name="island_notif_lock_hidden_title">Ukryj powiadomienia</string>
@@ -4268,7 +4268,7 @@
     <string name="island_settings_placement_summary">Położenie aparatu, rozmiar i odstępy</string>
     <string name="island_settings_visuals_summary">Kolory, efekty, tekst i animacje</string>
     <string name="island_settings_duration_summary">Czas podglądu, karty i ikon</string>
-    <string name="island_settings_behavior_summary">Kiedy Wyspa się pojawia, podgląd i reguły wyświetlania</string>
+    <string name="island_settings_behavior_summary">Kiedy wyspa się pojawia, podgląd i reguły wyświetlania</string>
     <string name="island_settings_interactions_summary">Dotknięcia, przytrzymanie i przesuwanie</string>
     <string name="island_settings_notifications_summary">Aplikacje, podgląd, panel i prywatność na ekranie blokady</string>
     <string name="island_settings_daily_summary">Podsumowanie dnia</string>
@@ -4293,7 +4293,7 @@
     <string name="island_settings_icon_duration_desc">Gdy centrum powiadomień wyspy jest wyłączone, ikona znika po tym czasie od zamknięcia podglądu.</string>
     <string name="island_settings_notification_timing_link">Ustaw, jak długo widać podgląd, rozwiniętą kartę i ikony.</string>
     <string name="island_settings_landscape_link">Wyspa w poziomie</string>
-    <string name="island_settings_landscape_link_desc">Przejdź do „Zachowania”, aby ustawić, kiedy Wyspa ma się pojawiać w poziomie.</string>
+    <string name="island_settings_landscape_link_desc">Przejdź do „Zachowania”, aby ustawić, kiedy wyspa ma się pojawiać w poziomie.</string>
     <string name="island_settings_landscape_desc">Zezwól na wyświetlanie wyspy w poziomie. Reguły wyświetlania mogą zmieniać to domyślne zachowanie.</string>
     <string name="island_settings_owner_inherited">Element jest już ukrywany przez ustawienie powyżej.</string>
     <string name="island_settings_media_owner_desc">Ukrywaj odtwarzacz tylko wtedy, gdy korzystasz z aplikacji odtwarzającej.</string>
@@ -4398,7 +4398,8 @@
     <string name="island_media_button_dislike_title">Nie lubię</string>
     <string name="island_media_button_playlist_title">Dodaj do playlisty</string>
     <string name="island_media_button_radio_title">Uruchom radio</string>
-    <string name="island_carousel_scale_title">Skala karuzeli</string>
+    <string name="island_carousel_scale_title">Rozmiar paska pod wyspą</string>
+    <string name="island_carousel_scale_desc">Zmienia wielkość paska, który pojawia się pod rozwiniętą wyspą.</string>
     <string name="island_notif_expand_apps_title">Zawsze rozwijaj dla</string>
     <string name="diy_action_external_app">Aplikacja zewnętrzna</string>
     <string name="diy_external_shortcut">Skrót</string>
@@ -4419,56 +4420,53 @@
     <string name="desc_app_blur_scope">Rozmywa paski i menu aplikacji. Nie zmienia rozmycia tła wyspy.</string>
     <string name="desc_motion_blur_scope">Rozmywa treść podczas przewijania. Działa niezależnie od rozmycia tła aplikacji.</string>
     <string name="modules_title">Moduły aplikacji</string>
-    <string name="modules_desc">Ukryj funkcje, których nie używasz. Wybrane funkcje możesz też zatrzymać bez utraty ustawień.</string>
-    <string name="modules_intro">Dotknij kategorii, aby zobaczyć jej funkcje. Kartę funkcji możesz też przytrzymać, by ją ukryć. Jeśli przywrócisz kategorię, funkcje ukryte osobno pozostaną ukryte.</string>
+    <string name="modules_desc">Ukryj nieużywane funkcje. Twoje ustawienia zostaną.</string>
     <string name="modules_runtime_section">Automatyzacje w tle</string>
     <string name="modules_menu_section">Zakładki w menu</string>
-    <string name="modules_menu_desc">Tutaj ukrywasz tylko zakładki. Funkcje, które już działają, pozostają włączone.</string>
-    <string name="modules_diy_summary">Włączone automatyzacje: %1$d z %2$d</string>
-    <string name="modules_diy_help">Po wstrzymaniu nowe automatyzacje nie wystartują. Zapisane reguły zostaną.</string>
+    <string name="modules_menu_desc">Ukryta zakładka znika z menu, ale jej funkcje nadal działają.</string>
+    <string name="modules_diy_summary">Włączone reguły: %1$d z %2$d</string>
     <string name="modules_freeze_summary">Wybrane aplikacje: %1$d</string>
-    <string name="modules_freeze_help">Ukrywa zakładkę. Zamrożone aplikacje pozostają zamrożone.</string>
     <string name="modules_modes_summary">Aktywne tryby: %1$d z %2$d</string>
-    <string name="modules_modes_help">Ukrywa zakładkę. Włączone tryby nadal działają.</string>
-    <string name="modules_menu_only">Ukrywa tylko pozycję w menu. Działanie w tle się nie zmieni.</string>
-    <string name="modules_confirm_title">Ukryć sekcję „%1$s”?</string>
-    <string name="modules_diy_confirm">Włączone automatyzacje: %1$d z %2$d. Po wstrzymaniu skróty i automatyzacje nie zaczną nowych akcji. Rozpoczęte akcje mogą się zakończyć. Reguły i ustawienia zostaną, a tryby Androida nadal będą działać.</string>
-    <string name="modules_freeze_confirm">Wybrane aplikacje: %1$d. Zakładka zniknie, ale zamrożone aplikacje pozostaną zamrożone, a zaplanowane zamrażanie nadal będzie działać.</string>
-    <string name="modules_modes_confirm">Aktywne tryby: %1$d z %2$d. Zakładka zniknie, ale tryby i ich reguły nadal będą działać.</string>
-    <string name="modules_menu_confirm">Sekcja zniknie z menu. Ustawienia i działanie w tle pozostaną bez zmian.</string>
+    <string name="modules_confirm_title">Ukryć „%1$s”?</string>
+    <string name="modules_affected_settings">Pokaż ukrywane ustawienia</string>
+    <string name="modules_paused_heading">Co się zatrzyma</string>
+    <string name="modules_restore_action">Przywróć</string>
+    <string name="modules_diy_kept">Reguły zostaną zapisane. Tryby Androida i wcześniejsze zmiany w systemie pozostaną bez zmian.</string>
+    <string name="modules_diy_confirm">Reguły i skróty nie uruchomią nowych akcji. Rozpoczęte akcje mogą się zakończyć.</string>
+    <string name="modules_freeze_confirm">Aplikacje pozostaną zamrożone. Automatyczne zamrażanie nadal będzie działać.</string>
+    <string name="modules_modes_confirm">Włączone tryby i ich reguły nadal będą działać.</string>
+    <string name="modules_menu_confirm">Zniknie tylko zakładka. Ustawienia i działanie w tle się nie zmienią.</string>
     <string name="modules_pause">Wstrzymaj i ukryj</string>
-    <string name="modules_hide">Ukryj sekcję</string>
+    <string name="modules_hide">Ukryj zakładkę</string>
     <string name="modules_hidden_notice">Ta sekcja jest ukryta. Włącz ją w Ustawieniach → Moduły aplikacji.</string>
     <string name="modules_profiles">Gotowy zestaw funkcji</string>
     <string name="modules_custom">Własny wybór</string>
-    <string name="modules_profile_note">Gotowy zestaw zastępuje obecny wybór funkcji. Nie zmienia zakładek ani automatyzacji DIY.</string>
-    <string name="modules_requires">Aby przywrócić tę funkcję, Essentials włączy też: %1$s</string>
+    <string name="modules_profile_note">Zestaw zmienia wybór funkcji. Nie zmienia zakładek ani reguł.</string>
+    <string name="modules_requires">Wrócą również: %1$s</string>
     <string name="modules_all">Wszystkie funkcje</string>
     <string name="modules_phone">Bez synchronizacji z zegarkiem</string>
     <string name="modules_light">Mniej zadań w tle</string>
-    <string name="modules_features">Kategorie i funkcje</string>
-    <string name="modules_expand">Dostępne funkcje: %1$d z %2$d</string>
-    <string name="modules_group_effect">Ukrycie tej grupy może też zatrzymać część jej funkcji działających w tle.</string>
+    <string name="modules_features">Funkcje</string>
+    <string name="modules_expand">Dostępne: %1$d z %2$d</string>
     <string name="modules_changes">Zastosować zmiany?</string>
-    <string name="modules_hide_only">Funkcje znikną z menu i wyszukiwarki. Ich ustawienia, przypięcia i działanie w tle pozostaną bez zmian.</string>
-    <string name="modules_active">Już działa lub ma zapisane ustawienia: %1$s</string>
-    <string name="modules_restore">Funkcje wrócą do menu i wyszukiwarki razem z tym, czego potrzebują do działania. Jeśli miały włączone zadania w tle, mogą znów je wykonywać.</string>
-    <string name="modules_filter">Pokaż tylko ukryte i wstrzymane</string>
-    <string name="modules_empty">Nie masz żadnych ukrytych ani wstrzymanych pozycji.</string>
-    <string name="modules_hide_feature">Ukryj funkcję</string>
-    <string name="modules_removed">Co zniknie z menu i wyszukiwarki</string>
-    <string name="modules_kept">Twoje ustawienia i przypięcia zostaną. Zatrzymają się tylko zadania wymienione poniżej. Pozostałe usługi i ustawienia Androida nie zmienią się.</string>
-    <string name="modules_unchanged">Zapiszemy Twój wybór, ale na razie nie zmieni się lista dostępnych funkcji.</string>
-    <string name="modules_status">Essentials przestanie automatycznie zmieniać ikony paska stanu. Zmiany już zapisane w Androidzie pozostaną.</string>
-    <string name="modules_battery">Essentials przestanie wysyłać powiadomienie o baterii podłączonych urządzeń.</string>
-    <string name="modules_wifi">Essentials przestanie podtrzymywać Wi-Fi, gdy sygnał słabnie. O przełączeniu sieci znów zdecyduje Android.</string>
-    <string name="modules_pocket">Wyłącza wykrywanie telefonu w kieszeni. Latarka nadal może korzystać z czujnika zbliżeniowego.</string>
-    <string name="modules_calendar">Nowe wydarzenia i zmiany w kalendarzu nie będą wysyłane na zegarek.</string>
-    <string name="modules_screenshots">Wyłącza wykrywanie nowych i udostępnianych zrzutów ekranu oraz anuluje zaplanowane automatyczne usuwanie.</string>
-    <string name="modules_notifications">Wstrzymuje wysyłanie powiadomień i ikon aplikacji do zegarka. Pozostałe funkcje powiadomień nadal działają.</string>
-    <string name="modules_sound">Wyłącza zmianę trybu dźwięku telefonu z poziomu zegarka.</string>
-    <string name="modules_travel">Wstrzymuje wysyłanie postępów podróży do zegarka. Śledzenie na telefonie nadal działa.</string>
-    <string name="modules_calls">Wstrzymuje wysyłanie stanu połączeń i danych rozmówcy do zegarka.</string>
+    <string name="modules_hide_only">Ustawienia i przypięcia zostaną. Działanie w tle się nie zmieni.</string>
+    <string name="modules_restore">Zapisane ustawienia zaczną znów obowiązywać. Zadania w tle mogą wznowić działanie.</string>
+    <string name="modules_filter">Tylko ukryte i wstrzymane</string>
+    <string name="modules_empty">Nie ma ukrytych ani wstrzymanych pozycji.</string>
+    <string name="modules_hide_feature">Ukryj</string>
+    <string name="modules_removed">Zniknie z menu i wyszukiwarki</string>
+    <string name="modules_kept">Zachowasz ustawienia i przypięcia. Pozostałe usługi będą działać jak wcześniej.</string>
+    <string name="modules_unchanged">Twój wybór zostanie zapisany. Lista dostępnych funkcji się nie zmieni.</string>
+    <string name="modules_status">Ikony paska stanu nie będą już zmieniać się automatycznie. Android zachowa obecne ustawienia.</string>
+    <string name="modules_battery">Nie będzie powiadomienia o baterii podłączonych urządzeń.</string>
+    <string name="modules_wifi">Android sam zdecyduje, kiedy odłączyć się od słabej sieci Wi-Fi.</string>
+    <string name="modules_pocket">Telefon przestanie wykrywać, że jest w kieszeni. Czujnik nadal może chronić przed włączeniem latarki w kieszeni.</string>
+    <string name="modules_calendar">Zmiany w kalendarzu nie będą wysyłane na zegarek.</string>
+    <string name="modules_screenshots">Essentials przestanie wykrywać zrzuty i anuluje zaplanowane usuwanie.</string>
+    <string name="modules_notifications">Powiadomienia i ikony aplikacji nie trafią na zegarek. Na telefonie nic się nie zmieni.</string>
+    <string name="modules_sound">Nie zmienisz trybu dźwięku telefonu z zegarka.</string>
+    <string name="modules_travel">Zegarek nie pokaże postępów podróży. Telefon nadal je śledzi.</string>
+    <string name="modules_calls">Zegarek nie dostanie informacji o połączeniach ani o tym, kto dzwoni.</string>
     <string name="modules_diagnostics">Co działa w tle</string>
     <string name="modules_engine">Usługi automatyzacji i trybów: %1$d</string>
     <string name="modules_listening">Usługa działa</string>
@@ -4476,13 +4474,12 @@
     <string name="modules_queued">Zaplanowano</string>
     <string name="modules_working">W trakcie</string>
     <string name="modules_work">Zadania okresowe</string>
-    <string name="modules_watch_note">Wstrzymuje wysyłanie informacji o stanie telefonu do zegarka. Polecenia z zegarka nadal działają.</string>
-    <string name="modules_wallpaper_note">Wstrzymuje codzienną zmianę tapety. Aktywna tapeta animowana nadal może pobierać obrazy dnia.</string>
-    <string name="modules_news_title">Co nowego w modułach?</string>
+    <string name="modules_watch_note">Zegarek nie dostanie informacji o stanie telefonu, ale nadal może nim sterować.</string>
+    <string name="modules_wallpaper_note">Tapeta nie będzie zmieniać się codziennie. Aktywna tapeta animowana może nadal pobierać obrazy.</string>
+    <string name="modules_news_title">Nowości w modułach</string>
     <string name="modules_news_label">Nowości</string>
-    <string name="modules_news_summary">Zmiany do przeczytania: %1$d</string>
-    <string name="modules_news_explanation">Możesz przeczytać również o funkcjach, które masz ukryte. Samo otwarcie tej listy niczego nie włącza.</string>
-    <string name="modules_news_hidden">Ta funkcja jest teraz ukryta lub wstrzymana.</string>
+    <string name="modules_news_summary">Do przeczytania: %1$d</string>
+    <string name="modules_news_hidden">Obecnie ukryte lub wstrzymane</string>
     <string name="modules_news_read">Oznacz jako przeczytane</string>
     <string name="modules_news_battery">Gdy ukryjesz Baterie, Essentials przestanie pokazywać powiadomienie o poziomie baterii podłączonych urządzeń. Android nadal pokaże stan baterii telefonu.</string>
     <string name="modules_news_calendar">Po ukryciu synchronizacji kalendarza nowe wydarzenia i zmiany nie będą trafiały na zegarek. Nie musisz usuwać kalendarzy z telefonu.</string>
@@ -4515,7 +4512,7 @@
 
     <string name="island_notif_skip_chat_pictures_title">Ukrywaj zdjęcia rozmów w wybranych aplikacjach</string>
 
-    <string name="island_always_gestures_portrait_only_title">Gesty przy ukrytej Wyspie tylko w pionie</string>
+    <string name="island_always_gestures_portrait_only_title">Gesty przy ukrytej wyspie tylko w pionie</string>
 
     <string name="duo_island_combine_mode_title">Kiedy wyspa zastępuje Duo</string>
 
@@ -4581,9 +4578,9 @@
 
     <string name="island_brief_wifi_name_title">Pokaż nazwę Wi-Fi</string>
 
-    <string name="island_brief_carousel_prefers_title">Co pokazać po otwarciu karuzeli</string>
+    <string name="island_brief_carousel_prefers_title">Co pokazać na pasku pod wyspą?</string>
 
-    <string name="island_brief_carousel_last">To, co było otwarte ostatnio</string>
+    <string name="island_brief_carousel_last">Ostatnio otwarty widok</string>
 
     <string name="island_brief_wide_font_title">Szeroka czcionka zegara</string>
 
@@ -4645,7 +4642,7 @@
     <string name="diy_external_extra_type_float">Liczba dziesiętna</string>
     <string name="diy_external_extra_type_uri">Adres URI</string>
     <string name="whats_new_23_sharing_title">Galeria społeczności</string>
-    <string name="whats_new_23_sharing_summary">Udostępniaj ustawienia Wyspy, Duo i paska stanu</string>
+    <string name="whats_new_23_sharing_summary">Udostępniaj ustawienia wyspy, Duo i paska stanu</string>
     <string name="whats_new_23_sharing_body">Podziel się swoimi ustawieniami lub wypróbuj konfigurację z galerii.</string>
     <string name="whats_new_23_split_title">Osobne dymki aktywności</string>
     <string name="whats_new_23_split_summary">Rozdziel informacje wokół aparatu</string>
@@ -4661,8 +4658,8 @@
     <string name="whats_new_23_wear_body">Sprawdź aktualizację i uruchom ją w aplikacji Essentials na telefonie.</string>
     <string name="whats_new_23_media_title">Nowe style odtwarzacza</string>
     <string name="whats_new_23_media_summary">Wybierz układ i przyciski</string>
-    <string name="whats_new_23_media_body">Wypróbuj różne układy i wybierz, które przyciski odtwarzania mają być widoczne na Wyspie.</string>
-    <string name="whats_new_23_providers_title">Więcej aplikacji na Wyspie</string>
+    <string name="whats_new_23_media_body">Wypróbuj różne układy i wybierz, które przyciski odtwarzania mają być widoczne na wyspie.</string>
+    <string name="whats_new_23_providers_title">Więcej aplikacji na wyspie</string>
     <string name="whats_new_23_providers_summary">Pokaż własne dane z Taskera</string>
     <string name="whats_new_23_providers_body">Zgodne aplikacje mogą dodawać karty do Podsumowania. Własne dane wyświetlisz za pomocą osobnego dodatku Tasker Island Integration.</string>
     <string name="whats_new_fork_heading">Zmiany w wersji Nes0x</string>
@@ -4682,7 +4679,7 @@
     <string name="whats_new_fork_polish_title">Prostszy polski w aplikacji</string>
     <string name="whats_new_fork_polish_summary">Zrozumiałe nazwy, opisy i ostrzeżenia</string>
     <string name="whats_new_fork_polish_body">Polskie opisy mówią wprost, co robi dana opcja. Ostrzeżenia i komunikaty techniczne, np. o braku dostępu do kalendarza, znajdziesz pod ikoną obok ustawienia.</string>
-    <string name="modules_news_caught_up">Wszystko przeczytane. Otwórz, by wrócić do wcześniejszych zmian.</string>
+    <string name="modules_news_caught_up">Zobacz wcześniejsze zmiany</string>
     <string name="modules_news_unread_title">%1$s · Nowość</string>
     <string name="modules_news_screenshots">Gdy ukryjesz Zrzuty ekranu, automatyczne sprzątanie się zatrzyma. Po przywróceniu funkcji automatyczne sprzątanie pominie zrzuty zrobione w trakcie przerwy.</string>
     <string name="modules_news_notifications">Możesz wstrzymać wysyłanie powiadomień i ikon aplikacji do zegarka. Powiadomienia na telefonie będą działały jak wcześniej.</string>
@@ -4696,8 +4693,8 @@
     <string name="island_bubbles_layout_section">Dymki przy aparacie</string>
     <string name="island_other_pulse_description">Wyspa na chwilę się rozświetli, gdy otworzy się lub zmieni np. karta minutnika albo nawigacji. Nie dotyczy powiadomień.</string>
     <string name="island_notif_visibility_section">Widoczność i miejsce powiadomień</string>
-    <string name="island_notif_main_switch_title">Przełącznik powiadomień na Wyspie</string>
-    <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie Wyspy. Pozostałe ustawienia zostaną bez zmian.</string>
-    <string name="island_notif_main_switch_location">Zmień to na głównym ekranie Wyspy.</string>
+    <string name="island_notif_main_switch_title">Przełącznik powiadomień na wyspie</string>
+    <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie wyspy. Pozostałe ustawienia zostaną bez zmian.</string>
+    <string name="island_notif_main_switch_location">Zmień to na głównym ekranie wyspy.</string>
     <string name="island_notif_preview_off_hint">Podgląd w jednym wierszu jest wyłączony. Włącz go w sekcji „Zachowanie”, żeby tutaj wybrać styl powiadomień.</string>
 </resources>
