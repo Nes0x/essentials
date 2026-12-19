@@ -1,8 +1,6 @@
 name: Security & Integrity
 on:
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
+  workflow_call:
   schedule:
     - cron: '20 6 * * 1'
   workflow_dispatch:

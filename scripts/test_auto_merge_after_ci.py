@@ -14,10 +14,10 @@ PATH = f"{PREFIX}/pulls/{PR}"
 
 class AutoMergeAfterCITest(unittest.TestCase):
     def setUp(self):
-        docs, security, android, compat, self.workflow = gate.CONFIG[REPO]
+        android, self.workflow = gate.CONFIG[REPO]
         self.event = {"workflow_run": {
             "event": "pull_request", "conclusion": "success", "head_sha": HEAD,
-            "workflow_id": docs, "head_repository": {"full_name": REPO},
+            "workflow_id": android, "head_repository": {"full_name": REPO},
         }}
         self.pr = {
             "number": PR, "state": "open", "draft": False, "mergeable": True,
@@ -36,11 +36,12 @@ class AutoMergeAfterCITest(unittest.TestCase):
         self.branch_users = []
         self.delete_enabled = True
         self.main_sha = MERGED
+        self.job_names = gate.ANDROID_JOBS | {"PR CI gate", "compatibility / current-essentials"}
         self.runs = {
             w: {"id": w, "workflow_id": w, "head_sha": HEAD, "event": "pull_request",
                 "head_repository": {"full_name": REPO}, "pull_requests": [{"number": PR}],
                 "status": "completed", "conclusion": "success"}
-            for w in (docs, security, android, compat)
+            for w in (android,)
         }
 
     def mock_api(self, path, method="GET", payload=None, paginate=False):
@@ -67,7 +68,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
         if path.startswith(f"{PREFIX}/actions/runs?"):
             return [{"workflow_runs": list(self.runs.values())}]
         if path.endswith("/jobs?filter=latest&per_page=100"):
-            return [{"jobs": [{"name": j, "conclusion": "success"} for j in gate.ANDROID_JOBS]}]
+            return [{"jobs": [{"name": j, "conclusion": "success"} for j in self.job_names]}]
         if path.endswith("/status"):
             return {"total_count": 0}
         if "/check-runs?" in path:
@@ -128,25 +129,22 @@ class AutoMergeAfterCITest(unittest.TestCase):
 
     def test_docs_do_not_require_android_or_dispatch(self):
         self.filename = "README.pl.md"
-        self.runs = {k: self.runs[k] for k in gate.CONFIG[REPO][:2]}
+        self.job_names = {"PR CI gate"}
         self.execute()
         self.assertEqual(len(self.writes), 2)
         self.assertEqual(len(self.deleted), 1)
 
     def test_missing_compatibility_skipped_build_and_pending_external_check_block(self):
-        compat = gate.CONFIG[REPO][3]
-        record = self.runs.pop(compat)
-        self.rejected()
-        self.runs[compat] = record
-        android = gate.CONFIG[REPO][2]
-        self.runs[android]["conclusion"] = "skipped"
-        self.rejected()
-        self.runs[android]["conclusion"] = "success"
+        jobs = self.job_names.copy()
+        for job in ("compatibility / current-essentials", "emulator", "PR CI gate"):
+            self.job_names = jobs - {job}
+            self.rejected()
+        self.job_names = jobs
         self.check_rows = [{"name": "integration", "id": 5, "status": "in_progress"}]
         self.rejected()
 
     def test_older_green_run_does_not_override_current_failure(self):
-        android = gate.CONFIG[REPO][2]
+        android = gate.CONFIG[REPO][0]
         self.runs[9999] = dict(self.runs[android], id=9999999999, conclusion="failure")
         self.rejected()
 
@@ -175,8 +173,8 @@ class AutoMergeAfterCITest(unittest.TestCase):
         with self.assertRaises(gate.NotReady):
             self.execute()
         self.assertEqual(len(self.writes), 1)
-    def test_android_retry_is_a_valid_completion_signal(self):
-        self.event["workflow_run"]["workflow_id"] = gate.CONFIG[REPO][2]
+    def test_consolidated_retry_is_a_valid_completion_signal(self):
+        self.event["workflow_run"]["run_attempt"] = 2
         self.execute()
         self.assertEqual(len(self.writes), 3)
 
@@ -200,8 +198,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
         self.rejected()
 
     def test_not_green_after_ready_does_not_merge(self):
-        self.event["workflow_run"]["workflow_id"] = gate.CONFIG[REPO][1]
-        self.runs[gate.CONFIG[REPO][2]]["conclusion"] = "failure"
+        self.runs[gate.CONFIG[REPO][0]]["conclusion"] = "failure"
         self.rejected()
 
     def test_workflow_does_not_remove_a_branch_reused_by_another_pr(self):

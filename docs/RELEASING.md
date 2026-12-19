@@ -1,6 +1,6 @@
 # Build and release
 
-[Android CI & Release APK](../.github/workflows/fork-release.yml) runs on Android and pipeline PRs to `main`. Pushes never publish. Only a manual run on `main` can sign in the protected `android-release` environment. Check existing runs for the commit first and retry failed jobs only.
+[Android CI & Release APK](../.github/workflows/fork-release.yml) groups all applicable checks for PRs to `main`. Pushes never publish. Only a manual run on `main` can sign in the protected `android-release` environment. Check existing runs for the commit first and retry failed jobs only.
 
 | `release_mode` | Notes start after | Result |
 | --- | --- | --- |
@@ -63,6 +63,6 @@ Eligible app PRs from the owner or Copilot merge only after the terminal CI gate
 
 The author or authorized client marks a complete change Ready for review. Draft runs are useful feedback, but a former draft must pass fresh checks after the latest Ready event. Explicit drafts and manual-review exclusions are never promoted by CI. GitHub may separately require approval to run workflows on Copilot cloud-agent PRs; keep that security control.
 
-Each applicable GitHub Actions workflow completion can reconsider the exact PR head. A passing retry therefore does not need a rerun of Documentation & Validation. These short checks do not poll or merge more than once. Documentation and security checks are always required by the automation; Android and the applicable SDK compatibility checks retain their path scope. An old success, failure, missing check, conflicted or stale head, or manual veto does not authorize auto-merge.
+Documentation and security are jobs in the same PR workflow as the applicable Android and SDK compatibility tests. Only completion of that workflow can trigger Auto-merge after CI. The terminal PR CI gate fails if any applicable job fails or is unexpectedly skipped, and is re-evaluated when failed jobs are retried. The exact head, latest Ready event, other checks and review rules are still verified before merge.
 
 GitHub's automatic branch deletion remains enabled. If a GitHub Actions merge leaves a branch, remove only the verified merged ref with an exact lease. Request only Build for the verified merge commit afterwards; if main already advanced, do not build a different revision or publish. Human merges follow the existing main-push Build path.

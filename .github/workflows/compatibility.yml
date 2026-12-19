@@ -8,18 +8,12 @@ on:
         description: Companion branch, tag or SHA to test
         type: string
         default: main
-  pull_request:
-    types: [opened, synchronize, reopened, ready_for_review]
-    branches: [main]
-    paths:
-      - 'island-sdk*/**'
-      - 'gradle/**'
-      - '*.gradle.kts'
-      - 'gradle.properties'
-      - 'gradlew*'
-      - 'scripts/ci_gradle.py'
-      - 'scripts/test_ci_gradle.py'
-      - '.github/workflows/compatibility.yml'
+  workflow_call:
+    inputs:
+      companion_ref:
+        description: Companion branch, tag or SHA to test
+        type: string
+        default: main
 permissions:
   contents: read
 concurrency:
