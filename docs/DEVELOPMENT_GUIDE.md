@@ -111,6 +111,6 @@ Show a short description of what each feature does under its title, alongside va
 | Warning | Warning triangle | Filtered items, missing access, device limitations |
 | Error | Error symbol | A failed operation or a feature blocked on this device |
 
-Use `description` for the inline explanation and `statusMessage` or `infoText` for the separate icon message. A technical message must not repeat as a subtitle or hide an independent description. A permission dialog can still be opened from the row, its switch or an existing action button without opening the message first.
+Use `description` for the inline explanation and `statusMessage` or `infoText` for the separate icon message. A technical message must not repeat as a subtitle or hide an independent description. The Island calendar switch intentionally has no subtitle; its title is sufficient. A permission dialog can still be opened from the row, its switch or an existing action button without opening the message first.
 
 Keep independent screen instructions, security-critical warnings shown before consequential changes, and confirmation or recovery prompts visible where the user needs to act. Verify the icon and the original action separately, including on disabled rows.

@@ -601,7 +601,6 @@ fun IslandSettingsUI(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_calendar_today_24,
                         title = stringResource(R.string.status_glance_show_calendar_title),
-                        description = stringResource(R.string.status_glance_show_calendar_desc),
                         statusMessage = when {
                             !viewModel.isCalendarPermissionGranted.value ->
                                 featureMessage(R.string.island_calendar_permission_missing, MessageSeverity.Warning)
