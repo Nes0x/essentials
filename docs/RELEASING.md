@@ -58,3 +58,11 @@ Eligible app PRs from the owner or Copilot merge only after the terminal CI gate
 - GitHub Actions dispatches Build explicitly after an automatic merge. After a normal main push from a manual merge, the post-merge workflow verifies the exact merged PR and requests Build only if Android inputs changed. It does not rely on the deleted feature branch or a merge label. Dependabot and outside forks stay outside both automatic paths.
 - Automated Build dispatches specify the expected main commit. A newer main commit is never built as if it were the older merge. A Build does not publish a release.
 - GitHub's automatic branch deletion stays enabled. After an automatic merge, the same job also deletes the verified merged branch if GitHub left it behind and no open PR still uses it. The exact commit is required, so a branch that moved is not deleted.
+
+## PR readiness and Build
+
+The author or authorized client marks a complete change Ready for review. Draft runs are useful feedback, but a former draft must pass fresh checks after the latest Ready event. Explicit drafts and manual-review exclusions are never promoted by CI. GitHub may separately require approval to run workflows on Copilot cloud-agent PRs; keep that security control.
+
+Each applicable GitHub Actions workflow completion can reconsider the exact PR head. A passing retry therefore does not need a rerun of Documentation & Validation. These short checks do not poll or merge more than once. Documentation and security checks are always required by the automation; Android and the applicable SDK compatibility checks retain their path scope. An old success, failure, missing check, conflicted or stale head, or manual veto does not authorize auto-merge.
+
+GitHub's automatic branch deletion remains enabled. If a GitHub Actions merge leaves a branch, remove only the verified merged ref with an exact lease. Request only Build for the verified merge commit afterwards; if main already advanced, do not build a different revision or publish. Human merges follow the existing main-push Build path.

@@ -9,6 +9,7 @@ on:
         type: string
         default: main
   pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
     branches: [main]
     paths:
       - 'island-sdk*/**'

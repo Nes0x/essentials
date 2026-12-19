@@ -175,38 +175,34 @@ class AutoMergeAfterCITest(unittest.TestCase):
         with self.assertRaises(gate.NotReady):
             self.execute()
         self.assertEqual(len(self.writes), 1)
-    def test_terminal_trigger_only_accepts_documentation_gate(self):
-        self.event["workflow_run"]["workflow_id"] = gate.CONFIG[REPO][1]
+    def test_android_retry_is_a_valid_completion_signal(self):
+        self.event["workflow_run"]["workflow_id"] = gate.CONFIG[REPO][2]
+        self.execute()
+        self.assertEqual(len(self.writes), 3)
+
+    def test_draft_never_merges_even_with_green_workflows(self):
+        self.pr["draft"] = True
         self.rejected()
 
-    def test_join_does_not_wait_on_its_own_documentation_run(self):
-        docs = gate.CONFIG[REPO][0]
-        self.runs[docs]["status"] = "in_progress"
-        self.check_rows = [{"name": "wait-for-peer-ci", "id": 8, "status": "in_progress",
-                            "check_suite": {"id": 123}}]
-        with patch.object(gate, "api", side_effect=self.mock_api):
-            self.run_join()
-        self.assertEqual(self.writes, [])
+    def test_latest_ready_event_requires_fresh_checks(self):
+        ready = "2026-12-19T00:00:00Z"
+        self.timeline = [{"event": "ready_for_review", "created_at": ready}]
+        for run in self.runs.values():
+            run["created_at"] = "2026-12-18T23:59:59Z"
+        self.rejected()
+        for run in self.runs.values():
+            run["created_at"] = ready
+        self.execute()
+        self.assertEqual(len(self.writes), 3)
 
-    def test_join_waits_for_android_failure_to_be_retried(self):
-        android = gate.CONFIG[REPO][2]
-        self.runs[android]["conclusion"] = "failure"
-        def recover(_):
-            self.runs[android]["conclusion"] = "success"
-        with patch.object(gate, "api", side_effect=self.mock_api), patch.object(
-            gate.time, "sleep", side_effect=recover
-        ) as sleep:
-            self.run_join()
-        sleep.assert_called_once_with(20)
-        self.assertEqual(self.writes, [])
+    def test_unrelated_workflow_cannot_trigger_merge(self):
+        self.event["workflow_run"]["workflow_id"] = -1
+        self.rejected()
 
-    def test_join_fails_closed_when_peer_ci_never_passes(self):
-        self.runs.pop(gate.CONFIG[REPO][2])
-        with patch.object(gate, "api", side_effect=self.mock_api), patch.object(
-            gate.time, "monotonic", side_effect=[0, 1700]
-        ), self.assertRaises(gate.NotReady):
-            self.run_join()
-        self.assertEqual(self.writes, [])
+    def test_not_green_after_ready_does_not_merge(self):
+        self.event["workflow_run"]["workflow_id"] = gate.CONFIG[REPO][1]
+        self.runs[gate.CONFIG[REPO][2]]["conclusion"] = "failure"
+        self.rejected()
 
     def test_workflow_does_not_remove_a_branch_reused_by_another_pr(self):
         self.branch_users = [{"base": {"ref": BRANCH, "repo": {"full_name": REPO}}}]
@@ -276,7 +272,3 @@ class AutoMergeAfterCITest(unittest.TestCase):
         with patch.object(gate, "api", side_effect=self.mock_api), self.assertRaises(gate.NotReady):
             gate.build_manual_merge({"ref": "refs/heads/main", "after": MERGED}, REPO)
         self.assertEqual(self.writes, [])
-
-    def run_join(self):
-        with patch.dict(gate.os.environ, {"GITHUB_RUN_ID": "600"}):
-            gate.wait_for_peer_ci({"pull_request": self.pr}, REPO)

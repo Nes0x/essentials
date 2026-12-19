@@ -33,23 +33,3 @@ jobs:
       - name: Validate and preview PR notes
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         run: python3 scripts/release_notes.py --check-pr >> "$GITHUB_STEP_SUMMARY"
-
-  wait-for-peer-ci:
-    if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && !github.event.pull_request.draft
-    needs: check
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-      actions: read
-      pull-requests: read
-      issues: read
-      checks: read
-      statuses: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-      - run: python3 -B scripts/auto_merge_after_ci.py --wait-for-peer-ci
-        env:
-          GH_TOKEN: ${{ github.token }}

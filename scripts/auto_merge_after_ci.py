@@ -4,7 +4,6 @@ import os
 import re
 import subprocess
 import sys
-import time
 from collections import defaultdict
 from urllib.parse import quote
 
@@ -83,13 +82,14 @@ def classify_files(rows, count):
             app_change = True
     return app_change
 
-def latest_runs(runs, needed, repo, sha):
+def latest_runs(runs, needed, repo, sha, ready_since=None):
     latest = {}
     for run in runs:
         workflow = run.get("workflow_id")
         if (
             workflow not in needed or run.get("event") != "pull_request"
             or run.get("head_sha") != sha
+            or (ready_since and (run.get("created_at") or "") < ready_since)
             or (run.get("head_repository") or {}).get("full_name") != repo
         ):
             continue
@@ -100,17 +100,15 @@ def latest_runs(runs, needed, repo, sha):
                 for run in latest.values()), "Applicable CI is not fully green")
     return latest
 
-def check_workflows(prefix, repo, sha, number, app_change, *, include_documentation=True):
+def check_workflows(prefix, repo, sha, number, app_change, ready_since=None):
     docs, security, android, compat, _ = CONFIG[repo]
-    needed = {security}
-    if include_documentation:
-        needed.add(docs)
+    needed = {security, docs}
     if app_change:
         needed.add(android)
         if repo.endswith("/TaskerIslandIntegration"):
             needed.add(compat)
     results = api(f"{prefix}/actions/runs?head_sha={sha}&event=pull_request&per_page=100", paginate=True)
-    latest = latest_runs([run for page in results for run in page["workflow_runs"]], needed, repo, sha)
+    latest = latest_runs([run for page in results for run in page["workflow_runs"]], needed, repo, sha, ready_since)
     for workflow, run in latest.items():
         prs = {p["number"] for p in (run.get("pull_requests") or [])}
         require(not prs or number in prs, "CI belongs to a different PR")
@@ -119,11 +117,11 @@ def check_workflows(prefix, repo, sha, number, app_change, *, include_documentat
             passed = {j["name"] for page in pages for j in page["jobs"] if j.get("conclusion") == "success"}
             require(ANDROID_JOBS <= passed, "An Android build, test or emulator job did not pass")
 
-def check_ci(prefix, repo, sha, number, app_change):
-    check_workflows(prefix, repo, sha, number, app_change)
+def check_ci(prefix, repo, sha, number, app_change, ready_since):
+    check_workflows(prefix, repo, sha, number, app_change, ready_since)
     check_commit_checks(prefix, sha)
 
-def check_commit_checks(prefix, sha, *, exclude_suite=None):
+def check_commit_checks(prefix, sha):
     statuses = api(f"{prefix}/commits/{sha}/status")
     require(not statuses["total_count"] or statuses["state"] == "success", "A commit status is not green")
     checks = api(f"{prefix}/commits/{sha}/check-runs?filter=latest&per_page=100", paginate=True)
@@ -132,8 +130,6 @@ def check_commit_checks(prefix, sha, *, exclude_suite=None):
         groups[((check.get("app") or {}).get("id"), check["name"])].append(check)
     for group in groups.values():
         latest_check = max(group, key=lambda x: x["id"])
-        if exclude_suite is not None and (latest_check.get("check_suite") or {}).get("id") == exclude_suite:
-            continue
         require(latest_check["status"] == "completed" and latest_check["conclusion"] in {"success", "skipped", "neutral"},
                 "An additional check is not green")
 
@@ -159,49 +155,23 @@ def check_reviews(repo, number, sha):
             and all(thread["isResolved"] for thread in threads["nodes"]),
             "Review or merge requirements are not clear")
 
-def opt_out(prefix, number):
+def pr_timeline(prefix, number):
     pages = api(f"{prefix}/issues/{number}/timeline?per_page=100", paginate=True)
-    changes = [row for page in pages for row in page if row.get("event") in {"labeled", "unlabeled"}
+    return [row for page in pages for row in page]
+
+
+def latest_ready(timeline):
+    # A pass from the draft must not authorize the newly reopened review phase.
+    dates = [row.get("created_at") for row in timeline if row.get("event") == "ready_for_review"]
+    require(all(dates), "Could not verify when the PR became ready")
+    return max(dates, default=None)
+
+
+def opt_out(prefix, number, timeline=None):
+    rows = pr_timeline(prefix, number) if timeline is None else timeline
+    changes = [row for row in rows if row.get("event") in {"labeled", "unlabeled"}
                and (row.get("label") or {}).get("name") == LABEL]
     return bool(changes and changes[-1].get("event") == "unlabeled")
-
-def wait_for_peer_ci(event, repo):
-    """Read-only join for the Documentation workflow; never merges or labels."""
-    original = event["pull_request"]
-    sha = original["head"]["sha"]
-    prefix = f"repos/{repo}"
-    number = int(original["number"])
-    path = f"{prefix}/pulls/{number}"
-    # A fork, draft, or unrelated author must not occupy a waiting runner.
-    if not eligible_pr(original, repo, sha):
-        return
-    pr = api(path)
-    if not eligible_pr(pr, repo, sha) or opt_out(prefix, number):
-        return
-    pages = api(f"{path}/files?per_page=100", paginate=True)
-    try:
-        app_change = classify_files([f for page in pages for f in page], pr["changed_files"])
-    except NotReady:
-        print("No merge signal needed for changes requiring manual review.")
-        return
-    run_id = int(os.environ["GITHUB_RUN_ID"])
-    suite = api(f"{prefix}/actions/runs/{run_id}").get("check_suite_id")
-    require(isinstance(suite, int) and suite > 0, "Could not identify the current check suite")
-    deadline = time.monotonic() + 27 * 60
-    while True:
-        if not eligible_pr(api(path), repo, sha):
-            raise NotReady("PR changed while waiting for CI")
-        try:
-            check_workflows(prefix, repo, sha, number, app_change, include_documentation=False)
-            check_commit_checks(prefix, sha, exclude_suite=suite)
-        except NotReady as exc:
-            if time.monotonic() >= deadline:
-                raise NotReady("Peer CI did not pass within 27 minutes; rerun Documentation & Validation after fixing CI") from exc
-            print(f"Waiting for peer CI: {exc}", flush=True)
-            time.sleep(20)
-        else:
-            print("All applicable peer workflows passed.")
-            return
 
 def summary(message):
     print(message, flush=True)
@@ -332,7 +302,7 @@ def main(event, repo):
     sha = trigger.get("head_sha") or ""
     require(trigger.get("event") == "pull_request" and SHA(sha)
             and trigger.get("conclusion") == "success"
-            and trigger.get("workflow_id") == CONFIG[repo][0]
+            and trigger.get("workflow_id") in CONFIG[repo][:4]
             and (trigger.get("head_repository") or {}).get("full_name") == repo,
             "Not a successful CI event for an internal PR")
     require(api(prefix).get("allow_auto_merge") is True, "Repository auto-merge is off")
@@ -343,10 +313,12 @@ def main(event, repo):
     path = f"{prefix}/pulls/{number}"
     pr = api(path)
     require(pr_ready(pr, repo, sha), "PR is not eligible")
-    require(not opt_out(prefix, number), "Owner removed the opt-in label")
+    timeline = pr_timeline(prefix, number)
+    require(not opt_out(prefix, number, timeline), "Owner removed the opt-in label")
+    ready_since = latest_ready(timeline)
     pages = api(f"{path}/files?per_page=100", paginate=True)
     app_change = classify_files([f for page in pages for f in page], pr["changed_files"])
-    check_ci(prefix, repo, sha, number, app_change)
+    check_ci(prefix, repo, sha, number, app_change, ready_since)
     check_reviews(repo, number, sha)
     # Do not approve a stale PR tested against a prior main.
     require(api(f"{prefix}/compare/main...{sha}")["status"] == "ahead", "Update the PR from main first")
@@ -356,39 +328,39 @@ def main(event, repo):
     current = api(path)
     require(pr_ready(current, repo, sha) and LABEL in {x["name"] for x in current["labels"]},
             "Label or head could not be verified")
-    check_ci(prefix, repo, sha, number, app_change)
+    check_ci(prefix, repo, sha, number, app_change, ready_since)
     check_reviews(repo, number, sha)
-    require(pr_ready(api(path), repo, sha) and not opt_out(prefix, number), "PR changed before merge")
+    latest_timeline = pr_timeline(prefix, number)
+    require(pr_ready(api(path), repo, sha) and not opt_out(prefix, number, latest_timeline)
+            and latest_ready(latest_timeline) == ready_since, "PR changed before merge")
     result = api(f"{path}/merge", "PUT", {"sha": sha, "merge_method": "merge"})
     require(result.get("merged") is True and SHA(result.get("sha") or ""), "GitHub did not confirm the PR merge")
     commit = result["sha"]
     summary(f"Merged PR #{number} at `{commit[:12]}`.")
     # GITHUB_TOKEN merges do not generate the ordinary post-merge push workflow.
-    # Attempt cleanup even if Build dispatch failed, and never let cleanup delay Build.
+    # Prefer GitHub's automatic deletion; fall back only for the verified merged head.
     try:
-        if app_change:
-            dispatch_build(prefix, repo, commit)
-        else:
-            summary("Documentation-only merge; no Android Build.")
-    except NotReady as exc:
-        summary(f"Build not requested: {exc}")
-    finally:
         try:
             delete_merged_head(prefix, repo, number, current["head"].get("ref"), sha, commit)
         except NotReady as exc:
             summary(str(exc))
+    finally:
+        try:
+            if app_change:
+                dispatch_build(prefix, repo, commit)
+            else:
+                summary("Documentation-only merge; no Android Build.")
+        except NotReady as exc:
+            summary(f"Build not requested: {exc}")
 
 if __name__ == "__main__":
     try:
         with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as source:
             handler = {
-                "--wait-for-peer-ci": wait_for_peer_ci,
                 "--build-manual-merge": build_manual_merge,
             }.get(sys.argv[1] if len(sys.argv) > 1 else "", main)
             handler(json.load(source), os.environ["GITHUB_REPOSITORY"])
     except NotReady as exc:
-        if "--wait-for-peer-ci" in sys.argv:
-            raise SystemExit(str(exc)) from None
         summary(f"**Skipped without changes:** {exc}")
     except subprocess.CalledProcessError:
         # Do not leak credentials, request headers, or echo untrusted GitHub text.
