@@ -14,6 +14,8 @@ PATH = f"{PREFIX}/pulls/{PR}"
 
 class AutoMergeAfterCITest(unittest.TestCase):
     def setUp(self):
+        # Simulated merges must not write production workflow summaries.
+        self.summary = self.enterContext(patch.object(gate, "summary"))
         android, self.workflow = gate.CONFIG[REPO]
         self.event = {"workflow_run": {
             "event": "pull_request", "conclusion": "success", "head_sha": HEAD,
@@ -126,6 +128,7 @@ class AutoMergeAfterCITest(unittest.TestCase):
              {"ref": "main", "inputs": {"release_mode": "build", "expected_merge_sha": MERGED}}),
         ])
         self.assertEqual(len(self.deleted), 1)
+        self.summary.assert_any_call(f"Merged PR #{PR} at `{MERGED[:12]}`.")
 
     def test_docs_do_not_require_android_or_dispatch(self):
         self.filename = "README.pl.md"
