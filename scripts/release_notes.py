@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 SECTIONS = ("New Features", "Improvements", "Bug Fixes", "Performance", "Breaking Changes")
@@ -172,10 +173,14 @@ def main():
     parser.add_argument("--mode", choices=MODES, default="build")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--check-pr", action="store_true")
+    parser.add_argument("--body-stdin", action="store_true")
     args = parser.parse_args()
     if args.check_pr:
-        pr = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]
-        print(render([pr_notes(pr["body"])]))
+        if args.body_stdin:
+            body = sys.stdin.read()
+        else:
+            body = json.loads(Path(os.environ["GITHUB_EVENT_PATH"]).read_text())["pull_request"]["body"]
+        print(render([pr_notes(body)]))
         return
     default = "TaskerIslandIntegration" if (ROOT / "config/essentials-sdk.toml").exists() else "essentials"
     repo = os.environ.get("GITHUB_REPOSITORY", f"Nes0x/{default}")

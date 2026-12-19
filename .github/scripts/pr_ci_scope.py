@@ -1,8 +1,11 @@
 """Choose PR jobs using GitHub-style path filters and the actual merge diff."""
-import json
 import os
 import re
 import subprocess
+
+
+ANDROID_PATHS = ["app/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_emulator.sh", "scripts/summarize_tests.py", "scripts/release_notes.py", ".github/scripts/release_candidate.py", ".github/workflows/fork-release.yml", "island-sdk*/**", "stub/**"]
+COMPATIBILITY_PATHS = ["island-sdk*/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_ci_gradle.py", ".github/workflows/compatibility.yml"]
 
 
 def matches(path, patterns):
@@ -20,8 +23,7 @@ def main():
         ["git", "diff", "--no-renames", "--name-only", "-z", "HEAD^1", "HEAD"]
     ).decode(errors="surrogateescape").split("\0")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
-        for name in ("android", "compatibility"):
-            patterns = json.loads(os.environ[name.upper() + "_PATHS"])
+        for name, patterns in (("android", ANDROID_PATHS), ("compatibility", COMPATIBILITY_PATHS)):
             result = any(matches(path, patterns) for path in changes if path)
             print(f"{name}={str(result).lower()}", file=output)
 

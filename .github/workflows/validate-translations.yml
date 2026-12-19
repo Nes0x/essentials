@@ -1,6 +1,9 @@
 name: Documentation & Validation
 on:
   workflow_call:
+  pull_request:
+    types: [edited]
+    branches: [main]
   push:
     branches: [main]
     paths:
@@ -12,7 +15,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: merge-readiness-${{ github.event.pull_request.number || github.run_id }}
+  group: merge-readiness-${{ github.event.action }}-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 permissions:
@@ -20,6 +23,10 @@ permissions:
 
 jobs:
   check:
+    if: github.event.action != 'edited'
+    permissions:
+      contents: read
+      pull-requests: read
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -29,4 +36,24 @@ jobs:
         run: bash scripts/verify.sh static
       - name: Validate and preview PR notes
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
-        run: python3 scripts/release_notes.py --check-pr >> "$GITHUB_STEP_SUMMARY"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR" --jq .body |
+            python3 scripts/release_notes.py --check-pr --body-stdin >> "$GITHUB_STEP_SUMMARY"
+
+  pr-notes-edit:
+    name: PR notes edit
+    if: >-
+      github.event_name == 'pull_request' && github.event.action == 'edited' &&
+      github.event.changes.body != null && github.event.pull_request.user.login != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+      - run: python3 scripts/release_notes.py --check-pr >> "$GITHUB_STEP_SUMMARY"
