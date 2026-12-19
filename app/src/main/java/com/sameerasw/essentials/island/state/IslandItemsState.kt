@@ -5,10 +5,16 @@ import kotlinx.coroutines.flow.MutableStateFlow
 
 enum class IslandPresence { Shown, Hidden }
 
-class IslandItemEntry(val item: IslandItem, val shown: Boolean)
+class IslandItemEntry(val item: IslandItem, val shown: Boolean, val hiddenFromIsland: Boolean = false)
 
 object IslandItemsState {
     val entries = MutableStateFlow<List<IslandItemEntry>>(emptyList())
+
+    val live = MutableStateFlow<List<IslandItem>>(emptyList())
+
+    private val LIVE = setOf("timer", "progress", "navigation", "travel", "call", "caffeinate", "flashlight", "hotspot")
+
+    fun isLive(key: String): Boolean = key.substringBefore(':') in LIVE
 
     val presence = MutableStateFlow<Map<String, IslandPresence>>(emptyMap())
 
@@ -25,10 +31,12 @@ object IslandItemsState {
     }
 
     fun publish(items: Map<String, IslandItem>, shownKeys: Set<String>, briefOnlyKeys: Set<String> = emptySet()) {
+        live.value = items.values.filter { isLive(it.key) }.sortedBy { it.effectivePriority }
         val candidates = items.values.filter { it.key !in EXCLUDED && (it.compactVisible || it.line != null || it.key in briefOnlyKeys) }
         val shown = candidates.filter { it.key in shownKeys }.sortedBy { it.effectivePriority }
         val hidden = candidates.filter { it.key !in shownKeys }.sortedBy { it.effectivePriority }
-        entries.value = shown.map { IslandItemEntry(it, true) } + hidden.map { IslandItemEntry(it, false) }
+        entries.value = shown.map { IslandItemEntry(it, true, it.key in briefOnlyKeys) } +
+            hidden.map { IslandItemEntry(it, false, it.key in briefOnlyKeys) }
     }
 
     private val EXCLUDED = setOf("brief", "time", "battery", "alarm", "media", "notifications")

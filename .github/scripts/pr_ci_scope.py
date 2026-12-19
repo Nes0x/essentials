@@ -5,7 +5,11 @@ import subprocess
 
 
 ANDROID_PATHS = ["app/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_emulator.sh", "scripts/summarize_tests.py", "scripts/release_notes.py", ".github/scripts/release_candidate.py", ".github/workflows/fork-release.yml", "island-sdk*/**", "stub/**"]
-COMPATIBILITY_PATHS = ["island-sdk*/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_ci_gradle.py", ".github/workflows/compatibility.yml"]
+COMPATIBILITY_PATHS = [
+    "app/src/main/java/com/sameerasw/essentials/island/remote/**",
+    "app/build.gradle.kts",
+    "island-sdk*/**", "gradle/**", "*.gradle.kts", "gradle.properties", "gradlew*", "scripts/ci_gradle.py", "scripts/test_ci_gradle.py", ".github/workflows/compatibility.yml",
+]
 
 
 def matches(path, patterns):

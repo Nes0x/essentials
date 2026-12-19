@@ -332,6 +332,10 @@ class IslandCoordinator(
 
         override fun onAdvance(): Boolean = controller.advanceFocused()
 
+        override fun onExpandItem(itemKey: String) {
+            controller.expand(itemKey)
+        }
+
         override fun onOpenFocused() {
             controller.state.value.focused?.onOpen?.invoke()
             controller.collapse()
@@ -544,14 +548,24 @@ class IslandCoordinator(
         mainHandler.post { controller.collapse() }
     }
 
-    fun onForegroundPackage(packageName: String) {
-        if (isTransientPackage(packageName) || foregroundPackage == packageName) return
+    private var pendingPackage: String? = null
+    private val applyForegroundPackage = Runnable {
+        val packageName = pendingPackage ?: return@Runnable
+        pendingPackage = null
+        if (isTransientPackage(packageName) || foregroundPackage == packageName) return@Runnable
         val wasSuppressed = isWindowSuppressed
         foregroundPackage = packageName
         refreshRules()
         if (wasSuppressed != isWindowSuppressed) updateState()
         onLauncher = packageName in launcherPackages
         applyVisibilityRules()
+    }
+
+    fun onForegroundPackage(packageName: String) {
+        if (isTransientPackage(packageName) || pendingPackage == packageName) return
+        pendingPackage = packageName
+        mainHandler.removeCallbacks(applyForegroundPackage)
+        mainHandler.postDelayed(applyForegroundPackage, SETTLE_MS)
     }
 
     private var onLauncher = true
@@ -984,6 +998,8 @@ class IslandCoordinator(
     }
 
     private fun stop(animate: Boolean = false) {
+        mainHandler.removeCallbacks(applyForegroundPackage)
+        pendingPackage = null
         if (!running) return
         if (animate) {
             if (pendingStop != null) return
@@ -1158,7 +1174,8 @@ class IslandCoordinator(
         controller.managesOwnTimeout = { it == NotificationsPlugin.ITEM_KEY && notifications.ownsExpandedTimeout }
         controller.keepExpanded = {
             (it == MediaPlugin.ITEM_KEY && settings.isIslandMediaKeepExpandedEnabled()) ||
-                (it == BriefPlugin.ITEM_KEY && settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED, false))
+                (it == BriefPlugin.ITEM_KEY && settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED, false)) ||
+                controller.holdsExpanded(it)
         }
         applyPreviewRing()
     }

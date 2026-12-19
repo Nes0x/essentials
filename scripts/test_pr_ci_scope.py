@@ -20,6 +20,14 @@ class ScopeTest(unittest.TestCase):
         self.assertTrue(scope.matches("island-sdk-model/src/Model.kt", ["island-sdk*/**"]))
         self.assertFalse(scope.matches("docs/usage.md", ["app/**", "island-sdk*/**"]))
 
+    def test_provider_host_and_app_build_changes_run_compatibility(self):
+        for path in (
+            "app/src/main/java/com/sameerasw/essentials/island/remote/RemoteBriefCards.kt",
+            "app/build.gradle.kts",
+        ):
+            self.assertTrue(scope.matches(path, scope.COMPATIBILITY_PATHS))
+        self.assertFalse(scope.matches("app/src/main/res/values-pl/strings.xml", scope.COMPATIBILITY_PATHS))
+
     def test_later_negative_pattern(self):
         self.assertFalse(scope.matches("app/src/main/assets/licenses/info.txt",
                                       ["app/**", "!app/src/main/assets/licenses/**"]))

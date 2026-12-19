@@ -16,9 +16,9 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 I also tune existing features, such as the flashlight and timers. The original tools are still part of the app. See the [Island guide](docs/ISLAND_FORK.md) or the [original Essentials wiki](https://github.com/sameerasw/essentials/wiki).
 
-## What's coming in version 23
+## Version 23 preview
 
-The fork's code is based on **23.0-beta.4**. The stable download is still **22.1, Build 75**. This is a preview of changes already in the code, not a date or a final feature list for the stable release.
+The source is synced to upstream **23.0**. The [stable download](https://github.com/Nes0x/essentials/releases/latest) is still **22.1, Build 75** until the fork's 23.0 release is published.
 
 ### From the original Essentials
 
@@ -27,9 +27,9 @@ The fork's code is based on **23.0-beta.4**. The stable download is still **22.1
 - Trigger DIY actions from Tasker or MacroDroid. This is part of Essentials and doesn't require my separate Tasker add-on.
 - Brief now has a redesigned layout with configurable sections and provider cards. Island apps can filter device alerts, keep Brief expanded, and show a timer peek when it starts.
 - Beta 4 also improves Island bubble and carousel animations, adds Bluetooth actions for DIY, and lets compatible providers draw Brief cards. Tasker Island Integration remains a separate provider.
-- The beta also includes startup and performance work and installation through Google Play for supported apps.
+- Group timers from a single clock notification, find recently used apps in Brief, and copy actions between supported DIY editors.
 
-Beta 4 highlights mark the changed settings. The Modules menu also lists the changes until you mark them as read.
+Version 23 highlights mark changed settings. The Modules menu keeps its separate unread list.
 
 [Original beta notes: beta 1](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.1) · [beta 2](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.2) · [beta 3](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.3) · [beta 4](https://github.com/sameerasw/essentials/releases/tag/v23.0-beta.4)
 
@@ -51,8 +51,6 @@ Settings explain what each option does right below its name. Tap an icon for a t
 ### Updating the fork
 
 The app offers updates for this fork. It shows the original version separately for reference. [Installation details and system requirements](https://github.com/sameerasw/essentials/wiki/Installation#system-requirements)
-
-Settings help, warnings and errors are available from the icon next to the setting. Selected values stay visible.
 
 ## Using Island and Tasker
 

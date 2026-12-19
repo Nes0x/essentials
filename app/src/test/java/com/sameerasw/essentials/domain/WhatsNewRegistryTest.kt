@@ -24,8 +24,13 @@ class WhatsNewRegistryTest {
     }
 
     @Test fun beta4HighlightsDoNotLeakIntoOtherVersions() {
-        assertFalse(WhatsNewRegistry.releaseKey("23.0") in WhatsNewRegistry.releases)
         assertFalse(WhatsNewRegistry.releaseKey("23.0-beta.3") in WhatsNewRegistry.releases)
         assertEquals("22.1", WhatsNewRegistry.releaseKey("22.1"))
+    }
+    @Test fun stableVersionHighlightsTimerStackingAndTheCurrentTaskerProvider() {
+        val stable = WhatsNewRegistry.releases.getValue(WhatsNewRegistry.releaseKey("23.0"))
+        assertTrue(WhatsNewItem("Island", "island_timer_options_island_timers_stack_title") in stable)
+        assertTrue(WhatsNewItem("Island", "island_app_pl.nes0x.taskerislandintegration") in stable)
+        assertEquals(stable.size, stable.toSet().size)
     }
 }

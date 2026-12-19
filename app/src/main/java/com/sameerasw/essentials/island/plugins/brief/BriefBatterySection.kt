@@ -35,6 +35,7 @@ import androidx.compose.ui.unit.sp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.island.ui.IslandTextStyles
 import com.sameerasw.essentials.island.ui.components.BatteryGlyph
+import com.sameerasw.essentials.island.ui.ScrollTickHaptics
 import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.island.ui.motionSpring
 
@@ -75,6 +76,7 @@ internal fun BriefBatterySection(
             }
         } else {
             val state = rememberCarouselState { devices.size }
+            ScrollTickHaptics(state, { state.currentItem }, { state.isScrollInProgress })
             HorizontalMultiBrowseCarousel(
                 state = state,
                 modifier = Modifier.fillMaxSize(),

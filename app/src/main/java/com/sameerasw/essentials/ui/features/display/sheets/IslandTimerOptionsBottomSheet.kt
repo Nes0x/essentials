@@ -52,6 +52,11 @@ fun IslandTimerOptionsBottomSheet(
     val view = LocalView.current
     val context = LocalContext.current
     var showAppSelectionSheet by remember { mutableStateOf(false) }
+    var showStackInfo by remember { mutableStateOf(false) }
+
+    if (showStackInfo) {
+        TimerStackInfoBottomSheet(onDismissRequest = { showStackInfo = false })
+    }
 
     EssentialsBottomSheet(
         onDismissRequest = onDismissRequest,
@@ -94,6 +99,15 @@ fun IslandTimerOptionsBottomSheet(
                     modifier = Modifier
                         .whatsNewSetting(SettingsRepository.KEY_ISLAND_TIMERS_PEEK_ON_START, "Island")
                         .highlight("island_timer_options_island_timers_peek_on_start_title"),
+                )
+                IslandPrefToggle(
+                    settingKey = SettingsRepository.KEY_ISLAND_TIMERS_STACK,
+                    iconRes = R.drawable.rounded_av_timer_24,
+                    title = stringResource(R.string.island_timers_stack_title),
+                    onInfoClick = { showStackInfo = true },
+                    modifier = Modifier
+                        .whatsNewSetting("island_timer_options_island_timers_stack_title", "Island")
+                        .highlight("island_timer_options_island_timers_stack_title"),
                 )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_apps_24,
