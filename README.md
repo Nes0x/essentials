@@ -70,4 +70,4 @@ Original Essentials screenshots, by the upstream project:
 
 I started this fork for my own phone and used Codex and GitHub Copilot to learn how to build and maintain my changes. The original Essentials was made by [Sameera Sandakelum](https://github.com/sameerasw) and its [contributors](https://github.com/sameerasw/essentials/graphs/contributors).
 
-[Report a fork bug](https://github.com/Nes0x/essentials/issues) · [Documentation](docs/README.md) · [Development and builds](docs/DEVELOPMENT_GUIDE.md) · [MIT License](LICENSE)
+[Report a fork bug](https://github.com/Nes0x/essentials/issues) · [Documentation](docs/README.md) · [Development and builds](docs/DEVELOPMENT_GUIDE.md) · [MIT License](LICENSE) · [PR checks and Build](docs/RELEASING.md#pr-readiness-and-build)
