@@ -28,10 +28,11 @@ I also tune existing features, such as the flashlight and timers. The original t
 
 ### Changes in the Nes0x fork
 
-- **Fewer things in the menu.** App modules has clearer categories and shows which background tasks will pause. Hide tools you don't use without losing their settings. [Module changes](https://github.com/Nes0x/essentials/pull/59)
+- **Fewer things in the menu.** App modules has clearer categories and shows which background tasks will pause. Hide tools you don't use without losing their settings. [Module controls](docs/FORK.md#optional-modules)
 - **Fewer duplicate rules.** A single Island rule can cover several apps, item types or screen modes. [Display rules](https://github.com/Nes0x/essentials/pull/54)
 - **More predictable notifications.** There's better handling for edited messages, and a queued notification set to icons only or a short preview no longer inherits the previous alert's expanded card. [Edited messages](https://github.com/Nes0x/essentials/pull/60) · [Notification queue](https://github.com/Nes0x/essentials/pull/67)
 - **More control over effects.** Choose a performance preset or adjust blur, animations and rim lighting yourself. Brief can still show the clock and date on separate lines. On Motorola, you can hide the IMS/VoLTE icon without turning off the service. [Visual settings](https://github.com/Nes0x/essentials/pull/52) · [Motorola icons](https://github.com/Nes0x/essentials/pull/64)
+- **Clearer update notes.** After updating, you can see which changes came from the original Essentials and which are specific to this fork.
 
 ## Installation
 
@@ -47,7 +48,7 @@ The app offers updates for this fork. It shows the original version separately f
 
 ## Using Island and Tasker
 
-Want to show something of your own on the Island, like a battery reading from Tasker? Install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately, then enable it under **Island → Island apps**.
+Want to show something of your own on the Island, like a battery reading from Tasker? Install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately, then enable it under **Island → Island apps**. If your square cards show up wide, [check the Brief layout](docs/ISLAND_FORK.md#square-brief-cards-show-up-wide).
 
 ## Screenshots
 

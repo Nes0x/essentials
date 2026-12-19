@@ -2,7 +2,7 @@
 
 [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
 
-## Upgrading to 23.0-beta.4
+## Upgrading to 23.0
 
 Brief now supports ordered and hidden sections, provider cards and alternate card layouts. The fork retains its two-line header and device battery-style settings. Existing values are preserved; review Brief after updating to customize the new layout.
 
@@ -61,6 +61,10 @@ Items published by Tasker Island Integration stay visible while the app is open,
 If Island is missing, verify accessibility service, source permission, enabled source, screen state and display rule preview. For notifications check notification listener access, app filters, bubbles and conversation settings. For Tasker verify provider approval, that the provider publishes an item and that rules do not hide external integrations. Report Android version, device, fork build, reproduction and relevant settings; redact personal notification data.
 
 See the [fork regression map](FORK.md#fork-regression-map).
+
+### Square Brief cards show up wide
+
+In **Island → Brief → Sections → Edit**, choose the square layout for the add-on. This applies to every card from that add-on. A square card may still fill the row when it has no neighbor. To check the square layout, add two square cards with different IDs. This setting changes the cards in Brief, not the page that opens when you tap one.
 
 ### Finding Island settings
 
