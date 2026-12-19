@@ -2,7 +2,7 @@ name: Auto-merge after CI
 
 on:
   workflow_run:
-    workflows: ['Documentation & Validation']
+    workflows: ['Documentation & Validation', 'Security & Integrity', 'Android CI & Release APK']
     types: [completed]
 
 permissions: {}
