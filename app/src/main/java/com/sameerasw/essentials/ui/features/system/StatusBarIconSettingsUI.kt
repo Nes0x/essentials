@@ -227,7 +227,9 @@ fun StatusBarIconSettingsUI(
             categories.forEach { categoryRes ->
                 val iconsInCat =
                     StatusBarIconRegistry.ALL_ICONS.filter { it.categoryRes == categoryRes }
-                if (iconsInCat.isNotEmpty()) {
+                val showMotorolaIms = categoryRes == StatusBarIconRegistry.CAT_OEM_SPECIFIC &&
+                    StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)
+                if (iconsInCat.isNotEmpty() || showMotorolaIms) {
                     TranslatableText(
                         stringResId = categoryRes,
                         style = MaterialTheme.typography.titleMedium,
@@ -261,26 +263,23 @@ fun StatusBarIconSettingsUI(
                                             highlightSetting == context.getString(icon.displayNameRes),
                                     ),
                             )
-                            if (
-                                icon.id == "volte" &&
-                                StatusBarIconBlacklistPolicy.isMotorolaManufacturer(Build.MANUFACTURER)
-                            ) {
-                                IconToggleItem(
-                                    iconRes = R.drawable.rounded_wifi_calling_bar_3_24,
-                                    title = stringResource(R.string.icon_motorola_ims),
-                                    description = stringResource(R.string.icon_motorola_ims_desc),
-                                    isChecked = !viewModel.isMotorolaImsHidden.value,
-                                    onCheckedChange = { checked ->
-                                        viewModel.setMotorolaImsHidden(!checked, context)
-                                    },
-                                    enabled = isPermissionGranted,
-                                    modifier =
-                                        Modifier.linkKey("motorola_ims").highlight(
-                                            "motorola_ims",
-                                            highlightSetting,
-                                        ),
-                                )
-                            }
+                        }
+                        if (showMotorolaIms) {
+                            IconToggleItem(
+                                iconRes = R.drawable.rounded_wifi_calling_bar_3_24,
+                                title = stringResource(R.string.icon_motorola_ims),
+                                description = stringResource(R.string.icon_motorola_ims_desc),
+                                isChecked = !viewModel.isMotorolaImsHidden.value,
+                                onCheckedChange = { checked ->
+                                    viewModel.setMotorolaImsHidden(!checked, context)
+                                },
+                                enabled = isPermissionGranted,
+                                modifier =
+                                    Modifier.linkKey("motorola_ims").highlight(
+                                        "motorola_ims",
+                                        highlightSetting,
+                                    ),
+                            )
                         }
                     }
                 }
