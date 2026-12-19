@@ -3813,7 +3813,7 @@
     <string name="island_notif_peek_style_expanded">Expanded</string>
     <string name="island_notif_peek_style_search_desc">Full or compact peeks</string>
     <string name="island_notif_show_title">Show notifications</string>
-    <string name="island_notif_hub_desc">Replace statusbar notification icons with island</string>
+    <string name="island_notif_hub_desc">Keep active notification icons on Island until Android removes them. Turning this on also enables Island notifications.</string>
     <string name="island_notif_hub_chat_pictures">Prefer chat pictures</string>
     <string name="island_notif_hub_overflow_title">More notifications indicator</string>
     <string name="island_notif_hub_overflow_number">Number</string>
@@ -3832,7 +3832,7 @@
     <string name="island_notif_hub_order_priority">Priority</string>
     <string name="island_notif_hub_order_recent">Recent</string>
     <string name="island_notif_section_sources">Which notifications</string>
-    <string name="island_notif_section_heads_up">Heads up</string>
+    <string name="island_notif_section_heads_up">Notification previews on Island</string>
     <string name="island_notif_section_in_island">In the island</string>
     <string name="island_notif_section_lock_screen">Lock screen</string>
     <string name="island_notif_lock_hidden_title">Hidden</string>
@@ -4474,9 +4474,9 @@
     <string name="island_settings_placement_summary">Camera position, sizes and spacing</string>
     <string name="island_settings_visuals_summary">Colors, effects, text and animations</string>
     <string name="island_settings_duration_summary">Preview, card and icon duration</string>
-    <string name="island_settings_behavior_summary">When the Island is visible</string>
+    <string name="island_settings_behavior_summary">When Island appears, default previews and display rules</string>
     <string name="island_settings_interactions_summary">Tap, hold and swipe</string>
-    <string name="island_settings_notifications_summary">Apps, alerts, messages and privacy</string>
+    <string name="island_settings_notifications_summary">Notification sources, previews, panel and lock-screen privacy</string>
     <string name="island_settings_daily_summary">Daily overview</string>
     <string name="island_settings_group_communication">Communication and alerts</string>
     <string name="island_settings_group_daily">Time and daily activities</string>
@@ -4499,7 +4499,7 @@
     <string name="island_settings_icon_duration_desc">How long the icon remains after the brief preview closes, when the hub is off.</string>
     <string name="island_settings_notification_timing_link">Preview, card and icon duration.</string>
     <string name="island_settings_landscape_link">Show in landscape</string>
-    <string name="island_settings_landscape_link_desc">Change landscape visibility in Behavior.</string>
+    <string name="island_settings_landscape_link_desc">Open Behavior to choose when Island can appear in landscape.</string>
     <string name="island_settings_landscape_desc">Allow the Island in landscape. Individual display rules may override this default.</string>
     <string name="island_settings_owner_inherited">The general rule above already hides this.</string>
     <string name="island_settings_media_owner_desc">Hide only media controls while their source app is open.</string>
@@ -4843,4 +4843,11 @@
     <string name="modules_news_23_brief">Show live activity cards in Brief and find recently used apps from its search.</string>
     <string name="whats_new_fork_release_notes">Full notes for this fork build</string>
     <string name="whats_new_fork_notes_unavailable">There are no published notes for this build yet. The highlights above are available offline.</string>
+    <string name="island_bubbles_layout_section">Bubbles around the camera</string>
+    <string name="island_other_pulse_description">Make Island briefly glow as a timer, navigation card or other activity opens or changes. Notification pulses are separate.</string>
+    <string name="island_notif_visibility_section">Where notifications appear</string>
+    <string name="island_notif_main_switch_title">Main notification switch</string>
+    <string name="island_notif_main_switch_off">Notifications are off. Open the Island page to turn them on without changing your other preferences.</string>
+    <string name="island_notif_main_switch_location">Change this on the main Island page.</string>
+    <string name="island_notif_preview_off_hint">Line previews are off for Island. Open Behavior to enable them and choose a notification preview style here.</string>
 </resources>

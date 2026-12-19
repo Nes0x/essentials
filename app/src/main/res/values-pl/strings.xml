@@ -3653,7 +3653,7 @@
     <string name="island_notif_peek_style_expanded">Rozwinięty</string>
     <string name="island_notif_peek_style_search_desc">Wybierz szeroki lub wąski podgląd powiadomień.</string>
     <string name="island_notif_show_title">Pokazuj powiadomienia</string>
-    <string name="island_notif_hub_desc">Pokazuj powiadomienia na wyspie zamiast ikon na pasku stanu</string>
+    <string name="island_notif_hub_desc">Zachowuje ikony aktywnych powiadomień na Wyspie, dopóki Android ich nie usunie. Włącza też powiadomienia na Wyspie.</string>
     <string name="island_notif_hub_chat_pictures">Preferuj zdjęcia rozmówców</string>
     <string name="island_notif_hub_overflow_title">Wskaźnik dodatkowych powiadomień</string>
     <string name="island_notif_hub_overflow_number">Liczba</string>
@@ -3672,7 +3672,7 @@
     <string name="island_notif_hub_order_priority">Według priorytetu</string>
     <string name="island_notif_hub_order_recent">Od najnowszych</string>
     <string name="island_notif_section_sources">Źródła powiadomień</string>
-    <string name="island_notif_section_heads_up">Banery powiadomień</string>
+    <string name="island_notif_section_heads_up">Podgląd powiadomień na Wyspie</string>
     <string name="island_notif_section_in_island">Na wyspie</string>
     <string name="island_notif_section_lock_screen">Ekran blokady</string>
     <string name="island_notif_lock_hidden_title">Ukryj powiadomienia</string>
@@ -4268,9 +4268,9 @@
     <string name="island_settings_placement_summary">Położenie aparatu, rozmiar i odstępy</string>
     <string name="island_settings_visuals_summary">Kolory, efekty, tekst i animacje</string>
     <string name="island_settings_duration_summary">Czas podglądu, karty i ikon</string>
-    <string name="island_settings_behavior_summary">Kiedy wyspa jest widoczna</string>
+    <string name="island_settings_behavior_summary">Kiedy Wyspa się pojawia, podgląd i reguły wyświetlania</string>
     <string name="island_settings_interactions_summary">Dotknięcia, przytrzymanie i przesuwanie</string>
-    <string name="island_settings_notifications_summary">Aplikacje, alerty, wiadomości i prywatność</string>
+    <string name="island_settings_notifications_summary">Aplikacje, podgląd, panel i prywatność na ekranie blokady</string>
     <string name="island_settings_daily_summary">Podsumowanie dnia</string>
     <string name="island_settings_group_communication">Komunikacja i powiadomienia</string>
     <string name="island_settings_group_daily">Czas i codzienne aktywności</string>
@@ -4293,7 +4293,7 @@
     <string name="island_settings_icon_duration_desc">Gdy centrum powiadomień wyspy jest wyłączone, ikona znika po tym czasie od zamknięcia podglądu.</string>
     <string name="island_settings_notification_timing_link">Ustaw, jak długo widać podgląd, rozwiniętą kartę i ikony.</string>
     <string name="island_settings_landscape_link">Wyspa w poziomie</string>
-    <string name="island_settings_landscape_link_desc">Przejdź do sekcji „Zachowanie”, aby zmienić to ustawienie.</string>
+    <string name="island_settings_landscape_link_desc">Przejdź do „Zachowania”, aby ustawić, kiedy Wyspa ma się pojawiać w poziomie.</string>
     <string name="island_settings_landscape_desc">Zezwól na wyświetlanie wyspy w poziomie. Reguły wyświetlania mogą zmieniać to domyślne zachowanie.</string>
     <string name="island_settings_owner_inherited">Element jest już ukrywany przez ustawienie powyżej.</string>
     <string name="island_settings_media_owner_desc">Ukrywaj odtwarzacz tylko wtedy, gdy korzystasz z aplikacji odtwarzającej.</string>
@@ -4693,4 +4693,11 @@
     <string name="modules_news_23_brief">Podsumowanie może teraz pokazywać karty aktywności na żywo. W wyszukiwarce znajdziesz też ostatnio używane aplikacje.</string>
     <string name="whats_new_fork_release_notes">Pełny opis tej kompilacji forka</string>
     <string name="whats_new_fork_notes_unavailable">Nie ma jeszcze opublikowanego opisu tej kompilacji. Najważniejsze zmiany powyżej możesz przeczytać bez internetu.</string>
+    <string name="island_bubbles_layout_section">Dymki przy aparacie</string>
+    <string name="island_other_pulse_description">Wyspa na chwilę się rozświetli, gdy otworzy się lub zmieni np. karta minutnika albo nawigacji. Nie dotyczy powiadomień.</string>
+    <string name="island_notif_visibility_section">Widoczność i miejsce powiadomień</string>
+    <string name="island_notif_main_switch_title">Przełącznik powiadomień na Wyspie</string>
+    <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie Wyspy. Pozostałe ustawienia zostaną bez zmian.</string>
+    <string name="island_notif_main_switch_location">Zmień to na głównym ekranie Wyspy.</string>
+    <string name="island_notif_preview_off_hint">Podgląd w jednym wierszu jest wyłączony. Włącz go w sekcji „Zachowanie”, żeby tutaj wybrać styl powiadomień.</string>
 </resources>
