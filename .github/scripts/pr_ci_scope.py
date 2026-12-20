@@ -1,4 +1,5 @@
 """Choose PR jobs using GitHub-style path filters and the actual merge diff."""
+import json
 import os
 import re
 import subprocess
@@ -23,7 +24,10 @@ def matches(path, patterns):
 
 
 def main():
-    changes = subprocess.check_output(
+    # Only defer expensive jobs for an explicit draft. Ready events use the full merge diff.
+    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as event:
+        draft = json.load(event)["pull_request"].get("draft") is True
+    changes = [] if draft else subprocess.check_output(
         ["git", "diff", "--no-renames", "--name-only", "-z", "HEAD^1", "HEAD"]
     ).decode(errors="surrogateescape").split("\0")
     with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output:
