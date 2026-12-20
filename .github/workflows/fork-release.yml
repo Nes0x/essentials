@@ -152,6 +152,9 @@ jobs:
 
   release:
     needs: plan
+    # Standalone builds intentionally skip the PR-only Security prerequisite.
+    if: >-
+      !cancelled() && needs.plan.result == 'success'
     permissions:
       contents: read
       actions: read
@@ -255,7 +258,8 @@ jobs:
 
   debug:
     needs: plan
-    if: needs.plan.outputs.artifact == ''
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.artifact == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -317,6 +321,8 @@ jobs:
 
   emulator:
     needs: debug
+    if: >-
+      !cancelled() && needs.debug.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
