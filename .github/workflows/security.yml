@@ -15,7 +15,10 @@ jobs:
         with:
           persist-credentials: false
       - uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-      - run: python3 scripts/check_release_hygiene.py
+      # The required Documentation job runs this scan as part of PR static verification.
+      - name: Check release hygiene
+        if: github.event_name != 'pull_request'
+        run: python3 scripts/check_release_hygiene.py
       - name: Validate workflows
         run: |
           set -euo pipefail

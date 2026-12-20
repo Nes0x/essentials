@@ -104,10 +104,11 @@ jobs:
           PYTHON
 
   plan:
-    needs: pr-scope
+    needs: [pr-scope, security]
     if: >-
       always() && !cancelled() && github.repository == 'Nes0x/essentials' &&
-      ((github.event_name == 'pull_request' && needs.pr-scope.result == 'success' && needs.pr-scope.outputs.android == 'true') ||
+      ((github.event_name == 'pull_request' && needs.pr-scope.result == 'success' &&
+        needs.pr-scope.outputs.android == 'true' && needs.security.result == 'success') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -144,9 +145,16 @@ jobs:
           GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
           MODE: ${{ inputs.release_mode || 'build' }}
         run: python3 .github/scripts/release_candidate.py
+      # The required PR Security job validates this same wrapper before plan runs.
+      - name: Verify the Gradle wrapper before a standalone rebuild
+        if: github.event_name == 'workflow_dispatch' && steps.candidate.outputs.artifact == ''
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
   release:
     needs: plan
+    # Standalone builds intentionally skip the PR-only Security prerequisite.
+    if: >-
+      !cancelled() && needs.plan.result == 'success'
     permissions:
       contents: read
       actions: read
@@ -181,16 +189,13 @@ jobs:
           java-version: '21'
           problem-matcher: true
 
-      - &wrapper
-        if: needs.plan.outputs.artifact == ''
-        name: Verify the Gradle wrapper
-        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-
       - &gradle
         if: needs.plan.outputs.artifact == ''
         name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
+          # Security (PR) or plan (standalone) already validated this exact wrapper.
+          validate-wrappers: false
           cache-cleanup: never
           # Internal PR caches remain scoped to their merge ref; external forks are read-only.
           cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
@@ -253,7 +258,8 @@ jobs:
 
   debug:
     needs: plan
-    if: needs.plan.outputs.artifact == ''
+    if: >-
+      !cancelled() && needs.plan.result == 'success' && needs.plan.outputs.artifact == ''
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -264,7 +270,6 @@ jobs:
           persist-credentials: false
 
       - *java
-      - *wrapper
       - *gradle
 
       - name: Restore Robolectric Android runtime cache
@@ -316,6 +321,8 @@ jobs:
 
   emulator:
     needs: debug
+    if: >-
+      !cancelled() && needs.debug.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
