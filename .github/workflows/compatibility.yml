@@ -53,10 +53,7 @@ jobs:
           java-version: '21'
           problem-matcher: true
 
-      - name: Verify the Gradle wrapper
-        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
-
-      - name: Cache Gradle dependencies
+      - name: Validate wrappers and cache Gradle dependencies
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
           cache-cleanup: never

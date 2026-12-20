@@ -191,6 +191,8 @@ jobs:
         name: Cache Gradle dependencies
         uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
         with:
+          # Security (PR) or plan (standalone) already validated this exact wrapper.
+          validate-wrappers: false
           cache-cleanup: never
           # Internal PR caches remain scoped to their merge ref; external forks are read-only.
           cache-read-only: ${{ github.ref != 'refs/heads/main' && (github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository) }}
