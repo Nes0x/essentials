@@ -508,9 +508,19 @@ private fun ShadeDetails(entry: ShadeEntry) {
             modifier = Modifier.padding(top = 10.dp).fillMaxWidth().height(160.dp).clip(RoundedCornerShape(16.dp)),
         )
     }
+    NotificationActions(entry)
+}
+
+@Composable
+internal fun NotificationActions(entry: ShadeEntry, panel: com.sameerasw.essentials.island.model.IslandExpandedScope? = null) {
+    val context = LocalContext.current
     if (entry.actions.isEmpty() && !entry.snoozable) return
-    var replying by remember { mutableStateOf<NotificationActionItem?>(null) }
+    var replying by remember(entry.key, entry.actions) { mutableStateOf<NotificationActionItem?>(null) }
     replying?.let { action ->
+        androidx.compose.runtime.DisposableEffect(panel) {
+            panel?.setTextInput(true)
+            onDispose { panel?.setTextInput(false) }
+        }
         ShadeReply(
             onSend = { text ->
                 replying = null
@@ -614,9 +624,10 @@ private fun belowFold(state: LazyListState, index: Int, revealPx: Float, extraPx
 
 // Judged against the list as if the shelf took no room, so showing it cannot flip the answer back
 internal fun shelfDemand(count: Int, state: LazyListState, revealPx: Float, takenPx: Float): Float {
-    var sum = 0f
-    for (index in 0 until count) sum += belowFold(state, index, revealPx, takenPx)
-    return sum.coerceIn(0f, 1f)
+    val visible = state.layoutInfo.visibleItemsInfo
+    if (visible.isEmpty()) return 0f
+    if (visible.last().index < count - 1) return 1f
+    return visible.sumOf { belowFold(state, it.index, revealPx, takenPx).toDouble() }.toFloat().coerceIn(0f, 1f)
 }
 
 @Composable
@@ -624,12 +635,27 @@ internal fun ShadeShelf(groups: List<ShadeGroup>, state: LazyListState) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     val revealPx = with(LocalDensity.current) { SHELF_REVEAL.toPx() }
-    fun hidden(index: Int): Float = belowFold(state, index, revealPx)
-    fun total(until: Int): Float {
-        var sum = 0f
-        for (i in 0 until until) sum += hidden(i)
-        return sum
+    // One prefix pass per layout, shared by every animated shelf slot.
+    val totals = remember(state, groups.size, revealPx) {
+        androidx.compose.runtime.derivedStateOf {
+            val info = state.layoutInfo
+            val visible = info.visibleItemsInfo
+            val sums = FloatArray(groups.size + 1)
+            if (visible.isNotEmpty()) {
+                for (i in groups.indices) {
+                    val amount = when {
+                        i < visible.first().index -> 0f
+                        i > visible.last().index -> 1f
+                        else -> belowFold(state, i, revealPx)
+                    }
+                    sums[i + 1] = sums[i] + amount
+                }
+            }
+            sums
+        }
     }
+    fun total(until: Int) = totals.value[until]
+    fun hidden(index: Int) = total(index + 1) - total(index)
     Row(
         Modifier
             .fillMaxWidth()

@@ -18,13 +18,13 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 
 ## What this fork changes
 
-- Choose which notifications appear on the Island, how they open and how long they stay. Hold a notification icon to read messages and available photos in the optional notification panel.
+- Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert.
 - Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings.
 - Read clearer Polish labels and use the small status icons for extra details or help.
 
 ## What’s new in version 23.1
 
-Hold the notification bubble to open the shade, reply or snooze an alert. If you prefer the quick panel, enable it in the notification hub. Choose inline previews in **Behavior**. Text snippets now support dates, times and cursor placement.
+In **Island → Notifications → Notification hub**, assign tap, hold and sideways swipe to the quick panel, Essentials shade or Android panel. Disable individual gestures or restore defaults. The optional top edge strip starts on either side and uses up to the full width. Android may reserve system gestures. Choose inline previews in **Behavior**. Text snippets now support dates, times and cursor placement.
 
 ## What’s new in version 23
 

@@ -1019,6 +1019,7 @@ class SettingsRepository(
         const val KEY_ISLAND_NOTIF_HUB_OVERFLOW = "island_notif_hub_overflow"
         const val KEY_ISLAND_NOTIF_HUB_SILENT = "island_notif_hub_silent"
         const val KEY_ISLAND_NOTIF_HUB_PANEL = ForkNotificationSettings.HUB_PANEL
+        const val KEY_ISLAND_NOTIFICATION_GESTURES_V1 = ForkNotificationSettings.GESTURES
         const val KEY_ISLAND_NOTIF_HUB_GROUP = "island_notif_hub_group"
         const val KEY_ISLAND_NOTIF_SUMMARIES = "island_notif_summaries"
         const val KEY_ISLAND_NOTIF_TAP_TO_EXPAND = "island_notif_tap_to_expand"

@@ -1,5 +1,7 @@
 package com.sameerasw.essentials.island.ui
 
+import com.sameerasw.essentials.island.model.SideBubblePriority
+import com.sameerasw.essentials.island.model.IslandShade
 import androidx.compose.animation.EnterTransition
 import com.sameerasw.essentials.island.model.QueueRotation
 import kotlinx.coroutines.launch
@@ -280,6 +282,7 @@ fun IslandStackOverlap(
     sideTarget: Boolean = false,
     travel: () -> Float = { 0f },
     rotation: QueueRotation? = null,
+    notificationBubble: Boolean = false,
 ) {
     val seenRotation = remember { intArrayOf(rotation?.id ?: 0) }
     val turn = rotation?.takeIf { it.id != seenRotation[0] }
@@ -437,12 +440,14 @@ fun IslandStackOverlap(
                                 .islandOutline(outlineColor, outlineThickness, CircleShape)
                                 .then(
                                     if (entry.icon.onSelect != null && !entry.leaving) {
-                                        Modifier.pointerInput(entry.icon.key, entry.icon.onLongPress != null) {
+                                        Modifier.pointerInput(entry.icon.key, entry.icon.onLongPress != null, notificationBubble) {
                                             detectTapGestures(
                                                 onLongPress = liveIcon.onLongPress?.let {
                                                     { _ -> IslandHaptics.longPress(context); liveIcon.onLongPress?.invoke() }
                                                 },
-                                                onTap = { liveIcon.onSelect?.invoke() },
+                                                onTap = {
+                                                    if (!notificationBubble || !IslandShade.dispatch(IslandShade.gestures.tap, 0f)) liveIcon.onSelect?.invoke()
+                                                },
                                             )
                                         }
                                     } else {
@@ -914,6 +919,7 @@ fun IslandSideBubble(
                     IslandStackOverlap(
                         bubble.icons,
                         size,
+                        notificationBubble = bubble.priority == SideBubblePriority.NOTIFICATION,
                         outlineColor = outlineColor,
                         outlineThickness = outlineThickness,
                         maxIcons = maxIcons,

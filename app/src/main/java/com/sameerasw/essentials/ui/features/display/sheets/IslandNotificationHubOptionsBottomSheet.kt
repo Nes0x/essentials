@@ -7,7 +7,11 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.runtime.Composable
+import androidx.compose.runtime.*
+import androidx.compose.material3.*
+import androidx.compose.foundation.layout.Row
+import com.sameerasw.essentials.island.model.NotificationGestures
+import com.sameerasw.essentials.island.model.PanelAction
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.Modifier
@@ -22,9 +26,7 @@ import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
-import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.modifiers.highlight
-import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
 
@@ -75,17 +77,7 @@ fun IslandNotificationHubOptionsBottomSheet(
                     title = R.string.island_notif_hub_order_title,
                     modifier = Modifier.fillMaxWidth().highlight("island_notification_hub_options_island_notif_hub_order_recent_picker"),
                 )
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_notifications_unread_24,
-                    title = stringResource(R.string.island_notif_hub_panel),
-                    description = stringResource(R.string.island_notif_hub_panel_desc),
-                    isChecked = viewModel.isIslandNotifHubPanel.value,
-                    onCheckedChange = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        viewModel.setIslandNotifHubPanel(it)
-                    },
-                    modifier = Modifier.whatsNewSetting("island_notif_hub_panel", ISLAND_NOTIFICATIONS_FEATURE_ID),
-                )
+                PanelControls()
                 IconToggleItem(
                     iconRes = R.drawable.rounded_notifications_off_24,
                     title = stringResource(R.string.island_notif_hub_include_silent),
@@ -231,6 +223,67 @@ fun IslandNotificationHubOptionsBottomSheet(
                     title = R.string.island_notif_hub_overflow_title,
                     modifier = Modifier.fillMaxWidth().highlight("island_notification_hub_options_island_notif_hub_overflow_none_picker"),
                 )
+            }
+        }
+    }
+}
+
+
+@Composable
+private fun PanelControls() {
+    val context = LocalContext.current
+    val settings = remember(context) { SettingsRepository(context) }
+    var value by remember { mutableStateOf(NotificationGestures.load(settings)) }
+    fun update(next: NotificationGestures) {
+        value = next
+        next.save(settings)
+    }
+    Column(Modifier.fillMaxWidth().padding(16.dp)) {
+        Text(stringResource(R.string.island_notif_hub_panel), style = MaterialTheme.typography.titleMedium)
+        Text(stringResource(R.string.island_notif_hub_panel_desc), style = MaterialTheme.typography.bodyMedium)
+        PanelChoice(R.string.panel_style, value.panel, NotificationGestures.panels) { update(value.copy(panel = it)) }
+        PanelChoice(R.string.panel_tap, value.tap) { update(value.copy(tap = it)) }
+        PanelChoice(R.string.panel_hold, value.hold, PanelAction.entries - PanelAction.DEFAULT) { update(value.copy(hold = it)) }
+        PanelChoice(R.string.panel_swipe, value.swipe) { update(value.copy(swipe = it)) }
+        if (value.panel != PanelAction.SYSTEM) {
+            var width by remember(value.edge) { mutableFloatStateOf(value.edge.toFloat()) }
+            Text(stringResource(R.string.panel_edge, width.toInt()))
+            Text(stringResource(R.string.panel_edge_hint), style = MaterialTheme.typography.bodySmall)
+            Slider(value = width, onValueChange = { width = it }, valueRange = 0f..100f, steps = 9,
+                onValueChangeFinished = { update(value.copy(edge = width.toInt())) })
+            if (value.edge in 1..99) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(stringResource(R.string.panel_right), Modifier.weight(1f))
+                    Switch(value.right, { update(value.copy(right = it)) })
+                }
+            }
+        }
+        TextButton(onClick = { update(NotificationGestures()) }) { Text(stringResource(R.string.panel_reset)) }
+    }
+}
+
+@Composable
+private fun PanelChoice(title: Int, selected: PanelAction, choices: List<PanelAction> = PanelAction.entries, select: (PanelAction) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    fun label(action: PanelAction) = when (action) {
+        PanelAction.DEFAULT -> R.string.panel_default
+        PanelAction.SELECTED -> R.string.panel_selected
+        PanelAction.QUICK -> R.string.panel_quick
+        PanelAction.ESSENTIALS -> R.string.panel_essentials
+        PanelAction.SYSTEM -> R.string.panel_android
+        PanelAction.OFF -> R.string.panel_off
+    }
+    Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+        Text(stringResource(title), Modifier.weight(1f))
+        androidx.compose.foundation.layout.Box {
+            TextButton(onClick = { expanded = true }) { Text(stringResource(label(selected))) }
+            DropdownMenu(expanded, onDismissRequest = { expanded = false }) {
+                choices.forEach { action ->
+                    DropdownMenuItem(text = { Text(stringResource(label(action))) }, onClick = {
+                        expanded = false
+                        select(action)
+                    })
+                }
             }
         }
     }

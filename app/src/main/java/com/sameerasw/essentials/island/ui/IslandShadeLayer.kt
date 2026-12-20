@@ -149,14 +149,14 @@ fun IslandShadeLayer(spec: IslandLayoutSpec, windowTop: Dp, anchor: () -> Rect, 
     val overscroll = remember(overscrollPx) { ShadeOverscroll(overscrollPx) }
     val swipeScope = rememberCoroutineScope()
     val swipe = remember { ShadeSwipe(swipeScope) }
-    val order = groups.flatMap { group ->
+    val order by remember(groups) { derivedStateOf { groups.flatMap { group ->
         val children = group.entries.map { it.key }
         when {
             !group.collapsible -> children
             expandedGroups[group.key] == true -> listOf(group.key) + children
             else -> listOf(group.key)
         }
-    }
+    } } }
     SideEffect { swipe.order = order }
     val windowTopPx = with(density) { windowTop.toPx() }
     val restSheetPx = with(density) { (spec.compactHeight + 4.dp).toPx() }

@@ -45,7 +45,7 @@ internal object ModuleNews {
         ModuleNewsEntry("23-fork-notification-panel", R.string.modules_news_23_notification_panel, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
         ModuleNewsEntry("23-upstream-timer-stacks", R.string.modules_news_23_timers, featureId = "Island", source = ModuleNewsSource.UPSTREAM),
         ModuleNewsEntry("23-upstream-brief-live-cards", R.string.modules_news_23_brief, featureId = ISLAND_BRIEF_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
-        ModuleNewsEntry("23.1-quick-panel", R.string.island_notif_hub_panel_desc, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
+        ModuleNewsEntry("23.1-panel-gestures", R.string.island_notif_hub_panel_desc, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
         ModuleNewsEntry("23.1-shade", R.string.news_231_shade_body, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
         ModuleNewsEntry("23.1-preview", R.string.news_231_preview_body, featureId = ISLAND_BEHAVIOR_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
         ModuleNewsEntry("23.1-snippets", R.string.news_231_snippets_body, featureId = "Text Snippets", source = ModuleNewsSource.UPSTREAM),

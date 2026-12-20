@@ -1890,7 +1890,7 @@ fun IslandNotificationSettingsUI(
     var showFilterAppsSheet by remember { mutableStateOf(false) }
     var showExpandAppsSheet by remember { mutableStateOf(false) }
     var showSkipChatPicturesSheet by remember { mutableStateOf(false) }
-    var showHubSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_notification_hub_options_") == true) }
+    var showHubSheet by remember { mutableStateOf(highlightSetting == "island_notif_hub_panel" || highlightSetting?.startsWith("island_notification_hub_options_") == true) }
     var showOtpPermissions by remember { mutableStateOf(false) }
     var lockedDisabled by remember {
         mutableStateOf(
@@ -1937,8 +1937,16 @@ fun IslandNotificationSettingsUI(
                     HapticUtil.performVirtualKeyHaptic(view)
                     viewModel.setIslandNotifHub(checked)
                 },
-                onSettingsClick = { showHubSheet = true },
                 modifier = Modifier.highlight("island_notif_hub", highlightSetting),
+            )
+            IconToggleItem(
+                iconRes = R.drawable.rounded_keyboard_arrow_down_24,
+                title = stringResource(R.string.island_notif_hub_panel),
+                description = stringResource(R.string.news_231_panel_summary),
+                showToggle = false,
+                onClick = { showHubSheet = true },
+                trailingContent = { Icon(painterResource(R.drawable.rounded_chevron_right_24), null) },
+                modifier = Modifier.whatsNewSetting("island_notif_hub_panel", ISLAND_NOTIFICATIONS_FEATURE_ID),
             )
         }
 

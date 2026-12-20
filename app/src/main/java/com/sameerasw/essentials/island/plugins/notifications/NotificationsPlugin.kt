@@ -7,6 +7,7 @@ import com.sameerasw.essentials.island.model.QueueOverflow
 import com.sameerasw.essentials.island.model.QueueInfo
 import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.model.IslandShade
+import com.sameerasw.essentials.island.model.PanelAction
 import com.sameerasw.essentials.island.model.IslandShadeHost
 import com.sameerasw.essentials.island.model.ShadeEntry
 import com.sameerasw.essentials.island.model.ShadeGroup
@@ -528,7 +529,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
         override fun snooze(key: String) {
             val alert = alerts.firstOrNull { it.key == key } ?: return
+            if (lockedOut() || concealed() || !alert.panelClearable) return
             hold(Held(mapOf(key to alert.timestamp), snooze = true))
+            if (!IslandShade.isOpen) commitHeld()
         }
 
         override fun undo() {
@@ -537,13 +540,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
 
         override fun reply(key: String, action: NotificationActionItem, text: String) {
-            if (alerts.none { it.key == key }) return
+            if (lockedOut() || concealed() || alerts.none { it.key == key && action in it.actions }) return
             val sent = !action.remoteInputs.isNullOrEmpty() && NotificationListener.instance?.performNotificationAction(action, text) == true
             if (sent) Toast.makeText(context, R.string.island_reply_sent, Toast.LENGTH_SHORT).show() else open(key)
         }
 
         override fun runAction(key: String, action: NotificationActionItem) {
             val alert = alerts.firstOrNull { it.key == key } ?: return
+            if (lockedOut() || concealed() || action !in alert.actions) return
             HapticUtil.performStrongTickHaptic(context)
             if (action.pendingIntent != null) NotificationListener.instance?.performNotificationAction(action)
         }
@@ -628,6 +632,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     override fun onStart() {
         IslandShade.host = shadeHost
+        IslandShade.openPanel = open@{ action, origin ->
+            if (lockedOut() || concealed() || replying || ctx?.isContentSuppressed() != false) return@open
+            when (action) {
+                PanelAction.QUICK -> if (!openPanel()) context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                PanelAction.ESSENTIALS -> if (alerts.any(::visibleInShade)) IslandShade.open(origin)
+                    else context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                PanelAction.SYSTEM -> context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                else -> Unit
+            }
+        }
         if (!registered) {
             NotificationListener.addNotificationAlertListener(listener)
             registered = true
@@ -639,6 +653,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         held.clear()
         ShadeSummaries.clear()
         IslandShade.host = null
+        IslandShade.openPanel = null
         if (registered) {
             NotificationListener.removeNotificationAlertListener(listener)
             registered = false
@@ -1236,12 +1251,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
         } else "entry:" + entry.key
     }
 
-    private fun panelAvailable() = hub() && settings.isIslandNotifHubPanelEnabled() && !concealed() && !lockedOut()
+    private fun panelAvailable() = settings.isIslandShowNotificationsEnabled() && !concealed() && !lockedOut()
 
-    private fun openPanel() {
-        val c = ctx ?: return
-        if (panelOpen || replying || !panelAvailable() || copiedKey != null || c.isContentSuppressed()) return
-        if (hubEntries(alerts.filter(::isVisible)).isEmpty()) return
+    private fun openPanel(): Boolean {
+        val c = ctx ?: return false
+        if (panelOpen) return true
+        if (replying || !panelAvailable() || copiedKey != null || c.isContentSuppressed()) return false
+        if (alerts.none(::isVisible)) return false
         cancelTimers()
         catchingUp = false
         pendingPopUp = false
@@ -1250,6 +1266,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         panelOpen = true
         manualReading = false
         requestManualExpansion()
+        return true
     }
 
     private fun requestManualExpansion() {
@@ -1266,7 +1283,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun clearPanel(requested: List<ActiveNotificationAlert>) {
         if (!panelOpen || !panelAvailable()) return
-        val current = hubEntries(alerts.filter(::isVisible)).flatMap { it.alerts }
+        val current = if (hub()) hubEntries(alerts.filter(::isVisible)).flatMap { it.alerts } else alerts.filter(::isVisible)
         // Wait for Android removal callbacks so rejected dismissals stay visible.
         for (key in requested.panelClearKeys(current)) {
             if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
@@ -1409,8 +1426,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         // Display order is shared; automatic popup delivery retains its own queue.
         val row = if (useHub) notificationDisplayRows(entries.map { it.alerts }, visible)
             else strip.update(visible.asReversed(), stable, conversationsEnabled())
-        val panelGesture = if (entries.isNotEmpty() && panelAvailable()) ::openPanel else null
-        if (panelOpen && panelGesture == null) {
+        val panelGesture: (() -> Unit)? = if (entries.isNotEmpty() && panelAvailable()) {
+            { IslandShade.dispatch(IslandShade.gestures.hold, 0f) }
+        } else null
+        if (panelOpen && (!panelAvailable() || row.isEmpty())) {
             panelOpen = false
             manualPick = false
             ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
@@ -1479,7 +1498,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val current = itemFor(alert)
         if (panelOpen) {
             val keys = entries.flatMap { it.alerts }.mapTo(hashSetOf()) { it.key }
-            val rows = row.filter { it.key in keys }
+            val rows = if (useHub) row.filter { it.key in keys } else row
             publish(
                 IslandItem(
                     key = ITEM_KEY,
@@ -1495,7 +1514,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     sourcePackage = alert.packageName,
                     contentId = "notification_panel",
                     expanded = ExpandedContent { scope ->
-                        NotificationPanel(scope, rows, ::clearPanel) { entry ->
+                        NotificationPanel(scope, rows, ::clearPanel, ::shadeEntry, { openAlert(it) }) { entry ->
                             AlertIcon(entry, stackBitmap(entry), 26.dp, circle = true)
                         }
                     },
