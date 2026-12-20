@@ -13,6 +13,8 @@ class SharedSettingSchemaTest {
             "duo_enabled",
             "duo_known_display_profiles",
             "island_enabled",
+            // A shared preset must never activate a touch intercepting overlay.
+            "island_notification_gestures_v1",
             // Package-specific settings are only exchanged via private files.
             "island_display_rules_v1",
             "island_notif_durations",
@@ -54,6 +56,14 @@ class SharedSettingSchemaTest {
         key: String,
         json: String,
     ) = SharedSettingSchema.clean(key, JsonParser.parseString(json))
+
+    @Test
+    fun sharedProfilesCannotActivateNotificationEdgeGestures() {
+        val key = SettingsRepository.KEY_ISLAND_NOTIFICATION_GESTURES_V1
+        val gestures = "\"QUICK,DEFAULT,SELECTED,DEFAULT,100,false\""
+        assertNull(clean(key, gestures))
+        assertNull(clean("$key@0", gestures))
+    }
 
     @Test
     fun everySettingIsSharedOrExcluded() {

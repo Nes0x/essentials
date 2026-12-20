@@ -48,7 +48,7 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 | `island_notif_touch_pause` | Boolean, true. |
 | `island_notif_conversations` | Boolean, false. |
 | `island_notif_hub_panel` | Legacy Boolean, used when no panel choice has been saved |
-| `island_notification_gestures_v1` | Preferred panel, tap, hold, swipe, edge width percent and right anchor. Defaults to Essentials, normal tap, preferred panel on hold, normal swipe and no edge overlay. |
+| `island_notification_gestures_v1` | Preferred panel, tap, hold, swipe, edge width percent and right anchor. Excluded from shared profiles to keep edge interception opt-in. Defaults to Essentials, normal tap, preferred panel on hold, normal swipe and no edge overlay. |
 | `island_notif_skip_shown` | Boolean, true. |
 | `island_notif_keep_reading` | Boolean, false; manually expanded notifications stay open. |
 | `island_notif_durations` | JSON string, empty map; package → 2000–60000 ms. |
