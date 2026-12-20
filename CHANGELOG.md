@@ -2,6 +2,9 @@
 
 ## 23.1
 
+- Open a notification from its icon or expanded preview. Swipe either part of a clearable row to dismiss it. Actions follow the full preview.
+- Pick a side or the full top edge and optionally start below the status bar. An empty list now shows an empty panel.
+
 - Choose the quick panel, Essentials shade or Android notifications for bubble gestures. Adjust the top edge activation area or leave it off.
 - Reply, snooze, open and use notification actions in expanded quick panel rows. Swipe clearable rows away.
 - Share shelf calculations while scrolling the Essentials shade and retain inline previews, silent notification grouping and display rules.

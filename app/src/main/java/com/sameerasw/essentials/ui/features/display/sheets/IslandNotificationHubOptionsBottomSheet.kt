@@ -229,6 +229,7 @@ fun IslandNotificationHubOptionsBottomSheet(
 }
 
 
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun PanelControls() {
     val context = LocalContext.current
@@ -249,8 +250,29 @@ private fun PanelControls() {
             var width by remember(value.edge) { mutableFloatStateOf(value.edge.toFloat()) }
             Text(stringResource(R.string.panel_edge, width.toInt()))
             Text(stringResource(R.string.panel_edge_hint), style = MaterialTheme.typography.bodySmall)
+            androidx.compose.foundation.layout.FlowRow {
+                listOf(
+                    R.string.panel_off to 0,
+                    R.string.panel_left_half to 50,
+                    R.string.panel_right_half to 50,
+                    R.string.panel_full to 100,
+                ).forEach { (label, percent) ->
+                    val right = label == R.string.panel_right_half
+                    FilterChip(
+                        selected = value.edge == percent && (percent != 50 || value.right == right),
+                        onClick = { update(value.copy(edge = percent, right = right)) },
+                        label = { Text(stringResource(label)) },
+                    )
+                }
+            }
             Slider(value = width, onValueChange = { width = it }, valueRange = 0f..100f, steps = 9,
                 onValueChangeFinished = { update(value.copy(edge = width.toInt())) })
+            if (value.edge > 0) {
+                Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+                    Text(stringResource(R.string.panel_below_status), Modifier.weight(1f))
+                    Switch(value.belowStatusBar, { update(value.copy(belowStatusBar = it)) })
+                }
+            }
             if (value.edge in 1..99) {
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(stringResource(R.string.panel_right), Modifier.weight(1f))

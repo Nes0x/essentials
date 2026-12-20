@@ -4886,4 +4886,9 @@
     <string name="panel_right">Start on the right</string>
     <string name="panel_reset">Restore panel defaults</string>
     <string name="panel_open_notification">Open notification</string>
+    <string name="panel_empty">No notifications</string>
+    <string name="panel_left_half">Left half</string>
+    <string name="panel_right_half">Right half</string>
+    <string name="panel_full">Full width</string>
+    <string name="panel_below_status">Start just below the status bar</string>
 </resources>

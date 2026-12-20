@@ -623,7 +623,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (!IslandShade.isOpen) return
         IslandShade.previewLines = settings.getIslandNotifPreviewLines()
         IslandShade.undoCount = alerts.count(::isHeld)
-        if (alerts.none(::visibleInShade) || lockedOut()) {
+        if (lockedOut()) {
             IslandShade.close()
         } else {
             IslandShade.groups = shadeGroups()
@@ -635,9 +635,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         IslandShade.openPanel = open@{ action, origin ->
             if (lockedOut() || concealed() || replying || ctx?.isContentSuppressed() != false) return@open
             when (action) {
-                PanelAction.QUICK -> if (!openPanel()) context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
-                PanelAction.ESSENTIALS -> if (alerts.any(::visibleInShade)) IslandShade.open(origin)
-                    else context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
+                PanelAction.QUICK -> if (!openPanel()) IslandShade.open(origin)
+                PanelAction.ESSENTIALS -> IslandShade.open(origin)
                 PanelAction.SYSTEM -> context.performGlobalAction(AccessibilityService.GLOBAL_ACTION_NOTIFICATIONS)
                 else -> Unit
             }
@@ -1514,7 +1513,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     sourcePackage = alert.packageName,
                     contentId = "notification_panel",
                     expanded = ExpandedContent { scope ->
-                        NotificationPanel(scope, rows, ::clearPanel, ::shadeEntry, { openAlert(it) }) { entry ->
+                        NotificationPanel(scope, rows, ::clearPanel, ::shadeEntry, open = {
+                            scope.collapse()
+                            openAlert(it)
+                        }) { entry ->
                             AlertIcon(entry, stackBitmap(entry), 26.dp, circle = true)
                         }
                     },

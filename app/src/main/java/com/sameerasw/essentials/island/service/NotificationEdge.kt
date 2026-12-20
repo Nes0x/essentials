@@ -15,13 +15,14 @@ import kotlin.math.roundToInt
 /** A narrow opt-in strip. System gestures outside this window remain untouched. */
 internal class NotificationEdge(private val context: Context, private val wm: WindowManager) {
     private var view: View? = null
-    private var geometry: Triple<Int, Int, Boolean>? = null
+    private data class Geometry(val width: Int, val height: Int, val right: Boolean, val below: Boolean)
+    private var geometry: Geometry? = null
 
     fun update(settings: NotificationGestures, enabled: Boolean) {
         val metrics = context.resources.displayMetrics
         val width = (metrics.widthPixels * settings.edge / 100f).roundToInt()
-        val height = (6 * metrics.density).roundToInt()
-        val target = Triple(width, height, settings.right)
+        val height = (12 * metrics.density).roundToInt()
+        val target = Geometry(width, height, settings.right, settings.belowStatusBar)
         if (!enabled || width == 0) return remove()
         if (geometry == target) return
         remove()
@@ -52,11 +53,18 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
         }
         val params = WindowManager.LayoutParams(
             width, height, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
-            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN,
+            WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE,
             PixelFormat.TRANSLUCENT,
         ).apply {
             gravity = Gravity.TOP or (if (settings.right) Gravity.RIGHT else Gravity.LEFT)
-            if (android.os.Build.VERSION.SDK_INT >= 30) setFitInsetsTypes(0)
+            if (settings.belowStatusBar) return@apply
+            flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
+            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                setFitInsetsTypes(0)
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
+            } else if (android.os.Build.VERSION.SDK_INT >= 28) {
+                layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
         }
         runCatching { wm.addView(strip, params) }.onSuccess { view = strip; geometry = target }
     }
