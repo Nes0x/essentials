@@ -269,6 +269,8 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 
 - `https://sameerasw.com/essentials/open/island-behavior`
 - `https://sameerasw.com/essentials/open/island-behavior/island_keep_on_landscape`
+- `https://sameerasw.com/essentials/open/island-behavior/island_notif_peek_style`
+- `https://sameerasw.com/essentials/open/island-behavior/island_inline_peek`
 - `https://sameerasw.com/essentials/open/island-behavior/island_suppress_system_heads_up`
 - `https://sameerasw.com/essentials/open/island-behavior/island_line_stage_enabled`
 - `https://sameerasw.com/essentials/open/island-behavior/island_display_rules`

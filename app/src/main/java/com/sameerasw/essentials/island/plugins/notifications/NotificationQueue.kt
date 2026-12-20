@@ -14,6 +14,7 @@ internal data class NotificationView(
         fun project(
             queue: List<ActiveNotificationAlert>,
             current: Int,
+            include: (ActiveNotificationAlert) -> Boolean = { true },
             presentation: (String) -> Presentation,
         ): NotificationView {
             val visible = mutableListOf<ActiveNotificationAlert>()
@@ -21,7 +22,7 @@ internal data class NotificationView(
             var selectedPresentation = Presentation.NORMAL
             queue.forEachIndexed { index, alert ->
                 val alertPresentation = presentation(alert.packageName)
-                if (alertPresentation == Presentation.HIDDEN) return@forEachIndexed
+                if (alertPresentation == Presentation.HIDDEN || !include(alert)) return@forEachIndexed
 
                 visible.add(alert)
                 if (selected == null || index == current) {

@@ -16,6 +16,19 @@ Use the fork's current Jetpack Compose and Material 3 Expressive screens as the 
 - **Icons:** Reuse the project's Material-style rounded icons. Use a single semantic leading icon for a main setting or section, not another copy at every nested row or beside a switch that already conveys the action. Keep labels visible. Put status and actionable help next to the relevant control using [`MessageIcon`](../app/src/main/java/com/sameerasw/essentials/ui/core/cards/MessageIcon.kt) as described in [Settings messages](#settings-messages). Don't move useful descriptions or required warnings into a tooltip.
 - **Theme and accessibility:** Use the existing Material color roles and shapes rather than fixed green or new color tokens. Verify light, dark, dynamic color and Pitch Black. Give icon-only buttons localized accessibility labels and a 48 dp touch target; decorative icons next to a label should not be announced twice. Keep actions readable at large font sizes and avoid using color alone for status.
 - **Island-specific surfaces:** Reuse the existing Island/Brief layouts and distinguish icon or line previews from expanded content. Check wide and square cards against the [provider contract](ISLAND_PROVIDERS.md#6-brief-cards), and keep screen size and placement settings in mind. Check affected screens in English and Polish on a narrow device; record whether evidence is from previews, an emulator or a phone.
+### Side-by-Side Debug Builds (Optional)
+
+If you already have the signed release build installed and want to test a debug build without uninstalling it or losing data, select the **`sideBySide`** build variant in Android Studio or run:
+
+```bash
+./gradlew :app:installSideBySide
+```
+
+This builds with package ID `com.sameerasw.essentials.debug` and scopes the custom permission names in `AndroidManifest.xml` via `manifestPlaceholders` so both apps install side-by-side. It falls back to the `debug` variant for library modules (`:stub`, `:island-sdk`, `:island-sdk-compose`).
+
+The `debug` and `release` build types keep the original `com.sameerasw.essentials` package ID and permission names unchanged (including `com.sameerasw.permission.ESSENTIALS_AIRSYNC_BRIDGE`), and existing CI tasks like `assembleDebug` and `testDebugUnitTest` are unaffected. Note that signature-based integrations (such as AirSync and Wear OS companion pairing) won't match the `.debug` build unless paired with a matching build.
+
+---
 
 ## Core Architectural & Development Principles
 

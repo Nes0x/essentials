@@ -124,8 +124,8 @@ android {
         applicationId = "com.sameerasw.essentials"
         minSdk = 26
         targetSdk = 37
-        versionCode = 83
-        versionName = "23.0"
+        versionCode = 84
+        versionName = "23.1"
 
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())
@@ -135,12 +135,28 @@ android {
         buildConfigField("int", "REQUIRED_WEAR_VERSION_CODE", "10")
         buildConfigField("boolean", "DEV_BUILD", "false")
 
+        manifestPlaceholders["airsyncBridgePermission"] = "com.sameerasw.permission.ESSENTIALS_AIRSYNC_BRIDGE"
+        manifestPlaceholders["externalControlPermissionGroup"] = "com.sameerasw.essentials.permission-group.EXTERNAL_CONTROL"
+        manifestPlaceholders["externalControlPermission"] = "com.sameerasw.essentials.permission.EXTERNAL_CONTROL"
+
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
 
     buildTypes {
         debug {
             buildConfigField("boolean", "DEV_BUILD", "true")
+        }
+
+        create("sideBySide") {
+            initWith(getByName("debug"))
+            applicationIdSuffix = ".debug"
+            matchingFallbacks += listOf("debug")
+            manifestPlaceholders["airsyncBridgePermission"] =
+                "com.sameerasw.essentials.debug.permission.ESSENTIALS_AIRSYNC_BRIDGE"
+            manifestPlaceholders["externalControlPermissionGroup"] =
+                "com.sameerasw.essentials.debug.permission-group.EXTERNAL_CONTROL"
+            manifestPlaceholders["externalControlPermission"] =
+                "com.sameerasw.essentials.debug.permission.EXTERNAL_CONTROL"
         }
 
 //        optimized dev build

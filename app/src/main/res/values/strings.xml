@@ -486,6 +486,8 @@
     <string name="snippets_title_placeholder">e.g., Be Right Back</string>
     <string name="snippets_content_label">Expanded Text</string>
     <string name="snippets_content_placeholder">Enter replacement text or multi-line snippet</string>
+    <string name="snippets_variables_label">Insert variable</string>
+    <string name="snippets_preview_label">Preview</string>
     <string name="snippets_error_whitespace">Keyword cannot contain spaces</string>
     <string name="snippets_error_prefix">Do not include prefix in keyword</string>
     <string name="snippets_error_duplicate">Keyword already in use</string>
@@ -3821,6 +3823,17 @@
     <string name="island_notif_hub_overflow_dot">Dot</string>
     <string name="island_notif_hub_overflow_none">None</string>
     <string name="island_notif_hub_title">Notification Hub</string>
+    <string name="island_notif_dismiss_elasticity">Dismiss elastic strength</string>
+    <string name="island_notif_preview_lines_title">Preview lines</string>
+    <string name="island_notif_shade_section">Notification shade</string>
+    <string name="island_notif_dismissal_undo">Dismissal undo</string>
+    <string name="island_notif_tap_to_expand">Tap to expand</string>
+    <string name="island_notif_summaries">Group summaries</string>
+    <string name="island_summary_urgent">Urgent: %d</string>
+    <string name="island_summary_pulls">Pull requests: %d</string>
+    <string name="island_summary_issues">Issues: %d</string>
+    <string name="island_summary_reviews">Reviews: %d</string>
+    <string name="island_summary_mentions">Mentions: %d</string>
     <string name="island_notif_hub_icons_auto">Auto</string>
     <string name="island_notif_hub_order_title">Ordering</string>
     <string name="island_notif_hub_include_silent">Include silent notifications</string>
@@ -4771,6 +4784,7 @@
 
     <string name="island_brief_square_save_anyway">Save anyway</string>
 
+    <string name="island_shade_theme_title">Shade theme</string>
     <string name="island_brief_availability_title">Availability</string>
 
     <string name="island_brief_carousel_hidden_items">Hidden items</string>
@@ -4847,4 +4861,6 @@
     <string name="island_notif_main_switch_off">Notifications are off. Open the Island page to turn them on without changing your other preferences.</string>
     <string name="island_notif_main_switch_location">Change this on the main Island page.</string>
     <string name="island_notif_preview_off_hint">Line previews are off for Island. Open Behavior to enable them and choose a notification preview style here.</string>
+    <string name="island_inline_peek_title">Use inline peek</string>
+    <string name="island_inline_peek_info">Shows some alerts inside the island, without taking over the secondary bubbles or as much space.</string>
 </resources>

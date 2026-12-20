@@ -1118,6 +1118,16 @@ object FeatureRegistry {
                     listOf(
                         SearchSetting(R.string.island_keep_on_landscape_title, R.string.island_settings_landscape_desc, "island_keep_on_landscape"),
                         SearchSetting(
+                            R.string.island_notif_condensed_info_title,
+                            R.string.island_notif_peek_style_search_desc,
+                            "island_notif_peek_style",
+                        ),
+                        SearchSetting(
+                            R.string.island_inline_peek_title,
+                            R.string.island_inline_peek_info,
+                            "island_inline_peek",
+                        ),
+                        SearchSetting(
                             R.string.island_suppress_system_heads_up_title,
                             R.string.island_suppress_system_heads_up_desc,
                             "island_suppress_system_heads_up",
@@ -1379,7 +1389,7 @@ object FeatureRegistry {
                         ),
                         SearchSetting(
                             R.string.island_notif_expand_apps_title,
-                            R.string.island_notif_condensed_info_title,
+                            R.string.island_notif_section_heads_up,
                             "island_notif_expand_apps",
                         ),
                         SearchSetting(
