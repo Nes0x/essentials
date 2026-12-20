@@ -24,7 +24,7 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 
 ## What’s new in version 23.1
 
-In **Island → Notifications → Notification hub**, assign tap, hold and sideways swipe to the quick panel, Essentials shade or Android panel. Disable individual gestures or restore defaults. The optional top edge strip starts on either side and uses up to the full width. Android may reserve system gestures. Choose inline previews in **Behavior**. Text snippets now support dates, times and cursor placement.
+In **Island → Notifications → Notification hub**, assign tap, hold and sideways swipe to the quick panel, Essentials shade or Android panel. Disable individual gestures or restore defaults. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose one side to leave the other side for Android. Choose inline previews in **Behavior**. Text snippets now support dates, times and cursor placement.
 
 Tap a notification icon to open it immediately. Tap a row to expand it, then tap the content to open it. Actions appear below the preview. Swipe the row or preview sideways to dismiss it. Choose the left half, right half or full width for the top gesture. If Android reserves the top edge, start just below the status bar.
 

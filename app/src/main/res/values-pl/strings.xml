@@ -4732,7 +4732,7 @@
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
     <string name="panel_edge">Szerokość strefy u góry · %1$d%%</string>
-    <string name="panel_edge_hint">Przeciągnij w dół od tej części górnej krawędzi. Ustaw zero, aby wyłączyć. Android może zastrzec pasek stanu dla gestów systemowych.</string>
+    <string name="panel_edge_hint">Przeciągnij w dół po wybranej stronie. Jeśli otwiera się panel Androida, włącz opcję przeciągania tuż pod paskiem stanu i zacznij pod ikonami. Wybierz jedną stronę, aby po drugiej nadal otwierać panel Androida.</string>
     <string name="panel_right">Od prawej krawędzi</string>
     <string name="panel_reset">Przywróć ustawienia panelu</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
