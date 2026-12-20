@@ -4,7 +4,7 @@
 
 To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://github.com/sameerasw/essentials). Wyspa to obszar obok aparatu. Pokazuje powiadomienia, minutniki i odtwarzacz bez otwierania innej aplikacji.
 
-[Strona projektu i przykłady](https://nes0x.github.io/EssentialsProjects/?lang=pl#projects)
+[Strona projektu i przykłady](https://nes0x.github.io/EssentialsProjects/?lang=pl)
 
 ## Instalacja
 
