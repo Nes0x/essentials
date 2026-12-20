@@ -25,6 +25,13 @@ class NotificationGesturesTest {
         assertEquals(true, gestures.right)
     }
 
+    @Test fun belowBarFallbackIsOptInAndPreservesTheSelectedSide() {
+        val old = NotificationGestures.parse("QUICK,DEFAULT,SELECTED,OFF,50,true", false)
+        val below = NotificationGestures.parse("QUICK,DEFAULT,SELECTED,OFF,50,true,true", false)
+        assertEquals(false, old.belowStatusBar)
+        assertEquals(old.copy(belowStatusBar = true), below)
+    }
+
     @Test fun unsupportedPreferencesCannotSelectRecursiveActionsOrAnInvalidWidth() {
         assertEquals(NotificationGestures(), NotificationGestures.parse("SELECTED,unknown,DEFAULT,?,bad", false))
         assertEquals(100, NotificationGestures.parse(",,,,120", false).edge)

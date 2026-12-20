@@ -4736,4 +4736,9 @@
     <string name="panel_right">Od prawej krawędzi</string>
     <string name="panel_reset">Przywróć ustawienia panelu</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
+    <string name="panel_empty">Brak powiadomień</string>
+    <string name="panel_left_half">Lewa połowa</string>
+    <string name="panel_right_half">Prawa połowa</string>
+    <string name="panel_full">Cała szerokość</string>
+    <string name="panel_below_status">Przeciąganie tuż pod paskiem stanu</string>
 </resources>

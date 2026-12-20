@@ -38,6 +38,8 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
@@ -103,28 +105,37 @@ internal fun NotificationPanel(
                 val preview = alert.text.ifBlank { alert.expandedText.orEmpty() }
                 var drag by remember { mutableFloatStateOf(0f) }
                 val clear by rememberUpdatedState { onClear(listOf(alert)) }
-                Column(Modifier.fillMaxWidth().graphicsLayer { translationX = drag }) {
+                val openLabel = stringResource(R.string.panel_open_notification)
+                Column(
+                    Modifier.fillMaxWidth()
+                        .graphicsLayer { translationX = drag }
+                        .pointerInput(alert.key, alert.panelClearable) {
+                            if (!alert.panelClearable) return@pointerInput
+                            detectHorizontalDragGestures(
+                                onDragCancel = { drag = 0f },
+                                onDragEnd = {
+                                    val dismiss = kotlin.math.abs(drag) >= minOf(size.width * 0.28f, 80.dp.toPx())
+                                    drag = 0f
+                                    if (dismiss) clear()
+                                },
+                            ) { change, dx ->
+                                change.consume()
+                                drag += dx
+                            }
+                        }
+                        .clickable(enabled = expanded, onClickLabel = openLabel) { open(alert) },
+                ) {
                     Row(
                         Modifier.fillMaxWidth()
-                            .pointerInput(alert.key, alert.panelClearable) {
-                                if (!alert.panelClearable) return@pointerInput
-                                detectHorizontalDragGestures(
-                                    onDragCancel = { drag = 0f },
-                                    onDragEnd = {
-                                        val dismiss = kotlin.math.abs(drag) >= size.width * 0.35f
-                                        drag = 0f
-                                        if (dismiss) clear()
-                                    },
-                                ) { change, dx ->
-                                    change.consume()
-                                    drag += dx
-                                }
+                            .clickable {
+                                if (expanded) open(alert) else expandedKey = alert.key
                             }
-                            .clickable { expandedKey = togglePanelExpandedKey(expandedKey, alert.key) }
                             .heightIn(min = 64.dp).padding(horizontal = inset),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        icon(alert)
+                        IconButton(onClick = { open(alert) }, modifier = Modifier.semantics { contentDescription = openLabel }) {
+                            icon(alert)
+                        }
                         Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
                             Text(
                                 title,
@@ -132,7 +143,7 @@ internal fun NotificationPanel(
                                 maxLines = 1,
                                 overflow = TextOverflow.Ellipsis,
                             )
-                            if (preview.isNotBlank()) {
+                            if (!expanded && preview.isNotBlank()) {
                                 Text(
                                     preview,
                                     modifier = Modifier.padding(top = 2.dp),
@@ -142,7 +153,7 @@ internal fun NotificationPanel(
                                 )
                             }
                         }
-                        alert.image?.let { bitmap ->
+                        if (!expanded) alert.image?.let { bitmap ->
                             Image(
                                 bitmap = remember(bitmap) { bitmap.asImageBitmap() },
                                 contentDescription = null,
@@ -150,6 +161,12 @@ internal fun NotificationPanel(
                                 modifier = Modifier.padding(end = if (alert.panelClearable) 0.dp else 8.dp)
                                     .size(44.dp).clip(RoundedCornerShape(10.dp)),
                             )
+                        }
+                        if (expanded) {
+                            IconButton(onClick = { expandedKey = togglePanelExpandedKey(expandedKey, alert.key) }) {
+                                Icon(painterResource(R.drawable.rounded_keyboard_arrow_up_24),
+                                    stringResource(R.string.action_collapse), tint = islandTextColor())
+                            }
                         }
                         if (alert.panelClearable) {
                             IconButton(onClick = { onClear(listOf(alert)) }) {
@@ -167,11 +184,7 @@ internal fun NotificationPanel(
                         enter = expandVertically(IslandMotion.size) + fadeIn(IslandMotion.contentIn()),
                         exit = shrinkVertically(IslandMotion.collapseSize) + fadeOut(IslandMotion.contentOut()),
                     ) {
-                        Column(Modifier.fillMaxWidth().padding(start = inset + 40.dp, end = inset, bottom = 12.dp)) {
-                            TextButton(onClick = { open(alert) }) {
-                                Text(stringResource(R.string.panel_open_notification))
-                            }
-                            NotificationActions(entryFor(alert), scope)
+                        Column(Modifier.fillMaxWidth().padding(start = inset, end = inset, bottom = 12.dp)) {
                             val details = alert.readableNotificationText(alert.text, alert.isConversation)
                             if (details.isNotBlank()) {
                                 Text(
@@ -189,6 +202,7 @@ internal fun NotificationPanel(
                                         .padding(top = 8.dp).clip(RoundedCornerShape(12.dp)),
                                 )
                             }
+                            NotificationActions(entryFor(alert), scope)
                         }
                     }
                 }

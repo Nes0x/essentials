@@ -302,7 +302,15 @@ fun IslandShadeLayer(spec: IslandLayoutSpec, windowTop: Dp, anchor: () -> Rect, 
                                 )
                             }
                         }
-                        item(key = "actions") { ShadeListActions(SECTION_GAP) }
+                        if (shown.isEmpty() && IslandShade.undoCount == 0) {
+                            item(key = "empty") {
+                                androidx.compose.material3.Text(
+                                    androidx.compose.ui.res.stringResource(com.sameerasw.essentials.R.string.panel_empty),
+                                    modifier = Modifier.fillMaxWidth().padding(24.dp),
+                                    textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+                                )
+                            }
+                        } else item(key = "actions") { ShadeListActions(SECTION_GAP) }
                     }
                 }
                 Box(

@@ -11,11 +11,12 @@ internal data class NotificationGestures(
     val swipe: PanelAction = PanelAction.DEFAULT,
     val edge: Int = 0,
     val right: Boolean = false,
+    val belowStatusBar: Boolean = false,
 ) {
     fun resolve(action: PanelAction) = if (action == PanelAction.SELECTED) panel else action
 
     fun save(settings: SettingsRepository) {
-        settings.putString(KEY, listOf(panel, tap, hold, swipe, edge, right).joinToString(","))
+        settings.putString(KEY, listOf(panel, tap, hold, swipe, edge, right, belowStatusBar).joinToString(","))
     }
 
     companion object {
@@ -34,6 +35,7 @@ internal data class NotificationGestures(
                 action(3) ?: PanelAction.DEFAULT,
                 fields.getOrNull(4)?.toIntOrNull()?.coerceIn(0, 100) ?: 0,
                 fields.getOrNull(5) == "true",
+                fields.getOrNull(6) == "true",
             )
         }
     }
