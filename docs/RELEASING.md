@@ -63,7 +63,7 @@ Eligible app PRs from the owner or Copilot merge only after the terminal CI gate
 
 ## PR readiness and Build
 
-The author or authorized client marks a complete change Ready for review. Draft runs are useful feedback, but a former draft must pass fresh checks after the latest Ready event. Explicit drafts and manual-review exclusions are never promoted by CI. GitHub may separately require approval to run workflows on Copilot cloud-agent PRs; keep that security control.
+The author or authorized client marks a complete change Ready for review. Drafts run scope, documentation, security and the PR gate. Android builds, emulator tests and SDK compatibility checks wait until the PR is ready. The Ready event evaluates the entire merge diff, even when the head commit is unchanged. Subsequent pushes to a ready PR use the same path filters. A former draft must pass fresh checks after the latest Ready event. Explicit drafts and manual-review exclusions are never promoted by CI. GitHub may separately require approval to run workflows on Copilot cloud-agent PRs; keep that security control.
 
 Documentation and security are jobs in the same PR workflow as the applicable Android and SDK compatibility tests. Only completion of that workflow can trigger Auto-merge after CI. The terminal PR CI gate fails if any applicable job fails or is unexpectedly skipped, and is re-evaluated when failed jobs are retried. The exact head, latest Ready event, other checks and review rules are still verified before merge.
 
