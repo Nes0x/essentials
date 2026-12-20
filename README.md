@@ -4,7 +4,7 @@
 
 This is my version of [Sameera Sandakelum's Essentials](https://github.com/sameerasw/essentials). The Island is the part of the screen next to the camera. Use it to see notifications, timers and media without opening another app.
 
-[See the project and examples](https://nes0x.github.io/EssentialsProjects/?lang=en#projects)
+[See the project and examples](https://nes0x.github.io/EssentialsProjects/?lang=en)
 
 ## Installation
 
