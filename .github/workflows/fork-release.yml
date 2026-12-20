@@ -104,10 +104,11 @@ jobs:
           PYTHON
 
   plan:
-    needs: pr-scope
+    needs: [pr-scope, security]
     if: >-
       always() && !cancelled() && github.repository == 'Nes0x/essentials' &&
-      ((github.event_name == 'pull_request' && needs.pr-scope.result == 'success' && needs.pr-scope.outputs.android == 'true') ||
+      ((github.event_name == 'pull_request' && needs.pr-scope.result == 'success' &&
+        needs.pr-scope.outputs.android == 'true' && needs.security.result == 'success') ||
        (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'))
     runs-on: ubuntu-latest
     timeout-minutes: 10
@@ -144,6 +145,10 @@ jobs:
           GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
           MODE: ${{ inputs.release_mode || 'build' }}
         run: python3 .github/scripts/release_candidate.py
+      # The required PR Security job validates this same wrapper before plan runs.
+      - name: Verify the Gradle wrapper before a standalone rebuild
+        if: github.event_name == 'workflow_dispatch' && steps.candidate.outputs.artifact == ''
+        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
   release:
     needs: plan
@@ -180,11 +185,6 @@ jobs:
           distribution: temurin
           java-version: '21'
           problem-matcher: true
-
-      - &wrapper
-        if: needs.plan.outputs.artifact == ''
-        name: Verify the Gradle wrapper
-        uses: gradle/actions/wrapper-validation@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6.5.0
 
       - &gradle
         if: needs.plan.outputs.artifact == ''
@@ -264,7 +264,6 @@ jobs:
           persist-credentials: false
 
       - *java
-      - *wrapper
       - *gradle
 
       - name: Restore Robolectric Android runtime cache
