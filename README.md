@@ -31,7 +31,7 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 
 ## Using Island and Tasker
 
-To display something like your battery level from Tasker, install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately. Enable it in **Island → Island apps**. [If a square Brief card looks wide](docs/ISLAND_FORK.md#square-brief-cards-show-up-wide).
+To display something like your battery level from Tasker, install [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) separately. Enable it in **Island → Island apps**. [If a square Brief card looks wide](docs/ISLAND_FORK.md#square-brief-cards-show-up-wide). Compatible add-ons can follow the accent configured for the Island.
 
 ## Screenshots
 

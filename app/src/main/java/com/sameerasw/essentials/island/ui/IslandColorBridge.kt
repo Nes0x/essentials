@@ -1,6 +1,17 @@
 package com.sameerasw.essentials.island.ui
 
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
 object IslandColorBridge {
+    private val _providerAccent = MutableStateFlow<Int?>(null)
+    internal val providerAccent = _providerAccent.asStateFlow()
+
+    // Providers follow the real Island accent even when the status-glance bridge is disabled.
+    internal fun publishProviderAccent(value: Int?) {
+        _providerAccent.value = value
+    }
+
     @Volatile
     var enabled: Boolean = false
 
