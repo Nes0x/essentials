@@ -17,6 +17,7 @@ import androidx.compose.ui.graphics.toArgb
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.IslandAttachments
 import com.sameerasw.essentials.island.model.IslandExpandedScope
+import com.sameerasw.essentials.island.ui.IslandColorBridge
 import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.model.PluginRequest
@@ -66,6 +67,7 @@ class ProviderConnection(
     private var bound = false
     @Volatile private var closed = false
     private var mapper: Job? = null
+    private var accentUpdates: Job? = null
     private var retry: Job? = null
     private var retryDelayMs = INITIAL_RETRY_MS
 
@@ -151,6 +153,10 @@ class ProviderConnection(
                 delay(MIN_UPDATE_GAP_MS)
             }
         }
+        accentUpdates?.cancel()
+        accentUpdates = scope.launch {
+            IslandColorBridge.providerAccent.collect { refreshHostInfo() }
+        }
         bind()
     }
 
@@ -158,6 +164,8 @@ class ProviderConnection(
         closed = true
         retry?.cancel()
         mapper?.cancel()
+        accentUpdates?.cancel()
+        accentUpdates = null
         try {
             provider?.detach()
         } catch (_: Exception) {
@@ -256,7 +264,7 @@ class ProviderConnection(
         val snapshot = layout
         return HostInfo(
             hostPackage = context.packageName,
-            accent = (snapshot?.accent ?: Color.White).toArgb(),
+            accent = IslandColorBridge.providerAccent.value ?: (snapshot?.accent ?: Color.White).toArgb(),
             density = snapshot?.density ?: metrics.density,
             fontScale = context.resources.configuration.fontScale,
             expandedWidthPx = snapshot?.expandedWidthPx ?: 0,

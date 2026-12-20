@@ -31,7 +31,7 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 
 ## Wyspa i Tasker
 
-Chcesz pokazać na wyspie np. poziom baterii z Taskera? Zainstaluj osobno [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) i włącz dodatek w **Wyspa → Aplikacje na wyspie**. Jeśli kwadratowa karta zajmuje całą szerokość, sprawdź **Wyspa → Podsumowanie → Sekcje → Edytuj** i wypróbuj dwie kwadratowe karty z różnymi identyfikatorami.
+Chcesz pokazać na wyspie np. poziom baterii z Taskera? Zainstaluj osobno [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) i włącz dodatek w **Wyspa → Aplikacje na wyspie**. Jeśli kwadratowa karta zajmuje całą szerokość, sprawdź **Wyspa → Podsumowanie → Sekcje → Edytuj** i wypróbuj dwie kwadratowe karty z różnymi identyfikatorami. Zgodne dodatki mogą korzystać z koloru wyspy ustawionego w Essentials.
 
 ## Zrzuty ekranu
 

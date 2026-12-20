@@ -215,13 +215,15 @@ fun IslandRoot(
         readableOnDark(if (targetSpec.iconDynamic) accent ?: iconBase else targetSpec.iconColorCustom ?: iconBase)
     val compactAccent = state.items[MediaPlugin.ITEM_KEY]?.accent
         ?: state.arrangement.visibleItems.firstNotNullOfOrNull { key -> state.items[key]?.accent }
+    val activeAccent = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent)
+    // Share the final tint, not animation frames, with remote panels and previews.
+    SideEffect { IslandColorBridge.publishProviderAccent(activeAccent.toArgb()) }
     if (IslandColorBridge.enabled) {
-        val bridgedColor = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent)
-        LaunchedEffect(bridgedColor) { IslandColorBridge.publish(bridgedColor.toArgb()) }
+        LaunchedEffect(activeAccent) { IslandColorBridge.publish(activeAccent.toArgb()) }
     }
     IslandRootContent(
         state, targetSpec, actions, onTargetBoundsChanged, registerCollapseAnimator, showCameraRing, cameraGeometry,
-        iconTarget = iconFor(state.items[state.focusedKey]?.accent ?: compactAccent),
+        iconTarget = activeAccent,
         collapsedIconTarget = iconFor(compactAccent),
     )
 }
