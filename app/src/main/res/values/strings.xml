@@ -486,6 +486,8 @@
     <string name="snippets_title_placeholder">e.g., Be Right Back</string>
     <string name="snippets_content_label">Expanded Text</string>
     <string name="snippets_content_placeholder">Enter replacement text or multi-line snippet</string>
+    <string name="snippets_variables_label">Insert variable</string>
+    <string name="snippets_preview_label">Preview</string>
     <string name="snippets_error_whitespace">Keyword cannot contain spaces</string>
     <string name="snippets_error_prefix">Do not include prefix in keyword</string>
     <string name="snippets_error_duplicate">Keyword already in use</string>
@@ -3812,7 +3814,7 @@
     <string name="island_notif_peek_style_compact">Compact</string>
     <string name="island_notif_peek_style_full">Wide</string>
     <string name="island_notif_peek_style_expanded">Expanded</string>
-    <string name="island_notif_peek_style_search_desc">Full or compact peeks</string>
+    <string name="island_notif_peek_style_search_desc">Choose a wide, compact or expanded notification preview.</string>
     <string name="island_notif_show_title">Show notifications</string>
     <string name="island_notif_hub_desc">Keep active notification icons on Island until Android removes them. Turning this on also enables Island notifications.</string>
     <string name="island_notif_hub_chat_pictures">Prefer chat pictures</string>
@@ -3821,11 +3823,22 @@
     <string name="island_notif_hub_overflow_dot">Dot</string>
     <string name="island_notif_hub_overflow_none">None</string>
     <string name="island_notif_hub_title">Notification Hub</string>
+    <string name="island_notif_dismiss_elasticity">Swipe resistance</string>
+    <string name="island_notif_preview_lines_title">Lines in the preview</string>
+    <string name="island_notif_shade_section">Notification shade</string>
+    <string name="island_notif_dismissal_undo">Allow undo until the shade closes</string>
+    <string name="island_notif_tap_to_expand">Tap to expand a notification</string>
+    <string name="island_notif_summaries">Summarize groups with AI</string>
+    <string name="island_summary_urgent">Urgent: %d</string>
+    <string name="island_summary_pulls">Pull requests: %d</string>
+    <string name="island_summary_issues">Issues: %d</string>
+    <string name="island_summary_reviews">Reviews: %d</string>
+    <string name="island_summary_mentions">Mentions: %d</string>
     <string name="island_notif_hub_icons_auto">Auto</string>
     <string name="island_notif_hub_order_title">Ordering</string>
     <string name="island_notif_hub_include_silent">Include silent notifications</string>
-    <string name="island_notif_hub_panel">Notification panel</string>
-    <string name="island_notif_hub_panel_desc">Long press a notification icon on the Island to browse and clear notifications.</string>
+    <string name="island_notif_hub_panel">Quick notification panel</string>
+    <string name="island_notif_hub_panel_desc">Hold a notification icon to read messages and see photos in the quick panel. Turn this off to open the shade by holding the notification bubble.</string>
     <string name="island_notif_hub_panel_clear">Clear notification “%1$s”</string>
     <string name="island_notif_hub_group_apps">Group by apps</string>
     <string name="island_notif_force_dismiss_on_open">Clear when opening the source app</string>
@@ -4771,6 +4784,7 @@
 
     <string name="island_brief_square_save_anyway">Save anyway</string>
 
+    <string name="island_shade_theme_title">Notification shade theme</string>
     <string name="island_brief_availability_title">Availability</string>
 
     <string name="island_brief_carousel_hidden_items">Hidden items</string>
@@ -4846,5 +4860,15 @@
     <string name="island_notif_main_switch_title">Main notification switch</string>
     <string name="island_notif_main_switch_off">Notifications are off. Open the Island page to turn them on without changing your other preferences.</string>
     <string name="island_notif_main_switch_location">Change this on the main Island page.</string>
-    <string name="island_notif_preview_off_hint">Line previews are off for Island. Open Behavior to enable them and choose a notification preview style here.</string>
+    <string name="island_notif_preview_off_hint">Line previews are off. Open Behavior to enable them and choose a preview style.</string>
+    <string name="island_inline_peek_title">Show previews inside Island</string>
+    <string name="island_inline_peek_info">Some alerts fit inside Island so the side bubbles stay visible.</string>
+    <string name="news_231_panel_title">Quick panel or notification shade</string>
+    <string name="news_231_panel_summary">Choose what opens when you hold the bubble</string>
+    <string name="news_231_shade_summary">Read and reply without leaving your app</string>
+    <string name="news_231_shade_body">Expand a group, reply or snooze an alert. Enable undo to restore dismissed notifications before you close the shade.</string>
+    <string name="news_231_preview_summary">Keep side bubbles in view</string>
+    <string name="news_231_preview_body">In Behavior, choose a preview style and let short alerts appear inside Island without replacing the side bubbles.</string>
+    <string name="news_231_snippets_summary">Dates, times and cursor placement</string>
+    <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
 </resources>

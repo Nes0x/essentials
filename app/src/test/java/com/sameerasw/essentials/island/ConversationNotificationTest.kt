@@ -271,6 +271,17 @@ class ConversationNotificationTest {
         assertEquals("other", togglePanelExpandedKey("chat", "other"))
     }
 
+    @Test fun shadeOnlyAndHiddenEntriesDoNotDisplaceTheVisibleSelection() {
+        val silent = first.copy(key = "silent", isSilent = true)
+        val hidden = first.copy(packageName = "hidden", key = "hidden")
+        val queue = listOf(silent, hidden, first)
+        val projected = NotificationView.project(queue, 0, include = { !it.isSilent }) {
+            if (it == "hidden") Presentation.HIDDEN else Presentation.LINE
+        }
+        assertEquals(NotificationView(listOf(first), Presentation.LINE, first), projected)
+        assertEquals(silent, NotificationView.project(queue, 0) { Presentation.NORMAL }.selected)
+    }
+
     @Test fun projectionResolvesEachAlertOnceAndKeepsTheSelectedStyle() {
         val mail = first.copy(packageName = "mail", key = "mail")
         val queue = listOf(first, mail, first.copy(key = "later"))

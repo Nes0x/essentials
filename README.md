@@ -22,6 +22,10 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 - Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings.
 - Read clearer Polish labels and use the small status icons for extra details or help.
 
+## What’s new in version 23.1
+
+Hold the notification bubble to open the shade, reply or snooze an alert. If you prefer the quick panel, enable it in the notification hub. Choose inline previews in **Behavior**. Text snippets now support dates, times and cursor placement.
+
 ## What’s new in version 23
 
 - **From the original Essentials:** A redesigned Brief with app search and live cards, a new media player layout, and grouped timers.

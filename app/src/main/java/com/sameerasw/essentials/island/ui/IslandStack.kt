@@ -667,6 +667,7 @@ fun IslandStackPill(
     onSnoozeAll: ((Int) -> Unit)? = null,
     onInteraction: () -> Unit = {},
     preserveNotificationOrder: Boolean = false,
+    onExpandAll: (() -> Unit)? = null,
 ) {
     val ring by animateColorAsState(accent ?: islandAccent(), label = "stackRing")
     var mode by remember { mutableStateOf(ClearMode.Off) }
@@ -792,6 +793,7 @@ fun IslandStackPill(
             )
             }
         } else {
+        Row(verticalAlignment = Alignment.CenterVertically) {
         Box(Modifier.clip(CircleShape)) {
         CompositionLocalProvider(LocalLayoutDirection provides if (reversed) LayoutDirection.Rtl else LayoutDirection.Ltr) {
         HorizontalUncontainedCarousel(
@@ -837,6 +839,30 @@ fun IslandStackPill(
                 }
             }
         }
+        }
+        }
+        if (onExpandAll != null) {
+            Box(
+                Modifier
+                    .padding(end = 5.dp)
+                    .size(itemWidth)
+                    .clip(CircleShape)
+                    .background(Color.White.copy(alpha = 0.14f))
+                    .pointerInput(Unit) {
+                        detectTapGestures {
+                            IslandHaptics.button(hapticContext)
+                            onExpandAll()
+                        }
+                    },
+                contentAlignment = Alignment.Center,
+            ) {
+                androidx.compose.material3.Icon(
+                    painter = androidx.compose.ui.res.painterResource(R.drawable.rounded_keyboard_arrow_down_24),
+                    contentDescription = null,
+                    tint = ring,
+                    modifier = Modifier.size(22.dp),
+                )
+            }
         }
         }
         }

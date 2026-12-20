@@ -30,6 +30,14 @@ class WhatsNewRegistryTest {
         assertFalse(WhatsNewRegistry.releaseKey("23.0-beta.3") in WhatsNewRegistry.releases)
         assertEquals("22.1", WhatsNewRegistry.releaseKey("22.1"))
     }
+    @Test fun shadeAndPreviewHighlightsAreScopedTo231() {
+        val current = WhatsNewRegistry.releases.getValue("23.1")
+        assertTrue(WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_inline_peek") in current)
+        assertTrue(WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notification_hub_options_island_notif_dismissal_undo") in current)
+        assertTrue(WhatsNewItem("Text Snippets") in current)
+        assertEquals(current.size, current.toSet().size)
+    }
+
     @Test fun stableVersionHighlightsTimerStackingAndTheCurrentTaskerProvider() {
         val stable = WhatsNewRegistry.releases.getValue(WhatsNewRegistry.releaseKey("23.0"))
         assertTrue(WhatsNewItem("Island", "island_timer_options_island_timers_stack_title") in stable)

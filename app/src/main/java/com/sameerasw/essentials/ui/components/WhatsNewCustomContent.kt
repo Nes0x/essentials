@@ -146,8 +146,35 @@ private val forkHighlights = listOf(
 )
 
 private val releaseSections = listOf(
-    R.string.whats_new_fork_heading to forkHighlights,
-    R.string.whats_new_upstream_heading to upstreamHighlights,
+    R.string.whats_new_fork_heading to listOf(
+        ReleaseHighlight(
+            R.drawable.rounded_notifications_unread_24,
+            R.string.news_231_panel_title,
+            R.string.news_231_panel_summary,
+            R.string.island_notif_hub_panel_desc,
+        ),
+    ),
+    R.string.whats_new_upstream_heading to listOf(
+        ReleaseHighlight(
+            R.drawable.rounded_apps_24,
+            R.string.island_notif_shade_section,
+            R.string.news_231_shade_summary,
+            R.string.news_231_shade_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_bubble_chart_24,
+            R.string.island_inline_peek_title,
+            R.string.news_231_preview_summary,
+            R.string.news_231_preview_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_format_size_24,
+            R.string.feat_text_snippets_title,
+            R.string.news_231_snippets_summary,
+            R.string.news_231_snippets_body,
+        ),
+    ),
+    R.string.whats_new_previous_updates to (forkHighlights + upstreamHighlights),
 )
 private val previousUpdatesStart = releaseSections.sumOf { it.second.size }
 
@@ -219,13 +246,6 @@ fun WhatsNewCustomContent(
             }
             offset += highlights.size
         }
-
-        TranslatableText(
-            stringResId = R.string.whats_new_previous_updates,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp, top = 8.dp),
-        )
 
         WhatsNewSectionCard(
             title = stringResource(R.string.whats_new_overcast_title),

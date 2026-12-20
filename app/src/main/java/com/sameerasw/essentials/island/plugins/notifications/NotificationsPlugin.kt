@@ -6,6 +6,11 @@ import com.sameerasw.essentials.island.model.QueueOverflow
 
 import com.sameerasw.essentials.island.model.QueueInfo
 import com.sameerasw.essentials.island.model.StackIcon
+import com.sameerasw.essentials.island.model.IslandShade
+import com.sameerasw.essentials.island.model.IslandShadeHost
+import com.sameerasw.essentials.island.model.ShadeEntry
+import com.sameerasw.essentials.island.model.ShadeGroup
+import com.sameerasw.essentials.island.model.ShadeSection
 import android.content.res.Configuration
 import android.widget.Toast
 import android.os.SystemClock
@@ -16,6 +21,7 @@ import android.content.Context
 import android.os.PowerManager
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
 import android.graphics.Bitmap
 import androidx.compose.ui.unit.dp
@@ -48,6 +54,8 @@ import com.sameerasw.essentials.island.plugins.BaseIslandPlugin
 import com.sameerasw.essentials.island.plugins.tryLaunchPackage
 import com.sameerasw.essentials.island.plugins.sendPendingIntent
 import com.sameerasw.essentials.island.plugins.soften
+import com.sameerasw.essentials.island.ui.components.IslandBitmap
+import com.sameerasw.essentials.island.ui.IslandMotion
 import com.sameerasw.essentials.island.ui.IslandStackOverlap
 import com.sameerasw.essentials.island.ui.components.NotificationBitmap
 import com.sameerasw.essentials.island.ui.components.NotificationGlyph
@@ -114,7 +122,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private var renderedView: NotificationView? = null
 
-    private fun isVisible(alert: ActiveNotificationAlert) = presentationFor(alert.packageName) != Presentation.HIDDEN
+    private fun visibleInShade(alert: ActiveNotificationAlert) =
+        presentationFor(alert.packageName) != Presentation.HIDDEN
+
+    private fun includeInStrip(alert: ActiveNotificationAlert) =
+        !alert.isSilent || !settings.isIslandNotifSkipSilentEnabled() ||
+            hub() && (alert.ongoing || settings.isIslandNotifHubIncludeSilent())
+
+    private fun isVisible(alert: ActiveNotificationAlert) = visibleInShade(alert) && includeInStrip(alert)
 
     internal fun onDisplayContextChanged() {
         val session = ctx ?: return
@@ -133,8 +148,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         resumeDeferred()
         if (alerts.isEmpty()) return
-        val view = NotificationView.project(alerts, currentIndex, presentationFor)
-        if (view == renderedView) return
+        val view = NotificationView.project(alerts, currentIndex, ::includeInStrip, presentationFor)
+        if (view == renderedView && !IslandShade.isOpen) return
         if (currentAlert()?.let(::isVisible) == false) {
             if (manualReading) {
                 manualReading = false
@@ -178,6 +193,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_OVERFLOW,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_SILENT,
+        SettingsRepository.KEY_ISLAND_NOTIF_DISMISS_ELASTICITY,
+        SettingsRepository.KEY_ISLAND_NOTIF_PREVIEW_LINES,
+        SettingsRepository.KEY_ISLAND_NOTIF_TAP_TO_EXPAND,
+        SettingsRepository.KEY_ISLAND_NOTIF_SUMMARIES,
+        SettingsRepository.KEY_ISLAND_NOTIF_DISMISSAL_UNDO,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_PANEL,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_GROUP,
         SettingsRepository.KEY_ISLAND_NOTIF_DISABLE_LOCKED,
@@ -376,9 +396,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private val timeoutRunnable = Runnable {
         countdown.cancel()
-        onTimeout()
+        if (!IslandShade.isOpen) onTimeout()
     }
     private val catchUpRunnable = Runnable {
+        if (IslandShade.isOpen) return@Runnable
         if (ctx?.isContentSuppressed?.invoke() == true) catchUpPaused = true else endSession()
     }
 
@@ -416,7 +437,197 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
     }
 
+    // Dismissals made in the shade, held back until it closes so they can be undone
+    private class Held(val timestamps: Map<String, Long>, val snooze: Boolean = false)
+
+    private val held = ArrayList<Held>()
+
+    private fun isHeld(alert: ActiveNotificationAlert) = held.any { (it.timestamps[alert.key] ?: Long.MIN_VALUE) >= alert.timestamp }
+
+    private fun hold(entry: Held) {
+        held.add(entry)
+        if (!settings.isIslandNotifDismissalUndoEnabled()) commitHeld()
+        syncShade()
+    }
+
+    private fun commitHeld() {
+        val pending = held.toList()
+        held.clear()
+        IslandShade.undoCount = 0
+        pending.forEach { entry ->
+            entry.timestamps.forEach { (key, timestamp) ->
+                // A notification that updated after it was swiped away is new content, so it stays
+                if (alerts.none { it.key == key && it.timestamp <= timestamp && it.panelClearable && visibleInShade(it) }) return@forEach
+                if (entry.snooze) {
+                    runCatching { NotificationListener.instance?.snoozeNotification(key, SHADE_SNOOZE_MS) }
+                } else {
+                    NotificationListener.dismissNotification(key)
+                }
+                onRemoved(key)
+            }
+        }
+    }
+
+    // While the shade is open the island only shows what arrived after it was opened
+    private var openedWith = emptyMap<String, Long>()
+    private var hideListed = false
+    private val hideListedRunnable = Runnable {
+        hideListed = true
+        render()
+    }
+
+    private fun renderUnlisted() {
+        val fresh = alerts.filter { isVisible(it) && it.timestamp > (openedWith[it.key] ?: Long.MIN_VALUE) }.sortedByDescending { it.timestamp }
+        val newest = fresh.firstOrNull()
+        if (newest == null) {
+            publish(null)
+            return
+        }
+        val stack = fresh.map { stackIconFor(it, current = it === newest) }
+        publish(itemFor(newest).let { it.withStack(queue = null, stack = stack) })
+    }
+
+    private val shadeHost = object : IslandShadeHost {
+        override fun onShadeOpened() {
+            cancelTimers()
+            IslandShade.elasticity = settings.getIslandNotifDismissElasticity()
+            IslandShade.previewLines = settings.getIslandNotifPreviewLines()
+            IslandShade.tapToExpand = settings.isIslandNotifTapToExpandEnabled()
+            IslandShade.groups = shadeGroups()
+            openedWith = alerts.associate { it.key to it.timestamp }
+            // Lets an open card finish collapsing before its item leaves the island
+            ctx?.mainHandler?.postDelayed(hideListedRunnable, IslandMotion.COLLAPSE_MS.toLong())
+        }
+
+        override fun onShadeClosed() {
+            ctx?.mainHandler?.removeCallbacks(hideListedRunnable)
+            hideListed = false
+            commitHeld()
+            render()
+            if (alerts.isNotEmpty()) scheduleTimeout()
+        }
+
+        override fun open(key: String) {
+            val alert = alerts.firstOrNull { it.key == key } ?: return
+            IslandShade.close()
+            openAlert(alert, fromShade = true)
+        }
+
+        override fun dismiss(key: String) {
+            val alert = alerts.firstOrNull { it.key == key } ?: return
+            hold(Held(mapOf(key to alert.timestamp)))
+        }
+
+        override fun dismissGroup(keys: List<String>) {
+            val timestamps = keys.mapNotNull { key ->
+                alerts.firstOrNull { it.key == key && !it.ongoing }?.let { key to it.timestamp }
+            }.toMap()
+            if (timestamps.isEmpty()) return
+            hold(Held(timestamps))
+        }
+
+        override fun snooze(key: String) {
+            val alert = alerts.firstOrNull { it.key == key } ?: return
+            hold(Held(mapOf(key to alert.timestamp), snooze = true))
+        }
+
+        override fun undo() {
+            held.clear()
+            syncShade()
+        }
+
+        override fun reply(key: String, action: NotificationActionItem, text: String) {
+            if (alerts.none { it.key == key }) return
+            val sent = !action.remoteInputs.isNullOrEmpty() && NotificationListener.instance?.performNotificationAction(action, text) == true
+            if (sent) Toast.makeText(context, R.string.island_reply_sent, Toast.LENGTH_SHORT).show() else open(key)
+        }
+
+        override fun runAction(key: String, action: NotificationActionItem) {
+            val alert = alerts.firstOrNull { it.key == key } ?: return
+            HapticUtil.performStrongTickHaptic(context)
+            if (action.pendingIntent != null) NotificationListener.instance?.performNotificationAction(action)
+        }
+
+        override fun clearAll() {
+            val dismissible = alerts.filter { visibleInShade(it) && it.panelClearable && !isHeld(it) }
+            if (dismissible.isEmpty()) return
+            hold(Held(dismissible.associate { it.key to it.timestamp }))
+        }
+    }
+
+    private fun shadeGroups(): List<ShadeGroup> {
+        val (priority, others) = alerts.filter { visibleInShade(it) && !isHeld(it) }.partition { it.ongoing || it.isConversation }
+        val (silent, normal) = others.partition { it.isSilent }
+        val top = priority
+            .sortedWith(compareByDescending<ActiveNotificationAlert> { it.isConversation }.thenByDescending { it.timestamp })
+            .map { ShadeGroup(it.key, listOf(shadeEntry(it)), collapsible = false, section = ShadeSection.Priority) }
+        val bottom = if (silent.isEmpty()) {
+            emptyList()
+        } else {
+            listOf(
+                ShadeGroup(
+                    key = "${ShadeSection.Silent}",
+                    entries = silent.sortedByDescending { it.timestamp }.map(::shadeEntry),
+                    collapsible = true,
+                    section = ShadeSection.Silent,
+                ),
+            )
+        }
+        return top + appGroups(normal, ShadeSection.Normal) + bottom
+    }
+
+    private fun appGroups(members: List<ActiveNotificationAlert>, section: ShadeSection): List<ShadeGroup> =
+        members.sortedByDescending { it.timestamp }
+            .groupBy { it.packageName }
+            .flatMap { (pkg, apps) ->
+                if (apps.size >= SHADE_COLLAPSE_COUNT) {
+                    listOf(ShadeGroup("$section:$pkg", apps.map(::shadeEntry), collapsible = true, section = section))
+                } else {
+                    apps.map { ShadeGroup(it.key, listOf(shadeEntry(it)), collapsible = false, section = section) }
+                }
+            }
+
+    private fun shadeEntry(alert: ActiveNotificationAlert): ShadeEntry {
+        val hidden = concealed()
+        val appName = appNameFor(context, alert)
+        val (sender, message) = if (hidden) appName to "" else senderAndMessage(context, alert)
+        val appIcon = alert.appIcon ?: alert.icon
+        val chatIcon = alert.chatIcon.takeUnless { hidden && hidesChatPictures() }
+        val conversation = alert.isConversation
+        val face = if (conversation) chatIcon ?: appIcon else appIcon
+        return ShadeEntry(
+            key = alert.key,
+            appName = appName,
+            title = sender,
+            message = message,
+            fullMessage = if (hidden) "" else alert.expandedText ?: message,
+            timestamp = alert.timestamp,
+            accent = alert.appColor?.let { Color(soften(it)) },
+            image = alert.image.takeUnless { hidden },
+            actions = if (hidden) emptyList() else alert.actions,
+            dismissible = alert.panelClearable,
+            snoozable = alert.panelClearable && snoozeAvailable(),
+            conversation = conversation,
+            thumbnail = if (hidden) null else alert.image ?: chatIcon.takeUnless { conversation },
+            badge = if (conversation && chatIcon != null) ({ size -> AlertIcon(alert, appIcon, size, circle = true) }) else null,
+            shelfIcon = { size -> IslandBitmap(alert.smallIcon ?: appIcon, size, tint = LocalContentColor.current.takeIf { alert.smallIcon != null }, fallbackRes = R.drawable.rounded_notifications_unread_24) },
+            icon = { size -> AlertIcon(alert, face, size, circle = true) },
+        )
+    }
+
+    private fun syncShade() {
+        if (!IslandShade.isOpen) return
+        IslandShade.previewLines = settings.getIslandNotifPreviewLines()
+        IslandShade.undoCount = alerts.count(::isHeld)
+        if (alerts.none(::visibleInShade) || lockedOut()) {
+            IslandShade.close()
+        } else {
+            IslandShade.groups = shadeGroups()
+        }
+    }
+
     override fun onStart() {
+        IslandShade.host = shadeHost
         if (!registered) {
             NotificationListener.addNotificationAlertListener(listener)
             registered = true
@@ -424,6 +635,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     override fun onStop() {
+        IslandShade.close()
+        held.clear()
+        ShadeSummaries.clear()
+        IslandShade.host = null
         if (registered) {
             NotificationListener.removeNotificationAlertListener(listener)
             registered = false
@@ -451,7 +666,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         val useHub = hub()
         val allowed = allowedPackages()
-        alerts.filter { (!useHub && (it.hubOnly || it.ongoing)) || !passesFilters(it, useHub, allowed) }
+        alerts.filter { (!useHub && (it.hubOnly || it.ongoing)) || !passesFilters(it, useHub, allowed, includeSilent = useHub) }
             .forEach { removeQuietly(it.key) }
         if (alerts.isEmpty()) clearAll() else render()
         if (useHub) syncNotifications() else invalidateSnapshot()
@@ -494,7 +709,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun applyHub(allLive: List<ActiveNotificationAlert>) {
         val allowed = allowedPackages()
-        val filtered = allLive.filter { passesFilters(it, true, allowed) }
+        val filtered = allLive.filter { passesFilters(it, true, allowed, includeSilent = true) }
         val grouped = conversationsEnabled()
         val live = if (grouped) {
             filtered.distinctBy { alert -> alert.conversationId?.takeIf { alert.isConversation && !alert.ongoing } ?: alert.key }
@@ -564,7 +779,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun addSilently(alert: ActiveNotificationAlert) {
-        if (!passesFilters(alert, forHub = true)) {
+        if (!passesFilters(alert, forHub = true, includeSilent = true)) {
             removeQuietly(alert.key)
             render()
             return
@@ -588,6 +803,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     override fun onSuppressionChanged(suppressed: Boolean) {
         val c = ctx ?: return
         if (suppressed) {
+            IslandShade.close()
             if (catchingUp) {
                 c.mainHandler.removeCallbacks(catchUpRunnable)
                 catchUpPaused = true
@@ -634,8 +850,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         alert: ActiveNotificationAlert,
         forHub: Boolean = false,
         allowed: Set<String>? = allowedPackages(),
+        includeSilent: Boolean = false,
     ): Boolean {
-        if (alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
+        if (!includeSilent && alert.isSilent && settings.isIslandNotifSkipSilentEnabled() && (!forHub || (!alert.ongoing && !settings.isIslandNotifHubIncludeSilent()))) return false
         if (alert.blockedByDnd && settings.isIslandNotifFollowDndEnabled()) return false
         if (isOtp(alert) && settings.isIslandOtpBypassFilterEnabled()) return true
         return allowed == null || alert.packageName in allowed
@@ -766,7 +983,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         }
         c.mainHandler.removeCallbacks(catchUpRunnable)
         catchingUp = false
-        if ((queueEnabled() || replying || manualReading) && alerts.isNotEmpty() && showingHere()) {
+        if (IslandShade.isOpen || (queueEnabled() || replying || manualReading) && alerts.isNotEmpty() && showingHere()) {
             alerts.addLast(alert)
             trimQueue(maxQueue(), preserveNewest = true)
             render()
@@ -1154,8 +1371,30 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (reExpand) ctx?.request?.invoke(PluginRequest.Expand(ITEM_KEY))
     }
 
+    private fun updateSummaries() {
+        if (concealed() || lockedOut()) {
+            ShadeSummaries.clear()
+            return
+        }
+        val grouped = alerts.filter { visibleInShade(it) && !it.ongoing && !it.isConversation && !it.isSilent && otpCodeOf(it) == null }
+            .groupBy { it.packageName }
+            .filterValues { it.size >= SHADE_COLLAPSE_COUNT }
+        val ai = settings.isIslandNotifSummariesEnabled()
+        grouped.forEach { (pkg, members) ->
+            val lines = members.sortedByDescending { it.timestamp }.map { senderAndMessage(context, it) }
+            ShadeSummaries.update(context, "${ShadeSection.Normal}:$pkg", pkg, appNameFor(context, members.first()), lines, ai)
+        }
+        ShadeSummaries.retain(grouped.keys.mapTo(HashSet()) { "${ShadeSection.Normal}:$it" })
+    }
+
     private fun render() {
-        val view = NotificationView.project(alerts, currentIndex, presentationFor)
+        updateSummaries()
+        syncShade()
+        if (IslandShade.isOpen && hideListed) {
+            renderUnlisted()
+            return
+        }
+        val view = NotificationView.project(alerts, currentIndex, ::includeInStrip, presentationFor)
         renderedView = view
         val visible = view.visible
         val stable = showingHere() || touchPaused || openingManually
@@ -1306,8 +1545,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
     }
 
-    private fun dismissAlert(alert: ActiveNotificationAlert) {
-        if (listOf(alert).panelClearKeys(alerts.filter(::isVisible)).isEmpty()) return
+    private fun dismissAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
+        val visible = if (fromShade) alerts.filter(::visibleInShade) else alerts.filter(::isVisible)
+        if (listOf(alert).panelClearKeys(visible).isEmpty()) return
         if (alert.key.startsWith("simulated_")) onRemoved(alert.key) else NotificationListener.dismissNotification(alert.key)
     }
 
@@ -1402,15 +1642,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
         )
     }
 
-    private fun openAlert(alert: ActiveNotificationAlert) {
-        if (alerts.none { it === alert } || !isVisible(alert)) return
+    private fun openAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
+        if (alerts.none { it === alert } || !visibleInShade(alert) || lockedOut()) return
+        if (!fromShade && !includeInStrip(alert)) return
         val openedContent = sendPendingIntent(context, alert.contentIntent)
         if (!openedContent && !tryLaunchPackage(context, alert.packageName)) return
         // Opening the app as a fallback does not prove that the conversation was opened.
         if (openedContent && alert.panelClearable && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) {
-            dismissAlert(alert)
+            dismissAlert(alert, fromShade)
         }
-        if (currentAlert() === alert) popCurrent(reExpand = false)
+        if (!fromShade && currentAlert() === alert) popCurrent(reExpand = false)
     }
 
     private fun hidesChatPictures() = settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_CONCEAL_CHAT_PICTURES, false)
@@ -1662,6 +1903,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
         private const val MAX_QUEUE = 20
         private const val HUB_MAX_QUEUE = 200
         private const val AUTO_CELL_ICONS = 4
+        private const val SHADE_COLLAPSE_COUNT = 3
+        private const val SHADE_SNOOZE_MS = 60 * 60_000L
         private const val COPIED_MS = 1_500L
 
         private val GENERIC_TITLES = setOf(
