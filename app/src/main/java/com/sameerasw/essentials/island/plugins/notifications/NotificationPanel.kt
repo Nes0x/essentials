@@ -6,6 +6,13 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectHorizontalDragGestures
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.rememberUpdatedState
+import com.sameerasw.essentials.island.model.ShadeEntry
+import com.sameerasw.essentials.island.ui.NotificationActions
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -53,10 +60,12 @@ internal fun NotificationPanel(
     scope: IslandExpandedScope,
     rows: List<ActiveNotificationAlert>,
     onClear: (List<ActiveNotificationAlert>) -> Unit,
+    entryFor: (ActiveNotificationAlert) -> ShadeEntry,
+    open: (ActiveNotificationAlert) -> Unit,
     icon: @Composable (ActiveNotificationAlert) -> Unit,
 ) {
     var expandedKey by remember { mutableStateOf<String?>(null) }
-    val rowKeys = rows.map { it.key }
+    val rowKeys = remember(rows) { rows.map { it.key } }
     LaunchedEffect(rowKeys) {
         if (expandedKey !in rowKeys) expandedKey = null
     }
@@ -92,9 +101,25 @@ internal fun NotificationPanel(
                 val title = alert.title.ifBlank { alert.appName ?: alert.packageName }
                 val expanded = expandedKey == alert.key
                 val preview = alert.text.ifBlank { alert.expandedText.orEmpty() }
-                Column(Modifier.fillMaxWidth()) {
+                var drag by remember { mutableFloatStateOf(0f) }
+                val clear by rememberUpdatedState { onClear(listOf(alert)) }
+                Column(Modifier.fillMaxWidth().graphicsLayer { translationX = drag }) {
                     Row(
                         Modifier.fillMaxWidth()
+                            .pointerInput(alert.key, alert.panelClearable) {
+                                if (!alert.panelClearable) return@pointerInput
+                                detectHorizontalDragGestures(
+                                    onDragCancel = { drag = 0f },
+                                    onDragEnd = {
+                                        val dismiss = kotlin.math.abs(drag) >= size.width * 0.35f
+                                        drag = 0f
+                                        if (dismiss) clear()
+                                    },
+                                ) { change, dx ->
+                                    change.consume()
+                                    drag += dx
+                                }
+                            }
                             .clickable { expandedKey = togglePanelExpandedKey(expandedKey, alert.key) }
                             .heightIn(min = 64.dp).padding(horizontal = inset),
                         verticalAlignment = Alignment.CenterVertically,
@@ -143,6 +168,10 @@ internal fun NotificationPanel(
                         exit = shrinkVertically(IslandMotion.collapseSize) + fadeOut(IslandMotion.contentOut()),
                     ) {
                         Column(Modifier.fillMaxWidth().padding(start = inset + 40.dp, end = inset, bottom = 12.dp)) {
+                            TextButton(onClick = { open(alert) }) {
+                                Text(stringResource(R.string.panel_open_notification))
+                            }
+                            NotificationActions(entryFor(alert), scope)
                             val details = alert.readableNotificationText(alert.text, alert.isConversation)
                             if (details.isNotBlank()) {
                                 Text(

@@ -1,5 +1,11 @@
 # Changelog
 
+## 23.1
+
+- Choose the quick panel, Essentials shade or Android notifications for bubble gestures. Adjust the top edge activation area or leave it off.
+- Reply, snooze, open and use notification actions in expanded quick panel rows. Swipe clearable rows away.
+- Share shelf calculations while scrolling the Essentials shade and retain inline previews, silent notification grouping and display rules.
+
 ## 23.0
 
 - Sync with original Essentials 23.0 while retaining the fork’s Island settings and Tasker compatibility.

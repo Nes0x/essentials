@@ -50,6 +50,15 @@ interface IslandShadeHost {
 }
 
 object IslandShade {
+    internal var gestures by mutableStateOf(NotificationGestures())
+    internal var openPanel: ((PanelAction, Float) -> Unit)? = null
+
+    internal fun dispatch(action: PanelAction, origin: Float): Boolean {
+        if (action == PanelAction.DEFAULT) return false
+        if (action != PanelAction.OFF) openPanel?.invoke(gestures.resolve(action), origin)
+        return true
+    }
+
     var isOpen by mutableStateOf(false)
         private set
     var originPx by mutableFloatStateOf(0f)

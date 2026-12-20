@@ -1,5 +1,7 @@
 package com.sameerasw.essentials.island.service
 
+import com.sameerasw.essentials.island.model.PanelAction
+import com.sameerasw.essentials.island.model.NotificationGestures
 import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
@@ -138,6 +140,7 @@ class IslandCoordinator(
     private val wm by lazy { service.getSystemService(Context.WINDOW_SERVICE) as WindowManager }
     private val keyguardManager by lazy { service.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager }
     private val windowHost by lazy { IslandWindowHost(service, wm) }
+    private val notificationEdge by lazy { NotificationEdge(service, wm) }
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
 
     private val controller = IslandController(
@@ -271,7 +274,17 @@ class IslandCoordinator(
     private fun gesturesBlockedByOrientation() =
         settings.isIslandAlwaysGesturesEnabled() && settings.isIslandAlwaysGesturesPortraitOnlyEnabled() && isLandscape
 
+    private fun syncNotificationEdge() {
+        val gestures = IslandShade.gestures
+        val enabled = running && gestures.edge > 0 && gestures.panel != PanelAction.SYSTEM &&
+            !isScreenOff && keyguardManager?.isKeyguardLocked != true && !isContentSuppressed &&
+            !IslandShade.isOpen && settings.isIslandShowNotificationsEnabled() &&
+            !(isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled())
+        notificationEdge.update(gestures, enabled)
+    }
+
     private fun syncGestureHitbox() {
+        syncNotificationEdge()
         val duoVisibleInOrientation = !(settings.isFoldableDevice() && settings.isDuoHiddenInCurrentOrientation())
         val duoTakesTap = duoVisibleInOrientation &&
             (settings.isDuoOnlyWhenIslandDismissed() || (settings.isDuoIslandCombined() && settings.hasDuoGestures()))
@@ -626,6 +639,7 @@ class IslandCoordinator(
         }
         controller.setBriefOnlySources(briefOnly)
         val keyguardLocked = keyguardManager?.isKeyguardLocked == true
+        syncNotificationEdge()
         controller.setVisibilityRules(
             onLauncher, isLandscape, launcherModes, rotationModes, chipOverrides,
             locked = isScreenOff || keyguardLocked,
@@ -770,6 +784,7 @@ class IslandCoordinator(
         }
         if (running) return
         running = true
+        IslandShade.gestures = NotificationGestures.load(settings)
         revealing = true
         controller.setSuppressed(true)
         applyVisibilityRules()
@@ -787,7 +802,10 @@ class IslandCoordinator(
         windowHost.onSurfaceTouch = ::onSurfaceTouch
         windowHost.onOutsideTouch = ::onOutsideTouch
         windowHost.hiddenTouch = hiddenGestures::onTouch
-        IslandShade.onOpenChanged = { open -> if (open) showShade() else shadeWindow.setInteractive(false) }
+        IslandShade.onOpenChanged = { open ->
+            syncNotificationEdge()
+            if (open) showShade() else shadeWindow.setInteractive(false)
+        }
         val attached = windowHost.attach(geo) {
             val state by controller.state.collectAsState()
             IslandThemed { layoutSpec ->
@@ -803,6 +821,7 @@ class IslandCoordinator(
         // Fails until the accessibility service is connected; onServiceConnected calls updateState() again.
         if (!attached) {
             running = false
+            notificationEdge.remove()
             revealing = false
             newScope.cancel()
             scope = null
@@ -1019,6 +1038,7 @@ class IslandCoordinator(
         IslandStillness.set(false)
         revealing = false
         running = false
+        notificationEdge.remove()
         if (notifications.touchPaused) controller.setUserHold(false)
         controller.holdFocus = false
         controller.setItems(PREVIEW_SOURCE, emptyList())
@@ -1416,6 +1436,11 @@ class IslandCoordinator(
 
     override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
         key ?: return
+        if (key == NotificationGestures.KEY) {
+            IslandShade.gestures = NotificationGestures.load(settings)
+            applyVisibilityRules()
+            return
+        }
         val baseKey = key.substringBefore('@')
         if (baseKey == SettingsRepository.KEY_ADAPTIVE_VISUAL_QUALITY) {
             refreshThermalMonitor()

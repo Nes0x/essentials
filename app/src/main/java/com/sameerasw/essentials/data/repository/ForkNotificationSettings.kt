@@ -8,6 +8,7 @@ internal object ForkNotificationSettings {
     const val DURATIONS = "island_notif_durations"
     const val CONVERSATIONS = "island_notif_conversations"
     const val HUB_PANEL = "island_notif_hub_panel"
+    const val GESTURES = "island_notification_gestures_v1"
     const val SKIP_SHOWN = "island_notif_skip_shown"
     const val KEEP_READING = "island_notif_keep_reading"
 

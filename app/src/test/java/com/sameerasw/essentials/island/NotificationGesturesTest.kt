@@ -1,0 +1,33 @@
+package com.sameerasw.essentials.island
+
+import com.sameerasw.essentials.island.model.NotificationGestures
+import com.sameerasw.essentials.island.model.PanelAction
+import org.junit.Assert.assertEquals
+import org.junit.Test
+
+class NotificationGesturesTest {
+    @Test fun legacyPanelSelectionOnlyChangesTheDefaultDestination() {
+        for (enabled in listOf(false, true)) {
+            val gestures = NotificationGestures.parse(null, enabled)
+            assertEquals(if (enabled) PanelAction.QUICK else PanelAction.ESSENTIALS, gestures.resolve(gestures.hold))
+            assertEquals(PanelAction.DEFAULT, gestures.tap)
+            assertEquals(PanelAction.DEFAULT, gestures.swipe)
+            assertEquals(0, gestures.edge)
+        }
+    }
+
+    @Test fun explicitActionsStayIndependentWhenThePreferredPanelChanges() {
+        val gestures = NotificationGestures.parse("SYSTEM,OFF,QUICK,SELECTED,50,true", false)
+        assertEquals(PanelAction.OFF, gestures.resolve(gestures.tap))
+        assertEquals(PanelAction.QUICK, gestures.resolve(gestures.hold))
+        assertEquals(PanelAction.SYSTEM, gestures.resolve(gestures.swipe))
+        assertEquals(50, gestures.edge)
+        assertEquals(true, gestures.right)
+    }
+
+    @Test fun unsupportedPreferencesCannotSelectRecursiveActionsOrAnInvalidWidth() {
+        assertEquals(NotificationGestures(), NotificationGestures.parse("SELECTED,unknown,DEFAULT,?,bad", false))
+        assertEquals(100, NotificationGestures.parse(",,,,120", false).edge)
+        assertEquals(0, NotificationGestures.parse(",,,,-1", false).edge)
+    }
+}
