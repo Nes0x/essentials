@@ -40,6 +40,7 @@ class DeepLinksTest {
             Triple("island-behavior", "Island interactions", "island_swipe_switch_bubbles"),
             Triple("island-interactions", "Island", "island_brief_app_search"),
             Triple("island", "Island notifications", "island_notif_hub"),
+            Triple("island-notifications", "Island behavior", "island_notif_peek_style"),
             Triple("island-notifications", "Island", "island_show_notifications"),
         )
         for ((slug, screen, key) in moves) {

@@ -1219,6 +1219,7 @@ object FeatureRegistry {
                             R.string.island_brief_options_title,
                             "island_brief_app_search",
                         ),
+                        SearchSetting(R.string.island_shade_theme_title, R.string.island_notif_shade_section, "island_shade_theme"),
                         SearchSetting(
                             R.string.island_brief_sections_title,
                             R.string.island_brief_options_title,
@@ -1341,6 +1342,11 @@ object FeatureRegistry {
                             R.string.island_notif_hub_desc,
                             "island_notif_hub",
                         ),
+                        SearchSetting(R.string.island_notif_dismiss_elasticity, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_dismiss_elasticity"),
+                        SearchSetting(R.string.island_notif_preview_lines_title, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_preview_lines"),
+                        SearchSetting(R.string.island_notif_tap_to_expand, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_tap_to_expand"),
+                        SearchSetting(R.string.island_notif_summaries, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_summaries"),
+                        SearchSetting(R.string.island_notif_dismissal_undo, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_dismissal_undo"),
                         SearchSetting(
                             R.string.island_notif_themed_bubble_title,
                             R.string.island_notif_hub_title,
@@ -1377,11 +1383,6 @@ object FeatureRegistry {
                             "island_notif_follow_dnd",
                         ),
                         SearchSetting(R.string.bubble_mode_title, R.string.bubble_mode_desc, "island_bubbles"),
-                        SearchSetting(
-                            R.string.island_notif_condensed_info_title,
-                            R.string.island_notif_peek_style_search_desc,
-                            "island_notif_peek_style",
-                        ),
                         SearchSetting(
                             R.string.island_notif_conversations_title,
                             R.string.island_notif_conversations_desc,

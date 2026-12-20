@@ -2076,6 +2076,14 @@ fun IslandNotificationSettingsUI(
             exit = fadeOut() + shrinkVertically(),
         ) {
             IslandSettingsSection(R.string.island_notif_section_heads_up) {
+                IslandSettingsShortcut(
+                    iconRes = R.drawable.rounded_motion_play_24,
+                    titleRes = R.string.island_notif_condensed_info_title,
+                    descriptionRes = R.string.island_notif_peek_style_search_desc,
+                    featureId = ISLAND_BEHAVIOR_FEATURE_ID,
+                    settingKey = "island_notif_peek_style",
+                    modifier = Modifier.highlight("island_notif_peek_style", highlightSetting),
+                )
                 val peekStyle = viewModel.islandNotifPeekStyle.value
                 AnimatedVisibility(
                     visible = peekStyle == SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_EXPANDED,

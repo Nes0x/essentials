@@ -2,6 +2,12 @@
 
 [Host architecture](ISLAND.md) · [Maintenance](FORK.md)
 
+## Upgrading to 23.1
+
+The quick notification panel still opens on a long press when enabled in the notification hub. With it off, hold the notification bubble to open the shade. The expanded notification stack also offers a shortcut to the shade. Try undo before closing it. The shade can list silent alerts separately even when their icons are hidden. Display rules, DND and lock-screen restrictions still apply.
+
+Choose the notification preview style in Behavior. Old preview links open that screen. Inline previews keep the side bubbles visible. Existing line preview and conversation settings are preserved.
+
 ## Upgrading to 23.0
 
 Brief now supports ordered and hidden sections, provider cards and alternate card layouts. The fork retains its two-line header and device battery-style settings. Existing values are preserved; review Brief after updating to customize the new layout.

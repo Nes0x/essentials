@@ -87,7 +87,6 @@ import androidx.compose.runtime.CompositionLocalProvider
 import com.sameerasw.essentials.island.plugins.brief.BriefCarouselItem
 import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.island.model.SideBubblePriority
-import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.plugins.brief.BriefMore
 import com.sameerasw.essentials.island.plugins.brief.BriefMoreRow
 import com.sameerasw.essentials.island.plugins.brief.BriefPlugin

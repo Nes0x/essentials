@@ -54,6 +54,7 @@ import com.sameerasw.essentials.island.plugins.BaseIslandPlugin
 import com.sameerasw.essentials.island.plugins.tryLaunchPackage
 import com.sameerasw.essentials.island.plugins.sendPendingIntent
 import com.sameerasw.essentials.island.plugins.soften
+import com.sameerasw.essentials.island.ui.components.IslandBitmap
 import com.sameerasw.essentials.island.ui.IslandMotion
 import com.sameerasw.essentials.island.ui.IslandStackOverlap
 import com.sameerasw.essentials.island.ui.components.NotificationBitmap
@@ -148,7 +149,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         resumeDeferred()
         if (alerts.isEmpty()) return
         val view = NotificationView.project(alerts, currentIndex, ::includeInStrip, presentationFor)
-        if (view == renderedView) return
+        if (view == renderedView && !IslandShade.isOpen) return
         if (currentAlert()?.let(::isVisible) == false) {
             if (manualReading) {
                 manualReading = false
@@ -192,6 +193,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_CHAT_PICTURES,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_OVERFLOW,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_SILENT,
+        SettingsRepository.KEY_ISLAND_NOTIF_DISMISS_ELASTICITY,
+        SettingsRepository.KEY_ISLAND_NOTIF_PREVIEW_LINES,
+        SettingsRepository.KEY_ISLAND_NOTIF_TAP_TO_EXPAND,
+        SettingsRepository.KEY_ISLAND_NOTIF_SUMMARIES,
+        SettingsRepository.KEY_ISLAND_NOTIF_DISMISSAL_UNDO,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_PANEL,
         SettingsRepository.KEY_ISLAND_NOTIF_HUB_GROUP,
         SettingsRepository.KEY_ISLAND_NOTIF_DISABLE_LOCKED,
@@ -504,11 +510,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         override fun open(key: String) {
             val alert = alerts.firstOrNull { it.key == key } ?: return
             IslandShade.close()
-            if (!sendPendingIntent(context, alert.contentIntent)) launchPackage(context, alert.packageName)
-            if (!alert.ongoing && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) {
-                NotificationListener.dismissNotification(key)
-                onRemoved(key)
-            }
+            openAlert(alert, fromShade = true)
         }
 
         override fun dismiss(key: String) {
@@ -1543,8 +1545,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
     }
 
-    private fun dismissAlert(alert: ActiveNotificationAlert) {
-        if (listOf(alert).panelClearKeys(alerts.filter(::isVisible)).isEmpty()) return
+    private fun dismissAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
+        val visible = if (fromShade) alerts.filter(::visibleInShade) else alerts.filter(::isVisible)
+        if (listOf(alert).panelClearKeys(visible).isEmpty()) return
         if (alert.key.startsWith("simulated_")) onRemoved(alert.key) else NotificationListener.dismissNotification(alert.key)
     }
 
@@ -1639,15 +1642,16 @@ class NotificationsPlugin : BaseIslandPlugin() {
         )
     }
 
-    private fun openAlert(alert: ActiveNotificationAlert) {
-        if (alerts.none { it === alert } || !isVisible(alert)) return
+    private fun openAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
+        if (alerts.none { it === alert } || !visibleInShade(alert) || lockedOut()) return
+        if (!fromShade && !includeInStrip(alert)) return
         val openedContent = sendPendingIntent(context, alert.contentIntent)
         if (!openedContent && !tryLaunchPackage(context, alert.packageName)) return
         // Opening the app as a fallback does not prove that the conversation was opened.
         if (openedContent && alert.panelClearable && (alert.autoCancel || settings.isIslandNotifForceDismissOnOpen())) {
-            dismissAlert(alert)
+            dismissAlert(alert, fromShade)
         }
-        if (currentAlert() === alert) popCurrent(reExpand = false)
+        if (!fromShade && currentAlert() === alert) popCurrent(reExpand = false)
     }
 
     private fun hidesChatPictures() = settings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_CONCEAL_CHAT_PICTURES, false)

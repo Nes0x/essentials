@@ -130,7 +130,7 @@ android {
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())
 
-        val whatsNewCounter = 11
+        val whatsNewCounter = 12
         buildConfigField("int", "WHATS_NEW_COUNTER", whatsNewCounter.toString())
         buildConfigField("int", "REQUIRED_WEAR_VERSION_CODE", "10")
         buildConfigField("boolean", "DEV_BUILD", "false")

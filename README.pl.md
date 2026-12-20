@@ -22,6 +22,10 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 - W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień.
 - Polskie nazwy są prostsze. Małe ikony przy ustawieniach pokazują dodatkowe informacje i podpowiedzi.
 
+## Co nowego w wersji 23.1?
+
+Przytrzymaj dymek powiadomień, aby otworzyć kurtynę, odpowiedzieć na wiadomość lub odłożyć powiadomienie. Jeśli wolisz podręczny panel, włącz go w centrum powiadomień. W sekcji **Zachowanie** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
+
 ## Co nowego w wersji 23?
 
 - **Z oryginalnego Essentials:** Podsumowanie z wyszukiwarką aplikacji i kartami na żywo, nowy układ odtwarzacza oraz grupowanie minutników.

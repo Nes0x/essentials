@@ -170,7 +170,11 @@ object DeepLinks {
                 "island_swipe_switch_bubbles" -> "Island interactions"
                 else -> featureId
             }
-            "Island notifications" -> if (second == "island_show_notifications") "Island" else featureId
+            "Island notifications" -> when (second) {
+                "island_show_notifications" -> "Island"
+                "island_notif_peek_style" -> "Island behavior"
+                else -> featureId
+            }
             "Island interactions" -> if (second == "island_brief_app_search") "Island" else featureId
             else -> featureId
         }

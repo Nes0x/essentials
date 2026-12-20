@@ -47,6 +47,21 @@ object WhatsNewRegistry {
 
     val releases: Map<String, List<WhatsNewItem>> =
         mapOf(
+            "23.1" to listOf(
+                WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_notif_peek_style"),
+                WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_inline_peek"),
+                WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, "island_shade_theme"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notification_hub_options_island_notif_dismiss_elasticity"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notification_hub_options_island_notif_preview_lines"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notification_hub_options_island_notif_tap_to_expand"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notification_hub_options_island_notif_summaries"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notification_hub_options_island_notif_dismissal_undo"),
+                WhatsNewItem("Text Snippets"),
+                WhatsNewItem("Statusbar icons"),
+                WhatsNewItem("Duo"),
+                WhatsNewItem(ISLAND_MEDIA_FEATURE_ID),
+            ),
             "23.0-beta.4" to
                 listOf(
                     WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED),
