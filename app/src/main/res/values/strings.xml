@@ -4882,7 +4882,7 @@
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
     <string name="panel_edge">Top edge width · %1$d%%</string>
-    <string name="panel_edge_hint">Swipe down from this part of the top edge. Set to zero to disable. Android may reserve the status bar for system gestures.</string>
+    <string name="panel_edge_hint">Swipe down on the selected side. If Android still opens its own panel, turn on Start just below the status bar and swipe just below the icons. Choose one side to leave room for Android on the other.</string>
     <string name="panel_right">Start on the right</string>
     <string name="panel_reset">Restore panel defaults</string>
     <string name="panel_open_notification">Open notification</string>

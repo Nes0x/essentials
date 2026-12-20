@@ -24,7 +24,7 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 
 ## Co nowego w wersji 23.1?
 
-W centrum powiadomień wyspy przypisz dotknięcie, przytrzymanie i przesunięcie w bok do panelu podręcznego, kurtyny Essentials lub panelu Androida. Możesz wyłączyć gesty lub przywrócić ustawienia domyślne. Strefa przeciągania od góry może obejmować część lub całą szerokość ekranu. Android może zastrzec gesty systemowe. W sekcji **Zachowanie** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
+W centrum powiadomień wyspy przypisz dotknięcie, przytrzymanie i przesunięcie w bok do panelu podręcznego, kurtyny Essentials lub panelu Androida. Możesz wyłączyć gesty lub przywrócić ustawienia domyślne. Strefa przeciągania dopasowuje się do paska stanu po wybranej stronie. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz jedną stronę, aby po drugiej nadal otwierać panel Androida. W sekcji **Zachowanie** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
 
 Dotknięcie ikony otwiera powiadomienie od razu. Dotknij wpisu, aby go rozwinąć, a następnie treści, aby otworzyć. Akcje są pod podglądem. Przesuń wpis lub podgląd w bok, aby usunąć powiadomienie. Wybierz lewą lub prawą połowę albo całą szerokość ekranu. Jeśli Android przechwytuje gest, włącz przeciąganie tuż pod paskiem stanu.
 

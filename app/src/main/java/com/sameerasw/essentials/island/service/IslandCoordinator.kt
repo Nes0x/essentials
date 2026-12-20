@@ -278,7 +278,7 @@ class IslandCoordinator(
         val gestures = IslandShade.gestures
         val enabled = running && gestures.edge > 0 && gestures.panel != PanelAction.SYSTEM &&
             !isScreenOff && keyguardManager?.isKeyguardLocked != true && !isContentSuppressed &&
-            !IslandShade.isOpen && settings.isIslandShowNotificationsEnabled() &&
+            !isShadeExpanded && !IslandShade.isOpen && settings.isIslandShowNotificationsEnabled() &&
             !(isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled())
         notificationEdge.update(gestures, enabled)
     }
@@ -731,6 +731,7 @@ class IslandCoordinator(
             syncGestureHitbox()
         } else if (running) {
             applyConfig()
+            syncNotificationEdge()
         }
     }
 
@@ -1479,6 +1480,7 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_HIDE_WHEN_SCREEN_OFF, SettingsRepository.KEY_ISLAND_SHOW_WHEN -> applySuppression()
             in LAUNCHER_ONLY_KEYS, SettingsRepository.KEY_ISLAND_PROVIDERS_LAUNCHER_ONLY -> applyVisibilityRules()
             SettingsRepository.KEY_ISLAND_PROVIDERS_ON_UPDATE, SettingsRepository.KEY_ISLAND_PEEK_DURATION_MS -> applyUpdateOnly()
+            SettingsRepository.KEY_ISLAND_SHOW_NOTIFICATIONS -> syncNotificationEdge()
             SettingsRepository.KEY_ISLAND_HIDE_ON_SHADE -> applySuppression()
             SettingsRepository.KEY_ISLAND_PREVIEW_RING -> if (running) applyPreviewRing()
             SettingsRepository.KEY_ISLAND_PREVIEW_STAGE -> applyPreviewStage()
