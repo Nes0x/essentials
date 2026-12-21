@@ -28,9 +28,9 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 - **Position and size** controls the camera cutout and bubbles. **Visuals** controls colors and effects. Enable transparency to adjust progressive blur.
 - **Timers and stopwatches** includes screen recording. Use the settings button next to an enabled source to configure it. Turning a parent option off keeps its saved choices.
 
-## What’s new in version 23.1
+## Notification panels and gestures
 
-In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls. Choose inline previews in **Visibility and previews**. Text snippets now support dates, times and cursor placement.
+In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
 
 Tap a notification icon to open it immediately. Tap a row to expand it, then tap the content to open it. Actions appear below the preview. Swipe the row or preview sideways to dismiss it.
 

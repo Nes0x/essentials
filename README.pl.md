@@ -28,9 +28,9 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 - W sekcji **Położenie i rozmiar** dostosujesz wyspę do wycięcia aparatu i ustawisz dymki. W sekcji **Wygląd** wybierzesz kolory i efekty. Włącz przezroczystość, aby dostosować stopniowe rozmycie.
 - **Minutniki i stopery** obejmują też nagrywanie ekranu. Aby zmienić opcje źródła, dotknij koła zębatego obok włączonego przełącznika. Wyłączenie funkcji zachowuje jej ustawienia.
 
-## Co nowego w wersji 23.1?
+## Panele powiadomień i gesty
 
-W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Stuknij **Wyczyść wszystko**, aby usunąć powiadomienia, które można zamknąć. Nie musisz przytrzymywać przycisku. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy. W sekcji **Widoczność i podglądy** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
+W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Stuknij **Wyczyść wszystko**, aby usunąć powiadomienia, które można zamknąć. Nie musisz przytrzymywać przycisku. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy.
 
 Dotknięcie ikony otwiera powiadomienie od razu. Dotknij wpisu, aby go rozwinąć, a następnie treści, aby otworzyć. Akcje są pod podglądem. Przesuń wpis lub podgląd w bok, aby usunąć powiadomienie.
 
