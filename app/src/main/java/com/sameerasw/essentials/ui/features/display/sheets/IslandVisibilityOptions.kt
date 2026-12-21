@@ -1,14 +1,10 @@
 package com.sameerasw.essentials.ui.features.display.sheets
 
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -24,7 +20,8 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.IslandChips
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
-import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenu
+import com.sameerasw.essentials.ui.core.cards.ConfigPickerItem
+import com.sameerasw.essentials.ui.modifiers.LocalHighlightSetting
 import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenuItem
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
@@ -103,7 +100,8 @@ fun IslandVisibilityOptions(
                 settings.setIslandRotationMode(entryId, it)
             },
         )
-        if (showBriefOnly) {
+        val target = LocalHighlightSetting.current
+        if (showBriefOnly && (settings.isIslandBriefEnabled() || target == "island_visibility_${entryId}_island_brief_only_title")) {
             var briefOnly by remember(entryId) { mutableStateOf(settings.isIslandBriefOnly(entryId)) }
             IconToggleItem(
                 iconRes = R.drawable.rounded_calendar_today_24,
@@ -119,7 +117,9 @@ fun IslandVisibilityOptions(
             )
         }
         val bubbleSource = entryChipGroup(entryId)
-        if (bubbleSource in IslandChips.bubbleable) {
+        if (bubbleSource in IslandChips.bubbleable &&
+            (settings.isIslandSecondaryBubbleEnabled() || target == "island_visibility_${entryId}_island_show_in_bubble_title")
+        ) {
             var bubbled by remember(entryId) { mutableStateOf(settings.isIslandShowInBubble(bubbleSource)) }
             IconToggleItem(
                 iconRes = R.drawable.rounded_bubble_24,
@@ -134,7 +134,9 @@ fun IslandVisibilityOptions(
                 modifier = Modifier.highlight("island_visibility_${entryId}_island_show_in_bubble_title").whatsNewSetting("island_show_in_bubble", "Island"),
             )
         }
-        if (showChip) {
+        if (showChip && (settings.getBoolean(SettingsRepository.KEY_ISLAND_CHIPS, false) ||
+                target == "island_visibility_${entryId}_island_time_chip_title")
+        ) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_palette_24,
                 title = stringResource(R.string.island_time_chip_title),
@@ -195,60 +197,31 @@ fun IslandEntryOptionsBottomSheet(
 }
 
 @Composable
-internal fun IslandModeDropdownItem(
-    iconRes: Int,
+internal fun <T> IslandModeDropdownItem(
+    iconRes: Int = 0,
     title: String,
-    selected: String,
-    options: List<Pair<String, String>>,
-    onSelected: (String) -> Unit,
+    selected: T,
+    options: List<Pair<T, String>>,
+    onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val view = LocalView.current
-    var expanded by remember { mutableStateOf(false) }
-    IconToggleItem(
-        iconRes = iconRes,
+    ConfigPickerItem(
         title = title,
+        selectedValue = options.firstOrNull { it.first == selected }?.second ?: options.first().second,
+        iconRes = iconRes,
         modifier = modifier,
-        showToggle = false,
-        onClick = {
-            HapticUtil.performVirtualKeyHaptic(view)
-            expanded = true
-        },
-        trailingContent = {
-            Box {
-                Surface(
-                    onClick = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        expanded = true
-                    },
-                    shape = RoundedCornerShape(12.dp),
-                    color = MaterialTheme.colorScheme.primaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onPrimaryContainer,
-                ) {
-                    Text(
-                        text = options.firstOrNull { it.first == selected }?.second ?: options.first().second,
-                        style = MaterialTheme.typography.labelLarge,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 10.dp),
-                    )
-                }
-                SegmentedDropdownMenu(
-                    expanded = expanded,
-                    onDismissRequest = { expanded = false },
-                ) {
-                    options.forEach { (value, label) ->
-                        SegmentedDropdownMenuItem(
-                            text = { Text(text = label) },
-                            onClick = {
-                                expanded = false
-                                HapticUtil.performVirtualKeyHaptic(view)
-                                onSelected(value)
-                            },
-                        )
-                    }
-                }
-            }
-        },
-    )
+    ) {
+        options.forEach { (value, label) ->
+            SegmentedDropdownMenuItem(
+                text = { Text(label) },
+                onClick = {
+                    HapticUtil.performVirtualKeyHaptic(view)
+                    onSelected(value)
+                },
+            )
+        }
+    }
 }
 
 private fun entryChipGroup(entryId: String): String =

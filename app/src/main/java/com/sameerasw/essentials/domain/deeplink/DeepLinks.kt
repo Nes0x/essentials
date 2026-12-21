@@ -165,6 +165,7 @@ object DeepLinks {
                 "island_notif_hub" -> "Island notifications"
                 else -> featureId
             }
+            "Island brief" -> if (second == "island_shade_theme") "Island notifications" else featureId
             "Island behavior" -> when (second) {
                 "island_secondary_bubble", "island_secondary_bubble_split", "island_expanded_bubbles" -> "Island placement"
                 "island_swipe_switch_bubbles" -> "Island interactions"
@@ -172,6 +173,7 @@ object DeepLinks {
             }
             "Island notifications" -> when (second) {
                 "island_show_notifications" -> "Island"
+                "island_catch_up", "island_catch_up_timeout" -> "Island duration"
                 "island_notif_peek_style" -> "Island behavior"
                 else -> featureId
             }

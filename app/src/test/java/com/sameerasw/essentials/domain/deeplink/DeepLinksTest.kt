@@ -31,6 +31,9 @@ class DeepLinksTest {
     @Test
     fun legacyIslandSettingsOpenTheirCurrentScreens() {
         val moves = listOf(
+            Triple("island-brief", "Island notifications", "island_shade_theme"),
+            Triple("island-notifications", "Island duration", "island_catch_up"),
+            Triple("island-notifications", "Island duration", "island_catch_up_timeout"),
             Triple("island", "Island media", "island_media_peek_song_change"),
             Triple("island", "Island media", "island_media_show_previous"),
             Triple("island", "Island media", "island_media_show_like"),
@@ -55,6 +58,14 @@ class DeepLinksTest {
     fun islandSearchUsesTheScreenThatOwnsEachSetting() {
         val owners = mapOf(
             "island_show_notifications" to "Island",
+            "island_timer_options_island_timers_show_screen_recorder_title" to "Island",
+            "island_navigation_hide_in_app" to "Island behavior",
+            "island_shade_theme" to "Island notifications",
+            "island_notif_hub_panel" to "Island notifications",
+            "island_notification_hub_options_edge" to "Island notifications",
+            "island_catch_up" to "Island duration",
+            "island_notif_touch_pause" to "Island duration",
+            "island_notif_durations" to "Island duration",
             "island_notif_hub" to "Island notifications",
             "island_notif_skip_chat_pictures" to "Island notifications",
             "island_notification_hub_options_island_notif_themed_bubble_title" to "Island notifications",

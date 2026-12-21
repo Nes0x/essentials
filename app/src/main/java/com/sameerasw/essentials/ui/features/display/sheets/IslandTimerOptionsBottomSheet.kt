@@ -39,6 +39,7 @@ import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.AppSelectionSheet
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
 import com.sameerasw.essentials.ui.modifiers.highlight
+import com.sameerasw.essentials.ui.modifiers.LocalHighlightSetting
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
@@ -119,16 +120,14 @@ fun IslandTimerOptionsBottomSheet(
                     },
                     modifier = Modifier.highlight("island_timer_options_island_timers_filter_apps_title"),
                 )
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_apps_24,
-                    title = stringResource(R.string.action_select_apps),
-                    showToggle = false,
-                    onClick = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        showAppSelectionSheet = true
-                    },
-                    modifier = Modifier.highlight("island_timer_options_action_select_apps"),
-                )
+                if (viewModel.isIslandTimersFilterApps.value || LocalHighlightSetting.current == "island_timer_options_action_select_apps") {
+                    IconToggleItem(
+                        title = stringResource(R.string.action_select_apps),
+                        showToggle = false,
+                        onClick = { showAppSelectionSheet = true },
+                        modifier = Modifier.highlight("island_timer_options_action_select_apps"),
+                    )
+                }
             }
             IslandVisibilityOptions("timer")
             RoundedCardContainer {

@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.island.plugins.timer
 
+import android.content.Context
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -53,13 +54,15 @@ import com.sameerasw.essentials.island.ui.components.RollingText
 import com.sameerasw.essentials.utils.chronometer.ChronometerEntry
 import com.sameerasw.essentials.utils.chronometer.ChronometerRepository
 import com.sameerasw.essentials.utils.chronometer.ChronometerTimer
+import com.sameerasw.essentials.utils.chronometer.TimerLabels
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
-import java.util.Locale
+import com.sameerasw.essentials.island.islandLocale
+import com.sameerasw.essentials.island.islandTextContext
 
 internal enum class IslandTimerStatus { Idle, Waiting, Filtered, Available }
 
@@ -106,6 +109,7 @@ class TimerPlugin : BaseIslandPlugin() {
     override fun onStop() {
         observer?.cancel()
         ticker?.cancel()
+        localized = null
         entries = emptyList()
         allEntries = emptyList()
         status.value = IslandTimerStatus.Idle
@@ -222,8 +226,17 @@ class TimerPlugin : BaseIslandPlugin() {
         }
     }
 
+    private var localized: Context? = null
+
+    private fun textContext(): Context {
+        val locale = context.islandLocale
+        return localized?.takeIf { it.resources.configuration.locales[0] == locale }
+            ?: context.islandTextContext().also { localized = it }
+    }
+
     private fun itemFor(entry: ChronometerEntry, more: Int): IslandItem {
         val key = itemKey(entry)
+        val strings = textContext()
         val time = if (entry.ringing) {
             "-" + format((System.currentTimeMillis() - entry.base).coerceAtLeast(0L))
         } else if (IslandStillness.isStill && !isUrgent(entry)) {
@@ -232,7 +245,8 @@ class TimerPlugin : BaseIslandPlugin() {
             format(entry.displayMillis())
         }
         val icon = if (entry.countDown) R.drawable.rounded_timer_24 else R.drawable.rounded_av_timer_24
-        val label = entry.title ?: context.getString(if (entry.countDown) R.string.island_timer_default else R.string.island_stopwatch_default)
+        val label = TimerLabels.title(entry.isScreenRecording, entry.countDown, entry.title)
+            ?.let { strings.getString(it) } ?: entry.title.orEmpty()
         return IslandItem(
             key = key,
             priority = IslandPriority.TIMER,
@@ -267,7 +281,7 @@ class TimerPlugin : BaseIslandPlugin() {
                                 Box(Modifier.padding(horizontal = 4.dp)) { TimerGlyph(entry, icon, 20.dp, islandAccent()) }
                             },
                             end = {
-                                entry.appName?.let {
+                                entry.appName?.takeUnless { entry.isScreenRecording }?.let {
                                     MarqueeText(it, IslandTextStyles.body, Modifier.weight(1f), textAlign = androidx.compose.ui.text.style.TextAlign.End)
                                 }
                             },
@@ -279,7 +293,7 @@ class TimerPlugin : BaseIslandPlugin() {
                                 modifier = Modifier.padding(horizontal = side),
                             )
                         } else {
-                            TimerList(entry.timers, Modifier.padding(horizontal = side))
+                            TimerList(entry.timers, label.takeIf { entry.isScreenRecording }, Modifier.padding(horizontal = side))
                         }
                         if (entry.actions.isNotEmpty()) {
                             Spacer(Modifier.height(14.dp))
@@ -288,7 +302,10 @@ class TimerPlugin : BaseIslandPlugin() {
                                 modifier = Modifier.padding(horizontal = side),
                                 container = Color.White.copy(alpha = 0.2f),
                                 items = entry.actions.take(3).map { action ->
-                                    ConnectedItem({ action.perform(context) }) { ConnectedTextLabel(action.title) }
+                                    val title = if (entry.isScreenRecording) {
+                                        TimerLabels.recordingAction(action.title)?.let { strings.getString(it) }
+                                    } else null
+                                    ConnectedItem({ action.perform(context) }) { ConnectedTextLabel(title ?: action.title) }
                                 },
                             )
                         }
@@ -305,7 +322,7 @@ class TimerPlugin : BaseIslandPlugin() {
                     key = "$key#$index",
                     icon = { TimerGlyph(entry, icon, 36.dp, islandAccent()) },
                     value = format(timer.displayMillis()),
-                    label = timer.label ?: label,
+                    label = if (entry.isScreenRecording) label else timer.label ?: label,
                 )
             },
             bypassLauncherOnly = entry.ringing,
@@ -314,7 +331,7 @@ class TimerPlugin : BaseIslandPlugin() {
     }
 
     @androidx.compose.runtime.Composable
-    private fun TimerList(timers: List<ChronometerTimer>, modifier: Modifier) {
+    private fun TimerList(timers: List<ChronometerTimer>, recordingLabel: String?, modifier: Modifier) {
         val now by produceState(System.currentTimeMillis(), timers) {
             while (true) {
                 value = System.currentTimeMillis()
@@ -326,7 +343,7 @@ class TimerPlugin : BaseIslandPlugin() {
                 val millis = timer.displayMillis(now)
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                     MarqueeText(
-                        timer.label ?: context.getString(if (timer.countDown) R.string.island_timer_default else R.string.island_stopwatch_default),
+                        recordingLabel ?: timer.label ?: textContext().getString(if (timer.countDown) R.string.island_timer_default else R.string.island_stopwatch_default),
                         IslandTextStyles.body,
                         Modifier.weight(1f),
                     )
@@ -351,8 +368,8 @@ class TimerPlugin : BaseIslandPlugin() {
         val h = total / 3600
         val m = (total % 3600) / 60
         val s = total % 60
-        return if (h > 0) String.format(Locale.getDefault(), "%d:%02d:%02d", h, m, s)
-        else String.format(Locale.getDefault(), "%d:%02d", m, s)
+        return if (h > 0) String.format(context.islandLocale, "%d:%02d:%02d", h, m, s)
+        else String.format(context.islandLocale, "%d:%02d", m, s)
     }
 
     companion object {

@@ -30,6 +30,8 @@ import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
 import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
+import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.IslandSettingsShortcut
 import com.sameerasw.essentials.utils.HapticUtil
 import com.sameerasw.essentials.viewmodels.MainViewModel
 
@@ -143,15 +145,14 @@ fun IslandNavigationOptionsBottomSheet(
                     modifier = Modifier.highlight("island_navigation_options_island_navigation_hide_while_driving_title"),
                 )
 
-                IconToggleItem(
+                IslandSettingsShortcut(
                     iconRes = R.drawable.rounded_visibility_off_24,
-                    modifier = Modifier.whatsNewSetting("island_navigation_hide_in_app").highlight("island_navigation_options_island_navigation_hide_in_app_title"),
-                    title = stringResource(R.string.island_navigation_hide_in_app_title),
-                    isChecked = viewModel.isIslandNavigationHideInApp.value,
-                    onCheckedChange = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        viewModel.setIslandNavigationHideInApp(it)
-                    },
+                    titleRes = R.string.island_navigation_hide_in_app_title,
+                    descriptionRes = R.string.island_owner_shortcut_desc,
+                    featureId = ISLAND_BEHAVIOR_FEATURE_ID,
+                    settingKey = "island_navigation_hide_in_app",
+                    modifier = Modifier.whatsNewSetting("island_navigation_hide_in_app")
+                        .highlight("island_navigation_options_island_navigation_hide_in_app_title"),
                 )
             }
             IslandVisibilityOptions("navigation")

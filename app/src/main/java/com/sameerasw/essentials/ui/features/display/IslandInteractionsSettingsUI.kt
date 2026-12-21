@@ -138,17 +138,7 @@ fun IslandInteractionsSettingsUI(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        TranslatableText(
-            stringResId = R.string.duo_section_actions,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        IslandSettingsSection(R.string.duo_section_actions) {
             CopyLinkHost(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall).padding(top = 12.dp).highlight("island_dismiss_direction", highlightSetting)) {
                 Column() {
                     TranslatableText(
@@ -218,22 +208,12 @@ fun IslandInteractionsSettingsUI(
             )
         }
 
-        TranslatableText(
-            stringResId = R.string.island_section_gestures,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        IslandSettingsSection(R.string.island_section_gestures) {
             IconToggleItem(
                 iconRes = R.drawable.rounded_front_hand_24,
                 title = stringResource(R.string.duo_action_long_press_title),
                 description = if (viewModel.isIslandBriefEnabled.value) {
-                    stringResource(R.string.island_brief_title)
+                    stringResource(R.string.island_brief_hold_desc)
                 } else {
                     viewModel.islandLongPressAction.value?.let { stringResource(it.title) }
                         ?: stringResource(R.string.duo_action_none)
@@ -317,7 +297,6 @@ fun IslandInteractionsSettingsUI(
                 exit = shrinkVertically() + fadeOut(),
             ) {
                 IconToggleItem(
-                    iconRes = R.drawable.rounded_compare_arrows_24,
                     title = stringResource(R.string.duo_slide_mirror_direction_title),
                     isChecked = viewModel.isIslandSlideInvertDirection.value,
                     onCheckedChange = { checked ->
@@ -343,17 +322,19 @@ fun IslandInteractionsSettingsUI(
                 },
                 modifier = Modifier.highlight("island_dismissible", highlightSetting),
             )
-            IconToggleItem(
-                iconRes = R.drawable.rounded_touch_app_24,
-                title = stringResource(R.string.island_swipe_switch_bubbles_title),
-                isChecked = viewModel.isIslandSwipeSwitchBubbles.value,
-                enabled = viewModel.isIslandSecondaryBubble.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandSwipeSwitchBubbles(checked)
-                },
-                modifier = Modifier.highlight("island_swipe_switch_bubbles", highlightSetting),
-            )
+            if (viewModel.isIslandSecondaryBubble.value || highlightSetting == "island_swipe_switch_bubbles") {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_swipe_right_alt_24,
+                    title = stringResource(R.string.island_swipe_switch_bubbles_title),
+                    isChecked = viewModel.isIslandSwipeSwitchBubbles.value,
+                    enabled = viewModel.isIslandSecondaryBubble.value,
+                    onCheckedChange = { checked ->
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandSwipeSwitchBubbles(checked)
+                    },
+                    modifier = Modifier.highlight("island_swipe_switch_bubbles", highlightSetting),
+                )
+            }
             IconToggleItem(
                 iconRes = R.drawable.rounded_touch_app_24,
                 title = stringResource(R.string.island_always_gestures_title),

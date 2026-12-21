@@ -40,7 +40,7 @@ import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.island.ui.components.RollingText
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
+import com.sameerasw.essentials.island.islandLocale
 
 class TimeBatteryPlugin : BaseIslandPlugin() {
     override val id = "time_battery"
@@ -207,7 +207,7 @@ class TimeBatteryPlugin : BaseIslandPlugin() {
     private fun readTime() {
         time = IslandTimeFormat.format(context, settings, System.currentTimeMillis(), seconds = showSeconds())
         day = if (settings.getBoolean(SettingsRepository.KEY_ISLAND_TIME_DAY_SUFFIX, false)) {
-            SimpleDateFormat("EEE", Locale.getDefault()).format(Date())
+            SimpleDateFormat("EEE", context.islandLocale).format(Date())
         } else {
             ""
         }

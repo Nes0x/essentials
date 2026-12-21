@@ -3389,7 +3389,7 @@
     <string name="island_enable_title">Enable Island</string>
     <string name="island_enable_desc">Display dynamic island</string>
     <string name="island_section_position">Position and dimensions</string>
-    <string name="island_section_placement">Placement</string>
+    <string name="island_section_placement">Position and size</string>
     <string name="keep_in_full_screen_title">Keep in full screen</string>
     <string name="disable_interactions_in_full_screen_title">Disable interactions in full screen</string>
     <string name="island_keep_on_landscape_title">Keep on landscape</string>
@@ -3399,7 +3399,7 @@
     <string name="island_always_bond_title">Portrait notch</string>
     <string name="island_bond_keep_gap_title">Keep camera gap</string>
     <string name="island_section_hiding">Hiding</string>
-    <string name="island_section_statusbar">Statusbar</string>
+    <string name="island_section_statusbar">Status bar</string>
     <string name="island_hide_in_fullscreen_title">Hide in full screen</string>
     <string name="island_secondary_bubble_title">Secondary bubble</string>
     <string name="island_balance_compact_title">Visually balance compact island</string>
@@ -3421,11 +3421,11 @@
     <string name="island_max_width_title">Maximum width</string>
     <string name="island_peek_width_title">Peek width</string>
     <string name="island_max_width_desc">Limit expanded width across the screen</string>
-    <string name="island_section_behavior">Behavior</string>
-    <string name="island_section_interactions">Interactions</string>
+    <string name="island_section_behavior">Visibility and previews</string>
+    <string name="island_section_interactions">Touch and gestures</string>
     <string name="island_section_gestures">Gestures</string>
-    <string name="island_section_expanded">Expanded island</string>
-    <string name="island_section_landscape">Landscape and Notch</string>
+    <string name="island_section_expanded">Expanded card</string>
+    <string name="island_section_landscape">Landscape and camera cutout</string>
     <string name="island_section_attachments">Attachments</string>
     <string name="island_attachments_title">Allow app attachments</string>
     <string name="island_attachments_info">Lets connected apps show extra content in a shape attached below the expanded island, such as synced lyrics under the media player. Turn this off to hide attachments from every app. You can also turn them off for a single app in its Island options.</string>
@@ -3508,7 +3508,7 @@
     <string name="island_pulse_shadow_opacity_title">Opacity</string>
     <string name="island_pulse_shadow_duration_title">Pulse duration</string>
     <string name="island_show_glow_desc">App based color glow</string>
-    <string name="island_notif_themed_bubble_title">App icon color bubbles</string>
+    <string name="island_notif_themed_bubble_title">Match bubble colors to app icons</string>
     <string name="island_notif_themed_bubble_needs_themed_icons">Turn on Use themed app icons in Visuals</string>
     <string name="island_expanded_width_title">Expanded width</string>
     <string name="island_cutout_gap_title">Camera gap</string>
@@ -3538,7 +3538,7 @@
     <string name="island_camera_position_title">Camera position</string>
     <string name="island_calendar_priority_title">Priority when close</string>
     <string name="island_calendar_priority_disabled">Disabled</string>
-    <string name="island_calendar_priority_minutes">%1$d mins</string>
+    <string name="island_calendar_priority_minutes">%1$d min</string>
     <string name="island_calendar_priority_hours">%1$d h</string>
     <string name="island_show_when_title">Show the Island when</string>
     <string name="island_show_when_unlocked">Unlocked</string>
@@ -3587,9 +3587,9 @@
     <string name="island_flashlight_unavailable">Android reports that the flashlight is unavailable. Try closing apps that use the camera.</string>
     <string name="island_flashlight_waiting">The flashlight is off. Its icon appears when you turn it on.</string>
     <string name="island_flashlight_source_desc">Shows a control when the flashlight is on.</string>
-    <string name="island_timers_source_desc">Reads timers and stopwatches from supported app notifications.</string>
-    <string name="island_timers_waiting">Waiting for a timer or stopwatch. If one is already running, its notification may use an unsupported format.</string>
-    <string name="island_timers_filtered">The current counters are excluded. Check the app filter and screen recorder settings.</string>
+    <string name="island_timers_source_desc">Show elapsed or remaining time from clock and screen recording notifications.</string>
+    <string name="island_timers_waiting">Waiting for a timer, stopwatch or screen recording. Some notification formats are unsupported.</string>
+    <string name="island_timers_filtered">Check the app list and the screen recording switch. Your filters hide all active counters.</string>
     <string name="island_navigation_source_desc">Shows the next turn and distance from a supported navigation notification.</string>
     <string name="island_navigation_waiting">Waiting for directions. Start a route in Maps or another app that sends navigation notifications.</string>
     <string name="island_navigation_android_auto_hidden">Hidden because Android Auto is connected. You can change this in the navigation options.</string>
@@ -3599,11 +3599,11 @@
     <string name="island_timer_diagnostic_title">Copy clock diagnostics</string>
     <string name="island_timer_diagnostic_desc">Start a timer or stopwatch before copying. The report includes notification metadata and skips the notification text.</string>
     <string name="island_timer_diagnostic_copied">Clock diagnostics copied</string>
-    <string name="island_timer_options_title">Timer options</string>
+    <string name="island_timer_options_title">Timers, stopwatches and recording</string>
     <string name="island_caffeinate_options_title">Caffeinate options</string>
     <string name="island_caffeinate_show_time_title">Show time</string>
-    <string name="island_timers_show_screen_recorder_title">Show screen recorder</string>
-    <string name="island_timers_filter_apps_title">Filter for apps</string>
+    <string name="island_timers_show_screen_recorder_title">Show screen recording</string>
+    <string name="island_timers_filter_apps_title">Only show selected apps</string>
     <string name="island_reorder_title">Re-order</string>
     <string name="island_reorder_hide_line">Drag below to hide</string>
     <string name="island_show_network_title">Network</string>
@@ -3616,7 +3616,7 @@
     <string name="island_signal_show_mode_title">Show network mode</string>
     <string name="island_section_brief">Brief</string>
     <string name="island_brief_title">Brief</string>
-    <string name="island_brief_desc">Get a brief of what\'s going on</string>
+    <string name="island_brief_desc">Touch and hold the Island to see your day, devices and live activities.</string>
     <string name="island_brief_no_events">Nothing scheduled</string>
     <string name="island_brief_all_day">All day</string>
     <string name="island_brief_in_minutes">in %1$dm</string>
@@ -3697,12 +3697,12 @@
     <string name="island_battery_charging">Charging</string>
     <string name="island_notif_keep_progress_title">Keep progress notifications</string>
     <string name="island_live_updates_title">Live updates</string>
-    <string name="island_secondary_bubbles_count_title">Secondary bubbles count</string>
-    <string name="island_secondary_bubble_side_title">Secondary bubble placement</string>
+    <string name="island_secondary_bubbles_count_title">Limit for bubbles and notification hub icons</string>
+    <string name="island_secondary_bubble_side_title">Bubble side</string>
     <string name="island_move_live_activities_title">Move live activities to %1$s</string>
     <string name="island_move_live_activities_search_title">Move live activities to side</string>
     <string name="island_show_in_bubble_title">Show in a bubble</string>
-    <string name="island_brief_only_title">Only show in brief</string>
+    <string name="island_brief_only_title">Show only in Brief</string>
     <string name="island_swipe_switch_bubbles_title">Swipe to switch bubbles</string>
     <string name="island_progress_open">Open</string>
     <string name="island_travel_pause">Pause</string>
@@ -3727,7 +3727,7 @@
     <string name="island_provider_chip_title">Show as a chip</string>
     <string name="island_provider_attachments_title">Allow attachments</string>
     <string name="island_alarm_window_title">Show alarms within</string>
-    <string name="island_alarm_window_hours">%1$d hours</string>
+    <string name="island_alarm_window_hours">%1$d h</string>
     <string name="island_sound_mode_sound">Sound</string>
     <string name="island_sound_mode_vibrate">Vibrate</string>
     <string name="island_sound_mode_silent">Silent</string>
@@ -3816,16 +3816,16 @@
     <string name="island_notif_peek_style_expanded">Expanded</string>
     <string name="island_notif_peek_style_search_desc">Choose a wide, compact or expanded notification preview.</string>
     <string name="island_notif_show_title">Show notifications</string>
-    <string name="island_notif_hub_desc">Keep active notification icons on Island until Android removes them. Turning this on also enables Island notifications.</string>
+    <string name="island_notif_hub_desc">Turn on Island notifications and queue previews. Icons stay until Android removes the notifications.</string>
     <string name="island_notif_hub_chat_pictures">Prefer chat pictures</string>
     <string name="island_notif_hub_overflow_title">More notifications indicator</string>
     <string name="island_notif_hub_overflow_number">Number</string>
     <string name="island_notif_hub_overflow_dot">Dot</string>
     <string name="island_notif_hub_overflow_none">None</string>
-    <string name="island_notif_hub_title">Notification Hub</string>
+    <string name="island_notif_hub_title">Notification hub</string>
     <string name="island_notif_dismiss_elasticity">Swipe resistance</string>
     <string name="island_notif_preview_lines_title">Lines in the preview</string>
-    <string name="island_notif_shade_section">Notification shade</string>
+    <string name="island_notif_shade_section">Essentials shade</string>
     <string name="island_notif_dismissal_undo">Allow undo until the shade closes</string>
     <string name="island_notif_tap_to_expand">Tap to expand a notification</string>
     <string name="island_notif_summaries">Summarize groups with AI</string>
@@ -3835,16 +3835,16 @@
     <string name="island_summary_reviews">Reviews: %d</string>
     <string name="island_summary_mentions">Mentions: %d</string>
     <string name="island_notif_hub_icons_auto">Auto</string>
-    <string name="island_notif_hub_order_title">Ordering</string>
-    <string name="island_notif_hub_include_silent">Include silent notifications</string>
+    <string name="island_notif_hub_order_title">Icon order</string>
+    <string name="island_notif_hub_include_silent">Keep silent icons in the hub</string>
     <string name="island_notif_hub_panel">Notification panels and gestures</string>
-    <string name="island_notif_hub_panel_desc">Choose a panel and assign actions to the notification bubble. Expand a quick panel row to reply or use its actions.</string>
+    <string name="island_notif_hub_panel_desc">Choose a panel, assign bubble gestures and set up pull-down access.</string>
     <string name="island_notif_hub_panel_clear">Clear notification “%1$s”</string>
     <string name="island_notif_hub_group_apps">Group by apps</string>
     <string name="island_notif_force_dismiss_on_open">Clear when opening the source app</string>
     <string name="island_notif_hub_order_dynamic">Dynamic</string>
     <string name="island_notif_hub_order_priority">Priority</string>
-    <string name="island_notif_hub_order_recent">Recent</string>
+    <string name="island_notif_hub_order_recent">Newest first</string>
     <string name="island_notif_section_sources">Which notifications</string>
     <string name="island_notif_section_heads_up">Notification previews on Island</string>
     <string name="island_notif_section_in_island">In the island</string>
@@ -3871,7 +3871,7 @@
     <string name="island_notif_follow_dnd_title">Follow Do Not Disturb</string>
     <string name="island_notif_follow_dnd_desc">Hide notifications that Do Not Disturb silences</string>
     <string name="island_notif_keep_progress_desc">Show downloads and other ongoing progress</string>
-    <string name="island_notif_queue_desc">Stagger notification previews</string>
+    <string name="island_notif_queue_desc">Show previews one at a time.</string>
     <string name="island_media_peek_song_change_title">Peek song change</string>
     <string name="island_media_keep_when_paused_title">Keep in catchup when paused</string>
     <string name="island_media_show_previous_title">Show previous track button</string>
@@ -4339,7 +4339,7 @@
     <string name="island_timers_stack_title">Stack individual timers</string>
     <string name="island_brief_live_activities_title">Live activities</string>
     <string name="island_brief_square_hint">Tiles will be squared when there are at least 2 available</string>
-    <string name="island_notif_peek_on_landscape_title">Line peek on landscape</string>
+    <string name="island_notif_peek_on_landscape_title">Use one line in landscape</string>
     <string name="island_timers_stack_info">Some clock apps send all running timers as a single notification.\n\nOff: each timer is its own live activity.\n\nOn: the timers share one live activity. The compact view shows the countdown with the lowest time left, and the expanded card lists them all.\n\nButtons come from the clock app. With several timers running, Google Clock only offers one that resets all of them, so it affects every timer wherever you tap it.</string>
     <string name="diy_paste_action_unsupported">This action can\'t be used here</string>
     <string name="diy_import_clipboard_empty">Clipboard is empty</string>
@@ -4439,7 +4439,7 @@
     <string name="settings_play_services_missing_list">These features may not work:\n• Watch sync\n• Location alarms and travel compass\n• Location automations and Modes conditions\n• eSIM QR code scanner\n• Wallpaper subject effects</string>
     <string name="button_remap_idle_actions_title">Other actions when nothing is playing</string>
     <string name="island_still_hide_media_icon_title">Hide media playback icon</string>
-    <string name="island_navigation_hide_in_app_title">Hide while the app is open</string>
+    <string name="island_navigation_hide_in_app_title">Hide directions in the navigation app</string>
     <string name="bubble_mode_title">Android conversation bubbles</string>
     <string name="bubble_mode_desc">Choose how the Island handles floating Android conversations, such as Messenger bubbles. Ordinary notifications are unaffected.</string>
     <string name="bubble_show">Show all</string>
@@ -4484,13 +4484,13 @@
     <string name="whats_new_shake_body">Shake your phone anywhere in Essentials to open help for the screen you are on. Inside a feature you get that feature\'s guide, and everywhere else you get the general Help and Guides.</string>
     <string name="whats_new_shake_try">Give your phone a shake now to try it!</string>
     <string name="whats_new_read_more">Read more</string>
-    <string name="island_settings_categories">Configure the Island</string>
-    <string name="island_settings_placement_summary">Camera position, sizes and spacing</string>
+    <string name="island_settings_categories">Visibility and controls</string>
+    <string name="island_settings_placement_summary">Camera cutout, bubbles and spacing</string>
     <string name="island_settings_visuals_summary">Colors, effects, text and animations</string>
     <string name="island_settings_duration_summary">Preview, card and icon duration</string>
-    <string name="island_settings_behavior_summary">When Island appears, default previews and display rules</string>
-    <string name="island_settings_interactions_summary">Tap, hold and swipe</string>
-    <string name="island_settings_notifications_summary">Notification sources, previews, panel and lock-screen privacy</string>
+    <string name="island_settings_behavior_summary">Screen, source apps and display rules</string>
+    <string name="island_settings_interactions_summary">Tap, hold and swipe on the Island</string>
+    <string name="island_settings_notifications_summary">App filters, panels, bubble gestures and privacy</string>
     <string name="island_settings_daily_summary">Daily overview</string>
     <string name="island_settings_group_communication">Communication and alerts</string>
     <string name="island_settings_group_daily">Time and daily activities</string>
@@ -4499,10 +4499,10 @@
     <string name="island_settings_group_connection">Connections and accessories</string>
     <string name="island_settings_group_external">External apps</string>
     <string name="island_settings_priority_title">Display priority</string>
-    <string name="island_settings_priority_hint">Sources are grouped by purpose. To change their display order or restore hidden sources, edit priorities.</string>
+    <string name="island_settings_priority_hint">Edit the order to change which sources appear first or restore hidden ones.</string>
     <string name="island_settings_priority_edit_hint">Drag to change the order. Items below the divider are hidden after saving. Switch changes take effect immediately.</string>
     <string name="island_settings_cancel_order">Cancel order changes</string>
-    <string name="island_settings_preview_stage">Brief preview</string>
+    <string name="island_settings_preview_stage">Short preview</string>
     <string name="island_settings_card_stage">Expanded card</string>
     <string name="island_settings_icon_stage">Icons after the preview</string>
     <string name="island_settings_app_timing">App-specific timing</string>
@@ -4513,11 +4513,11 @@
     <string name="island_settings_icon_duration_desc">How long the icon remains after the brief preview closes, when the hub is off.</string>
     <string name="island_settings_notification_timing_link">Preview, card and icon duration.</string>
     <string name="island_settings_landscape_link">Show in landscape</string>
-    <string name="island_settings_landscape_link_desc">Open Behavior to choose when Island can appear in landscape.</string>
+    <string name="island_settings_landscape_link_desc">Open Visibility and previews to show the Island in landscape.</string>
     <string name="island_settings_landscape_desc">Allow the Island in landscape. Individual display rules may override this default.</string>
     <string name="island_settings_owner_inherited">The general rule above already hides this.</string>
     <string name="island_settings_media_owner_desc">Hide only media controls while their source app is open.</string>
-    <string name="island_settings_navigation_owner_desc">Hide only navigation while its source app is open.</string>
+    <string name="island_settings_navigation_owner_desc">Keep directions on the Island when you switch to another app.</string>
     <string name="island_settings_preview_behavior">Preview style</string>
     <string name="island_notif_keep_reading_title">Keep notifications open while reading</string>
     <string name="island_notif_keep_reading_desc">A notification you expand yourself stays open until you close it or Android removes it. Automatic previews and one-time codes keep their normal timers.</string>
@@ -4595,9 +4595,9 @@
     <string name="diy_external_extra_type_uri">URI</string>
     <string name="diy_external_unsupported">This app didn\'t return a usable shortcut</string>
     <string name="island_section_compact_layout">Compact layout</string>
-    <string name="island_line_peek_title">Line peek</string>
-    <string name="island_line_peek_desc">Briefly show updates across the island, then return to compact</string>
-    <string name="island_secondary_bubble_split_title">Split sides</string>
+    <string name="island_line_peek_title">Show short previews</string>
+    <string name="island_line_peek_desc">Show an update briefly before returning to the compact view.</string>
+    <string name="island_secondary_bubble_split_title">Use both sides of the camera</string>
     <string name="island_expanded_bubbles_title">Expanded secondary bubbles</string>
     <string name="island_expanded_bubbles_info">Shows media, live updates and other activities in more detail in a wider bubble.</string>
     <string name="island_chips_title">Island chips</string>
@@ -4772,7 +4772,7 @@
 
     <string name="island_brief_wifi_name_title">Show Wi-Fi name</string>
 
-    <string name="island_brief_carousel_prefers_title">Brief carousel prefers</string>
+    <string name="island_brief_carousel_prefers_title">Show first in Brief</string>
 
     <string name="island_brief_carousel_last">Last selection</string>
 
@@ -4784,7 +4784,7 @@
 
     <string name="island_brief_square_save_anyway">Save anyway</string>
 
-    <string name="island_shade_theme_title">Notification shade theme</string>
+    <string name="island_shade_theme_title">Panel theme</string>
     <string name="island_brief_availability_title">Availability</string>
 
     <string name="island_brief_carousel_hidden_items">Hidden items</string>
@@ -4795,7 +4795,7 @@
 
     <string name="island_providers_new">New</string>
 
-    <string name="island_timers_peek_on_start_title">Peek on start</string>
+    <string name="island_timers_peek_on_start_title">Show a preview when a counter starts</string>
 
     <string name="duo_shadow_title">Shadow</string>
 
@@ -4860,7 +4860,7 @@
     <string name="island_notif_main_switch_title">Main notification switch</string>
     <string name="island_notif_main_switch_off">Notifications are off. Open the Island page to turn them on without changing your other preferences.</string>
     <string name="island_notif_main_switch_location">Change this on the main Island page.</string>
-    <string name="island_notif_preview_off_hint">Line previews are off. Open Behavior to enable them and choose a preview style.</string>
+    <string name="island_notif_preview_off_hint">Open Visibility and previews to enable previews and choose a style.</string>
     <string name="island_inline_peek_title">Show previews inside Island</string>
     <string name="island_inline_peek_info">Some alerts fit inside Island so the side bubbles stay visible.</string>
     <string name="news_231_panel_title">Notification panels and gestures</string>
@@ -4868,7 +4868,7 @@
     <string name="news_231_shade_summary">Read and reply without leaving your app</string>
     <string name="news_231_shade_body">Expand a group, reply or snooze an alert. Enable undo to restore dismissed notifications before you close the shade.</string>
     <string name="news_231_preview_summary">Keep side bubbles in view</string>
-    <string name="news_231_preview_body">In Behavior, choose a preview style and let short alerts appear inside Island without replacing the side bubbles.</string>
+    <string name="news_231_preview_body">In Visibility and previews, choose a preview style and let short alerts appear inside Island without replacing the side bubbles.</string>
     <string name="news_231_snippets_summary">Dates, times and cursor placement</string>
     <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
     <string name="panel_style">Preferred panel</string>
@@ -4881,10 +4881,9 @@
     <string name="panel_essentials">Essentials shade</string>
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
-    <string name="panel_edge">Top edge width · %1$d%%</string>
-    <string name="panel_edge_hint">Swipe down on the selected side. If Android still opens its own panel, turn on Start just below the status bar and swipe just below the icons. Choose one side to leave room for Android on the other.</string>
+    <string name="panel_edge_hint">Swipe here to open the preferred panel. Leave part of the edge free for Android. If Android still opens, start below the status bar.</string>
     <string name="panel_right">Start on the right</string>
-    <string name="panel_reset">Restore panel defaults</string>
+    <string name="panel_reset">Reset panel and gestures</string>
     <string name="panel_open_notification">Open notification</string>
     <string name="panel_empty">No notifications</string>
     <string name="panel_left_half">Left half</string>
@@ -4892,4 +4891,21 @@
     <string name="panel_full">Full width</string>
     <string name="panel_show_edge">Show gesture area</string>
     <string name="panel_below_status">Start just below the status bar</string>
+    <string name="island_screen_recording">Screen recording</string>
+    <string name="island_settings_layout">Layout and appearance</string>
+    <string name="island_settings_visibility">Screen and lock state</string>
+    <string name="island_notification_source_title">Show notifications</string>
+    <string name="island_owner_all_desc">Also hides media and directions. Turn this off to choose them separately.</string>
+    <string name="island_owner_shortcut_desc">Open the visibility rules for navigation and other sources.</string>
+    <string name="island_duration_seconds">%1$d s</string>
+    <string name="island_duration_minutes">%1$d min</string>
+    <string name="panel_edge_title">Swipe down from the top</string>
+    <string name="panel_edge_width">Gesture area width</string>
+    <string name="panel_android_hint">Choose the quick panel or Essentials shade to set up a pull-down area.</string>
+    <string name="content_desc_feature_settings">Settings for %1$s</string>
+    <string name="island_android_system">Android system</string>
+    <string name="island_notification_fallback">Notification</string>
+    <string name="island_recording_stop_hint">Tap to stop recording</string>
+    <string name="island_panel_summary">Preferred panel · %1$s\nTouch and hold · %2$s</string>
+    <string name="island_brief_hold_desc">Turn off Brief to assign a different action to this gesture.</string>
 </resources>

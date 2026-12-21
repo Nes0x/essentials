@@ -88,7 +88,7 @@ fun IslandPriorityActions(
         ) {
             Icon(
                 painter = painterResource(if (editing) R.drawable.rounded_save_24 else R.drawable.rounded_swap_vert_24),
-                contentDescription = stringResource(if (editing) R.string.action_save else R.string.island_reorder_title),
+                contentDescription = if (editing) stringResource(R.string.action_save) else null,
                 modifier = Modifier.size(22.dp),
             )
             AnimatedVisibility(
