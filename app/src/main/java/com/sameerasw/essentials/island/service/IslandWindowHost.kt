@@ -23,8 +23,12 @@ import androidx.compose.ui.unit.IntRect
 import androidx.lifecycle.setViewTreeLifecycleOwner
 import androidx.lifecycle.setViewTreeViewModelStoreOwner
 import androidx.savedstate.setViewTreeSavedStateRegistryOwner
+import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.island.model.IslandStage
+import com.sameerasw.essentials.island.model.PanelAction
 import com.sameerasw.essentials.island.state.CameraGeometry
+import com.sameerasw.essentials.island.ui.LocalNotificationIconPull
+import com.sameerasw.essentials.island.ui.NotificationIconPull
 import kotlin.math.roundToInt
 
 class IslandWindowHost(
@@ -63,6 +67,13 @@ class IslandWindowHost(
         private set
 
     private var notificationEdgeZone: EdgeRect? = null
+    private val notificationIconPull = NotificationIconPull(
+        accepts = { start ->
+            !textInput && !interactionsDisabled && !IslandShade.isOpen &&
+                notificationEdgeZone.acceptsNotificationIconPull(start.x, start.y)
+        },
+        open = { y -> IslandShade.dispatch(PanelAction.SELECTED, y, fromEdge = true) },
+    )
 
     private val density get() = context.resources.displayMetrics.density
     private val settleTouchWindow = Runnable { layoutTouchWindow() }
@@ -82,7 +93,10 @@ class IslandWindowHost(
             }
             setContent {
                 val gated = HapticUtil.gate(LocalContext.current, LocalHapticFeedback.current)
-                CompositionLocalProvider(LocalHapticFeedback provides gated) { content() }
+                CompositionLocalProvider(
+                    LocalHapticFeedback provides gated,
+                    LocalNotificationIconPull provides notificationIconPull,
+                ) { content() }
             }
         }
         val rect = currentRect() ?: return false

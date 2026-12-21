@@ -1633,6 +1633,7 @@ private fun IslandRootContent(
                                 if (dismissPull.value >= DISMISS_TUCKED) alpha = 0f
                             }
                             .pillShadow(spec, { shadowAccent }, { shadowFactor.value * shadowPresence() }, { shadowIntensity.value * shadowIn.value })
+                            .notificationIconPull(bubbleData.priority == SideBubblePriority.NOTIFICATION && stage == IslandStage.Compact && !slot.tucking)
                             // Watched before the icons see it, so the hold works anywhere on the bubble
                             .pointerInput(Unit) {
                                 awaitEachGesture {
