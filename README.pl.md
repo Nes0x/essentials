@@ -16,6 +16,8 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. Ustawienia zwykle zostaną. **Zrób kopię ustawień przed przejściem z oryginalnego Essentials lub innej wersji:** Android może wymagać odinstalowania aplikacji podpisanej innym kluczem.
 
+Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK Nes0x bez odinstalowywania aplikacji i czyszczenia danych. Jeśli używasz gestów Wyspy, po aktualizacji sprawdź, czy w ustawieniach ułatwień dostępu jest włączona usługa Essentials.
+
 ## Co zmienia ten fork?
 
 - Wybierasz, które powiadomienia trafiają na wyspę, jak wyglądają i jak długo zostają. Rozwiń wpis w panelu podręcznym, aby zobaczyć załączniki, odpowiedzieć lub użyć akcji aplikacji. Przesuń wpis w bok, aby usunąć powiadomienie, jeśli aplikacja na to pozwala.

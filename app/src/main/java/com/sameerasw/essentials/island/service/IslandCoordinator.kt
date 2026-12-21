@@ -142,6 +142,18 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+internal fun quickNotificationPanelItem(content: ExpandedContent) = IslandItem(
+    key = "notification_edge_quick_panel",
+    priority = IslandPriority.NOTIFICATION,
+    placement = CompactPlacement.Dynamic,
+    // ExpandedHost only shows the panel, but every IslandItem needs a valid compact cell.
+    compact = listOf(CompactCell("quick_panel.icon") {
+        IslandIcon(R.drawable.rounded_notifications_unread_24, size = 18.dp)
+    }),
+    compactVisible = false,
+    expanded = content,
+)
+
 class IslandCoordinator(
     private val service: AccessibilityService,
 ) : SharedPreferences.OnSharedPreferenceChangeListener {
@@ -1177,13 +1189,7 @@ class IslandCoordinator(
         }
     }
 
-    private val quickPanelItem = IslandItem(
-        key = "notification_edge_quick_panel",
-        priority = IslandPriority.NOTIFICATION,
-        placement = CompactPlacement.Dynamic,
-        compact = emptyList(),
-        expanded = ExpandedContent { notifications.QuickPanel(it) },
-    )
+    private val quickPanelItem = quickNotificationPanelItem(ExpandedContent { notifications.QuickPanel(it) })
 
     private fun showShade() {
         val layout = spec.value
