@@ -5,7 +5,6 @@ import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -727,43 +726,22 @@ internal fun ShadeListActions(top: Dp) {
             ShadeButton(R.drawable.ic_undo, stringResource(R.string.screenshot_action_undo), IslandShade.undoCount) { IslandShade.host?.undo() }
         }
         Spacer(Modifier.weight(1f))
-        ShadeButton(R.drawable.rounded_delete_24, stringResource(R.string.label_clear_all), requireLongPress = true) { IslandShade.host?.clearAll() }
+        ShadeButton(R.drawable.rounded_delete_24, stringResource(R.string.label_clear_all)) { IslandShade.host?.clearAll() }
     }
 }
 
 @Composable
-private fun ShadeButton(iconRes: Int, label: String, count: Int = 0, requireLongPress: Boolean = false, onClick: () -> Unit) {
+private fun ShadeButton(iconRes: Int, label: String, count: Int = 0, onClick: () -> Unit) {
     val context = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val wiggle = remember { Animatable(0f) }
-    val interactionModifier = if (requireLongPress) {
-        Modifier.combinedClickable(
-            onClick = {
-                scope.launch {
-                    listOf(5f, -5f, 4f, -4f, 0f).forEach { target ->
-                        if (target != 0f) IslandHaptics.wiggle(context)
-                        wiggle.animateTo(target, tween(45))
-                    }
-                }
-            },
-            onLongClick = {
-                IslandHaptics.commit(context)
-                onClick()
-            },
-        )
-    } else {
-        Modifier.clickable {
-            IslandHaptics.button(context)
-            onClick()
-        }
-    }
     Row(
         Modifier
             .height(40.dp)
-            .graphicsLayer { translationX = wiggle.value.dp.toPx() }
             .clip(CircleShape)
             .background(cardColor())
-            .then(interactionModifier)
+            .clickable {
+                IslandHaptics.button(context)
+                onClick()
+            }
             .padding(start = 16.dp, end = if (count > 0) 8.dp else 20.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
