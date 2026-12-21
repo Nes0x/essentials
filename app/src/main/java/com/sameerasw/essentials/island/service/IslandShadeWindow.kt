@@ -31,7 +31,10 @@ class IslandShadeWindow(
     private var owner: OverlayLifecycleOwner? = null
     private var params: WindowManager.LayoutParams? = null
 
-    fun show(topPx: Int, content: @Composable () -> Unit) {
+    var isQuickPanel = false
+        private set
+
+    fun show(topPx: Int, quick: Boolean = false, content: @Composable () -> Unit) {
         if (root != null) {
             setInteractive(true)
             return
@@ -73,6 +76,7 @@ class IslandShadeWindow(
             return
         }
         root = frame
+        isQuickPanel = quick
         owner = lifecycle
         params = lp
         registerBack(frame)
@@ -86,12 +90,21 @@ class IslandShadeWindow(
         } else {
             BASE_FLAGS or WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
         }
-        runCatching { wm.updateViewLayout(view, lp) }
+        view.importantForAccessibility = if (interactive) {
+            View.IMPORTANT_FOR_ACCESSIBILITY_AUTO
+        } else {
+            View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
+        }
+        runCatching { wm.updateViewLayout(view, lp) }.onFailure {
+            // Do not retain an input-grabbing overlay just to finish a visual exit.
+            if (!interactive) dismiss()
+        }
     }
 
     fun dismiss() {
         val view = root ?: return
         root = null
+        isQuickPanel = false
         IslandShade.pull = 0f
         params = null
         runCatching { wm.removeViewImmediate(view) }
@@ -100,7 +113,8 @@ class IslandShadeWindow(
     }
 
     fun dismissWhenClosed() {
-        root?.post { if (!IslandShade.isOpen) dismiss() }
+        val view = root ?: return
+        view.post { if (root === view && !IslandShade.isOpen) dismiss() }
     }
 
     private fun registerBack(view: View) {

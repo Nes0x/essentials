@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -1379,7 +1381,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     @Composable
     internal fun QuickPanel(scope: IslandExpandedScope) {
-        NotificationPanel(scope, quickSlots, { requested ->
+        // Preserve the exiting frame, not notification state. The window stops accepting input on close.
+        val open = IslandShade.isOpen
+        val live = quickSlots
+        var lastFrame by remember { mutableStateOf(live) }
+        if (open) SideEffect { lastFrame = live }
+        NotificationPanel(scope, if (open) live else lastFrame, { requested ->
             if (IslandShade.isOpen && IslandShade.quick && panelAvailable()) {
                 val displayed = quickSlots.flatMap { it.members }.mapTo(hashSetOf()) { it.key }
                 clearPanelRows(requested, alerts.filter { it.key in displayed && panelVisible(it) })
