@@ -51,15 +51,19 @@ interface IslandShadeHost {
 
 object IslandShade {
     internal var gestures by mutableStateOf(NotificationGestures())
-    internal var openPanel: ((PanelAction, Float) -> Unit)? = null
+    internal var openPanel: ((PanelAction, Float, Boolean) -> Unit)? = null
 
-    internal fun dispatch(action: PanelAction, origin: Float): Boolean {
+    internal fun dispatch(action: PanelAction, origin: Float, fromEdge: Boolean = false): Boolean {
         if (action == PanelAction.DEFAULT) return false
-        if (action != PanelAction.OFF) openPanel?.invoke(gestures.resolve(action), origin)
+        if (action != PanelAction.OFF) openPanel?.invoke(gestures.resolve(action), origin, fromEdge)
         return true
     }
 
     var isOpen by mutableStateOf(false)
+        private set
+    internal var fromEdge = false
+        private set
+    internal var quick = false
         private set
     var originPx by mutableFloatStateOf(0f)
         private set
@@ -73,15 +77,17 @@ object IslandShade {
     var host: IslandShadeHost? = null
     var onOpenChanged: ((Boolean) -> Unit)? = null
 
-    fun open(originPx: Float) {
+    internal fun open(originPx: Float, fromEdge: Boolean = false, quick: Boolean = false) {
         val host = host ?: return
         if (isOpen) return
         this.originPx = originPx
+        this.fromEdge = fromEdge
+        this.quick = quick
         backGesture = null
         pull = 0f
         isOpen = true
         host.onShadeOpened()
-        onOpenChanged?.invoke(true)
+        if (isOpen) onOpenChanged?.invoke(true)
     }
 
     fun close() {
@@ -89,5 +95,14 @@ object IslandShade {
         isOpen = false
         host?.onShadeClosed()
         onOpenChanged?.invoke(false)
+        fromEdge = false
+        quick = false
     }
 }
+
+/** Captures the screen mode, not the list: notifications and rules can still update. */
+internal fun <T> capturePanelVisibility(fullscreenAtOpen: Boolean, visible: (T, Boolean) -> Boolean): (T) -> Boolean =
+    { item -> visible(item, fullscreenAtOpen) }
+
+internal fun edgePanelCanStayOpen(enabled: Boolean, screenOff: Boolean, locked: Boolean): Boolean =
+    enabled && !screenOff && !locked
