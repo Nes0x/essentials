@@ -1047,7 +1047,7 @@ private fun IslandRootContent(
         null
     }
     val foreignStack = foreignStackOwner?.stack.orEmpty()
-    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, groupSize = it.groupSize, content = it.content) }
+    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, groupSize = it.groupSize, onGroupTap = it.onGroupTap, content = it.content) }
     val queuedIcons = when {
         stage == IslandStage.Expanded && focusedItem?.hideExpandedQueue == true -> emptyList()
         stage != IslandStage.Expanded && focusedItem?.expandedQueueOnly == true -> emptyList()

@@ -261,6 +261,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         onReadingEnded()
     }
     private var openingManually = false
+    private enum class GroupSource { Hub, Carousel }
+    private data class BrowsedGroup(val source: GroupSource, val packageName: String)
+    private var browsedGroup by mutableStateOf<BrowsedGroup?>(null)
     
     private var pendingPopUp = false
     private var catchingUp = false
@@ -288,6 +291,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             render()
         }
         if (left) {
+            browsedGroup = null
             autoExpanded = false
             strip.clear()
             hubStrip.clear()
@@ -355,10 +359,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
         return true
     }
 
-    private fun select(key: String) {
+    private fun select(key: String, group: GroupSource? = null) {
         val c = ctx ?: return
         val index = alerts.indexOfFirst { it.key == key }
         if (index < 0 || !isVisible(alerts[index])) return
+        browsedGroup = group?.takeIf { screenUnlocked && !lockedOut() }
+            ?.let { BrowsedGroup(it, alerts[index].packageName) }
         catchingUp = false
         val here = showingHere()
         if (here && c.currentStage() == IslandStage.Expanded && index == currentIndex) {
@@ -931,6 +937,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     override fun onScreenStateChanged() {
         screenUnlocked = unlocked()
+        if (!screenUnlocked) browsedGroup = null
         if (hub()) {
             // Apply lock-screen redaction before waiting for Android.
             render()
@@ -1402,7 +1409,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun hubIconFor(entry: HubEntry, panelGesture: (() -> Unit)?): StackIcon {
         if (!entry.grouped) return stackIconFor(entry.lead, current = false, panelGesture)
         val icon = entry.lead.appIcon ?: entry.lead.icon
-        return StackIcon(entry.key, onSelect = { select(entry.lead.key) }, animateVisibility = false, onLongPress = panelGesture, animateRemoval = true) { size ->
+        return StackIcon(entry.key, onSelect = { select(entry.lead.key, GroupSource.Hub) }, animateVisibility = false, onLongPress = panelGesture, animateRemoval = true) { size ->
             AlertIcon(entry.lead, icon, size, circle = true, members = entry.alerts)
         }
     }
@@ -1416,6 +1423,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
         return StackIcon(
             slot.key, current = current, groupSize = slot.members.size,
             onSelect = { select(slot.nextKey(currentAlert()?.key.takeIf { showingHere() })) },
+            onGroupTap = {
+                val currentKey = currentAlert()?.key?.takeIf { key -> slot.members.any { it.key == key } }
+                select(currentKey ?: slot.lead.key, GroupSource.Carousel)
+            },
             animateVisibility = false, onLongPress = panelGesture, animateRemoval = true,
         ) { size ->
             AlertIcon(face, face.appIcon ?: face.icon, size, circle = true, members = slot.members)
@@ -1462,6 +1473,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun clearAll() {
         endReading()
+        browsedGroup = null
         openingManually = false
         invalidateSnapshot()
         ctx?.mainHandler?.removeCallbacks(unpinRunnable)
@@ -1494,6 +1506,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun advanceDisplayed(key: String) {
+        browsedGroup = null
         val index = alerts.indexOfFirst { it.key == key }
         if (index < 0 || !isVisible(alerts[index])) return
         catchingUp = false
@@ -1615,7 +1628,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 } else {
                     row.map { stackIconFor(it, current = false) }
                 },
-                onOpen = { select(if (useHub) entries.first().lead.key else row.first().key) },
+                onOpen = {
+                    if (useHub) {
+                        val first = entries.first()
+                        select(first.lead.key, GroupSource.Hub.takeIf { first.grouped })
+                    } else select(row.first().key)
+                },
                 onDismiss = if (hub()) null else ({ clearAll() }),
                 maxIcons = if (hub()) settings.getIslandNotifHubIcons() else null,
                 overflow = if (hub()) settings.getIslandNotifHubOverflow() else QueueOverflow.Number,
@@ -1624,10 +1642,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
             else -> null
         }
         val showCurrentOnIsland = bubble == null || (minimal && !bubbleOnly)
-        fun displayedGroupOf(notification: ActiveNotificationAlert) =
-            entries.firstOrNull { it.grouped && notification in it.alerts }?.alerts
-                ?: carousel.firstOrNull { it.grouped && notification in it.members }?.members
-        val current = itemFor(alert, displayedGroupOf(alert))
+        fun displayedGroupsOf(notification: ActiveNotificationAlert) = DisplayedGroups(
+            hub = entries.firstOrNull { it.grouped && notification in it.alerts }?.alerts,
+            carousel = carousel.firstOrNull { it.grouped && notification in it.members }?.members,
+        )
+        val current = itemFor(alert, displayedGroupsOf(alert))
         publishAlert(
             current.withStack(
                 onClearAll = { dismissEverything(browsable) },
@@ -1637,7 +1656,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 leadingCell = if (inlineQueue) queueCell(waiting) else null,
                 queue = next?.let {
                     QueueInfo(
-                        next = itemFor(it, displayedGroupOf(it)).withStack(
+                        next = itemFor(it, displayedGroupsOf(it)).withStack(
                             null, carousel.map { slot -> carouselIcon(slot, it, panelGesture) },
                         ),
                         onAdvance = { advanceDisplayed(it.key) },
@@ -1718,10 +1737,48 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun minimal() = peekStyle() == SettingsRepository.ISLAND_NOTIF_PEEK_STYLE_MINIMAL
 
-    private fun itemFor(alert: ActiveNotificationAlert, group: List<ActiveNotificationAlert>? = null): IslandItem {
+    private data class DisplayedGroups(
+        val hub: List<ActiveNotificationAlert>?,
+        val carousel: List<ActiveNotificationAlert>?,
+    )
+
+    @Composable
+    private fun GroupBrowser(
+        scope: IslandExpandedScope,
+        groups: DisplayedGroups?,
+        detail: @Composable () -> Unit,
+    ) {
+        val browsing = browsedGroup
+        val members = when (browsing?.source) {
+            GroupSource.Hub -> groups?.hub
+            GroupSource.Carousel -> groups?.carousel
+            null -> null
+        }
+        if (members == null || members.first().packageName != browsing?.packageName || !screenUnlocked) {
+            detail()
+            return
+        }
+        val textContext = context.islandTextContext()
+        NotificationGroupList(
+            scope = scope,
+            appLabel = appNameFor(context, members.first()).ifBlank { members.first().packageName },
+            rows = members.map { member ->
+                if (isOtp(member)) {
+                    GroupNotificationRow(member.key, textContext.getString(R.string.island_otp_label), "")
+                } else {
+                    val (sender, message) = senderAndMessage(context, member)
+                    GroupNotificationRow(member.key, sender, message)
+                }
+            },
+            onSelect = { key -> if (scope.current && unlocked()) select(key) },
+        )
+    }
+
+    private fun itemFor(alert: ActiveNotificationAlert, groups: DisplayedGroups? = null): IslandItem {
         if (concealed()) return concealedItemFor(alert)
         val code = otpCodeOf(alert)
-        if (code != null) return otpItemFor(alert, code)
+        if (code != null) return otpItemFor(alert, code, groups)
+        val group = groups?.hub ?: groups?.carousel
         val (sender, message) = senderAndMessage(context, alert)
         val conversation = shouldGroupConversation(alert) && alert.isConversation
         val expandedMessage = alert.readableNotificationText(message, conversation)
@@ -1751,17 +1808,25 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 condensed = condensedLine(),
             ),
             expanded = ExpandedContent { scope ->
-                NotificationExpanded(
-                    alert = alert,
-                    sender = sender,
-                    message = expandedMessage,
-                    conversation = conversation,
-                    showGlow = showGlow,
-                    showTime = settings.isIslandNotifShowTimeEnabled(),
-                    onAction = { runAction(alert, it) },
-                    onReply = ::sendReply,
-                    scope = scope,
-                )
+                GroupBrowser(scope, groups) {
+                    NotificationExpanded(
+                        alert = alert,
+                        sender = sender,
+                        message = expandedMessage,
+                        conversation = conversation,
+                        showGlow = showGlow,
+                        showTime = settings.isIslandNotifShowTimeEnabled(),
+                        onAction = { runAction(alert, it) },
+                        onReply = ::sendReply,
+                        scope = scope,
+                        groupSize = group?.size ?: 0,
+                        onBrowseGroup = {
+                            if (scope.current && unlocked()) {
+                                select(alert.key, if (groups?.hub != null) GroupSource.Hub else GroupSource.Carousel)
+                            }
+                        },
+                    )
+                }
             },
             accent = accent,
             dismissible = alert.panelClearable,
@@ -1834,7 +1899,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         )
     }
 
-    private fun otpItemFor(alert: ActiveNotificationAlert, code: String): IslandItem {
+    private fun otpItemFor(alert: ActiveNotificationAlert, code: String, groups: DisplayedGroups? = null): IslandItem {
         val (sender, message) = senderAndMessage(context, alert)
         val showGlow = settings.isIslandShowGlowEnabled()
         val icon = alert.appIcon ?: alert.icon
@@ -1856,16 +1921,18 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 endSlot = { IslandIcon(R.drawable.rounded_content_copy_24, size = 18.dp) },
             ),
             expanded = ExpandedContent { scope ->
-                OtpExpanded(
-                    alert = alert,
-                    code = code,
-                    sender = sender,
-                    message = message,
-                    showGlow = showGlow,
-                    onCopy = copy,
-                    onDismiss = dismiss,
-                    scope = scope,
-                )
+                GroupBrowser(scope, groups) {
+                    OtpExpanded(
+                        alert = alert,
+                        code = code,
+                        sender = sender,
+                        message = message,
+                        showGlow = showGlow,
+                        onCopy = copy,
+                        onDismiss = dismiss,
+                        scope = scope,
+                    )
+                }
             },
             accent = alert.appColor?.let { Color(soften(it)) },
             dismissible = alert.panelClearable,

@@ -103,6 +103,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.ui.res.painterResource
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -131,6 +132,8 @@ fun NotificationExpanded(
     onAction: (NotificationActionItem) -> Unit,
     onReply: (NotificationActionItem, String) -> Unit,
     scope: IslandExpandedScope,
+    groupSize: Int = 0,
+    onBrowseGroup: () -> Unit = {},
 ) {
     var replyAction by remember(alert.conversationId?.takeIf { conversation } ?: alert.key) { mutableStateOf<NotificationActionItem?>(null) }
     val spec = scope.spec
@@ -181,6 +184,14 @@ fun NotificationExpanded(
                         }
                     },
                 )
+                if (groupSize > 1 && replyAction == null) {
+                    TextButton(
+                        onClick = onBrowseGroup,
+                        modifier = Modifier.padding(horizontal = sidePadding),
+                    ) {
+                        Text(stringResource(R.string.island_rule_open_group, groupSize))
+                    }
+                }
                 val scroll = androidx.compose.runtime.key(alert.conversationId?.takeIf { conversation } ?: alert.key) {
                     rememberScrollState()
                 }

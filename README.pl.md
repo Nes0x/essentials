@@ -40,7 +40,7 @@ Gest od góry otwiera wybrany panel, nawet jeśli przytrzymaniu przypiszesz inn�
 
 ### Ikony grup i nowe wiadomości
 
-W **Regułach wyświetlania** wybierz aplikację lub dopasuj tytuł albo treść. Wybierz ikonę grupy i zdecyduj, czy po nadejściu wiadomości mają pulsować ikony grup, pojedynczych wpisów, obu typów czy żadne. Dla Panelu podręcznego i karuzeli Essentials możesz niezależnie wybrać osobne wpisy, grupowanie według aplikacji lub same grupy z co najmniej dwoma widocznymi wpisami. Stuknij grupę w panelu, aby ją rozwinąć. W karuzeli stuknij ponownie wybraną grupę, aby przeczytać następną wiadomość.
+W **Regułach wyświetlania** wybierz aplikację lub dopasuj tytuł albo treść. Wybierz ikonę grupy i zdecyduj, czy po nadejściu wiadomości mają pulsować ikony grup, pojedynczych wpisów, obu typów czy żadne. Dla Panelu podręcznego i karuzeli Essentials możesz niezależnie wybrać osobne wpisy, grupowanie według aplikacji lub same grupy z co najmniej dwoma widocznymi wpisami. Stuknij grupę w panelu, aby ją rozwinąć. Stuknij ikonę grupy na wyspie, aby zobaczyć jej powiadomienia i wybrać, które chcesz przeczytać.
 
 [Przewodnik po wyspie (EN)](docs/ISLAND_FORK.md)
 

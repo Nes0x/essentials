@@ -808,7 +808,7 @@ fun IslandStackPill(
                 .height(itemWidth),
         ) { index ->
             val icon = icons[index]
-            val select by rememberUpdatedState(icon.onSelect)
+            val select by rememberUpdatedState(icon.onGroupTap ?: icon.onSelect)
             // Carousel slots are reused. Never carry the previous occupant’s border into a new card.
             val selected = if (icon.current) 1f else 0f
             val shape = RoundedCornerShape(14.dp)
