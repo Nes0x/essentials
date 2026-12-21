@@ -958,13 +958,9 @@ class ScreenOffAccessibilityService :
         } catch (_: Exception) {
             false
         }
-        val volumeDialogVisible = try {
-            val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
-            prefs.getBoolean("button_remap_pause_on_volume_dialog", true) &&
-                snapshot?.any(VolumePanelDetector::isVolumePanel) == true
-        } catch (_: Exception) {
-            false
-        }
+        // Publish the matched foreground, fullscreen and shade state together before
+        // unrelated volume-panel accessibility queries. The Island can refresh its existing
+        // notifications as soon as the window scan establishes that its display rules allow it.
         uiHandler.post {
             focusedPackage?.let { islandOverlayHandler.onForegroundPackage(it) }
             fullscreen?.let {
@@ -982,6 +978,16 @@ class ScreenOffAccessibilityService :
                 shadeExpandedNow = shadeExpanded
                 updateOmniOverlay()
             }
+        }
+
+        val volumeDialogVisible = try {
+            val prefs = getSharedPreferences("essentials_prefs", MODE_PRIVATE)
+            prefs.getBoolean("button_remap_pause_on_volume_dialog", true) &&
+                snapshot?.any(VolumePanelDetector::isVolumePanel) == true
+        } catch (_: Exception) {
+            false
+        }
+        uiHandler.post {
             buttonRemapHandler.isVolumeDialogVisible = volumeDialogVisible
             appVolumeOverlayHandler.onWindowsChanged()
         }
@@ -994,12 +1000,13 @@ class ScreenOffAccessibilityService :
         return currentWindows.any { window ->
             if (window.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM) return@any false
             val title = window.title?.toString().orEmpty()
-            if (VolumePanelDetector.isVolumePanel(window)) return@any false
             val titled = SHADE_WINDOW_TITLES.any { title.contains(it, ignoreCase = true) }
             window.getBoundsInScreen(bounds)
-            // The navigation bar can be a tall, narrow system window in landscape.
-            bounds.width() >= display.widthPixels * 0.4f &&
-                bounds.height() >= display.heightPixels * (if (titled) 0.2f else 0.4f) &&
+            // Exclude the status bar and narrow landscape navigation before querying node trees.
+            if (bounds.width() < display.widthPixels * 0.4f ||
+                bounds.height() < display.heightPixels * (if (titled) 0.2f else 0.4f)
+            ) return@any false
+            !VolumePanelDetector.isVolumePanel(window) &&
                 (titled || !BubbleWindowDetector.isBubbleWindow(window))
         }
     }

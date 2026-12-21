@@ -76,10 +76,16 @@ internal enum class NotificationEdgeMode {
     OFF, PASS_THROUGH, ARMED
 }
 
-internal fun notificationEdgeMode(enabled: Boolean, insetsVisible: Boolean?, systemBarVisible: Boolean): NotificationEdgeMode =
+internal fun notificationEdgeMode(
+    enabled: Boolean,
+    insetsVisible: Boolean?,
+    systemBarVisible: Boolean,
+    belowStatusBar: Boolean = false,
+): NotificationEdgeMode =
     when {
         !enabled -> NotificationEdgeMode.OFF
-        statusBarAllowsNotificationEdge(insetsVisible, systemBarVisible) -> NotificationEdgeMode.ARMED
+        // A separate strip below the native gesture starts ready, even before the bar appears.
+        belowStatusBar || statusBarAllowsNotificationEdge(insetsVisible, systemBarVisible) -> NotificationEdgeMode.ARMED
         else -> NotificationEdgeMode.PASS_THROUGH
     }
 

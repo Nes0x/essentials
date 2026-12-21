@@ -6,6 +6,7 @@ import com.sameerasw.essentials.island.model.ExpandedContent
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.island.model.IslandShadeHost
+import com.sameerasw.essentials.island.model.NotificationEdgeStart
 import com.sameerasw.essentials.island.model.NotificationGestures
 import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.RuleTarget
@@ -64,16 +65,22 @@ class NotificationGesturesTest {
         assertEquals(PanelAction.QUICK, gestures.resolve(gestures.hold))
         assertEquals(50, gestures.edge)
         assertEquals(true, gestures.right)
-        assertEquals(true, gestures.belowStatusBar)
+        assertEquals(NotificationEdgeStart.BELOW, gestures.edgeStart)
         assertEquals("SYSTEM,DEFAULT,QUICK,DEFAULT,50,true,true", gestures.encode())
         assertEquals(gestures, NotificationGestures.parse(gestures.encode(), true))
     }
 
-    @Test fun belowBarFallbackIsOptInAndPreservesTheSelectedSide() {
+    @Test fun startProfilesPreserveTheSelectedSideAndLegacyBelowChoice() {
         val old = NotificationGestures.parse("QUICK,DEFAULT,SELECTED,OFF,50,true", false)
         val below = NotificationGestures.parse("QUICK,DEFAULT,SELECTED,OFF,50,true,true", false)
-        assertEquals(false, old.belowStatusBar)
-        assertEquals(old.copy(belowStatusBar = true), below)
+        assertEquals(NotificationEdgeStart.AUTO, old.edgeStart)
+        assertEquals(old.copy(edgeStart = NotificationEdgeStart.BELOW), below)
+        assertEquals(false, old.startsBelowStatusBar(landscape = false))
+        assertEquals(true, old.startsBelowStatusBar(landscape = true))
+        assertEquals(true, below.startsBelowStatusBar(landscape = false))
+        val top = old.copy(edgeStart = NotificationEdgeStart.TOP)
+        assertEquals(false, top.startsBelowStatusBar(landscape = true))
+        assertEquals(top, NotificationGestures.parse(top.encode(), false))
     }
 
     @Test fun panelOptionsFollowGestureOverridesAndQuickPanelFallback() {
