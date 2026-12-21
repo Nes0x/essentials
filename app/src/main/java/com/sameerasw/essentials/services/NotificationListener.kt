@@ -305,6 +305,7 @@ class NotificationListener : NotificationListenerService() {
                     handleRequestAmbientGlance()
                 } else if (intent?.action == Intent.ACTION_SCREEN_OFF) {
                     isScreenLocked = true
+                    MediaChipController.hide()
                     populateActiveUnreadNotifications()
                 } else if (intent?.action == Intent.ACTION_USER_PRESENT) {
                     isScreenLocked = false
@@ -628,6 +629,7 @@ class NotificationListener : NotificationListenerService() {
 
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
+        MediaChipController.detach()
         alertDeliveries.clear()
         dismissedGroupSummaries.clear()
         if (instance === this) instance = null

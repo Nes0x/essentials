@@ -1610,7 +1610,7 @@ object FeatureRegistry {
                 description = R.string.feat_media_chip_desc,
                 aboutDescription = R.string.about_desc_media_chip,
                 isBeta = true,
-                permissionKeys = listOf("SHIZUKU", "NOTIFICATION_LISTENER"),
+                permissionKeys = listOf("DRAW_OVERLAYS", "NOTIFICATION_LISTENER"),
                 showToggle = true,
                 parentFeatureId = "Notifications",
             ) {
@@ -1621,7 +1621,7 @@ object FeatureRegistry {
                 override fun isToggleEnabled(
                     viewModel: MainViewModel,
                     context: Context,
-                ) = viewModel.isShizukuPermissionGranted.value && viewModel.isNotificationListenerEnabled.value
+                ) = viewModel.isOverlayPermissionGranted.value && viewModel.isNotificationListenerEnabled.value
 
                 override fun onToggle(
                     viewModel: MainViewModel,

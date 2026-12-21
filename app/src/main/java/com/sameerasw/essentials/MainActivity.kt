@@ -54,6 +54,9 @@ import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDe
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import com.sameerasw.essentials.ui.features.display.IslandRuleList
+import com.sameerasw.essentials.ui.features.display.IslandRuleCheckScreen
+import com.sameerasw.essentials.ui.features.display.IslandRuleScreen
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.net.Uri
@@ -899,7 +902,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     val barMode = if (((barAtHome || pageTab == DIYTabs.FREEZE) && isSearchActive) || detailSearch != null) "search" else "bar"
                                     androidx.compose.animation.AnimatedVisibility(
-                                        visible = detailSpec?.hidden != true && barRoute !is AppRoute.IslandRuleEditor,
+                                        visible = detailSpec?.hidden != true && barRoute !is AppRoute.IslandRulePage,
                                         enter = fadeIn() + slideInVertically { it },
                                         exit = fadeOut() + slideOutVertically { it },
                                     ) {
@@ -1477,8 +1480,18 @@ class MainActivity : AppCompatActivity() {
                                                         )
                                                     }
                                                 }
+                                                entry<AppRoute.IslandRules>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) {
+                                                    IslandRuleList(
+                                                        onBack = { navViewModel.pop() },
+                                                        onCheck = { navViewModel.navigate(AppRoute.IslandRuleCheck) },
+                                                        onOpenRule = { navViewModel.navigate(AppRoute.IslandRuleEditor(it)) },
+                                                    )
+                                                }
+                                                entry<AppRoute.IslandRuleCheck>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) {
+                                                    IslandRuleCheckScreen(onBack = { navViewModel.pop() })
+                                                }
                                                 entry<AppRoute.IslandRuleEditor>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
-                                                    com.sameerasw.essentials.ui.features.display.IslandRuleScreen(
+                                                    IslandRuleScreen(
                                                         savedRule = route.savedRule,
                                                         onClose = { navViewModel.pop() },
                                                         isActive = backStack.lastOrNull() == route,
@@ -1500,7 +1513,7 @@ class MainActivity : AppCompatActivity() {
                                                                         it.featureId == route.featureId && backStack.lastOrNull() == route
                                                                     },
                                                                 onImportClosed = { navViewModel.pendingConfig = null },
-                                                                onOpenIslandRule = { navViewModel.navigate(AppRoute.IslandRuleEditor(it)) },
+                                                                onOpenIslandRules = { navViewModel.navigate(AppRoute.IslandRules) },
                                                             )
                                                         }
                                                     }

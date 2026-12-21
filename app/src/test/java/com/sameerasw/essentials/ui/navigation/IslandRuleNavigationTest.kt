@@ -11,11 +11,16 @@ class IslandRuleNavigationTest {
         for (twoPane in listOf(false, true)) {
             val navigation = AppNavigationViewModel().apply { isTwoPane = twoPane }
             val list = AppRoute.FeatureSettings(ISLAND_BEHAVIOR_FEATURE_ID, "island_display_rules")
-            val editor = AppRoute.IslandRuleEditor()
             navigation.backStack.add(list)
-            navigation.navigate(editor)
-            assertEquals(listOf(AppRoute.Home, list, editor), navigation.backStack.toList())
-            assertNull(Destinations.linkTarget(editor))
+            navigation.navigate(AppRoute.IslandRules)
+            assertNull(Destinations.linkTarget(AppRoute.IslandRules))
+            for (page in listOf(AppRoute.IslandRuleEditor(), AppRoute.IslandRuleCheck)) {
+                navigation.navigate(page)
+                assertEquals(listOf(AppRoute.Home, list, AppRoute.IslandRules, page), navigation.backStack.toList())
+                assertNull(Destinations.linkTarget(page))
+                navigation.pop()
+                assertEquals(listOf(AppRoute.Home, list, AppRoute.IslandRules), navigation.backStack.toList())
+            }
             navigation.pop()
             assertEquals(listOf(AppRoute.Home, list), navigation.backStack.toList())
         }

@@ -14,6 +14,7 @@ import com.sameerasw.essentials.island.ui.SurfaceBackdrop
 import com.sameerasw.essentials.island.ui.components.ArtworkBackdrop
 import com.sameerasw.essentials.island.ui.components.MarqueeText
 import android.graphics.Bitmap
+import android.media.session.MediaSession
 import android.os.SystemClock
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
@@ -118,6 +119,7 @@ class MediaSnapshot(
     val canSkipBack: Boolean = true,
     val canSkipForward: Boolean = true,
     val packageName: String? = null,
+    val sessionToken: MediaSession.Token? = null,
 )
 
 enum class MediaPlayerStyle(val key: String) {

@@ -55,11 +55,12 @@ object StatusBarLayoutUtil {
         return windows.any { window ->
             if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM) return@any false
             window.getBoundsInScreen(bounds)
-            if (bounds.top != 0 || bounds.isEmpty || bounds.height() > bounds.width() / 4) return@any false
-            val root = window.root ?: return@any false
-            if (root.packageName?.toString() != SYSTEMUI || !root.isVisibleToUser) return@any false
+            if (!isStatusBarFrame(bounds.top, bounds.bottom, bounds.width())) return@any false
+            // A named SystemUI bar can enter the window list before its accessibility tree is ready.
             val title = window.title?.toString()
             if (title.equals("StatusBar", ignoreCase = true) || title.equals("Status bar", ignoreCase = true)) return@any true
+            val root = window.root ?: return@any false
+            if (root.packageName?.toString() != SYSTEMUI || !root.isVisibleToUser) return@any false
             BAR_VISIBILITY_IDS.any { id ->
                 visibleBounds(root, id).any { Rect.intersects(bounds, it) }
             }
@@ -276,3 +277,7 @@ object StatusBarLayoutUtil {
         return r.takeUnless { it.isEmpty }
     }
 }
+
+// During the reveal animation the bar can still be partly outside the display.
+internal fun isStatusBarFrame(top: Int, bottom: Int, width: Int): Boolean =
+    top <= 0 && bottom > 0 && bottom - top <= width / 4

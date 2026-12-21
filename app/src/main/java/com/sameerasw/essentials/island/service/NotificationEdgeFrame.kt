@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.island.service
 
+import com.sameerasw.essentials.island.model.NotificationEdgeStart
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
@@ -97,3 +98,7 @@ internal fun notificationEdgeDrag(dx: Float, dy: Float, openDistance: Float): Ed
     dy <= -openDistance || abs(dx) >= openDistance && abs(dx) > abs(dy) * 1.5f -> EdgeDrag.CANCEL
     else -> EdgeDrag.WAIT
 }
+
+/** Auto keeps the below-bar start usable and adds the top only after Android reveals its bar. */
+internal fun EdgeRect.withRevealedBar(start: NotificationEdgeStart, landscape: Boolean, visible: Boolean) =
+    if (start == NotificationEdgeStart.AUTO && landscape && visible) copy(top = 0) else this

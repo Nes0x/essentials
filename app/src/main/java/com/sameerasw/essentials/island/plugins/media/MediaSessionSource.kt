@@ -86,7 +86,12 @@ class MediaSessionSource(
             val cb = object : MediaController.Callback() {
                 override fun onPlaybackStateChanged(state: PlaybackState?) = schedule()
                 override fun onMetadataChanged(metadata: MediaMetadata?) = schedule()
-                override fun onSessionDestroyed() = schedule()
+                override fun onSessionDestroyed() {
+                    if (callbacks[controller.sessionToken] !== this) return
+                    callbacks.remove(controller.sessionToken)
+                    controllers.remove(controller)
+                    schedule()
+                }
             }
             try {
                 controller.registerCallback(cb, handler)
@@ -248,3 +253,5 @@ class MediaSessionSource(
         }
     }
 }
+
+internal fun MediaController.nextTrack() = transportControls.skipToNext()
