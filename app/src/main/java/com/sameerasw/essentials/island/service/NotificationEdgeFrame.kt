@@ -29,6 +29,10 @@ internal data class EdgeRect(val left: Int, val top: Int, val right: Int, val bo
     val height get() = bottom - top
 }
 
+/** An icon can extend below the strip but must start on its configured side and not above it. */
+internal fun EdgeRect?.acceptsNotificationIconPull(x: Float, y: Float): Boolean =
+    this != null && x >= left && x < right && y.isFinite() && y >= top
+
 internal fun NotificationEdgeFrame.zone(screenWidth: Int, right: Boolean): EdgeRect {
     val left = if (right) screenWidth - width else 0
     return EdgeRect(left, top, left + width, top + height)
