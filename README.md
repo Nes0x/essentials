@@ -10,7 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 1. Use Android 8 or later and install the signed Nes0x APK. Some features need a newer Android version or extra permissions.
 2. Open Essentials, turn on **Island** and allow access for the features you want.
-3. Try **Island → Visibility and previews → Display rules**. Add a rule to open its full-screen editor, then choose what it applies to, when it applies and how it looks. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. You can also choose which notifications the Island groups or keeps separate. Test the rule with an example notification before relying on it.
+3. Try **Island → Visibility and previews → Display rules**. Add a rule to open its full-screen editor, then choose what it applies to, when it applies and how it looks. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. For add-ons such as Tasker Island Integration, pick the source and optionally enter its exact item ID. Give the rule a name and review what it matches and changes before saving. Keep notifications separate without losing messages from one conversation when conversation history is enabled.
 
 ### Updating the fork
 

@@ -96,7 +96,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private var panelGrouping: ((ActiveNotificationAlert) -> NotificationGrouping)? = null
     internal var deferFor: (ActiveNotificationAlert) -> Boolean = { false }
     internal var groupingFor: (ActiveNotificationAlert) -> NotificationGrouping = { NotificationGrouping.DEFAULT }
-    private val conversationGrouping = ConversationGrouping(::matchesPanelRules, ::shouldGroupConversation)
+    private val conversationGrouping = ConversationGrouping(::matchesPanelRules, ::keepsConversationHistory)
     private val deferred = DeferredNotificationQueue(MAX_QUEUE, conversationGrouping)
     private var checkingDeferred = false
 
@@ -684,7 +684,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             appName = appName,
             title = sender,
             message = message,
-            fullMessage = if (hidden) "" else alert.expandedText ?: message,
+            fullMessage = if (hidden) "" else alert.readableNotificationText(message, conversation && keepsConversationHistory(alert)),
             timestamp = alert.timestamp,
             accent = alert.appColor?.let { Color(soften(it)) },
             image = alert.image.takeUnless { hidden },
@@ -898,12 +898,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun grouping(alert: ActiveNotificationAlert) = (panelGrouping ?: groupingFor)(alert)
 
-    private fun shouldGroupConversation(alert: ActiveNotificationAlert): Boolean =
-        when (grouping(alert)) {
-            NotificationGrouping.DEFAULT -> settings.isIslandNotifConversationsEnabled()
-            NotificationGrouping.GROUP -> true
-            NotificationGrouping.SEPARATE -> false
-        }
+    private fun keepsConversationHistory(alert: ActiveNotificationAlert): Boolean =
+        grouping(alert).keepsConversationHistory(settings.isIslandNotifConversationsEnabled())
 
     private fun quietUpdate(alert: ActiveNotificationAlert, previous: ActiveNotificationAlert) =
         alert.quietReplacement(previous, conversationGrouping.combines(alert, previous))
@@ -1780,7 +1776,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         if (code != null) return otpItemFor(alert, code, groups)
         val group = groups?.hub ?: groups?.carousel
         val (sender, message) = senderAndMessage(context, alert)
-        val conversation = shouldGroupConversation(alert) && alert.isConversation
+        val conversation = keepsConversationHistory(alert) && alert.isConversation
         val expandedMessage = alert.readableNotificationText(message, conversation)
         val showGlow = settings.isIslandShowGlowEnabled()
         val icon = alert.chatIcon ?: alert.appIcon ?: alert.icon

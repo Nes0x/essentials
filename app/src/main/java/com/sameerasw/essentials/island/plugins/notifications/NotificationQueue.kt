@@ -94,6 +94,10 @@ internal fun notificationDisplayRows(
     return ordered + visible.filter { it.key !in keys }
 }
 
+/** Separating display rows must not disable the user's global conversation history. */
+internal fun NotificationGrouping.keepsConversationHistory(enabledByDefault: Boolean): Boolean =
+    this == NotificationGrouping.GROUP || enabledByDefault
+
 /** An exception applies to both sides of a merge, regardless of which alert arrived first. */
 internal class ConversationGrouping(
     private val partition: (ActiveNotificationAlert) -> Boolean = { true },

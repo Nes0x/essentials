@@ -6,10 +6,13 @@ import android.content.Intent
 import android.content.IntentFilter
 import androidx.core.content.ContextCompat
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.island.model.IslandItem
+import com.sameerasw.essentials.island.model.PROVIDER_RULE_GROUP
 import com.sameerasw.essentials.island.plugins.BaseIslandPlugin
 
 class RemoteProvidersPlugin : BaseIslandPlugin() {
-    override val id = "remote_providers"
+    override val id = PROVIDER_RULE_GROUP
+    internal var canOpenForRule: (IslandItem) -> Boolean = { false }
 
     override val settingKeys = setOf(
         SettingsRepository.KEY_ISLAND_PROVIDERS,
@@ -64,6 +67,9 @@ class RemoteProvidersPlugin : BaseIslandPlugin() {
                 request = c.request,
                 onItemsChanged = ::publishAll,
                 onUnauthorized = { onProviderUnauthorized(pkg) },
+                canOpenForRule = { item ->
+                    pkg !in ProviderTrustStore(settings).hiddenFromIsland() && canOpenForRule(item)
+                },
             )
             connections[pkg] = connection
             connection.connect()

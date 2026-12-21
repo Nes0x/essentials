@@ -58,7 +58,6 @@ import com.sameerasw.island.sdk.IslandCardShape
 import com.sameerasw.island.sdk.IslandSurfaceKey
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.update
 
 class RemoteBriefCard(
     val packageName: String,
@@ -77,8 +76,22 @@ object RemoteBriefCards {
 
     val cards: StateFlow<Map<String, List<RemoteBriefCard>>> = byPackage
 
+    // ProviderConnection and visibility context changes are both on the Island main scope.
+    private val published = mutableMapOf<String, List<RemoteBriefCard>>()
+    private var visible: (RemoteBriefCard) -> Boolean = { true }
+
     fun set(packageName: String, cards: List<RemoteBriefCard>) {
-        byPackage.update { if (cards.isEmpty()) it - packageName else it + (packageName to cards) }
+        if (cards.isEmpty()) published.remove(packageName) else published[packageName] = cards
+        refresh()
+    }
+
+    internal fun setVisibility(visible: (RemoteBriefCard) -> Boolean) {
+        this.visible = visible
+        refresh()
+    }
+
+    private fun refresh() {
+        byPackage.value = published.mapValues { (_, rows) -> rows.filter(visible) }.filterValues { it.isNotEmpty() }
     }
 
     fun all(): List<RemoteBriefCard> = byPackage.value.values.flatten()
