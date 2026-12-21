@@ -27,6 +27,7 @@ import androidx.compose.runtime.Composable
 import android.graphics.Bitmap
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.island.islandTextContext
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.NotificationActionItem
@@ -1952,7 +1953,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     (appName.isNotBlank() && clean.equals(appName, true)) || clean.equals(alert.packageName, true)
                 sender = if (isAppTitle) appName.ifBlank { clean } else clean
             }
-            if (sender.isBlank() || sender.equals("You", true)) sender = appName.ifBlank { "Notification" }
+            if (sender.isBlank() || sender.equals("You", true)) sender = appName.ifBlank { context.islandTextContext().getString(R.string.island_notification_fallback) }
 
             var message = alert.text.trim()
             if (message.isBlank()) {

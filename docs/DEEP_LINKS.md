@@ -247,6 +247,7 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 - `https://sameerasw.com/essentials/open/island/island_show_time_battery`
 - `https://sameerasw.com/essentials/open/island/island_show_battery`
 - `https://sameerasw.com/essentials/open/island/island_show_timers`
+- `https://sameerasw.com/essentials/open/island/island_timer_options_island_timers_show_screen_recorder_title`
 - `https://sameerasw.com/essentials/open/island/island_show_navigation`
 - `https://sameerasw.com/essentials/open/island/island_show_hotspot`
 - `https://sameerasw.com/essentials/open/island/island_show_device_state`
@@ -266,6 +267,7 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 ### Island behavior
 
 - `https://sameerasw.com/essentials/open/island-behavior`
+- `https://sameerasw.com/essentials/open/island-behavior/island_navigation_hide_in_app`
 - `https://sameerasw.com/essentials/open/island-behavior/island_keep_on_landscape`
 - `https://sameerasw.com/essentials/open/island-behavior/island_notif_peek_style`
 - `https://sameerasw.com/essentials/open/island-behavior/island_inline_peek`
@@ -277,7 +279,6 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 
 - `https://sameerasw.com/essentials/open/island-brief`
 - `https://sameerasw.com/essentials/open/island-brief/island_brief_app_search`
-- `https://sameerasw.com/essentials/open/island-brief/island_shade_theme`
 - `https://sameerasw.com/essentials/open/island-brief/island_brief_section_order`
 
 ### Island duration
@@ -287,6 +288,9 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 - `https://sameerasw.com/essentials/open/island-duration/island_timeout_after_marquee`
 - `https://sameerasw.com/essentials/open/island-duration/island_expanded_timeout_ms`
 - `https://sameerasw.com/essentials/open/island-duration/island_notif_keep_reading`
+- `https://sameerasw.com/essentials/open/island-duration/island_notif_touch_pause`
+- `https://sameerasw.com/essentials/open/island-duration/island_notif_durations`
+- `https://sameerasw.com/essentials/open/island-duration/island_catch_up`
 - `https://sameerasw.com/essentials/open/island-duration/island_catch_up_timeout`
 
 ### Island interactions
@@ -321,6 +325,9 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 
 - `https://sameerasw.com/essentials/open/island-notifications`
 - `https://sameerasw.com/essentials/open/island-notifications/island_notif_hub`
+- `https://sameerasw.com/essentials/open/island-notifications/island_notif_hub_panel`
+- `https://sameerasw.com/essentials/open/island-notifications/island_shade_theme`
+- `https://sameerasw.com/essentials/open/island-notifications/island_notification_hub_options_edge`
 - `https://sameerasw.com/essentials/open/island-notifications/island_notification_hub_options_island_notif_dismiss_elasticity`
 - `https://sameerasw.com/essentials/open/island-notifications/island_notification_hub_options_island_notif_preview_lines`
 - `https://sameerasw.com/essentials/open/island-notifications/island_notification_hub_options_island_notif_tap_to_expand`
@@ -337,7 +344,6 @@ Every link also works as `essentials://open/...` in place of `https://sameerasw.
 - `https://sameerasw.com/essentials/open/island-notifications/island_notif_conversations`
 - `https://sameerasw.com/essentials/open/island-notifications/island_notif_expand_apps`
 - `https://sameerasw.com/essentials/open/island-notifications/island_notif_queue`
-- `https://sameerasw.com/essentials/open/island-notifications/island_catch_up`
 - `https://sameerasw.com/essentials/open/island-notifications/island_otp_enabled`
 - `https://sameerasw.com/essentials/open/island-notifications/island_otp_tap_to_copy`
 - `https://sameerasw.com/essentials/open/island-notifications/island_otp_dismiss_after_copy`

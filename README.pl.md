@@ -10,7 +10,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 1. Zainstaluj podpisany APK wersji Nes0x. Potrzebujesz Androida 8 lub nowszego. Niektóre funkcje wymagają nowszej wersji systemu albo dodatkowych uprawnień.
 2. Otwórz Essentials, włącz **Wyspę** i przyznaj dostęp potrzebny do funkcji, z których chcesz korzystać.
-3. Wejdź w **Wyspa → Reguły wyświetlania**. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Użyj **Sprawdź zachowanie**, żeby zobaczyć, jak zadziała reguła.
+3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Użyj **Sprawdź zachowanie**, żeby zobaczyć, jak zadziała reguła.
 
 ### Aktualizowanie forka
 
@@ -22,11 +22,17 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 - W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień.
 - Polskie nazwy są prostsze. Małe ikony przy ustawieniach pokazują dodatkowe informacje i podpowiedzi.
 
+### Gdzie znaleźć ustawienia wyspy
+
+- W **Powiadomieniach** wybierzesz aplikacje, panele, gesty i zasady prywatności na ekranie blokady. Motyw kurtyny Essentials znajdziesz w sekcji **Panele powiadomień i gesty**. W sekcji **Czas wyświetlania** ustawisz czas podglądu, pauzę przy dotyku i wyjątki dla aplikacji.
+- W sekcji **Położenie i rozmiar** dostosujesz wyspę do wycięcia aparatu i ustawisz dymki. W sekcji **Wygląd** wybierzesz kolory i efekty. Włącz przezroczystość, aby dostosować stopniowe rozmycie.
+- **Minutniki i stopery** obejmują też nagrywanie ekranu. Aby zmienić opcje źródła, dotknij koła zębatego obok włączonego przełącznika. Wyłączenie funkcji zachowuje jej ustawienia.
+
 ## Co nowego w wersji 23.1?
 
-W centrum powiadomień wyspy przypisz dotknięcie, przytrzymanie i przesunięcie w bok do panelu podręcznego, kurtyny Essentials lub panelu Androida. Możesz wyłączyć gesty lub przywrócić ustawienia domyślne. Strefa przeciągania dopasowuje się do paska stanu po wybranej stronie. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz jedną stronę, aby po drugiej nadal otwierać panel Androida. **Pokaż strefę** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy. W sekcji **Zachowanie** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
+W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** przypisz dotknięcie, przytrzymanie i przesunięcie w bok do panelu podręcznego, kurtyny Essentials lub panelu Androida. Możesz wyłączyć gesty lub przywrócić ustawienia domyślne. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz jedną stronę, aby po drugiej nadal otwierać panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy. W sekcji **Widoczność i podglądy** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
 
-Dotknięcie ikony otwiera powiadomienie od razu. Dotknij wpisu, aby go rozwinąć, a następnie treści, aby otworzyć. Akcje są pod podglądem. Przesuń wpis lub podgląd w bok, aby usunąć powiadomienie. Wybierz lewą lub prawą połowę albo całą szerokość ekranu. Jeśli Android przechwytuje gest, włącz przeciąganie tuż pod paskiem stanu.
+Dotknięcie ikony otwiera powiadomienie od razu. Dotknij wpisu, aby go rozwinąć, a następnie treści, aby otworzyć. Akcje są pod podglądem. Przesuń wpis lub podgląd w bok, aby usunąć powiadomienie.
 
 ## Co nowego w wersji 23?
 

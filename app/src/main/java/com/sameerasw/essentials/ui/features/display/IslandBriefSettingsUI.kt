@@ -59,7 +59,6 @@ import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.cards.LocalIconToggleStatus
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
-import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandModeDropdownItem
 import com.sameerasw.essentials.ui.features.display.sheets.IslandPrefToggle
@@ -87,7 +86,6 @@ fun IslandBriefSettingsUI(
     val settings = remember { SettingsRepository(context) }
     var wifiName by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_WIFI_NAME, false)) }
     var carouselPrefers by remember { mutableStateOf(settings.getIslandBriefCarouselPrefers()) }
-    var shadeTheme by remember { mutableStateOf(settings.getIslandShadeTheme()) }
     var requestingLocation by remember { mutableStateOf(false) }
 
     if (requestingLocation) {
@@ -108,8 +106,7 @@ fun IslandBriefSettingsUI(
             .padding(bottom = 32.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        SettingsHeading(R.string.island_section_visuals)
-        RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+        IslandSettingsSection(R.string.island_section_visuals) {
             IslandPrefToggle(
                 settingKey = SettingsRepository.KEY_ISLAND_BRIEF_TRANSLUCENT_CARDS,
                 iconRes = R.drawable.rounded_palette_24,
@@ -128,34 +125,9 @@ fun IslandBriefSettingsUI(
                 title = stringResource(R.string.island_brief_wide_font_title),
                 modifier = Modifier.highlight("island_brief_wide_font", highlightSetting),
             )
-            val shadeAutoLabel = stringResource(R.string.duo_outline_color_auto)
-            val shadeLightLabel = stringResource(R.string.duo_outline_color_light)
-            val shadeDarkLabel = stringResource(R.string.duo_outline_color_dark)
-            SegmentedPicker(
-                items = listOf(
-                    SettingsRepository.ISLAND_SHADE_THEME_AUTO,
-                    SettingsRepository.ISLAND_SHADE_THEME_LIGHT,
-                    SettingsRepository.ISLAND_SHADE_THEME_DARK,
-                ),
-                selectedItem = shadeTheme,
-                onItemSelected = {
-                    shadeTheme = it
-                    settings.setIslandShadeTheme(it)
-                },
-                labelProvider = {
-                    when (it) {
-                        SettingsRepository.ISLAND_SHADE_THEME_AUTO -> shadeAutoLabel
-                        SettingsRepository.ISLAND_SHADE_THEME_LIGHT -> shadeLightLabel
-                        else -> shadeDarkLabel
-                    }
-                },
-                title = R.string.island_shade_theme_title,
-                modifier = Modifier.fillMaxWidth().highlight("island_shade_theme", highlightSetting),
-            )
         }
 
-        SettingsHeading(R.string.island_section_behavior)
-        RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+        IslandSettingsSection(R.string.duo_section_behavior) {
             IslandPrefToggle(
                 settingKey = SettingsRepository.KEY_ISLAND_BRIEF_KEEP_EXPANDED,
                 iconRes = R.drawable.rounded_timer_24,
@@ -199,8 +171,7 @@ fun IslandBriefSettingsUI(
             )
         }
 
-        SettingsHeading(R.string.duo_section_what_to_show)
-        RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
+        IslandSettingsSection(R.string.duo_section_what_to_show) {
             IslandPrefToggle(
                 settingKey = SettingsRepository.KEY_ISLAND_BRIEF_SHOW_SECONDS,
                 iconRes = R.drawable.rounded_schedule_24,
@@ -237,28 +208,30 @@ fun IslandBriefSettingsUI(
                 iconRes = R.drawable.rounded_mobile_24,
                 title = stringResource(R.string.island_brief_phone_battery_title),
             )
-            ConfigSliderItem(
-                modifier = Modifier.whatsNewSetting("island_brief_event_count").highlight("island_brief_event_count_title", highlightSetting),
-                title = stringResource(R.string.island_brief_event_count_title),
-                value = viewModel.islandBriefEventCount.intValue.toFloat(),
-                onValueChange = {
-                    val count = it.roundToInt()
-                    if (count != viewModel.islandBriefEventCount.intValue) {
-                        HapticUtil.performUIHaptic(view)
-                        viewModel.setIslandBriefEventCount(count)
-                    }
-                },
-                valueRange = 1f..5f,
-                steps = 3,
-                increment = 1f,
-                iconRes = R.drawable.rounded_calendar_today_24,
-            )
+            if (viewModel.isIslandShowCalendar.value || highlightSetting == "island_brief_event_count_title") {
+                ConfigSliderItem(
+                    modifier = Modifier.whatsNewSetting("island_brief_event_count").highlight("island_brief_event_count_title", highlightSetting),
+                    title = stringResource(R.string.island_brief_event_count_title),
+                    value = viewModel.islandBriefEventCount.intValue.toFloat(),
+                    onValueChange = {
+                        val count = it.roundToInt()
+                        if (count != viewModel.islandBriefEventCount.intValue) {
+                            HapticUtil.performUIHaptic(view)
+                            viewModel.setIslandBriefEventCount(count)
+                        }
+                    },
+                    valueRange = 1f..5f,
+                    steps = 3,
+                    increment = 1f,
+                    iconRes = R.drawable.rounded_calendar_today_24,
+                )
+            }
         }
 
-        SettingsHeading(R.string.island_brief_sections_title)
+        IslandSettingsHeading(R.string.island_brief_sections_title)
         BriefSectionEditor(Modifier.whatsNewSetting("island_brief_section_order").highlight("island_brief_section_order", highlightSetting))
 
-        SettingsHeading(R.string.island_brief_availability_title)
+        IslandSettingsHeading(R.string.island_brief_availability_title)
         IslandVisibilityOptions(
             entryId = BriefPlugin.ITEM_KEY,
             showChip = false,
@@ -267,16 +240,6 @@ fun IslandBriefSettingsUI(
         )
         Spacer(Modifier.height(16.dp))
     }
-}
-
-@Composable
-private fun SettingsHeading(titleRes: Int) {
-    TranslatableText(
-        stringResId = titleRes,
-        style = MaterialTheme.typography.titleSmall,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-        modifier = Modifier.padding(start = 8.dp),
-    )
 }
 
 @Composable

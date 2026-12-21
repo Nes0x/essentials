@@ -99,7 +99,7 @@ fun ConfigPickerItem(
                 {
                     Icon(
                         painter = painterResource(id = iconRes),
-                        contentDescription = title,
+                        contentDescription = null,
                         modifier = Modifier.size(24.dp),
                         tint = MaterialTheme.colorScheme.primary,
                     )

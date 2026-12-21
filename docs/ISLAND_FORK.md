@@ -4,15 +4,15 @@
 
 ## Upgrading to 23.1
 
-The quick notification panel still opens on a long press when enabled in the notification hub. With it off, hold the notification bubble to open the shade. The expanded notification stack also offers a shortcut to the shade. Try undo before closing it. The shade can list silent alerts separately even when their icons are hidden. Display rules, DND and lock-screen restrictions still apply.
+In **Notifications → Notification panels and gestures**, choose the preferred panel and bind individual bubble gestures. Holding the bubble opens the preferred panel by default. This screen also contains the Essentials shade theme. The expanded notification stack also offers a shortcut to the shade. Try undo before closing it. The shade can list silent alerts separately even when their icons are hidden. Display rules, DND and lock-screen restrictions still apply.
 
-Choose the notification preview style in Behavior. Old preview links open that screen. Inline previews keep the side bubbles visible. Existing line preview and conversation settings are preserved.
+Choose the notification preview style in **Visibility and previews**. Old preview links open that screen. Inline previews keep the side bubbles visible. Existing line preview and conversation settings are preserved.
 
 ## Upgrading to 23.0
 
 Brief now supports ordered and hidden sections, provider cards and alternate card layouts. The fork retains its two-line header and device battery-style settings. Existing values are preserved; review Brief after updating to customize the new layout.
 
-In **Placement**, split sides and expanded bubbles still have separate switches. Enabling split sides keeps your chosen side. Open **Media** to adjust the wider pill and artwork. Existing links to these settings still work. Line peek and Island chips keep their saved values and default to off.
+In **Position and size**, split sides and expanded bubbles still have separate switches. Enabling split sides keeps your chosen side. Open **Media** to adjust the wider pill and artwork. Existing links to these settings still work. Line peek and Island chips keep their saved values and default to off.
 
 With line peek enabled, use **Always expand for** to select apps that should skip the line preview. Explicit display rules take priority. The app list stays local when you share an Island configuration. Before submitting a gallery update, check the preview for private content.
 
@@ -35,11 +35,11 @@ Examples:
 
 ## Notifications
 
-Under **Conversations and repeats**, grouping keeps recognized edits in the original message slot. When a messaging app changes the timestamp, the Island checks the sender and surrounding messages. A single message with a new timestamp and no matching history can still appear as new. **Queue and timing** contains touch pause, app durations and catch-up settings. Android bubble filtering is under **Which notifications**.
+Under **Conversations and repeats**, grouping keeps recognized edits in the original message slot. When a messaging app changes the timestamp, the Island checks the sender and surrounding messages. A single message with a new timestamp and no matching history can still appear as new. **Queue and timing** links to **Timing** for touch pause, app durations and icon retention. Android bubble filtering is under **Which notifications**.
 
 With grouping enabled, a correction can follow a changed Android notification key when the app supplies the same conversation shortcut. An edit keeps the original position in the hub and pending queue. If the update also includes a new reply, only the reply is appended. Older Android posts cannot overwrite a newer correction.
 
-Enable **Notification panel** in Notification Hub options (off by default). Long press a notification icon on the Island. Each row previews its text and available photo; tap a row to expand or collapse its details in place without opening the source app or closing the Island. The cross removes one notification from Android, and Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
+Select **Quick panel** as the preferred panel and assign **Touch and hold** to it. Hold a notification icon on the Island. Each row previews its text and available photo; tap a row to expand or collapse its details in place without opening the source app or closing the Island. The cross removes one notification from Android, and Clear all applies only to dismissible entries in the list, including those off screen. The panel is unavailable when content is concealed on the lock screen.
 
 Open the Island notification settings. The fork separates queue lifetime from visibility. Hidden entries may reappear when conditions change; stable strip ordering is preserved while a card is open. The queue prefers evicting archived hub entries over waiting live messages or the open card.
 
@@ -74,11 +74,11 @@ In **Island → Brief → Sections → Edit**, choose the square layout for the 
 
 ### Finding Island settings
 
-The main Island screen groups sources by purpose. Open Notifications directly from the configuration categories, or use the source's settings action. Grouping does not change display priority. Edit priorities to reorder sources or restore hidden ones; saving applies the order and hidden entries. Cancel order changes leaves the saved order unchanged; source switches still apply immediately.
+The main Island screen groups sources by purpose. Open **Notifications** from **Visibility and controls**. Use **Show notifications** under communication sources to turn notifications on or off. Grouping does not change display priority. Edit priorities to reorder sources or restore hidden ones; saving applies the order and hidden entries. Cancel order changes leaves the saved order unchanged; source switches still apply immediately.
 
 ### Consistent notification order and timing
 
-Compact notification icons, the expanded strip and the notification panel use the same visual ordering; groups stay contiguous while expanded. Automatic popup delivery retains its own queue. Opening the notification bubble selects its leading icon. The Timing page groups the brief preview, expanded card, icon retention and per-app durations. With the hub enabled, active icons remain until removed; dynamic sorting uses the stored retention time to pin the latest previewed notification instead. On non-foldable devices landscape visibility is controlled in Behavior; Placement links to it and keeps geometry settings. Foldable orientation profiles retain their own controls. Stored preferences are unchanged.
+Compact notification icons, the expanded strip and the notification panel use the same visual ordering; groups stay contiguous while expanded. Automatic popup delivery retains its own queue. Opening the notification bubble selects its leading icon. The Timing page groups the brief preview, expanded card, icon retention and per-app durations. With the hub enabled, active icons remain until removed; dynamic sorting uses the stored retention time to pin the latest previewed notification instead. On non-foldable devices landscape visibility is controlled in **Visibility and previews**. **Position and size** links to it and keeps geometry settings. Foldable orientation profiles retain their own controls. Stored preferences are unchanged.
 
 Enable **Keep notifications open while reading** in Timing → Expanded card to stop the timer only for manually expanded ordinary notifications. Incoming alerts wait while reading; closing the card allows normal delivery to resume. Removal, privacy rules, and OTP behavior are not overridden. Disabled by default for compatibility.
 

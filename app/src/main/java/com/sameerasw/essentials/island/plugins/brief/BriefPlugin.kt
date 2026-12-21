@@ -165,6 +165,8 @@ import kotlinx.coroutines.withContext
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
+import com.sameerasw.essentials.island.islandLocale
+import com.sameerasw.essentials.island.islandTextContext
 
 
 class BriefPlugin : BaseIslandPlugin() {
@@ -218,7 +220,7 @@ class BriefPlugin : BaseIslandPlugin() {
         val wideFont = settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_WIDE_FONT, false)
         val appSearch = settings.isIslandBriefAppSearchEnabled()
         ctx?.scope?.launch(Dispatchers.IO) {
-            BriefDevicesCache.dateFormat()
+            BriefDevicesCache.dateFormat(context.islandLocale)
             BriefDevicesCache.settings(context)
             BriefDevicesCache.devices = readDevices(context)
             BriefDevicesCache.stamp = System.currentTimeMillis()
@@ -650,6 +652,7 @@ private fun BriefOverview(
     }
 
     val battery = batteryState
+    val locale = context.islandLocale
     val timeSettings = remember { BriefDevicesCache.settings(context) }
     val still by IslandStillness.still.collectAsState()
     val tickSeconds = showSeconds && !still
@@ -662,12 +665,12 @@ private fun BriefOverview(
         }
     }
     val time = if (tickSeconds) {
-        remember(clock) { IslandTimeFormat.format(context, timeSettings, clock, seconds = true) }
+        remember(clock, locale) { IslandTimeFormat.format(context, timeSettings, clock, seconds = true) }
     } else {
-        remember(now) { IslandTimeFormat.format(context, timeSettings, now) }
+        remember(now, locale) { IslandTimeFormat.format(context, timeSettings, now) }
     }
     val batteryColor = remember(battery, accent) { battery?.let { batteryStateColor(timeSettings, it) ?: batteryIdleColor(timeSettings) } ?: accent }
-    val date = remember(now) { BriefDevicesCache.dateFormat().format(Date(now)) }
+    val date = remember(now, locale) { BriefDevicesCache.dateFormat(locale).format(Date(now)) }
 
     val openClock = {
         IslandHaptics.button(context)
@@ -900,13 +903,15 @@ private fun BriefEventRow(
     onClick: () -> Unit,
 ) {
     val context = LocalContext.current
-    val whenText = remember(event, now) { briefWhen(context, timeSettings, event, now) }
+    val locale = context.islandLocale
+    val strings = remember(context, locale) { context.islandTextContext() }
+    val whenText = remember(event, now, locale) { briefWhen(strings, timeSettings, event, now) }
     val color = event.calendarColor?.let { Color(soften(it)) } ?: accent
     val icon = remember(event.calendarId) { timeSettings.getIslandCalendarIcons()[event.calendarId] }
     val pastel = Color.White.copy(alpha = 0.45f).compositeOver(color)
     val ongoing = event.startTimeMillis <= now
-    val length = remember(event, ongoing) {
-        if (ongoing || event.allDay) null else eventLength(event.endTimeMillis - event.startTimeMillis)
+    val length = remember(event, ongoing, locale) {
+        if (ongoing || event.allDay) null else eventLength(locale, event.endTimeMillis - event.startTimeMillis)
     }
     Row(
         modifier = Modifier
@@ -1028,7 +1033,7 @@ private fun BriefPlayerButton(
     }
 }
 
-private fun eventLength(millis: Long): String? {
+private fun eventLength(locale: Locale, millis: Long): String? {
     val minutes = (millis / 60_000L).toInt()
     if (minutes <= 0) return null
     val measures = if (minutes >= 24 * 60) {
@@ -1039,7 +1044,7 @@ private fun eventLength(millis: Long): String? {
             (minutes % 60).takeIf { it > 0 }?.let { Measure(it, MeasureUnit.MINUTE) },
         )
     }
-    return MeasureFormat.getInstance(Locale.getDefault(), MeasureFormat.FormatWidth.NARROW).formatMeasures(*measures.toTypedArray())
+    return MeasureFormat.getInstance(locale, MeasureFormat.FormatWidth.NARROW).formatMeasures(*measures.toTypedArray())
 }
 
 private fun briefWhen(context: Context, timeSettings: SettingsRepository, event: UpcomingCalendarEvent, now: Long): String {
@@ -1096,8 +1101,7 @@ private object BriefDevicesCache {
 
     private var dateFormatCache: Pair<Locale, SimpleDateFormat>? = null
 
-    fun dateFormat(): SimpleDateFormat {
-        val locale = Locale.getDefault()
+    fun dateFormat(locale: Locale): SimpleDateFormat {
         dateFormatCache?.takeIf { it.first == locale }?.let { return it.second }
         return SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "EEEMMMd"), locale).also { dateFormatCache = locale to it }
     }

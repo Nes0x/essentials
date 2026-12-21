@@ -47,6 +47,7 @@ import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInRoot
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.translation.TranslationManager
 import com.sameerasw.essentials.translation.ui.TranslationBottomSheet
@@ -187,7 +188,7 @@ fun IconToggleItem(
                             {
                                 Icon(
                                     painter = painterResource(id = finalIconRes),
-                                    contentDescription = title,
+                                    contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
@@ -281,7 +282,7 @@ fun IconToggleItem(
                             {
                                 Icon(
                                     painter = painterResource(id = finalIconRes),
-                                    contentDescription = title,
+                                    contentDescription = null,
                                     modifier = Modifier.size(24.dp),
                                     tint = MaterialTheme.colorScheme.primary,
                                 )
@@ -322,11 +323,11 @@ fun IconToggleItem(
                                         HapticUtil.performVirtualKeyHaptic(view)
                                         onSettingsClick()
                                     },
-                                    modifier = Modifier.size(36.dp),
+                                    modifier = Modifier.size(48.dp),
                                 ) {
                                     Icon(
                                         painter = painterResource(id = settingsIconRes),
-                                        contentDescription = null,
+                                        contentDescription = stringResource(R.string.content_desc_feature_settings, title),
                                         modifier = Modifier.size(20.dp),
                                         tint = MaterialTheme.colorScheme.onSurfaceVariant,
                                     )
@@ -382,7 +383,7 @@ fun IconToggleItem(
                         {
                             Icon(
                                 painter = painterResource(id = finalIconRes),
-                                contentDescription = title,
+                                contentDescription = null,
                                 modifier = Modifier.size(24.dp),
                                 tint = MaterialTheme.colorScheme.primary,
                             )

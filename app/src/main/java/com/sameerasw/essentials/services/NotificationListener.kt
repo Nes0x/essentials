@@ -22,6 +22,8 @@ import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.utils.notification.NotificationRepostFilter
 import com.sameerasw.essentials.utils.chronometer.ChronometerRepository
 import com.sameerasw.essentials.utils.chronometer.isScreenRecordingSession
+import com.sameerasw.essentials.utils.chronometer.TimerLabels
+import com.sameerasw.essentials.island.islandTextContext
 import com.sameerasw.essentials.utils.call.CallNotificationParser
 import com.sameerasw.essentials.utils.call.CallStateRepository
 import android.app.Notification
@@ -2590,7 +2592,7 @@ class NotificationListener : NotificationListenerService() {
             )
         }.takeLast(CONVERSATION_MESSAGE_LIMIT)
 
-        return ActiveNotificationAlert(
+        val alert = ActiveNotificationAlert(
             key = sbn.key,
             packageName = sbn.packageName,
             title = title,
@@ -2615,6 +2617,9 @@ class NotificationListener : NotificationListenerService() {
             conversationId = notif.shortcutId?.takeIf(String::isNotBlank)?.let { "${sbn.user}:${sbn.packageName}:$it" },
             conversationMessages = conversationMessages,
         )
+        return if (sbn.isScreenRecordingSession()) {
+            TimerLabels.recordingAlert(alert, islandTextContext()::getString)
+        } else alert
     }
 
     @androidx.annotation.RequiresApi(Build.VERSION_CODES.P)

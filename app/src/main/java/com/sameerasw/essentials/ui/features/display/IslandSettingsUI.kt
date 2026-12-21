@@ -77,12 +77,12 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
-import android.content.Intent
+import com.sameerasw.essentials.domain.registry.FeatureRegistry
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.material3.Button
 import android.widget.Toast
-import com.sameerasw.essentials.FeatureSettingsActivity
+import com.sameerasw.essentials.ui.navigation.Destinations
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.cards.FeatureCard
@@ -224,16 +224,11 @@ fun IslandSettingsUI(
     var showNavigationOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_navigation_options_") == true || highlightSetting?.startsWith("island_visibility_navigation_") == true) }
 
     val openBriefSettings: (String?) -> Unit = { highlight ->
-        context.startActivity(
-            Intent(context, FeatureSettingsActivity::class.java).apply {
-                putExtra("feature", ISLAND_BRIEF_FEATURE_ID)
-                highlight?.let { putExtra("highlight_setting", it) }
-            },
-        )
+        Destinations.openFeature(context, ISLAND_BRIEF_FEATURE_ID, highlight)
     }
     LaunchedEffect(Unit) {
         val briefSetting = highlightSetting?.takeIf {
-            it == "island_brief_show_alarm" || it.startsWith("island_brief_options_") || it.startsWith("island_visibility_brief_")
+            it == "island_brief_show_alarm" || it == "island_brief_app_search" || it.startsWith("island_brief_options_") || it.startsWith("island_visibility_brief_")
         }
         if (briefSetting != null) openBriefSettings(briefSetting)
     }
@@ -262,7 +257,7 @@ fun IslandSettingsUI(
             cornerRadius = 24.dp,
         ) {
             IconToggleItem(
-                iconRes = R.drawable.rounded_notifications_unread_24,
+                iconRes = R.drawable.rounded_pill_24,
                 title = stringResource(R.string.island_enable_title),
                 isChecked = viewModel.isIslandEnabled.value,
                 onCheckedChange = { checked ->
@@ -294,35 +289,18 @@ fun IslandSettingsUI(
             }
         }
 
-        IslandSettingsSection(R.string.island_settings_categories) {
-            ISLAND_SUB_PAGES.forEach { (featureId, titleRes, iconRes) ->
-                FeatureCard(
-                    whatsNewId = featureId,
-                    title = titleRes,
-                    description = when (featureId) {
-                        ISLAND_PLACEMENT_FEATURE_ID -> R.string.island_settings_placement_summary
-                        ISLAND_VISUALS_FEATURE_ID -> R.string.island_settings_visuals_summary
-                        ISLAND_DURATION_FEATURE_ID -> R.string.island_settings_duration_summary
-                        ISLAND_BEHAVIOR_FEATURE_ID -> R.string.island_settings_behavior_summary
-                        ISLAND_INTERACTIONS_FEATURE_ID -> R.string.island_settings_interactions_summary
-                        ISLAND_NOTIFICATIONS_FEATURE_ID -> R.string.island_settings_notifications_summary
-                        else -> null
-                    },
-                    iconRes = iconRes,
-                    isEnabled = true,
-                    showToggle = false,
-                    onToggle = {},
-                    onClick = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        context.startActivity(
-                            Intent(context, FeatureSettingsActivity::class.java).apply {
-                                putExtra("feature", featureId)
-                            },
-                        )
-                    },
-                )
-            }
-        }
+        IslandPageLinks(
+            R.string.island_settings_categories,
+            ISLAND_BEHAVIOR_FEATURE_ID,
+            ISLAND_NOTIFICATIONS_FEATURE_ID,
+            ISLAND_DURATION_FEATURE_ID,
+            ISLAND_INTERACTIONS_FEATURE_ID,
+        )
+        IslandPageLinks(
+            R.string.island_settings_layout,
+            ISLAND_PLACEMENT_FEATURE_ID,
+            ISLAND_VISUALS_FEATURE_ID,
+        )
 
         IslandSettingsSection(R.string.island_settings_daily_summary) {
             IconToggleItem(
@@ -342,17 +320,7 @@ fun IslandSettingsUI(
             )
         }
 
-        TranslatableText(
-            stringResId = R.string.duo_section_what_to_show,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(start = 8.dp),
-        )
-
-        RoundedCardContainer(
-            spacing = 2.dp,
-            cornerRadius = 24.dp,
-        ) {
+        IslandSettingsSection(R.string.duo_section_what_to_show) {
             CopyLinkHost(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall).padding(top = 12.dp).highlight("island_max_items", highlightSetting)) {
                 Column() {
                     TranslatableText(
@@ -376,48 +344,45 @@ fun IslandSettingsUI(
             }
         }
 
-        val priorityActions: @Composable () -> Unit = {
-            IslandPriorityActions(
-                editing = reorderMode,
-                onStart = {
-                    workingOrder = IslandSourceGroups.priorityDraft(savedOrder, savedHidden)
-                    reorderMode = true
-                },
-                onSave = {
-                    val lineIndex = workingOrder.indexOf(IslandPriorityEntries.HIDE_LINE)
-                    val order = workingOrder - IslandPriorityEntries.HIDE_LINE
-                    val hidden = workingOrder.drop(lineIndex + 1).toSet()
-                    (hidden - savedHidden).forEach { setEntryEnabled(it, false) }
-                    (savedHidden - hidden).forEach { setEntryEnabled(it, true) }
-                    prioritySettings.setIslandHiddenEntries(hidden)
-                    prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) })
-                    savedRaw = order
-                    savedHidden = hidden
-                    reorderMode = false
-                },
-                onReset = {
-                    val default = IslandPriorityEntries.defaultOrder(providerEntries)
-                    val hidden = SettingsRepository.DEFAULT_ISLAND_HIDDEN_ENTRIES
-                    workingOrder = IslandSourceGroups.priorityDraft(default, hidden)
-                },
-            )
-            if (reorderMode) {
-                TextButton(onClick = {
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    workingOrder = savedOrder
-                    reorderMode = false
-                }) {
-                    Text(stringResource(R.string.island_settings_cancel_order))
-                }
-            }
-        }
         Text(
             text = stringResource(if (reorderMode) R.string.island_settings_priority_edit_hint else R.string.island_settings_priority_hint),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp),
         )
-        priorityActions()
+        IslandPriorityActions(
+            editing = reorderMode,
+            onStart = {
+                workingOrder = IslandSourceGroups.priorityDraft(savedOrder, savedHidden)
+                reorderMode = true
+            },
+            onSave = {
+                val lineIndex = workingOrder.indexOf(IslandPriorityEntries.HIDE_LINE)
+                val order = workingOrder - IslandPriorityEntries.HIDE_LINE
+                val hidden = workingOrder.drop(lineIndex + 1).toSet()
+                (hidden - savedHidden).forEach { setEntryEnabled(it, false) }
+                (savedHidden - hidden).forEach { setEntryEnabled(it, true) }
+                prioritySettings.setIslandHiddenEntries(hidden)
+                prioritySettings.setIslandPriorityOrder(order.takeIf { it != IslandPriorityEntries.defaultOrder(providerEntries) })
+                savedRaw = order
+                savedHidden = hidden
+                reorderMode = false
+            },
+            onReset = {
+                val default = IslandPriorityEntries.defaultOrder(providerEntries)
+                val hidden = SettingsRepository.DEFAULT_ISLAND_HIDDEN_ENTRIES
+                workingOrder = IslandSourceGroups.priorityDraft(default, hidden)
+            },
+        )
+        if (reorderMode) {
+            TextButton(onClick = {
+                HapticUtil.performVirtualKeyHaptic(view)
+                workingOrder = savedOrder
+                reorderMode = false
+            }) {
+                Text(stringResource(R.string.island_settings_cancel_order))
+            }
+        }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             val renderEntryBody: @Composable (String, (@Composable () -> Unit)?) -> Unit = { entryId, handle ->
@@ -460,7 +425,7 @@ fun IslandSettingsUI(
                     "notifications" -> IconToggleItem(
                         dragHandle = handle,
                         iconRes = R.drawable.rounded_notifications_unread_24,
-                        title = stringResource(R.string.island_section_notifications),
+                        title = stringResource(R.string.island_notification_source_title),
                         statusMessage = when {
                             !viewModel.isIslandShowNotifications.value -> null
                             !hasNotificationAccess ->
@@ -471,14 +436,6 @@ fun IslandSettingsUI(
                         onCheckedChange = { checked ->
                             HapticUtil.performVirtualKeyHaptic(view)
                             viewModel.setIslandShowNotifications(checked)
-                        },
-                        onSettingsClick = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            context.startActivity(
-                                Intent(context, FeatureSettingsActivity::class.java).apply {
-                                    putExtra("feature", ISLAND_NOTIFICATIONS_FEATURE_ID)
-                                },
-                            )
                         },
                         modifier = Modifier.highlight("island_show_notifications", highlightSetting),
                     )
@@ -554,14 +511,7 @@ fun IslandSettingsUI(
                             HapticUtil.performVirtualKeyHaptic(view)
                             viewModel.setIslandShowMedia(checked)
                         },
-                        onSettingsClick = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            context.startActivity(
-                                Intent(context, FeatureSettingsActivity::class.java).apply {
-                                    putExtra("feature", ISLAND_MEDIA_FEATURE_ID)
-                                },
-                            )
-                        },
+                        onSettingsClick = { Destinations.openFeature(context, ISLAND_MEDIA_FEATURE_ID) },
                         modifier = Modifier.highlight("island_show_media", highlightSetting),
                     )
                     "conscious_gate" -> IconToggleItem(
@@ -852,7 +802,6 @@ fun IslandSettingsUI(
                 }
             }
         }
-        if (reorderMode) priorityActions()
 
         IslandProvidersSection(onChanged = { providerVersion++ })
 
@@ -875,7 +824,7 @@ fun IslandSettingsUI(
                     },
                     modifier = Modifier.highlight("duo_island_combined", highlightSetting),
                 )
-                DuoIslandCombineModePicker(viewModel)
+                if (viewModel.isDuoIslandCombined.value) DuoIslandCombineModePicker(viewModel)
             }
         }
 
@@ -923,11 +872,7 @@ fun IslandSettingsUI(
                 if (entryId == "conscious_gate") {
                     {
                         entryOptionsFor = null
-                        context.startActivity(
-                            Intent(context, FeatureSettingsActivity::class.java).apply {
-                                putExtra("feature", CONSCIOUS_GATE_FEATURE_ID)
-                            },
-                        )
+                        Destinations.openFeature(context, CONSCIOUS_GATE_FEATURE_ID)
                     }
                 } else {
                     null
@@ -1007,5 +952,25 @@ private fun IslandPresenceIndicator(presence: IslandPresence?) {
     ) {
         val dot = Modifier.size(8.dp)
         Box(dot.background(color, CircleShape))
+    }
+}
+
+@Composable
+private fun IslandPageLinks(title: Int, vararg ids: String) {
+    val context = LocalContext.current
+    IslandSettingsSection(title) {
+        ids.forEach { id ->
+            val page = remember(id) { FeatureRegistry.ALL_FEATURES.first { it.id == id } }
+            FeatureCard(
+                whatsNewId = id,
+                title = page.title,
+                description = page.description,
+                iconRes = page.iconRes,
+                isEnabled = true,
+                showToggle = false,
+                onToggle = {},
+                onClick = { Destinations.openFeature(context, id) },
+            )
+        }
     }
 }
