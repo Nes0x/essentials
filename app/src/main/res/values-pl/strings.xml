@@ -4731,8 +4731,7 @@
     <string name="panel_essentials">Kurtyna Essentials</string>
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
-    <string name="panel_edge_hint">Przeciągnij w tej strefie, aby otworzyć domyślny panel. Zostaw część krawędzi dla Androida. Jeśli nadal otwiera się panel systemowy, włącz gest pod paskiem stanu.</string>
-    <string name="panel_right">Od prawej krawędzi</string>
+    <string name="panel_edge_hint">Wybierz połowę paska, a potem dopasuj szerokość suwakiem. Zostaw część paska dla Androida. Jeśli nadal otwiera się panel systemowy, włącz gest pod paskiem stanu.</string>
     <string name="panel_reset">Przywróć domyślny panel i gesty</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
     <string name="panel_empty">Brak powiadomień</string>

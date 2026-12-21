@@ -306,13 +306,6 @@ private fun PanelControls(value: NotificationGestures, update: (NotificationGest
                     )
                 }
             }
-            if (value.edge in 1..99) {
-                IconToggleItem(
-                    title = stringResource(R.string.panel_right),
-                    isChecked = value.right,
-                    onCheckedChange = { update(value.copy(right = it)) },
-                )
-            }
             if (value.edge > 0) {
                 IconToggleItem(
                     title = stringResource(R.string.panel_below_status),
