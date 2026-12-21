@@ -115,6 +115,12 @@
     <string name="island_rule_name">Nazwa reguły (opcjonalna)</string>
     <string name="island_rule_name_help">Nazwa pomaga znaleźć regułę. Nie zmienia jej działania.</string>
     <string name="island_rule_more_apps">i jeszcze %1$d</string>
+    <string name="island_rule_priority_title">Priorytet i dziedziczenie</string>
+    <string name="island_rule_notification_help_title">Jak działa grupowanie?</string>
+    <string name="island_rule_view_help_title">Jak działają widoki?</string>
+    <string name="island_rule_review_inherited">Pozostałe opcje powiadomień są dziedziczone.</string>
+    <string name="island_rule_details_shown">Szczegóły widoczne</string>
+    <string name="island_rule_details_hidden">Szczegóły ukryte</string>
     <string name="island_rule_priority_help">Bardziej szczegółowa pasująca reguła decyduje o widoczności i wyglądzie. Przy tym samym priorytecie wygrywa reguła zapisana wcześniej. Wstrzymane reguły nie działają.</string>
     <string name="island_rule_options_inheritance">Jeśli nie ustawisz danej opcji powiadomień, wyspa szuka jej w kolejnej pasującej regule. Jeśli żadna jej nie ustawia, obowiązuje ustawienie wyspy.</string>
     <string name="island_rule_conversation_help">Osobne powiadomienia zmieniają układ listy, nie historię wiadomości. Aby widzieć kolejne wiadomości w jednym powiadomieniu, w ustawieniach wyspy włącz „Łącz wiadomości w rozmowy”.</string>

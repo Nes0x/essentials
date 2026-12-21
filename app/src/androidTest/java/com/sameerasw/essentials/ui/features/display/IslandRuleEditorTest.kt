@@ -12,6 +12,7 @@ import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performTextInput
@@ -131,9 +132,21 @@ class IslandRuleEditorTest {
             }
             compose.onNode(hasText(app.getString(R.string.island_rule_step_review)) and hasClickAction()).performClick()
             compose.onNodeWithText("Weather pill").assertExists()
+            compose.onNodeWithText("weather").assertDoesNotExist()
+            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertDoesNotExist()
+
+            compose.onNodeWithTag("rule_review_content").performScrollTo().performClick()
             compose.onNodeWithText("weather").assertExists()
             compose.onNodeWithText(app.getString(R.string.island_rule_provider_pill)).assertExists()
-            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).performScrollTo().assertExists()
+
+            compose.onNodeWithTag("rule_review_how").performScrollTo().performClick()
+            compose.onNodeWithText("weather").assertDoesNotExist()
+            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_priority_help)).assertDoesNotExist()
+
+            compose.onNodeWithTag("rule_review_priority").performScrollTo().performClick()
+            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertDoesNotExist()
+            compose.onNodeWithText(app.getString(R.string.island_rule_priority_help)).assertExists()
             compose.runOnIdle { assertEquals(listOf(rule), DisplayRule.read(settings.getString(key))) }
         } finally {
             settings.remove(key)
