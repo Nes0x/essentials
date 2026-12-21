@@ -17,7 +17,6 @@ import android.media.Rating
 import android.media.session.MediaController
 import android.media.session.PlaybackState
 import androidx.compose.ui.graphics.Color
-import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
@@ -43,7 +42,6 @@ import com.sameerasw.essentials.island.ui.components.EqualizerBars
 import com.sameerasw.essentials.island.ui.components.MediaArtCue
 import com.sameerasw.essentials.island.ui.components.TrackSkipPill
 import com.sameerasw.essentials.island.ui.components.IslandBitmap
-import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.services.NotificationListener
 import com.sameerasw.island.sdk.IslandAnchor
 import androidx.compose.ui.unit.dp
@@ -71,15 +69,14 @@ class MediaPlugin : BaseIslandPlugin() {
 
     private val ART_RETRY_DELAYS_MS = longArrayOf(1500L, 3000L)
 
-    private data class Track(
-        val key: String,
-        val packageName: String,
-        val title: String,
-        val artist: String,
-        val artwork: Bitmap?,
-        val trackArtwork: Bitmap?,
-        val accent: Int?,
-    )
+    private data class TrackId(val packageName: String, val title: String, val artist: String)
+
+    private data class Track(val id: TrackId, val artwork: Bitmap?, val hasCover: Boolean) {
+        val packageName get() = id.packageName
+        val title get() = id.title
+        val artist get() = id.artist
+        val accent = accentFrom(artwork)
+    }
 
     private var source: MediaSessionSource? = null
     private var active: MediaController? = null
@@ -152,15 +149,13 @@ class MediaPlugin : BaseIslandPlugin() {
             val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
             val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
             if (title.isBlank() && artist.isBlank()) return
-            val key = "${playingController.packageName}_${title}_$artist"
+            val id = TrackId(playingController.packageName, title, artist)
             val currentTrack = track
-            if (currentTrack != null && currentTrack.key == key) {
-                if (currentTrack.trackArtwork == null) {
-                    // Providers can publish the cover later. Use their metadata callback rather than polling for it.
-                    MediaSessionSource.trackArtwork(metadata)?.let { cover ->
-                        track = currentTrack.copy(trackArtwork = cover)
-                        lastTrack = track
-                    }
+            if (currentTrack?.id == id) {
+                val cover = if (currentTrack.hasCover) null else MediaSessionSource.trackArtwork(metadata)
+                if (cover != null) c.scope.launch {
+                    val updated = withContext(Dispatchers.Default) { Track(id, cover, hasCover = true) }
+                    if (awaitingArtwork(currentTrack, playingController)) showTrack(updated)
                 }
                 render()
                 return
@@ -171,12 +166,10 @@ class MediaPlugin : BaseIslandPlugin() {
                     val currentArt = MediaSessionSource.trackArtwork(metadata)
                     val resolved = currentArt ?: MediaSessionSource.fallbackArtwork(context, metadata)
                     val playerArt = resolved ?: MediaSessionSource.appIcon(context, playingController.packageName)
-                    Track(key, playingController.packageName, title, artist, playerArt, currentArt, accentFrom(playerArt)) to (resolved == null)
+                    Track(id, playerArt, hasCover = currentArt != null) to (resolved == null)
                 }
                 if (active?.sessionToken != playingController.sessionToken || !matchesTrack(playingController.metadata, nextTrack)) return@launch
-                track = nextTrack
-                lastTrack = track
-                render()
+                showTrack(nextTrack)
                 if (isNewTrack && settings.isIslandMediaPeekSongChangeEnabled()) {
                     c.request(PluginRequest.Peek(ITEM_KEY, settings.getIslandPeekDurationMs()))
                 }
@@ -186,15 +179,11 @@ class MediaPlugin : BaseIslandPlugin() {
         }
 
         val current = active
-        val paused = current != null && track != null &&
-            controllers.any { it.sessionToken == current.sessionToken } &&
-            current.packageName !in excluded &&
-            (revived || current.playbackState?.state == PlaybackState.STATE_PAUSED)
-        val transient = current != null && track != null &&
-            controllers.any { it.sessionToken == current.sessionToken } &&
-            current.packageName !in excluded &&
-            current.playbackState?.state.let { it == PlaybackState.STATE_BUFFERING || it == PlaybackState.STATE_CONNECTING || it == PlaybackState.STATE_SKIPPING_TO_NEXT || it == PlaybackState.STATE_SKIPPING_TO_PREVIOUS || it == PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM }
-        if (transient) return
+        val available = current != null && track != null && current.packageName !in excluded &&
+            controllers.any { it.sessionToken == current.sessionToken }
+        val state = current?.playbackState?.state
+        if (available && isTransitioning(state)) return
+        val paused = available && (revived || state == PlaybackState.STATE_PAUSED)
         if (paused) {
             playing = false
             render()
@@ -209,6 +198,13 @@ class MediaPlugin : BaseIslandPlugin() {
             track = null
             render()
         }
+    }
+
+    private fun isTransitioning(state: Int?) = when (state) {
+        PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING,
+        PlaybackState.STATE_SKIPPING_TO_NEXT, PlaybackState.STATE_SKIPPING_TO_PREVIOUS,
+        PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM -> true
+        else -> false
     }
 
     override fun onFocusChanged(stage: IslandStage, focusedKey: String?) {
@@ -296,11 +292,17 @@ class MediaPlugin : BaseIslandPlugin() {
     private fun supportsAction(controller: MediaController, action: Long) =
         (controller.playbackState?.actions ?: 0L) and action != 0L
 
+    private fun showTrack(updated: Track) {
+        track = updated
+        lastTrack = updated
+        render()
+    }
+
     private fun render() {
         val t = track
         val controller = active
-        publishLastPlayer()
         if (t == null || controller == null) {
+            publishLastPlayer()
             IslandMediaState.skip = null
             publish(null)
             return
@@ -313,17 +315,9 @@ class MediaPlugin : BaseIslandPlugin() {
         val canSkipForward = supportsAction(controller, PlaybackState.ACTION_SKIP_TO_NEXT)
         val stack = sessionStack(controller)
         val hideEqualizer = hideEqualizer()
-        val actions = MediaActions(
-            playPause = { togglePlay() },
-            next = { active?.transportControls?.skipToNext() },
-            previous = if (settings.isIslandMediaShowPreviousEnabled()) ({ active?.transportControls?.skipToPrevious() }) else null,
-            like = if (canShowLike(controller)) ({ like() }) else null,
-            dislike = if (canShowLike(controller)) dislikeAction(controller) else null,
-            progress = { active?.let(MediaSessionSource::position) ?: 0f },
-            canSeek = { active?.let(MediaSessionSource::canSeek) ?: false },
-            seekTo = { fraction -> active?.let { MediaSessionSource.seekTo(it, fraction) } },
-            extras = extraActions(controller),
-        )
+        val actions = mediaActions(controller)
+        publishLastPlayer(actions)
+        val art: @Composable () -> Unit = { MediaArtCue(t.artwork, mediaAccent(artAccent), 22.dp) }
         IslandMediaState.skip = { forward ->
             if (forward) {
                 if (canSkipForward) actions.next()
@@ -339,7 +333,7 @@ class MediaPlugin : BaseIslandPlugin() {
                 priority = IslandPriority.MEDIA,
                 placement = CompactPlacement.Dynamic,
                 compact = listOfNotNull(
-                    CompactCell("media.art") { MediaArtCue(t.artwork, mediaAccent(artAccent), 22.dp) },
+                    CompactCell("media.art", content = art),
                     CompactCell("media.eq") {
                         val slide by IslandSlideFeedback.state.collectAsState()
                         val track = slide as? SlideFeedback.Track
@@ -352,23 +346,16 @@ class MediaPlugin : BaseIslandPlugin() {
                 ),
                 compactVisible = !revived,
                 line = LineContent(
-                    icon = {
-                        if (t.trackArtwork != null) IslandBitmap(t.trackArtwork, 24.dp, circle = true)
-                        else IslandIcon(R.drawable.rounded_music_note_24, tint = mediaAccent(artAccent), size = 24.dp)
-                    },
-                    start = t.artist,
-                    end = t.title,
+                    icon = art,
+                    start = t.title,
+                    end = t.artist,
                     endSlot = if (hideEqualizer) null else ({ EqualizerBars(isPlaying, mediaAccent(artAccent)) }),
                 ).takeUnless { revived },
-                interactions = InteractionOverrides(onLineTap = {
-                    // A stale line must not send Next to a different media session.
-                    val current = active?.takeIf { it.sessionToken == controller.sessionToken }
-                    if (current != null && supportsAction(current, PlaybackState.ACTION_SKIP_TO_NEXT)) {
-                        runCatching { current.transportControls.skipToNext() }.isSuccess
-                    } else {
-                        false
-                    }
-                }),
+                interactions = musicLineInteractions(canSkipForward, actions.next) {
+                    val current = active
+                    current != null && current.sessionToken == controller.sessionToken &&
+                        supportsAction(current, PlaybackState.ACTION_SKIP_TO_NEXT)
+                },
                 expanded = ExpandedContent { scope ->
                     MediaExpanded(t.title, t.artist, t.artwork, mediaAccent(t.accent?.let { Color(it) }), isPlaying, isLiked, actions, scope, canSkipBack = canSkipBack, canSkipForward = canSkipForward, packageName = t.packageName, style = playerStyle)
                 },
@@ -409,11 +396,11 @@ class MediaPlugin : BaseIslandPlugin() {
         return SideBubble(priority = SideBubblePriority.MEDIA, onOpen = open, icons = listOf(round), soloIcons = wide)
     }
 
-    private fun publishLastPlayer() {
+    private fun publishLastPlayer(currentActions: MediaActions? = null) {
         val controller = lastController
         val t = lastTrack
         val alive = controller != null && source?.all.orEmpty().any { it.sessionToken == controller.sessionToken }
-        if (!settings.isIslandShowMediaEnabled() || !alive || t == null || controller == null) {
+        if (!settings.isIslandShowMediaEnabled() || !alive || t == null) {
             if (!alive) {
                 lastController = null
                 lastTrack = null
@@ -421,23 +408,6 @@ class MediaPlugin : BaseIslandPlugin() {
             IslandMediaState.current.value = null
             return
         }
-        val actions = MediaActions(
-            playPause = {
-                if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
-                    controller.transportControls.pause()
-                } else {
-                    controller.transportControls.play()
-                }
-            },
-            next = { controller.transportControls.skipToNext() },
-            previous = if (settings.isIslandMediaShowPreviousEnabled()) ({ controller.transportControls.skipToPrevious() }) else null,
-            like = if (canShowLike(controller)) ({ like() }) else null,
-            dislike = if (canShowLike(controller)) dislikeAction(controller) else null,
-            progress = { MediaSessionSource.position(controller) },
-            canSeek = { MediaSessionSource.canSeek(controller) },
-            seekTo = { fraction -> MediaSessionSource.seekTo(controller, fraction) },
-            extras = extraActions(controller),
-        )
         IslandMediaState.current.value = MediaSnapshot(
             title = t.title,
             artist = t.artist,
@@ -445,7 +415,7 @@ class MediaPlugin : BaseIslandPlugin() {
             accent = artAccent(t),
             playing = controller.playbackState?.state == PlaybackState.STATE_PLAYING,
             liked = MediaSessionSource.isLiked(context, controller),
-            actions = actions,
+            actions = currentActions?.takeIf { controller === active } ?: mediaActions(controller),
             canSkipBack = supportsAction(controller, PlaybackState.ACTION_SKIP_TO_PREVIOUS),
             canSkipForward = supportsAction(controller, PlaybackState.ACTION_SKIP_TO_NEXT),
             packageName = t.packageName,
@@ -456,33 +426,42 @@ class MediaPlugin : BaseIslandPlugin() {
         metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty() == expected.title &&
             metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty() == expected.artist
 
+    private fun awaitingArtwork(expected: Track, controller: MediaController) =
+        track === expected && active?.sessionToken == controller.sessionToken && matchesTrack(controller.metadata, expected)
+
     private suspend fun retryArtwork(expected: Track, controller: MediaController) {
         ART_RETRY_DELAYS_MS.forEach { wait ->
             delay(wait)
             val metadata = controller.metadata
-            if (track?.key != expected.key || active?.sessionToken != controller.sessionToken || !matchesTrack(metadata, expected)) return
-            val (lineArt, playerArt) = withContext(Dispatchers.IO) {
-                val currentArt = MediaSessionSource.trackArtwork(metadata)
-                val playerArt = currentArt ?: MediaSessionSource.fallbackArtwork(context, metadata)
-                currentArt to playerArt
-            }
-            if (playerArt == null) return@forEach
-            if (track?.key != expected.key || active?.sessionToken != controller.sessionToken || !matchesTrack(controller.metadata, expected)) return
-            track = track?.let { it.copy(artwork = playerArt, trackArtwork = lineArt ?: it.trackArtwork, accent = accentFrom(playerArt)) }
-            lastTrack = track
-            render()
+            if (!awaitingArtwork(expected, controller)) return
+            val updated = withContext(Dispatchers.IO) {
+                val cover = MediaSessionSource.trackArtwork(metadata)
+                val image = cover ?: MediaSessionSource.fallbackArtwork(context, metadata)
+                image?.let { Track(expected.id, it, hasCover = cover != null) }
+            } ?: return@forEach
+            if (!awaitingArtwork(expected, controller)) return
+            showTrack(updated)
             return
         }
     }
 
-    private fun togglePlay() {
-        val controller = active ?: return
-        if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
-            controller.transportControls.pause()
-        } else {
-            controller.transportControls.play()
-        }
-    }
+    private fun mediaActions(controller: MediaController) = MediaActions(
+        playPause = {
+            if (controller.playbackState?.state == PlaybackState.STATE_PLAYING) {
+                controller.transportControls.pause()
+            } else {
+                controller.transportControls.play()
+            }
+        },
+        next = { controller.transportControls.skipToNext() },
+        previous = if (settings.isIslandMediaShowPreviousEnabled()) ({ controller.transportControls.skipToPrevious() }) else null,
+        like = if (canShowLike(controller)) ({ like() }) else null,
+        dislike = if (canShowLike(controller)) dislikeAction(controller) else null,
+        progress = { MediaSessionSource.position(controller) },
+        canSeek = { MediaSessionSource.canSeek(controller) },
+        seekTo = { fraction -> MediaSessionSource.seekTo(controller, fraction) },
+        extras = extraActions(controller),
+    )
 
     private fun like() {
         context.sendBroadcast(Intent(NotificationListener.ACTION_LIKE_CURRENT_SONG).setPackage(context.packageName))
@@ -529,3 +508,16 @@ private fun MediaSessionIcon(icon: Bitmap?, playing: Boolean, size: Dp) {
         if (playing) EqualizerBars(true, Color.White, size = size * 0.4f)
     }
 }
+
+internal fun musicLineInteractions(
+    enabled: Boolean,
+    next: () -> Unit,
+    stillSupported: () -> Boolean,
+) = InteractionOverrides(
+    lineTapEnabled = enabled,
+    onLineTap = if (!enabled) null else ({
+        // A disappearing session must never fall through to the default expand action.
+        runCatching { if (stillSupported()) next() }
+        true
+    }),
+)

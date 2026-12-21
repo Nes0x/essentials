@@ -10,7 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 1. Use Android 8 or later and install the signed Nes0x APK. Some features need a newer Android version or extra permissions.
 2. Open Essentials, turn on **Island** and allow access for the features you want.
-3. Try **Island → Visibility and previews → Display rules**. Add a rule to open its full-screen editor, then choose what it applies to, when it applies and how it looks. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. For add-ons such as Tasker Island Integration, pick the source and optionally enter its exact item ID. Give the rule a name and review the scope, conditions and action before saving. Expand one section to see its details. Keep notifications separate without losing messages from one conversation when conversation history is enabled.
+3. Open **Island → Visibility and previews → Display rules**. Use **What**, **When** and **How** to edit the source, conditions and appearance on separate screens. For add-ons such as Tasker Island Integration, you can specify an exact item ID. Choose **Review** to check the rule before saving. Each inherited notification option uses the first matching rule that sets it, then falls back to Island settings.
 
 ### Updating the fork
 
@@ -21,7 +21,7 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 ## What this fork changes
 
 - Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert. The Android group header stays hidden after dismissing its last alert.
-- Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings. Open **What’s new in modules** for a short overview, then choose a module to read its changes.
+- Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings.
 - Read clearer Polish labels and use the small status icons for extra details or help.
 
 ### Finding Island settings
@@ -30,7 +30,7 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 - **Position and size** controls the camera cutout and bubbles. **Visuals** controls colors and effects. Enable transparency to adjust progressive blur.
 - **Timers and stopwatches** includes screen recording. Use the settings button next to an enabled source to configure it. Turning a parent option off keeps its saved choices.
 
-Tap the music line on the Island to skip to the next track when the player supports it. The line shows the cover or a music note.
+The music banner below the Island shows the title and artist with the same cover or icon and accent as the music pill. Tap to skip to the next track without opening the app. The banner ignores taps when the player does not support skipping.
 
 ## Notification panels and gestures
 

@@ -10,7 +10,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 1. Zainstaluj podpisany APK wersji Nes0x. Potrzebujesz Androida 8 lub nowszego. Niektóre funkcje wymagają nowszej wersji systemu albo dodatkowych uprawnień.
 2. Otwórz Essentials, włącz **Wyspę** i przyznaj dostęp potrzebny do funkcji, z których chcesz korzystać.
-3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Dodaj regułę, aby otworzyć jej edytor na pełnym ekranie. Wybierz, czego dotyczy, kiedy ma działać i jak ma wyglądać. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Jeśli reguła ma działać tylko dla określonych powiadomień, wpisz tekst, którego ma szukać w tytule lub treści. Dla dodatków, takich jak Tasker Island Integration, wybierz aplikację i opcjonalnie wpisz dokładne ID elementu. Możesz nadać regule nazwę i przejrzeć krótkie podsumowanie przed zapisem. Rozwiń wybraną sekcję, aby zobaczyć szczegóły. Przy włączonej historii rozmów osobne powiadomienia nadal pokazują kolejne wiadomości z tego samego czatu.
+3. Wybierz **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Otwórz osobno **Co**, **Kiedy** i **Jak**. Wybierz źródło, warunki i wygląd. Dla dodatków takich jak Tasker Island Integration możesz podać dokładne ID elementu. Wybierz **Podsumuj**, aby sprawdzić regułę przed zapisem. Każda dziedziczona opcja powiadomień pochodzi z pierwszej pasującej reguły, która ją ustawia, lub z ustawień wyspy.
 
 ### Aktualizowanie forka
 
@@ -21,7 +21,7 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 ## Co zmienia ten fork?
 
 - Wybierasz, które powiadomienia trafiają na wyspę, jak wyglądają i jak długo zostają. Rozwiń wpis w panelu podręcznym, aby zobaczyć załączniki, odpowiedzieć lub użyć akcji aplikacji. Przesuń wpis w bok, aby usunąć powiadomienie, jeśli aplikacja na to pozwala. Po odrzuceniu ostatniego powiadomienia z grupy jej nagłówek nie jest pokazywany jako osobne powiadomienie.
-- W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień. W **Nowościach w modułach** znajdziesz krótką listę zmian. Wybierz moduł, aby zobaczyć szczegóły.
+- W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień.
 - Polskie nazwy są prostsze. Małe ikony przy ustawieniach pokazują dodatkowe informacje i podpowiedzi.
 
 ### Gdzie znaleźć ustawienia wyspy
@@ -30,7 +30,7 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 - W sekcji **Położenie i rozmiar** dostosujesz wyspę do wycięcia aparatu i ustawisz dymki. W sekcji **Wygląd** wybierzesz kolory i efekty. Włącz przezroczystość, aby dostosować stopniowe rozmycie.
 - **Minutniki i stopery** obejmują też nagrywanie ekranu. Aby zmienić opcje źródła, dotknij koła zębatego obok włączonego przełącznika. Wyłączenie funkcji zachowuje jej ustawienia.
 
-Stuknij pasek muzyki na wyspie, aby przejść do następnego utworu, jeśli odtwarzacz na to pozwala. Pasek pokazuje okładkę albo nutę.
+Baner pod wyspą pokazuje tytuł i wykonawcę oraz tę samą okładkę lub ikonę i kolor akcentu co kapsułka muzyczna. Stuknięcie przechodzi do następnego utworu bez otwierania aplikacji. Jeśli odtwarzacz nie obsługuje tej akcji, baner nie reaguje na stuknięcia.
 
 ## Panele powiadomień i gesty
 

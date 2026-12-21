@@ -101,6 +101,7 @@ class InteractionOverrides(
     val onTap: (() -> Boolean)? = null,
     val onLongPress: (() -> Unit)? = null,
     val onExpandedTap: (() -> Boolean)? = null,
+    val lineTapEnabled: Boolean = true,
     val onLineTap: (() -> Boolean)? = null,
 ) {
     companion object {

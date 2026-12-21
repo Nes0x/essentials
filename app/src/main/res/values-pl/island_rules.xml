@@ -62,7 +62,6 @@
     <string name="island_rule_windowed">Poza pełnym ekranem</string>
     <string name="island_rule_windowed_portrait">Pion, poza pełnym ekranem</string>
     <string name="island_rule_windowed_landscape">Poziom, poza pełnym ekranem</string>
-    <string name="island_rule_next">Dalej</string>
     <string name="island_rule_back">Wstecz</string>
     <string name="island_rule_save">Zapisz regułę</string>
     <string name="island_rule_exception_landscape">Orientacja pozioma</string>
@@ -93,7 +92,7 @@
     <string name="island_rule_grouping_merge">Grupuj</string>
     <string name="island_rule_grouping_separate">Pokaż osobno</string>
     <string name="island_rule_grouping_help">Dotyczy tylko wyspy, nie panelu Androida. Wiadomości z różnych rozmów nie są scalane.</string>
-    <string name="island_rule_options_default">Dziedzicz z innych reguł</string>
+    <string name="island_rule_options_default">Dziedzicz z pasujących reguł lub ustawień wyspy</string>
     <string name="island_rule_group_icon">Ikona powiadomienia</string>
     <string name="island_rule_group_app">Używaj ikony aplikacji</string>
     <string name="island_rule_group_original">Używaj zdjęcia z powiadomienia, jeśli jest dostępne</string>
@@ -118,7 +117,7 @@
     <string name="island_rule_priority_title">Priorytet i dziedziczenie</string>
     <string name="island_rule_notification_help_title">Jak działa grupowanie?</string>
     <string name="island_rule_view_help_title">Jak działają widoki?</string>
-    <string name="island_rule_review_inherited">Pozostałe opcje powiadomień są dziedziczone.</string>
+    <string name="island_rule_review_inherited">Dziedziczone ustawienia — %1$s</string>
     <string name="island_rule_details_shown">Szczegóły widoczne</string>
     <string name="island_rule_details_hidden">Szczegóły ukryte</string>
     <string name="island_rule_priority_help">Bardziej szczegółowa pasująca reguła decyduje o widoczności i wyglądzie. Przy tym samym priorytecie wygrywa reguła zapisana wcześniej. Wstrzymane reguły nie działają.</string>

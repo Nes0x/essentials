@@ -1016,6 +1016,7 @@ private fun IslandRootContent(
         }
     }
     val focusedItem = state.focused
+    val tapEnabled = state.stage != IslandStage.Line || focusedItem?.interactions?.lineTapEnabled != false
     val attachmentsAll by IslandAttachments.all.collectAsState()
     val attachment = focusedItem?.attachmentAnchor?.let { IslandAttachments.resolve(attachmentsAll, it, focusedItem.attachmentTitle) }
     val attachmentShown = stage == IslandStage.Expanded && attachment != null
@@ -2057,10 +2058,10 @@ private fun IslandRootContent(
                         if (compact) scope.launch { jelly.pressUp() }
                     }
                 }
-                .pointerInput(stage) {
+                .pointerInput(stage, tapEnabled) {
                     if (stage == IslandStage.Hidden) return@pointerInput
                     detectTapGestures(
-                        onTap = { handleTap(null) },
+                        onTap = if (tapEnabled) ({ handleTap(null) }) else null,
                         onLongPress = { handleLongPress(null) },
                     )
                 }

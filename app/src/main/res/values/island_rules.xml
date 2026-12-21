@@ -62,7 +62,6 @@
     <string name="island_rule_windowed">Not full screen</string>
     <string name="island_rule_windowed_portrait">Portrait, not full screen</string>
     <string name="island_rule_windowed_landscape">Landscape, not full screen</string>
-    <string name="island_rule_next">Next</string>
     <string name="island_rule_back">Back</string>
     <string name="island_rule_save">Save rule</string>
     <string name="island_rule_exception_landscape">Landscape</string>
@@ -93,7 +92,7 @@
     <string name="island_rule_grouping_merge">Group</string>
     <string name="island_rule_grouping_separate">Show separately</string>
     <string name="island_rule_grouping_help">This changes grouping on the Island, not in the Android notification panel. Notifications from unrelated chats stay distinct.</string>
-    <string name="island_rule_options_default">Inherit from other rules</string>
+    <string name="island_rule_options_default">Inherit from matching rules or Island settings</string>
     <string name="island_rule_group_icon">Notification icon</string>
     <string name="island_rule_group_app">Use the app icon</string>
     <string name="island_rule_group_original">Use the notification image when available</string>
@@ -118,7 +117,7 @@
     <string name="island_rule_priority_title">Priority and defaults</string>
     <string name="island_rule_notification_help_title">How grouping works</string>
     <string name="island_rule_view_help_title">About available views</string>
-    <string name="island_rule_review_inherited">The remaining notification options use inherited settings.</string>
+    <string name="island_rule_review_inherited">Inherited settings — %1$s</string>
     <string name="island_rule_details_shown">Details shown</string>
     <string name="island_rule_details_hidden">Details hidden</string>
     <string name="island_rule_priority_help">A more specific matching rule decides visibility and presentation. If two rules have the same priority, the one saved first wins. Paused rules do not apply.</string>

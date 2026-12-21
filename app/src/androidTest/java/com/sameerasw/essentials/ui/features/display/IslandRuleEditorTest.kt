@@ -76,6 +76,11 @@ class IslandRuleEditorTest {
             editButton.performClick()
             compose.onNode(isDialog()).assertDoesNotExist()
             compose.onNodeWithText(app.getString(R.string.island_rule_title)).assertDoesNotExist()
+            click(R.string.island_rule_step_content)
+            compose.onNodeWithText(app.getString(R.string.island_rule_save)).assertDoesNotExist()
+            click(R.string.island_rule_back)
+            click(R.string.island_rule_step_when)
+            click(R.string.island_rule_back)
             how()
             click(R.string.island_rule_editor_presentation, scroll = true)
             click(R.string.island_rule_expanded, scroll = true)
@@ -84,8 +89,15 @@ class IslandRuleEditorTest {
             click(R.string.island_rule_exception_fullscreen, scroll = true)
             click(R.string.island_rule_back)
             compose.runOnIdle { assertEquals(listOf(original), DisplayRule.read(settings.getString(key))) }
-            click(R.string.island_rule_next)
+            click(R.string.island_rule_back)
+            click(R.string.island_rule_step_review)
             compose.onNodeWithText(app.getString(R.string.island_rule_review_title)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_options_inheritance)).assertExists()
+            val inherited = listOf(
+                R.string.island_rule_grouping, R.string.island_rule_group_icon, R.string.island_rule_pulse,
+                R.string.island_rule_panel_layout, R.string.island_rule_carousel_layout,
+            ).joinToString(", ") { app.getString(it) }
+            compose.onNodeWithText(app.getString(R.string.island_rule_review_inherited, inherited)).assertExists()
             compose.onNodeWithText(app.getString(R.string.island_rule_name)).performTextInput("Travel alerts")
             compose.runOnIdle { assertEquals(listOf(original), DisplayRule.read(settings.getString(key))) }
             click(R.string.island_rule_save)
