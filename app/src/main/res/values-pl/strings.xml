@@ -4730,7 +4730,7 @@
     <string name="panel_essentials">Kurtyna Essentials</string>
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
-    <string name="panel_edge_hint">Wybierz połowę paska, a potem dopasuj szerokość suwakiem. Zostaw część paska dla Androida. Jeśli gest przy samej górze nie działa, włącz przeciąganie tuż pod paskiem stanu.</string>
+    <string name="panel_edge_hint">Wybierz stronę i dopasuj szerokość. Na pełnym ekranie pierwszy gest pokazuje pasek stanu Androida. Przeciągnij ponownie, gdy pasek jest widoczny, aby otworzyć panel. Jeśli drugi gest przejmuje Android, zacznij tuż pod paskiem stanu.</string>
     <string name="panel_reset">Przywróć domyślny panel i gesty</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
     <string name="panel_empty">Brak powiadomień</string>

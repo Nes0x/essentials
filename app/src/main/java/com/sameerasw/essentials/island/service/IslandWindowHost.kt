@@ -10,6 +10,7 @@ import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.View
+import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
 import androidx.compose.runtime.Composable
@@ -36,9 +37,12 @@ class IslandWindowHost(
     private val wm: WindowManager,
 ) {
     private var composeView: ComposeView? = null
+    private var statusBarInsetsVisible: Boolean? = null
+    internal var onStatusBarInsetsChanged: (() -> Unit)? = null
+
     fun statusBarVisible(): Boolean? =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-            composeView?.rootWindowInsets?.isVisible(android.view.WindowInsets.Type.statusBars())
+            statusBarInsetsVisible ?: composeView?.rootWindowInsets?.isVisible(WindowInsets.Type.statusBars())
         } else null
 
     private var drawRect: Rect? = null
@@ -67,12 +71,15 @@ class IslandWindowHost(
         private set
 
     private var notificationEdgeZone: EdgeRect? = null
+    internal var canOpenNotificationEdge: () -> Boolean = { false }
     private val notificationIconPull = NotificationIconPull(
         accepts = { start ->
-            !textInput && !interactionsDisabled && !IslandShade.isOpen &&
+            !textInput && !interactionsDisabled && canOpenNotificationEdge() &&
                 notificationEdgeZone.acceptsNotificationIconPull(start.x, start.y)
         },
-        open = { y -> IslandShade.dispatch(PanelAction.SELECTED, y, fromEdge = true) },
+        open = { y ->
+            if (canOpenNotificationEdge()) IslandShade.dispatch(PanelAction.SELECTED, y, fromEdge = true)
+        },
     )
 
     private val density get() = context.resources.displayMetrics.density
@@ -87,6 +94,16 @@ class IslandWindowHost(
         }
         val compose = ComposeView(context).apply {
             setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnDetachedFromWindow)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                setOnApplyWindowInsetsListener { view, insets ->
+                    val visible = insets.isVisible(WindowInsets.Type.statusBars())
+                    if (statusBarInsetsVisible != visible) {
+                        statusBarInsetsVisible = visible
+                        view.post { if (composeView === view) onStatusBarInsetsChanged?.invoke() }
+                    }
+                    insets
+                }
+            }
             com.sameerasw.essentials.utils.ForceInvertUtils.optOut(this)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.VANILLA_ICE_CREAM) {
                 requestedFrameRate = View.REQUESTED_FRAME_RATE_CATEGORY_HIGH
@@ -105,6 +122,7 @@ class IslandWindowHost(
             return false
         }
         composeView = compose
+        compose.requestApplyInsets()
         drawRect = rect
         return true
     }
@@ -174,6 +192,7 @@ class IslandWindowHost(
         alwaysGestures = false
         SharedOverlayWindow.detach(SharedOverlayWindow.Layer.Island, composeView)
         composeView = null
+        statusBarInsetsVisible = null
         drawRect = null
         targetBounds = null
         notificationEdgeZone = null

@@ -50,6 +50,7 @@ import com.sameerasw.essentials.services.handlers.ButtonRemapHandler
 import com.sameerasw.essentials.services.handlers.DuoOverlayHandler
 import com.sameerasw.essentials.services.handlers.FlashlightHandler
 import com.sameerasw.essentials.island.service.IslandCoordinator
+import com.sameerasw.essentials.utils.StatusBarLayoutUtil
 import com.sameerasw.essentials.services.handlers.NotificationLightingHandler
 import com.sameerasw.essentials.services.handlers.SnippetExpansionHandler
 import com.sameerasw.essentials.services.handlers.OmniGestureOverlayHandler
@@ -521,6 +522,7 @@ class ScreenOffAccessibilityService :
                             faceUnlockBrightnessHandler.onScreenOn()
                             lockscreenShortcutsHandler.onScreenOn()
                             islandOverlayHandler.updateState()
+                            requestWindowScan()
                             freezeHandler.removeCallbacks(freezeRunnable)
                             updateInputEventListener()
                             updateOmniOverlay()
@@ -533,6 +535,7 @@ class ScreenOffAccessibilityService :
                             screenshotShareCleanupHandler?.onScreenOff()
                             statusGlanceHandler.setShadeExpanded(false)
                             islandOverlayHandler.setShadeExpanded(false)
+                            islandOverlayHandler.onStatusBarWindowVisibility(false)
                             duoOverlayHandler.setShadeExpanded(false)
                             shadeExpandedNow = false
                             appFlowHandler.clearAuthenticated()
@@ -807,6 +810,10 @@ class ScreenOffAccessibilityService :
 
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             wallpaperDockHandler.onContentChanged(event)
+            if (event.packageName?.toString() == "com.android.systemui" &&
+                event.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE != 0 &&
+                islandOverlayHandler.watchesNotificationStatusBar()
+            ) requestWindowScan()
             return
         }
 
@@ -902,6 +909,7 @@ class ScreenOffAccessibilityService :
             }?.root?.packageName?.toString()
         }.getOrNull()
         val fullscreen = fullscreenOf(snapshot)
+        val statusBarVisible = isScreenOn && runCatching { StatusBarLayoutUtil.hasVisibleStatusBar(snapshot) }.getOrDefault(false)
         val shadeExpanded = try {
             isScreenOn && !keyguardManager.isKeyguardLocked &&
                 android.os.SystemClock.elapsedRealtime() - lastUnlockAt > UNLOCK_SHADE_GRACE_MS &&
@@ -925,6 +933,7 @@ class ScreenOffAccessibilityService :
             }
             statusGlanceHandler.setShadeExpanded(shadeExpanded)
             islandOverlayHandler.setShadeExpanded(shadeExpanded)
+            islandOverlayHandler.onStatusBarWindowVisibility(statusBarVisible)
             duoOverlayHandler.setShadeExpanded(shadeExpanded)
             if (shadeExpandedNow != shadeExpanded) {
                 shadeExpandedNow = shadeExpanded
@@ -937,7 +946,7 @@ class ScreenOffAccessibilityService :
 
     private fun isShadeWindowVisible(currentWindows: List<android.view.accessibility.AccessibilityWindowInfo>?): Boolean {
         if (currentWindows.isNullOrEmpty()) return false
-        val screenHeight = resources.displayMetrics.heightPixels
+        val display = resources.displayMetrics
         val bounds = android.graphics.Rect()
         return currentWindows.any { window ->
             if (window.type != android.view.accessibility.AccessibilityWindowInfo.TYPE_SYSTEM) return@any false
@@ -945,7 +954,9 @@ class ScreenOffAccessibilityService :
             if (VolumePanelDetector.isVolumePanel(window)) return@any false
             val titled = SHADE_WINDOW_TITLES.any { title.contains(it, ignoreCase = true) }
             window.getBoundsInScreen(bounds)
-            bounds.height() >= screenHeight * (if (titled) 0.2f else 0.4f) &&
+            // The navigation bar can be a tall, narrow system window in landscape.
+            bounds.width() >= display.widthPixels * 0.4f &&
+                bounds.height() >= display.heightPixels * (if (titled) 0.2f else 0.4f) &&
                 (titled || !BubbleWindowDetector.isBubbleWindow(window))
         }
     }

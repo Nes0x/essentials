@@ -68,6 +68,10 @@ internal fun islandTouchBounds(island: EdgeRect, padding: Int, notificationZone:
     return if (paddingOverlaps) island else padded
 }
 
+/** Some Android versions do not dispatch transient bar visibility as a window inset. */
+internal fun statusBarAllowsNotificationEdge(insetsVisible: Boolean?, systemBarVisible: Boolean): Boolean =
+    insetsVisible == true || systemBarVisible
+
 internal enum class EdgeDrag { WAIT, OPEN, CANCEL }
 
 /** Don't let slight diagonal movement make an otherwise downward pull stop tracking. */
