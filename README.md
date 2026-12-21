@@ -20,7 +20,7 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 
 ## What this fork changes
 
-- Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert.
+- Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert. The Android group header stays hidden after dismissing its last alert.
 - Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings.
 - Read clearer Polish labels and use the small status icons for extra details or help.
 
