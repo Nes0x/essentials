@@ -15,6 +15,7 @@ import com.sameerasw.essentials.island.model.QueueOverflow
 import com.sameerasw.essentials.island.ui.queueVisible
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
 import com.sameerasw.essentials.island.plugins.notifications.togglePanelExpandedKey
+import com.sameerasw.essentials.island.plugins.notifications.ConversationGrouping
 import com.sameerasw.essentials.island.plugins.notifications.DeferredNotificationQueue
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
@@ -48,6 +49,22 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun matchingMessageCanBeHiddenWithoutReplacingAVisibleMessageFromTheSameApp() {
+        val shown = first.copy(conversationId = "thread", key = "shown", text = "Hello")
+        val hidden = shown.copy(key = "hidden", text = "private")
+        val render = NotificationView.project(listOf(hidden, shown), 0) {
+            if (it.text == "private") Presentation.HIDDEN else Presentation.LINE
+        }
+        assertEquals(NotificationView(listOf(shown), Presentation.LINE, shown), render)
+        val grouping = ConversationGrouping(partition = { it.text != "private" }) { true }
+        assertFalse(grouping.combines(shown, hidden))
+        assertTrue(grouping.combines(shown, shown.copy(key = "replacement")))
+        val deferred = DeferredNotificationQueue(4, grouping)
+        deferred.put(shown)
+        deferred.put(hidden)
+        assertEquals(listOf(shown, hidden), deferred.ready { true })
+    }
 
     @Test fun repeatedCorrectionsAcrossKeysKeepTheThreadAndItsOriginalRank() {
         val anchor = ConversationMessage("Question", 10L, "Bob")
@@ -93,14 +110,14 @@ class ConversationNotificationTest {
     }
 
     @Test fun groupedEditInvalidatesPendingSnapshotWithoutReorderingOrLosingOtherThreads() {
-        val deferred = DeferredNotificationQueue(4)
+        val deferred = DeferredNotificationQueue(4, ConversationGrouping.All)
         val old = first.copy(conversationId = "one", sourcePostTime = 10L)
         val other = old.copy(key = "other", conversationId = "two")
-        deferred.put(old, true)
-        deferred.put(other, true)
+        deferred.put(old)
+        deferred.put(other)
         val snapshot = deferred.ready { true }.first()
         val edit = old.copy(key = "replacement", text = "Fixed", editOnly = true, sourcePostTime = 20L)
-        deferred.updateEdit(edit, grouped = true) { edit.quietReplacement(it, true) }
+        deferred.updateEdit(edit) { edit.quietReplacement(it, true) }
         assertFalse(deferred.take(snapshot))
         deferred.remove(old.key)
         val updated = deferred.ready { true }.first()
@@ -134,8 +151,8 @@ class ConversationNotificationTest {
     }
 
     @Test fun deferredNotificationsWaitForVisibilityAndAreConsumedOnlyOnce() {
-        val deferred = DeferredNotificationQueue(20)
-        deferred.put(first, false)
+        val deferred = DeferredNotificationQueue(20, ConversationGrouping.None)
+        deferred.put(first)
         assertTrue(deferred.ready { false }.isEmpty())
         assertEquals(listOf(first), deferred.ready { true })
         assertTrue(deferred.take(first))
@@ -143,8 +160,8 @@ class ConversationNotificationTest {
     }
 
     @Test fun deferredRemovalAndReplacementInvalidateStaleSnapshots() {
-        val deferred = DeferredNotificationQueue(20)
-        deferred.put(first, false)
+        val deferred = DeferredNotificationQueue(20, ConversationGrouping.None)
+        deferred.put(first)
         val edited = first.copy(text = "Edited")
         deferred.updateEdit(edited) { edited }
         assertFalse(deferred.take(first))
@@ -154,28 +171,69 @@ class ConversationNotificationTest {
     }
 
     @Test fun newDeferredMessageMovesToNewestButEditsKeepTheirPosition() {
-        val deferred = DeferredNotificationQueue(20)
+        val deferred = DeferredNotificationQueue(20, ConversationGrouping.None)
         val other = first.copy(key = "other", isConversation = false)
         val next = first.copy(text = "New message")
-        deferred.put(first, false)
-        deferred.put(other, false)
-        deferred.put(next, false)
+        deferred.put(first)
+        deferred.put(other)
+        deferred.put(next)
         assertEquals(listOf(other, next), deferred.ready { true })
         val edited = other.copy(text = "Edit")
-        deferred.put(edited, false, moveToEnd = false)
+        deferred.put(edited, moveToEnd = false)
         assertEquals(listOf(edited, next), deferred.ready { true })
     }
 
     @Test fun deferredQueueIsBoundedAndCoalescesGroupedConversations() {
-        val deferred = DeferredNotificationQueue(2)
+        val deferred = DeferredNotificationQueue(2, ConversationGrouping.All)
         val firstThread = first.copy(conversationId = "thread")
         val replacement = firstThread.copy(key = "new", text = "Reply")
-        deferred.put(firstThread, true)
-        deferred.put(replacement, true)
+        deferred.put(firstThread)
+        deferred.put(replacement)
         assertEquals(listOf(replacement), deferred.ready { true })
-        deferred.put(first.copy(key = "other", conversationId = "other"), true)
-        deferred.put(first.copy(key = "latest", conversationId = "latest"), true)
+        deferred.put(first.copy(key = "other", conversationId = "other"))
+        deferred.put(first.copy(key = "latest", conversationId = "latest"))
         assertEquals(listOf("other", "latest"), deferred.ready { true }.map { it.key })
+    }
+
+    @Test fun keepSeparateDoesNotReplaceAGroupedAlertInEitherArrivalOrder() {
+        val grouping = ConversationGrouping { !it.text.startsWith("Separate") }
+        val original = first.copy(conversationId = "thread")
+        val separate = original.copy(key = "separate", text = "Separate this")
+        val replacement = original.copy(key = "replacement", text = "Reply")
+        for (arrivals in listOf(listOf(original, separate), listOf(separate, original))) {
+            val queue = DeferredNotificationQueue(4, grouping)
+            arrivals.forEach { queue.put(it) }
+            assertEquals(arrivals, queue.ready { true })
+            queue.put(replacement)
+            assertEquals(listOf(separate, replacement), queue.ready { true })
+            queue.removeMatching(replacement)
+            assertEquals(listOf(separate), queue.ready { true })
+        }
+    }
+
+    @Test fun keepSeparateStillUpdatesTheSameAndroidKeyWithoutChangingItsSlot() {
+        val grouping = ConversationGrouping.None
+        val queue = DeferredNotificationQueue(4, grouping)
+        val old = first.copy(conversationId = "thread")
+        val other = old.copy(key = "other")
+        val edit = old.copy(text = "Edited")
+        queue.put(old)
+        queue.put(other)
+        queue.updateEdit(edit) { edit }
+        assertEquals(listOf(edit, other), queue.ready { true })
+        assertTrue(grouping.sameEntry(old, edit))
+        assertFalse(grouping.sameEntry(old, other))
+        assertEquals(null, grouping.threadIdentity(edit))
+    }
+
+    @Test fun conversationGroupingNeverJoinsDifferentAppsOrOngoingAlerts() {
+        val grouping = ConversationGrouping.All
+        val one = first.copy(conversationId = "thread")
+        val another = one.copy(packageName = "another.app", key = "another")
+        val ongoing = one.copy(ongoing = true)
+        assertFalse(grouping.combines(one, another))
+        assertFalse(grouping.combines(one, ongoing))
+        assertTrue(grouping.threadIdentity(one) != grouping.threadIdentity(another))
     }
 
     @Test fun overflowKeepsNotificationExitAnimationWithoutAnimatingEntry() {
@@ -276,7 +334,7 @@ class ConversationNotificationTest {
         val hidden = first.copy(packageName = "hidden", key = "hidden")
         val queue = listOf(silent, hidden, first)
         val projected = NotificationView.project(queue, 0, include = { !it.isSilent }) {
-            if (it == "hidden") Presentation.HIDDEN else Presentation.LINE
+            if (it.packageName == "hidden") Presentation.HIDDEN else Presentation.LINE
         }
         assertEquals(NotificationView(listOf(first), Presentation.LINE, first), projected)
         assertEquals(silent, NotificationView.project(queue, 0) { Presentation.NORMAL }.selected)
@@ -286,9 +344,9 @@ class ConversationNotificationTest {
         val mail = first.copy(packageName = "mail", key = "mail")
         val queue = listOf(first, mail, first.copy(key = "later"))
         var evaluations = 0
-        val view = NotificationView.project(queue, 1) { packageName ->
+        val view = NotificationView.project(queue, 1) { alert ->
             evaluations++
-            if (packageName == "mail") Presentation.LINE else Presentation.COMPACT
+            if (alert.packageName == "mail") Presentation.LINE else Presentation.COMPACT
         }
         assertEquals(queue.size, evaluations)
         assertEquals(NotificationView(queue, Presentation.LINE, mail), view)
@@ -314,7 +372,7 @@ class ConversationNotificationTest {
         val chat = first.copy(key = "chat2")
         val queue = listOf(first, mail, chat)
         val hidden = NotificationView.project(queue, 0) {
-            if (it == first.packageName) Presentation.HIDDEN else Presentation.NORMAL
+            if (it.packageName == first.packageName) Presentation.HIDDEN else Presentation.NORMAL
         }
         assertEquals(listOf(mail), hidden.visible)
         assertEquals(mail, hidden.selected)
@@ -328,7 +386,7 @@ class ConversationNotificationTest {
         val queue = listOf(first, mail)
         val visible: (ActiveNotificationAlert) -> Boolean = { it.packageName != first.packageName }
         val view = NotificationView.project(queue, 0) {
-            if (it == first.packageName) Presentation.HIDDEN else Presentation.NORMAL
+            if (it.packageName == first.packageName) Presentation.HIDDEN else Presentation.NORMAL
         }
 
         assertEquals(mail, view.selected)
@@ -341,7 +399,7 @@ class ConversationNotificationTest {
         val mail = first.copy(packageName = "mail", key = "mail")
         val queue = listOf(first, mail)
         fun view(owner: String) = NotificationView.project(queue, 0) {
-            if (it == owner) Presentation.HIDDEN else Presentation.COMPACT
+            if (it.packageName == owner) Presentation.HIDDEN else Presentation.COMPACT
         }
         assertEquals(view("video"), view("game"))
         assertEquals(1, queue.nextUnseenIndex(0, emptySet()) { it.packageName != first.packageName })
@@ -606,28 +664,28 @@ class ConversationNotificationTest {
 
     @Test
     fun incomingNotificationsDoNotDisplaceHeldCard() {
-        val strip = NotificationStrip()
+        val strip = NotificationStrip(ConversationGrouping.None)
         val second = first.copy(key = "second")
         val third = first.copy(key = "third")
-        strip.update(listOf(first), open = false, groupConversations = false)
-        val pair = strip.update(listOf(second, first), open = true, groupConversations = false)
+        strip.update(listOf(first), open = false)
+        val pair = strip.update(listOf(second, first), open = true)
         assertEquals(listOf(first, second), pair)
         val ranked = listOf(third, second, first)
-        assertEquals(listOf(first, second, third), strip.update(ranked, true, false))
-        assertEquals(listOf(first, third), strip.update(listOf(third, first), true, false))
+        assertEquals(listOf(first, second, third), strip.update(ranked, true))
+        assertEquals(listOf(first, third), strip.update(listOf(third, first), true))
         strip.clear()
-        assertEquals(ranked, strip.update(ranked, true, false))
+        assertEquals(ranked, strip.update(ranked, true))
     }
 
     @Test
     fun updatedThreadKeepsItsSlotAndUsesNewContent() {
-        val strip = NotificationStrip()
+        val strip = NotificationStrip(ConversationGrouping.All)
         val chat = first.copy(conversationId = "thread")
         val other = first.copy(key = "other")
-        strip.update(listOf(other, chat), true, true)
+        strip.update(listOf(other, chat), true)
         val fresh = chat.copy(key = "replacement", text = "New")
-        assertEquals(listOf(other, fresh), strip.update(listOf(fresh, other), true, true))
-        assertEquals(listOf(fresh, other), strip.update(listOf(fresh, other), false, true))
+        assertEquals(listOf(other, fresh), strip.update(listOf(fresh, other), true))
+        assertEquals(listOf(fresh, other), strip.update(listOf(fresh, other), false))
     }
 
     @Test fun bubbleModesPreserveDefaultAlertsAndRespectLockState() {

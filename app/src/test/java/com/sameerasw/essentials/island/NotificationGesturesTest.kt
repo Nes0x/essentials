@@ -11,19 +11,19 @@ class NotificationGesturesTest {
         for (enabled in listOf(false, true)) {
             val gestures = NotificationGestures.parse(null, enabled)
             assertEquals(if (enabled) PanelAction.QUICK else PanelAction.ESSENTIALS, gestures.resolve(gestures.hold))
-            assertEquals(PanelAction.DEFAULT, gestures.tap)
-            assertEquals(PanelAction.DEFAULT, gestures.swipe)
             assertEquals(0, gestures.edge)
         }
     }
 
-    @Test fun explicitActionsStayIndependentWhenThePreferredPanelChanges() {
-        val gestures = NotificationGestures.parse("SYSTEM,OFF,QUICK,SELECTED,50,true", false)
-        assertEquals(PanelAction.OFF, gestures.resolve(gestures.tap))
+    @Test fun legacyTapAndSwipeOverridesAreIgnoredWithoutChangingPanelHoldOrEdge() {
+        val gestures = NotificationGestures.parse("SYSTEM,OFF,QUICK,SELECTED,50,true,true", false)
+        assertEquals(PanelAction.SYSTEM, gestures.panel)
         assertEquals(PanelAction.QUICK, gestures.resolve(gestures.hold))
-        assertEquals(PanelAction.SYSTEM, gestures.resolve(gestures.swipe))
         assertEquals(50, gestures.edge)
         assertEquals(true, gestures.right)
+        assertEquals(true, gestures.belowStatusBar)
+        assertEquals("SYSTEM,DEFAULT,QUICK,DEFAULT,50,true,true", gestures.encode())
+        assertEquals(gestures, NotificationGestures.parse(gestures.encode(), true))
     }
 
     @Test fun belowBarFallbackIsOptInAndPreservesTheSelectedSide() {
@@ -36,9 +36,8 @@ class NotificationGesturesTest {
     @Test fun panelOptionsFollowGestureOverridesAndQuickPanelFallback() {
         val system = NotificationGestures(panel = PanelAction.SYSTEM, edge = 50)
         assertEquals(false, system.usesAppPanel())
-        assertEquals(true, system.copy(tap = PanelAction.ESSENTIALS).usesAppPanel())
+        assertEquals(false, NotificationGestures.parse("SYSTEM,QUICK,OFF,ESSENTIALS", false).usesAppPanel())
         assertEquals(true, system.copy(hold = PanelAction.QUICK).usesAppPanel())
-        assertEquals(true, system.copy(swipe = PanelAction.ESSENTIALS).usesAppPanel())
         assertEquals(true, system.copy(panel = PanelAction.QUICK).usesAppPanel())
         assertEquals(50, system.edge)
     }

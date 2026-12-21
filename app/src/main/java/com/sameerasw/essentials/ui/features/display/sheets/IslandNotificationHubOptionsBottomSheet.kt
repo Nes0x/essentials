@@ -258,9 +258,9 @@ private val shadeSettings = setOf(
     "island_notification_hub_options_island_notif_dismissal_undo",
 )
 
-// The quick panel falls back to the Essentials shade. Each gesture can override the preferred panel.
+// The quick panel falls back to the Essentials shade. Hold can override the preferred panel.
 internal fun NotificationGestures.usesAppPanel(): Boolean =
-    listOf(panel, tap, hold, swipe).any { it == PanelAction.ESSENTIALS || it == PanelAction.QUICK }
+    listOf(panel, hold).any { it == PanelAction.ESSENTIALS || it == PanelAction.QUICK }
 
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -268,9 +268,7 @@ private fun PanelControls(value: NotificationGestures, update: (NotificationGest
     val view = LocalView.current
     RoundedCardContainer {
         PanelChoice(R.string.panel_style, value.panel, NotificationGestures.panels) { update(value.copy(panel = it)) }
-        PanelChoice(R.string.panel_tap, value.tap) { update(value.copy(tap = it)) }
         PanelChoice(R.string.panel_hold, value.hold, PanelAction.entries - PanelAction.DEFAULT) { update(value.copy(hold = it)) }
-        PanelChoice(R.string.panel_swipe, value.swipe) { update(value.copy(swipe = it)) }
     }
     if (value.panel != PanelAction.SYSTEM) {
         IslandSettingsSection(R.string.panel_edge_title) {
@@ -334,7 +332,7 @@ private fun PanelControls(value: NotificationGestures, update: (NotificationGest
 private fun PanelChoice(
     title: Int,
     selected: PanelAction,
-    choices: List<PanelAction> = PanelAction.entries,
+    choices: List<PanelAction>,
     select: (PanelAction) -> Unit,
 ) {
     IslandModeDropdownItem(

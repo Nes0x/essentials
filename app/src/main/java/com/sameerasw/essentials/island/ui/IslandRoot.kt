@@ -1668,8 +1668,6 @@ private fun IslandRootContent(
                                         liveBubble.icons.firstNotNullOfOrNull { it.onLongPress }?.invoke()
                                     }
                                 }) {
-                                    if (liveBubble.priority == SideBubblePriority.NOTIFICATION &&
-                                        IslandShade.dispatch(IslandShade.gestures.tap, (surfaceTopPx + bubbleSizePx).toFloat())) return@detectTapGestures
                                     IslandHaptics.tap(context)
                                     slot.absorbing = true
                                     liveBubble.onOpen()
@@ -1704,12 +1702,6 @@ private fun IslandRootContent(
                                         crossed = false
                                     },
                                     onHorizontalDrag = { change, amount ->
-                                        if (liveBubble.priority == SideBubblePriority.NOTIFICATION &&
-                                            IslandShade.gestures.swipe != PanelAction.DEFAULT) {
-                                            change.consume()
-                                            travelled += amount
-                                            return@detectHorizontalDragGestures
-                                        }
                                         if (onLive) {
                                             cycling = true
                                             change.consume()
@@ -1744,11 +1736,6 @@ private fun IslandRootContent(
                                         scope.launch { dragX.snapTo(next.coerceIn(lo, hi)) }
                                     },
                                     onDragEnd = {
-                                        if (liveBubble.priority == SideBubblePriority.NOTIFICATION &&
-                                            IslandShade.gestures.swipe != PanelAction.DEFAULT) {
-                                            if (abs(travelled) > threshold) IslandShade.dispatch(IslandShade.gestures.swipe, (surfaceTopPx + bubbleSizePx).toFloat())
-                                            return@detectHorizontalDragGestures
-                                        }
                                         if (cycling == true) {
                                             if (abs(travelled) > threshold) liveBubble.onCycle?.invoke(if (travelled > 0f) -1 else 1)
                                             scope.launch { dragX.animateTo(0f, IslandMotion.float()) }

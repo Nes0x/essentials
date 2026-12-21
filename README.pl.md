@@ -10,7 +10,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 1. Zainstaluj podpisany APK wersji Nes0x. Potrzebujesz Androida 8 lub nowszego. Niektóre funkcje wymagają nowszej wersji systemu albo dodatkowych uprawnień.
 2. Otwórz Essentials, włącz **Wyspę** i przyznaj dostęp potrzebny do funkcji, z których chcesz korzystać.
-3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Użyj **Sprawdź zachowanie**, żeby zobaczyć, jak zadziała reguła.
+3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Jeśli reguła ma działać tylko dla określonych powiadomień, wpisz tekst, którego ma szukać w tytule lub treści. Możesz też zdecydować, które powiadomienia wyspa grupuje, a które pokazuje osobno. Sprawdź regułę na przykładowym powiadomieniu.
 
 ### Aktualizowanie forka
 
@@ -30,7 +30,7 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 
 ## Co nowego w wersji 23.1?
 
-W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** przypisz dotknięcie, przytrzymanie i przesunięcie w bok do panelu podręcznego, kurtyny Essentials lub panelu Androida. Możesz wyłączyć gesty lub przywrócić ustawienia domyślne. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy. W sekcji **Widoczność i podglądy** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
+W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy. W sekcji **Widoczność i podglądy** możesz włączyć podgląd wewnątrz wyspy. We fragmentach tekstu możesz wstawić datę, godzinę i znacznik pozycji kursora.
 
 Dotknięcie ikony otwiera powiadomienie od razu. Dotknij wpisu, aby go rozwinąć, a następnie treści, aby otworzyć. Akcje są pod podglądem. Przesuń wpis lub podgląd w bok, aby usunąć powiadomienie.
 

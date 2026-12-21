@@ -10,7 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 1. Use Android 8 or later and install the signed Nes0x APK. Some features need a newer Android version or extra permissions.
 2. Open Essentials, turn on **Island** and allow access for the features you want.
-3. Try **Island → Visibility and previews → Display rules**. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. Use **Check behavior** to see how a rule applies.
+3. Try **Island → Visibility and previews → Display rules**. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. You can also choose which notifications the Island groups or keeps separate. Test the rule with an example notification before relying on it.
 
 ### Updating the fork
 
@@ -30,7 +30,7 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 
 ## What’s new in version 23.1
 
-In **Island → Notifications → Notification panels and gestures**, assign tap, hold and sideways swipe to the quick panel, Essentials shade or Android panel. Disable individual gestures or restore defaults. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls. Choose inline previews in **Visibility and previews**. Text snippets now support dates, times and cursor placement.
+In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls. Choose inline previews in **Visibility and previews**. Text snippets now support dates, times and cursor placement.
 
 Tap a notification icon to open it immediately. Tap a row to expand it, then tap the content to open it. Actions appear below the preview. Swipe the row or preview sideways to dismiss it.
 

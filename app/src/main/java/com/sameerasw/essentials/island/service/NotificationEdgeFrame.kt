@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.island.service
 
+import kotlin.math.abs
 import kotlin.math.roundToInt
 
 internal data class NotificationEdgeFrame(val width: Int, val height: Int, val top: Int)
@@ -48,4 +49,26 @@ internal fun edgePieces(zone: EdgeRect, island: EdgeRect?): Map<EdgePiece, EdgeR
         EdgePiece.RIGHT to EdgeRect(right, top, zone.right, bottom),
         EdgePiece.BOTTOM to EdgeRect(zone.left, bottom, zone.right, zone.bottom),
     ).filterValues { it.width > 0 && it.height > 0 }
+}
+
+/** When the two gesture targets meet, the real island owns its visible bounds, not its padding. */
+internal fun islandTouchBounds(island: EdgeRect, padding: Int, notificationZone: EdgeRect?): EdgeRect {
+    val padded = EdgeRect(island.left - padding, island.top - padding, island.right + padding, island.bottom + padding)
+    if (notificationZone == null) return padded
+    val left = maxOf(padded.left, notificationZone.left)
+    val top = maxOf(padded.top, notificationZone.top)
+    val right = minOf(padded.right, notificationZone.right)
+    val bottom = minOf(padded.bottom, notificationZone.bottom)
+    val paddingOverlaps = left < right && top < bottom &&
+        (left < island.left || top < island.top || right > island.right || bottom > island.bottom)
+    return if (paddingOverlaps) island else padded
+}
+
+internal enum class EdgeDrag { WAIT, OPEN, CANCEL }
+
+/** Don't let slight diagonal movement make an otherwise downward pull stop tracking. */
+internal fun notificationEdgeDrag(dx: Float, dy: Float, openDistance: Float): EdgeDrag = when {
+    dy >= openDistance && dy > abs(dx) -> EdgeDrag.OPEN
+    dy <= -openDistance || abs(dx) >= openDistance && abs(dx) > abs(dy) * 1.5f -> EdgeDrag.CANCEL
+    else -> EdgeDrag.WAIT
 }

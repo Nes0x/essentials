@@ -6,17 +6,19 @@ internal enum class PanelAction { DEFAULT, SELECTED, QUICK, ESSENTIALS, SYSTEM, 
 
 internal data class NotificationGestures(
     val panel: PanelAction = PanelAction.ESSENTIALS,
-    val tap: PanelAction = PanelAction.DEFAULT,
     val hold: PanelAction = PanelAction.SELECTED,
-    val swipe: PanelAction = PanelAction.DEFAULT,
     val edge: Int = 0,
     val right: Boolean = false,
     val belowStatusBar: Boolean = false,
 ) {
     fun resolve(action: PanelAction) = if (action == PanelAction.SELECTED) panel else action
 
+    // Keep the retired tap and swipe slots for readers of the v1 preference.
+    fun encode(): String =
+        listOf(panel, PanelAction.DEFAULT, hold, PanelAction.DEFAULT, edge, right, belowStatusBar).joinToString(",")
+
     fun save(settings: SettingsRepository) {
-        settings.putString(KEY, listOf(panel, tap, hold, swipe, edge, right, belowStatusBar).joinToString(","))
+        settings.putString(KEY, encode())
     }
 
     companion object {
@@ -30,9 +32,7 @@ internal data class NotificationGestures(
             fun action(index: Int) = PanelAction.entries.find { it.name == fields.getOrNull(index) }
             return NotificationGestures(
                 action(0)?.takeIf { it in panels } ?: if (legacyPanel) PanelAction.QUICK else PanelAction.ESSENTIALS,
-                action(1) ?: PanelAction.DEFAULT,
                 action(2)?.takeUnless { it == PanelAction.DEFAULT } ?: PanelAction.SELECTED,
-                action(3) ?: PanelAction.DEFAULT,
                 fields.getOrNull(4)?.toIntOrNull()?.coerceIn(0, 100) ?: 0,
                 fields.getOrNull(5) == "true",
                 fields.getOrNull(6) == "true",

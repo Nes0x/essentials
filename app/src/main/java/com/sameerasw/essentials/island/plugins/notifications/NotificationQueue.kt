@@ -15,13 +15,13 @@ internal data class NotificationView(
             queue: List<ActiveNotificationAlert>,
             current: Int,
             include: (ActiveNotificationAlert) -> Boolean = { true },
-            presentation: (String) -> Presentation,
+            presentation: (ActiveNotificationAlert) -> Presentation,
         ): NotificationView {
             val visible = mutableListOf<ActiveNotificationAlert>()
             var selected: ActiveNotificationAlert? = null
             var selectedPresentation = Presentation.NORMAL
             queue.forEachIndexed { index, alert ->
-                val alertPresentation = presentation(alert.packageName)
+                val alertPresentation = presentation(alert)
                 if (alertPresentation == Presentation.HIDDEN || !include(alert)) return@forEachIndexed
 
                 visible.add(alert)
@@ -84,24 +84,33 @@ internal fun notificationDisplayRows(
     return ordered + visible.filter { it.key !in keys }
 }
 
+/** An exception applies to both sides of a merge, regardless of which alert arrived first. */
+internal class ConversationGrouping(
+    private val partition: (ActiveNotificationAlert) -> Boolean = { true },
+    private val enabled: (ActiveNotificationAlert) -> Boolean,
+) {
+    fun combines(first: ActiveNotificationAlert, second: ActiveNotificationAlert): Boolean =
+        first.isSameConversation(second) && enabled(first) && enabled(second) && partition(first) == partition(second)
+
+    fun sameEntry(first: ActiveNotificationAlert, second: ActiveNotificationAlert): Boolean =
+        first.key == second.key || combines(first, second)
+
+    fun threadIdentity(alert: ActiveNotificationAlert): String? =
+        alert.conversationId?.takeIf { alert.isConversation && !alert.ongoing && enabled(alert) }
+            ?.let { "thread:${alert.packageName}:${partition(alert)}:$it" }
+
+    companion object {
+        val None = ConversationGrouping { false }
+        val All = ConversationGrouping { true }
+    }
+}
+
 /** Preserve icon positions while a card is open, but always use the latest alert objects. */
-internal class NotificationStrip {
+internal class NotificationStrip(private val grouping: ConversationGrouping) {
     private val order = StableNotificationOrder()
 
-    fun update(
-        ranked: List<ActiveNotificationAlert>,
-        open: Boolean,
-        groupConversations: Boolean,
-    ): List<ActiveNotificationAlert> {
-        fun id(alert: ActiveNotificationAlert): String =
-            if (groupConversations && alert.isConversation && !alert.ongoing && alert.conversationId != null) {
-                "thread:" + alert.conversationId
-            } else {
-                "key:" + alert.key
-            }
-
-        return order.update(ranked, open, ::id)
-    }
+    fun update(ranked: List<ActiveNotificationAlert>, open: Boolean): List<ActiveNotificationAlert> =
+        order.update(ranked, open) { grouping.threadIdentity(it) ?: "key:${it.key}" }
 
     fun clear() = order.clear()
 }
@@ -143,14 +152,17 @@ internal fun List<ActiveNotificationAlert>.nextDisplayedNotification(currentKey:
 
 // Separate from the visible popup queue and the hub, whose timers and snapshots
 // must not expire or mark an owner-hidden arrival as delivered.
-internal class DeferredNotificationQueue(private val limit: Int) {
+internal class DeferredNotificationQueue(
+    private val limit: Int,
+    private val grouping: ConversationGrouping,
+) {
     private val entries = LinkedHashMap<String, ActiveNotificationAlert>()
 
-    fun find(alert: ActiveNotificationAlert, grouped: Boolean): ActiveNotificationAlert? =
-        entries[alert.key] ?: if (grouped) entries.values.firstOrNull { it.isSameConversation(alert) } else null
+    fun find(alert: ActiveNotificationAlert): ActiveNotificationAlert? =
+        entries[alert.key] ?: entries.values.firstOrNull { grouping.combines(alert, it) }
 
-    fun put(alert: ActiveNotificationAlert, grouped: Boolean, moveToEnd: Boolean = true) {
-        val previous = find(alert, grouped)
+    fun put(alert: ActiveNotificationAlert, moveToEnd: Boolean = true) {
+        val previous = find(alert)
         if (previous != null && !moveToEnd && previous.key != alert.key) {
             // Changing the Android key must not move a correction behind later arrivals.
             val ordered = entries.values.toList()
@@ -166,9 +178,9 @@ internal class DeferredNotificationQueue(private val limit: Int) {
         while (entries.size > limit) entries.remove(entries.keys.first())
     }
 
-    fun updateEdit(alert: ActiveNotificationAlert, grouped: Boolean = false, update: (ActiveNotificationAlert) -> ActiveNotificationAlert) {
-        val previous = find(alert, grouped) ?: return
-        if (alert.isSameConversation(previous)) put(update(previous), grouped, moveToEnd = false)
+    fun updateEdit(alert: ActiveNotificationAlert, update: (ActiveNotificationAlert) -> ActiveNotificationAlert) {
+        val previous = find(alert) ?: return
+        if (alert.isSameConversation(previous)) put(update(previous), moveToEnd = false)
     }
 
     fun ready(visible: (ActiveNotificationAlert) -> Boolean): List<ActiveNotificationAlert> =
@@ -182,8 +194,8 @@ internal class DeferredNotificationQueue(private val limit: Int) {
         return true
     }
 
-    fun removeMatching(alert: ActiveNotificationAlert, grouped: Boolean) {
-        find(alert, grouped)?.let { entries.remove(it.key) }
+    fun removeMatching(alert: ActiveNotificationAlert) {
+        find(alert)?.let { entries.remove(it.key) }
     }
 
     fun discardUnless(keep: (ActiveNotificationAlert) -> Boolean) {

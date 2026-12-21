@@ -13,6 +13,70 @@ class IslandDisplayPolicyTest {
         DisplayRule(RuleTarget(ScreenMode.BOTH, "notifications", "chat", "game"), Presentation.NORMAL),
     )
 
+    @Test fun groupingIsIndependentFromPresentationAndKeepsExistingRulesUnchanged() {
+        val general = RuleTarget(ScreenMode.ALWAYS, group = "notifications", source = "chat")
+        val specific = RuleTarget(
+            ScreenMode.ALWAYS,
+            source = "chat",
+            notificationText = NotificationTextCondition(NotificationTextField.BODY, NotificationTextMatch.CONTAINS, "urgent"),
+        )
+        val defaults = DisplayRule(general, Presentation.LINE, grouping = NotificationGrouping.GROUP)
+        val exception = DisplayRule(specific, Presentation.NORMAL, grouping = NotificationGrouping.SEPARATE)
+        val moreSpecificStyle = DisplayRule(RuleTarget(ScreenMode.PORTRAIT, foreground = "other", source = "chat"), Presentation.EXPANDED)
+        val policy = IslandDisplayPolicy(listOf(defaults, exception, moreSpecificStyle))
+        val matching = NotificationContent("Message", "Urgent!")
+        val other = NotificationContent("Urgent", "Message")
+        assertEquals(Presentation.EXPANDED, policy.resolve("notifications", "chat", "other", false, false, notification = matching))
+        assertEquals(NotificationGrouping.SEPARATE, policy.notificationGrouping("chat", "other", false, false, matching))
+        assertEquals(NotificationGrouping.GROUP, policy.notificationGrouping("chat", "other", false, false, other))
+        assertEquals(NotificationGrouping.DEFAULT, policy.notificationGrouping("mail", "other", false, false, matching))
+        assertEquals(listOf(defaults, exception), DisplayRule.read(defaults.encode() + "\n" + exception.encode()))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read(defaults.encode() + "|SEPARATE_NOTIFICATIONS"))
+        assertEquals(NotificationGrouping.DEFAULT, DisplayRule.read("ALWAYS|notifications|||LINE").single().grouping)
+    }
+
+    @Test fun literalTextRulesMatchOnlyNotificationsAndRespectSpecificity() {
+        val target = RuleTarget(ScreenMode.ALWAYS, group = "notifications,media", source = "chat")
+        val fallback = DisplayRule(target, Presentation.COMPACT)
+        val query = NotificationTextCondition(NotificationTextField.TITLE_OR_BODY, NotificationTextMatch.CONTAINS, "Łódź [.]")
+        val filter = DisplayRule(target.copy(notificationText = query), Presentation.LINE)
+        val policy = IslandDisplayPolicy(listOf(fallback, filter))
+        val content = NotificationContent("Inne", "Przejazd do ŁÓDŹ [.] dziś")
+        assertEquals(Presentation.LINE, policy.resolve("notifications", "chat", null, false, false, notification = content))
+        assertEquals(Presentation.COMPACT, policy.resolve("notifications", "chat", null, false, false,
+            notification = NotificationContent("", "Łódź a")))
+        assertEquals(Presentation.COMPACT, policy.resolve("notifications", "chat", null, false, false))
+        assertEquals(Presentation.NORMAL, policy.resolve("notifications", "mail", null, false, false, notification = content))
+        assertEquals(Presentation.COMPACT, policy.resolve("media", "chat", null, false, false, notification = content))
+    }
+
+    @Test fun exactAndTitleOnlyMatchWholeFieldAndDoNotDeferExplicitlyHiddenMessages() {
+        val title = NotificationTextCondition(NotificationTextField.TITLE, NotificationTextMatch.EXACT, "Alarm")
+        val rule = DisplayRule(RuleTarget(ScreenMode.ALWAYS, notificationText = title), Presentation.HIDDEN)
+        val policy = IslandDisplayPolicy(listOf(rule))
+        val hiding = IslandHiding(owner = true)
+        val matching = NotificationContent(" alarm ", "")
+        val other = NotificationContent("Alarm from app", "Alarm")
+        assertEquals(Presentation.HIDDEN, policy.resolve("notifications", "chat", null, false, false, notification = matching))
+        assertEquals(Presentation.NORMAL, policy.resolve("notifications", "chat", null, false, false, notification = other))
+        assertEquals(false, policy.defersOwnerNotification("chat", "chat", false, false, hiding, matching))
+        assertEquals(true, policy.defersOwnerNotification("chat", "chat", false, false, hiding, other))
+        assertEquals(false, title.copy(field = NotificationTextField.BODY).matches(matching))
+        assertEquals(true, title.copy(field = NotificationTextField.BODY).matches(other))
+    }
+
+    @Test fun textRuleStorageRoundTripsUnicodeSeparatorsAndNeverBroadensMalformedRules() {
+        val query = NotificationTextCondition(NotificationTextField.BODY, NotificationTextMatch.CONTAINS, "Zażółć|gęślą\njaźń!")
+        val rule = DisplayRule(RuleTarget(ScreenMode.ALWAYS, "notifications", notificationText = query), Presentation.HIDDEN)
+        val encoded = rule.encode()
+        assertEquals(1, encoded.lineSequence().count())
+        assertEquals(listOf(rule), DisplayRule.read(encoded))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read(encoded + "|" + query.encode()))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read(encoded.replace("notifications", "media")))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read("ALWAYS|notifications|||LINE|TEXT:TITLE:EXACT:"))
+        assertEquals(emptyList<DisplayRule>(), DisplayRule.read("ALWAYS|notifications|||LINE|TEXT:TITLE:EXACT:_w"))
+    }
+
     @Test fun editingTargetsRefreshesAllMatchesWithoutChangingTheOriginal() {
         val original = RuleTarget(ScreenMode.ALWAYS, "media", "old", "reader")
         val edited = original.copy(group = "notifications,timer", source = "chat,mail", foreground = "game,video")

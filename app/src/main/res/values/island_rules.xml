@@ -73,4 +73,22 @@
     <string name="island_rule_more_selected">%1$s + %2$d more</string>
     <string name="island_rule_selected_count">Selected: %1$d</string>
     <string name="island_rule_selection_done">Done</string>
+    <string name="island_rule_text_title">Title</string>
+    <string name="island_rule_text_body">Message</string>
+    <string name="island_rule_text_either">Title or message</string>
+    <string name="island_rule_text_contains">Contains</string>
+    <string name="island_rule_text_exact">Matches exactly</string>
+    <string name="island_rule_text_summary">%1$s · %2$s: %3$s</string>
+    <string name="island_rule_test_text_help">Type an example to see which rules match it. Nothing is sent.</string>
+    <string name="island_rule_test_title">Example title</string>
+    <string name="island_rule_test_body">Example message</string>
+    <string name="island_rule_text_query">Search for text in notifications</string>
+    <string name="island_rule_text_help">Optional. Leave blank to ignore text. If filled in, this rule applies only to notifications and ignores letter case.</string>
+    <string name="island_rule_text_field">Where to look</string>
+    <string name="island_rule_text_match">How to match</string>
+    <string name="island_rule_grouping">Notification grouping</string>
+    <string name="island_rule_grouping_default">Use Island settings</string>
+    <string name="island_rule_grouping_merge">Group</string>
+    <string name="island_rule_grouping_separate">Show separately</string>
+    <string name="island_rule_grouping_help">This changes grouping on the Island, not in the Android notification panel. Notifications from unrelated chats stay distinct.</string>
 </resources>
