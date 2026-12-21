@@ -1372,9 +1372,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun clearPanelRows(requested: List<ActiveNotificationAlert>, current: List<ActiveNotificationAlert>) {
         // Wait for Android removal callbacks so rejected dismissals stay visible.
-        for (key in requested.panelClearKeys(current)) {
-            if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
-        }
+        dismissPanelKeys(requested.panelClearKeys(current))
     }
 
     @Composable
@@ -1655,11 +1653,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun dismissEverything(requested: List<ActiveNotificationAlert>) {
-        val keys = requested.panelClearKeys(alerts.filter(::isVisible))
-        for (key in keys) {
-            if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
-        }
+        dismissPanelKeys(requested.panelClearKeys(alerts.filter(::isVisible)))
         ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+    }
+
+    private fun dismissPanelKeys(keys: Collection<String>) {
+        val (simulated, native) = keys.partition { it.startsWith("simulated_") }
+        simulated.forEach(::onRemoved)
+        NotificationListener.dismissNotifications(native)
     }
 
     private fun dismissAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
