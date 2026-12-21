@@ -897,7 +897,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     val barMode = if (((barAtHome || pageTab == DIYTabs.FREEZE) && isSearchActive) || detailSearch != null) "search" else "bar"
                                     androidx.compose.animation.AnimatedVisibility(
-                                        visible = detailSpec?.hidden != true,
+                                        visible = detailSpec?.hidden != true && barRoute !is AppRoute.IslandRuleEditor,
                                         enter = fadeIn() + slideInVertically { it },
                                         exit = fadeOut() + slideOutVertically { it },
                                     ) {
@@ -1468,6 +1468,13 @@ class MainActivity : AppCompatActivity() {
                                                         )
                                                     }
                                                 }
+                                                entry<AppRoute.IslandRuleEditor>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
+                                                    com.sameerasw.essentials.ui.features.display.IslandRuleScreen(
+                                                        savedRule = route.savedRule,
+                                                        onClose = { navViewModel.pop() },
+                                                        isActive = backStack.lastOrNull() == route,
+                                                    )
+                                                }
                                                 entry<AppRoute.FeatureSettings>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
                                                     UnderlayBlur(route = route, backStack = backStack, lastNavWasPop = navViewModel.lastNavWasPop) {
                                                         Box(
@@ -1484,6 +1491,7 @@ class MainActivity : AppCompatActivity() {
                                                                         it.featureId == route.featureId && backStack.lastOrNull() == route
                                                                     },
                                                                 onImportClosed = { navViewModel.pendingConfig = null },
+                                                                onOpenIslandRule = { navViewModel.navigate(AppRoute.IslandRuleEditor(it)) },
                                                             )
                                                         }
                                                     }

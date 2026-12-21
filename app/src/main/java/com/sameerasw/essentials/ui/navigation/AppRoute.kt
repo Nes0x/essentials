@@ -37,6 +37,9 @@ sealed interface AppRoute {
         val highlightSetting: String? = null,
     ) : AppRoute
 
+    // Internal destination: do not expose rule contents through intents or deep links.
+    data class IslandRuleEditor(val savedRule: String? = null) : AppRoute
+
     data class TabPage(
         val tab: DIYTabs,
     ) : AppRoute
@@ -79,7 +82,7 @@ class AppNavigationViewModel : ViewModel() {
             pendingTab = route.tab
             return
         }
-        if (isTwoPane) {
+        if (isTwoPane && route !is AppRoute.IslandRuleEditor) {
             val keepUntil =
                 if (route is AppRoute.FeatureSettings) {
                     val parentId = FeatureRegistry.ALL_FEATURES.find { it.id == route.featureId }?.parentFeatureId
@@ -190,6 +193,8 @@ object AppRoutes {
                 Intent(context, ModeEditorActivity::class.java).apply {
                     route.modeId?.let { putExtra(ModeEditorActivity.EXTRA_MODE_ID, it) }
                 }
+            is AppRoute.IslandRuleEditor ->
+                toIntent(context, AppRoute.FeatureSettings(com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID))
             AppRoute.Home -> mainIntent(context)
         }
 
