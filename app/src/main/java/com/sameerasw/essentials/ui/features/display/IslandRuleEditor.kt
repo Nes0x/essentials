@@ -10,6 +10,8 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.Saver
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
@@ -19,7 +21,10 @@ import androidx.compose.ui.semantics.semantics
 import com.sameerasw.essentials.utils.HapticUtil
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.*
@@ -30,9 +35,10 @@ import kotlinx.coroutines.withContext
 internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding, modifier: Modifier = Modifier) {
     var rules by remember { mutableStateOf(DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1))) }
     val policy = remember(rules) { IslandDisplayPolicy(rules) }
-    var checking by remember { mutableStateOf(false) }
-    var editing by remember { mutableStateOf<DisplayRule?>(null) }
-    var creating by remember { mutableStateOf(false) }
+    var checking by rememberSaveable { mutableStateOf(false) }
+    var editingKey by rememberSaveable { mutableStateOf<String?>(null) }
+    val editing = remember(editingKey) { DisplayRule.read(editingKey).singleOrNull() }
+    var creating by rememberSaveable { mutableStateOf(false) }
     val pm = LocalContext.current.packageManager
     val view = LocalView.current
     fun haptic() = HapticUtil.performVirtualKeyHaptic(view)
@@ -152,7 +158,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     val sourceLabel = stringResource(R.string.island_rule_source)
     val foregroundLabel = stringResource(R.string.island_rule_foreground)
     fun close() {
-        editing = null
+        editingKey = null
         creating = false
     }
     fun persist(updated: List<DisplayRule>) {
@@ -210,12 +216,12 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                         horizontalArrangement = Arrangement.spacedBy(8.dp),
                     ) {
                         RuleIcon(ruleStyleIcon(rule.presentation))
-                        Column(Modifier.weight(1f).clickable { haptic(); editing = rule }) {
+                        Column(Modifier.weight(1f).clickable { haptic(); editingKey = rule.encode() }) {
                             Text(label, style = MaterialTheme.typography.titleSmall)
-                            Text(summary.joinToString("\n"), style = MaterialTheme.typography.bodySmall)
+                            Text(summary.joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall)
                             if (!rule.enabled) Text(stringResource(R.string.island_rule_paused), color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
                         }
-                        IconButton(onClick = { haptic(); editing = rule }) {
+                        IconButton(onClick = { haptic(); editingKey = rule.encode() }) {
                             Icon(painterResource(R.drawable.rounded_edit_24), stringResource(R.string.island_rule_edit))
                         }
                         Switch(
@@ -313,211 +319,313 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         return
     }
 
-    var target by remember(editing) { mutableStateOf(editing?.target ?: RuleTarget(ScreenMode.ALWAYS)) }
-    var style by remember(editing) { mutableStateOf(editing?.presentation?.takeUnless { it in locations } ?: Presentation.COMPACT) }
-    var location by remember(editing) {
+    var target by rememberSaveable(editingKey, stateSaver = RuleTargetSaver) { mutableStateOf(editing?.target ?: RuleTarget(ScreenMode.ALWAYS)) }
+    var style by rememberSaveable(editingKey) { mutableStateOf(editing?.presentation?.takeUnless { it in locations } ?: Presentation.COMPACT) }
+    var location by rememberSaveable(editingKey) {
         mutableStateOf(editing?.presentation?.takeIf { it in locations } ?: Presentation.COMPACT)
     }
-    var textQuery by remember(editing) { mutableStateOf(editing?.target?.notificationText?.query.orEmpty()) }
-    var textField by remember(editing) {
+    var textQuery by rememberSaveable(editingKey) { mutableStateOf(editing?.target?.notificationText?.query.orEmpty()) }
+    var textField by rememberSaveable(editingKey) {
         mutableStateOf(editing?.target?.notificationText?.field ?: NotificationTextField.TITLE_OR_BODY)
     }
-    var textMatch by remember(editing) {
+    var textMatch by rememberSaveable(editingKey) {
         mutableStateOf(editing?.target?.notificationText?.match ?: NotificationTextMatch.CONTAINS)
     }
     val textCondition = textQuery.trim().takeIf { target.includesNotifications && it.isNotEmpty() }
         ?.let { NotificationTextCondition(textField, textMatch, it) }
     val savedTarget = target.copy(notificationText = textCondition)
     val showLocation = style == Presentation.COMPACT && target.includesNotifications
-    var options by remember(editing) { mutableStateOf(editing?.options ?: NotificationOptions.Default) }
-    var grouping by remember(editing) { mutableStateOf(editing?.grouping ?: NotificationGrouping.DEFAULT) }
-    var exceptions by remember(editing) { mutableStateOf(editing?.exceptions.orEmpty()) }
-    var step by remember(editing) { mutableIntStateOf(0) }
+    var options by rememberSaveable(editingKey, stateSaver = RuleOptionsSaver) { mutableStateOf(editing?.options ?: NotificationOptions.Default) }
+    var grouping by rememberSaveable(editingKey) { mutableStateOf(editing?.grouping ?: NotificationGrouping.DEFAULT) }
+    var exceptions by rememberSaveable(editingKey, stateSaver = RuleExceptionsSaver) { mutableStateOf(editing?.exceptions.orEmpty()) }
+    var step by rememberSaveable(editingKey) { mutableIntStateOf(0) }
     val stepTitles = listOf(
         stringResource(R.string.island_rule_step_content),
         stringResource(R.string.island_rule_step_when),
         stringResource(R.string.island_rule_step_how),
     )
+    var section by rememberSaveable(editingKey) { mutableStateOf(RuleDetails.OVERVIEW) }
     fun back() {
-        if (step > 0) step-- else close()
+        when {
+            section != RuleDetails.OVERVIEW -> section = RuleDetails.OVERVIEW
+            step > 0 -> step--
+            else -> close()
+        }
     }
-    AlertDialog(
+
+    val title = when (section) {
+        RuleDetails.OVERVIEW -> if (editing == null) R.string.island_rule_add else R.string.island_rule_edit
+        RuleDetails.PRESENTATION -> R.string.island_rule_editor_presentation
+        RuleDetails.NOTIFICATIONS -> R.string.island_section_notifications
+        RuleDetails.EXCEPTIONS -> R.string.island_rule_exception_short
+    }
+    Dialog(
         onDismissRequest = ::back,
-        title = { Text(stringResource(if (editing == null) R.string.island_rule_add else R.string.island_rule_edit)) },
-        text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                    stepTitles.forEachIndexed { index, label ->
-                        if (step == index) {
-                            FilledTonalButton(onClick = { haptic() }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
-                                Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
-                            }
-                        } else {
-                            TextButton(onClick = { haptic(); step = index }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
-                                Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
-                            }
-                        }
-                    }
-                }
-                LinearProgressIndicator(progress = { (step + 1) / 3f }, modifier = Modifier.fillMaxWidth())
-                when (step) {
-                    0 -> {
-                        Text(stringResource(R.string.island_rule_content_help), style = MaterialTheme.typography.bodyMedium)
-                        RuleMultiChoice(stringResource(R.string.island_rule_group), groups, "", target.groups, icon = R.drawable.rounded_notifications_24) {
-                            target = target.copy(group = it.encodeRuleValues())
-                        }
-                        RuleMultiChoice(sourceLabel, choices, "", target.sources, true, R.drawable.rounded_apps_24) {
-                            target = target.copy(source = it.encodeRuleValues())
-                        }
-                        Text(stringResource(R.string.island_rule_source_help), style = MaterialTheme.typography.bodySmall)
-                        if (target.includesNotifications) {
-                            OutlinedTextField(
-                                value = textQuery,
-                                onValueChange = {
-                                    if (it.length <= NOTIFICATION_RULE_TEXT_LIMIT) textQuery = it
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(stringResource(R.string.island_rule_text_query)) },
-                                singleLine = true,
-                                supportingText = { Text(stringResource(R.string.island_rule_text_help)) },
-                            )
-                            if (textQuery.isNotBlank()) {
-                                RuleChoice(stringResource(R.string.island_rule_text_field), textFields, textField) { textField = it }
-                                RuleChoice(stringResource(R.string.island_rule_text_match), textMatches, textMatch) { textMatch = it }
-                            }
-                        }
-                    }
-                    1 -> {
-                        Text(stringResource(R.string.island_rule_when_help), style = MaterialTheme.typography.bodyMedium)
-                        RuleMultiChoice(stringResource(R.string.island_rule_mode), modes, ScreenMode.ALWAYS, target.screenModes - ScreenMode.ALWAYS, icon = R.drawable.rounded_fullscreen_portrait_24) {
-                            target = target.withScreenModes(it)
-                        }
-                        RuleMultiChoice(foregroundLabel, choices, "", target.foregroundApps, true, R.drawable.rounded_smartphone_24) {
-                            target = target.copy(foreground = it.encodeRuleValues())
-                        }
-                        Text(stringResource(R.string.island_rule_foreground_help), style = MaterialTheme.typography.bodySmall)
-                    }
-                    else -> {
-                        Text(stringResource(R.string.island_rule_how_help), style = MaterialTheme.typography.bodyMedium)
-                        styles.forEach { (option, label) ->
-                            val description = stringResource(when (option) {
-                                Presentation.NORMAL -> R.string.island_rule_normal_desc
-                                Presentation.EXPANDED -> R.string.island_rule_expanded_desc
-                                Presentation.LINE -> R.string.island_rule_line_desc
-                                Presentation.HIDDEN -> R.string.island_rule_hidden_desc
-                                else -> R.string.island_rule_compact_desc
-                            })
-                            Surface(
-                                color = if (style == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = MaterialTheme.shapes.medium,
-                                onClick = { haptic(); style = option },
-                            ) {
-                                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    RuleIcon(ruleStyleIcon(option))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(label, style = MaterialTheme.typography.titleSmall)
-                                        Text(description, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                    RadioButton(selected = style == option, onClick = null)
+        properties = DialogProperties(usePlatformDefaultWidth = false, dismissOnClickOutside = false),
+    ) {
+        Surface(
+            modifier = Modifier.padding(horizontal = 12.dp).widthIn(max = 680.dp).fillMaxWidth()
+                .heightIn(max = 720.dp).fillMaxHeight(0.94f),
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        ) {
+            Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(title), style = MaterialTheme.typography.headlineSmall)
+                if (section == RuleDetails.OVERVIEW) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        stepTitles.forEachIndexed { index, label ->
+                            if (step == index) {
+                                FilledTonalButton(onClick = { haptic() }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                                    Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
+                                }
+                            } else {
+                                TextButton(onClick = { haptic(); step = index }, modifier = Modifier.weight(1f), contentPadding = PaddingValues(4.dp)) {
+                                    Text("${index + 1}. $label", style = MaterialTheme.typography.labelMedium)
                                 }
                             }
                         }
-                        if (showLocation) {
-                            RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location, icon = R.drawable.rounded_apps_24) { location = it }
-                        }
-                        if (style != Presentation.HIDDEN && target.includesNotifications) {
-                            RuleChoice(groupingLabel, groupingChoices, grouping, icon = R.drawable.rounded_notifications_24) { grouping = it }
-                            if (grouping != NotificationGrouping.DEFAULT) {
-                                Text(stringResource(R.string.island_rule_grouping_help), style = MaterialTheme.typography.bodySmall)
-                            }
-                            RuleChoice(iconTitle, icons, options.icon, icon = R.drawable.rounded_grid_view_24) {
-                                options = options.copy(icon = it)
-                            }
-                            RuleChoice(pulseTitle, pulses, options.pulse, icon = R.drawable.rounded_flash_on_24) {
-                                options = options.copy(pulse = it)
-                            }
-                            RuleChoice(panelTitle, layouts, options.panel, icon = R.drawable.rounded_view_headline_24) {
-                                options = options.copy(panel = it)
-                            }
-                            RuleChoice(carouselTitle, layouts, options.carousel, icon = R.drawable.rounded_swipe_right_alt_24) {
-                                options = options.copy(carousel = it)
-                            }
-                            Text(stringResource(R.string.island_rule_layout_help), style = MaterialTheme.typography.bodySmall)
-                        }
-                        if (style != Presentation.HIDDEN) {
-                            Surface(
-                                shape = MaterialTheme.shapes.medium,
-                                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                            ) {
-                                Column(Modifier.fillMaxWidth().padding(12.dp)) {
-                                    Text(stringResource(R.string.island_rule_exception_short), style = MaterialTheme.typography.titleSmall)
-                                    Text(stringResource(R.string.island_rule_override), style = MaterialTheme.typography.bodySmall)
-                                    VisibilityException.entries.forEach { exception ->
-                                        val checked = exception in exceptions
-                                        Row(
-                                            Modifier.fillMaxWidth().toggleable(
-                                                value = checked,
-                                                role = Role.Checkbox,
-                                                onValueChange = { selected ->
-                                                    haptic()
-                                                    exceptions = if (selected) exceptions + exception else exceptions - exception
-                                                },
-                                            ).padding(vertical = 12.dp),
-                                            verticalAlignment = Alignment.CenterVertically,
-                                            horizontalArrangement = Arrangement.spacedBy(12.dp),
-                                        ) {
-                                            RuleIcon(exceptionIcons.getValue(exception))
-                                            Text(exceptionLabels.getValue(exception), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
-                                            Checkbox(checked = checked, onCheckedChange = null)
+                    }
+                    LinearProgressIndicator(progress = { (step + 1) / 3f }, modifier = Modifier.fillMaxWidth())
+                }
+                key(step, section) {
+                    Column(
+                        Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+                        verticalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        when (section) {
+                            RuleDetails.PRESENTATION -> {
+                                styles.forEach { (option, label) ->
+                                    val description = stringResource(when (option) {
+                                        Presentation.NORMAL -> R.string.island_rule_normal_desc
+                                        Presentation.EXPANDED -> R.string.island_rule_expanded_desc
+                                        Presentation.LINE -> R.string.island_rule_line_desc
+                                        Presentation.HIDDEN -> R.string.island_rule_hidden_desc
+                                        else -> R.string.island_rule_compact_desc
+                                    })
+                                    Surface(
+                                        color = if (style == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
+                                        shape = MaterialTheme.shapes.medium,
+                                        onClick = { haptic(); style = option },
+                                    ) {
+                                        Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                                            RuleIcon(ruleStyleIcon(option))
+                                            Column(Modifier.weight(1f)) {
+                                                Text(label, style = MaterialTheme.typography.titleSmall)
+                                                Text(description, style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            RadioButton(selected = style == option, onClick = null)
                                         }
                                     }
-                                    TextButton(
-                                        onClick = {
-                                            haptic()
-                                            exceptions = if (exceptions == allVisibilityExceptions) emptySet() else allVisibilityExceptions
-                                        },
-                                        modifier = Modifier.fillMaxWidth(),
-                                    ) {
-                                        Text(stringResource(if (exceptions == allVisibilityExceptions) R.string.island_rule_exception_clear else R.string.island_rule_exception_all))
+                                }
+                                if (showLocation) {
+                                    RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location, icon = R.drawable.rounded_apps_24) { location = it }
+                                }
+                            }
+                            RuleDetails.NOTIFICATIONS -> {
+                                RuleChoice(groupingLabel, groupingChoices, grouping, icon = R.drawable.rounded_notifications_24) { grouping = it }
+                                if (grouping != NotificationGrouping.DEFAULT) {
+                                    Text(stringResource(R.string.island_rule_grouping_help), style = MaterialTheme.typography.bodySmall)
+                                }
+                                RuleChoice(iconTitle, icons, options.icon, icon = R.drawable.rounded_grid_view_24) {
+                                    options = options.copy(icon = it)
+                                }
+                                RuleChoice(pulseTitle, pulses, options.pulse, icon = R.drawable.rounded_flash_on_24) {
+                                    options = options.copy(pulse = it)
+                                }
+                                RuleChoice(panelTitle, layouts, options.panel, icon = R.drawable.rounded_view_headline_24) {
+                                    options = options.copy(panel = it)
+                                }
+                                RuleChoice(carouselTitle, layouts, options.carousel, icon = R.drawable.rounded_swipe_right_alt_24) {
+                                    options = options.copy(carousel = it)
+                                }
+                                Text(stringResource(R.string.island_rule_layout_help), style = MaterialTheme.typography.bodySmall)
+                            }
+                            RuleDetails.EXCEPTIONS -> {
+                                Surface(
+                                    shape = MaterialTheme.shapes.medium,
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ) {
+                                    Column(Modifier.fillMaxWidth().padding(12.dp)) {
+                                        Text(stringResource(R.string.island_rule_override), style = MaterialTheme.typography.bodySmall)
+                                        VisibilityException.entries.forEach { exception ->
+                                            val checked = exception in exceptions
+                                            Row(
+                                                Modifier.fillMaxWidth().toggleable(
+                                                    value = checked,
+                                                    role = Role.Checkbox,
+                                                    onValueChange = { selected ->
+                                                        haptic()
+                                                        exceptions = if (selected) exceptions + exception else exceptions - exception
+                                                    },
+                                                ).padding(vertical = 12.dp),
+                                                verticalAlignment = Alignment.CenterVertically,
+                                                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                                            ) {
+                                                RuleIcon(exceptionIcons.getValue(exception))
+                                                Text(exceptionLabels.getValue(exception), Modifier.weight(1f), style = MaterialTheme.typography.bodyMedium)
+                                                Checkbox(checked = checked, onCheckedChange = null)
+                                            }
+                                        }
+                                        TextButton(
+                                            onClick = {
+                                                haptic()
+                                                exceptions = if (exceptions == allVisibilityExceptions) emptySet() else allVisibilityExceptions
+                                            },
+                                            modifier = Modifier.fillMaxWidth(),
+                                        ) {
+                                            Text(stringResource(if (exceptions == allVisibilityExceptions) R.string.island_rule_exception_clear else R.string.island_rule_exception_all))
+                                        }
+                                    }
+                                }
+                            }
+                            RuleDetails.OVERVIEW -> {
+                                when (step) {
+                                    0 -> {
+                                        Text(stringResource(R.string.island_rule_content_help), style = MaterialTheme.typography.bodyMedium)
+                                        RuleMultiChoice(stringResource(R.string.island_rule_group), groups, "", target.groups, icon = R.drawable.rounded_notifications_24) {
+                                            target = target.copy(group = it.encodeRuleValues())
+                                        }
+                                        RuleMultiChoice(sourceLabel, choices, "", target.sources, true, R.drawable.rounded_apps_24) {
+                                            target = target.copy(source = it.encodeRuleValues())
+                                        }
+                                        Text(stringResource(R.string.island_rule_source_help), style = MaterialTheme.typography.bodySmall)
+                                        if (target.includesNotifications) {
+                                            OutlinedTextField(
+                                                value = textQuery,
+                                                onValueChange = {
+                                                    if (it.length <= NOTIFICATION_RULE_TEXT_LIMIT) textQuery = it
+                                                },
+                                                modifier = Modifier.fillMaxWidth(),
+                                                label = { Text(stringResource(R.string.island_rule_text_query)) },
+                                                singleLine = true,
+                                                supportingText = { Text(stringResource(R.string.island_rule_text_help)) },
+                                            )
+                                            if (textQuery.isNotBlank()) {
+                                                RuleChoice(stringResource(R.string.island_rule_text_field), textFields, textField) { textField = it }
+                                                RuleChoice(stringResource(R.string.island_rule_text_match), textMatches, textMatch) { textMatch = it }
+                                            }
+                                        }
+                                    }
+                                    1 -> {
+                                        Text(stringResource(R.string.island_rule_when_help), style = MaterialTheme.typography.bodyMedium)
+                                        RuleMultiChoice(stringResource(R.string.island_rule_mode), modes, ScreenMode.ALWAYS, target.screenModes - ScreenMode.ALWAYS, icon = R.drawable.rounded_fullscreen_portrait_24) {
+                                            target = target.withScreenModes(it)
+                                        }
+                                        RuleMultiChoice(foregroundLabel, choices, "", target.foregroundApps, true, R.drawable.rounded_smartphone_24) {
+                                            target = target.copy(foreground = it.encodeRuleValues())
+                                        }
+                                        Text(stringResource(R.string.island_rule_foreground_help), style = MaterialTheme.typography.bodySmall)
+                                    }
+                                    else -> {
+                                        Text(stringResource(R.string.island_rule_how_help), style = MaterialTheme.typography.bodyMedium)
+                                        RuleSectionRow(
+                                            stringResource(R.string.island_rule_editor_presentation),
+                                            styleLabel(if (showLocation) location else style, target.includesNotifications),
+                                            ruleStyleIcon(style),
+                                        ) { haptic(); section = RuleDetails.PRESENTATION }
+                                        if (style != Presentation.HIDDEN && target.includesNotifications) {
+                                            RuleSectionRow(
+                                                stringResource(R.string.island_section_notifications),
+                                                groupingChoices.getValue(grouping),
+                                                R.drawable.rounded_notifications_24,
+                                            ) { haptic(); section = RuleDetails.NOTIFICATIONS }
+                                        }
+                                        if (style != Presentation.HIDDEN) {
+                                            val selected = VisibilityException.entries.filter { it in exceptions }
+                                                .joinToString(", ") { exceptionLabels.getValue(it) }
+                                            RuleSectionRow(
+                                                stringResource(R.string.island_rule_exception_short),
+                                                selected.ifEmpty { stringResource(R.string.island_rule_editor_no_exceptions) },
+                                                R.drawable.rounded_visibility_24,
+                                            ) { haptic(); section = RuleDetails.EXCEPTIONS }
+                                        }
+                                        Text(stringResource(R.string.island_rule_hint), style = MaterialTheme.typography.bodySmall)
+                                        if (rules.any { it != editing && it.target == savedTarget }) {
+                                            Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
+                                        }
+                                        if (editing != null) {
+                                            TextButton(onClick = { save(null) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                                                RuleIcon(R.drawable.rounded_delete_24)
+                                                Spacer(Modifier.width(8.dp))
+                                                Text(stringResource(R.string.island_rule_remove))
+                                            }
+                                        }
                                     }
                                 }
                             }
                         }
-                        Text(stringResource(R.string.island_rule_hint), style = MaterialTheme.typography.bodySmall)
-                        if (rules.any { it != editing && it.target == savedTarget }) {
-                            Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
-                        }
                     }
                 }
-                if (editing != null) {
-                    TextButton(onClick = { save(null) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                        RuleIcon(R.drawable.rounded_delete_24)
-                        Spacer(Modifier.width(8.dp))
-                        Text(stringResource(R.string.island_rule_remove))
+                FlowRow(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp, Alignment.End),
+                ) {
+                    TextButton(onClick = ::close) { Text(stringResource(android.R.string.cancel)) }
+                    if (step > 0 || section != RuleDetails.OVERVIEW) {
+                        TextButton(onClick = ::back) { Text(stringResource(R.string.island_rule_back)) }
+                    }
+                    if (section == RuleDetails.OVERVIEW) {
+                        Button(onClick = {
+                            if (step < 2) {
+                                haptic()
+                                step++
+                            } else {
+                                val presentation = if (showLocation) location else style
+                                save(DisplayRule(
+                                    savedTarget,
+                                    presentation,
+                                    if (style == Presentation.HIDDEN) emptySet() else exceptions,
+                                    enabled = editing?.enabled ?: true,
+                                    options = if (style != Presentation.HIDDEN && target.includesNotifications) options else NotificationOptions.Default,
+                                    grouping = if (style != Presentation.HIDDEN && target.includesNotifications) grouping else NotificationGrouping.DEFAULT,
+                                ))
+                            }
+                        }) { Text(stringResource(if (step < 2) R.string.island_rule_next else R.string.island_rule_save)) }
                     }
                 }
             }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                if (step < 2) {
-                    haptic()
-                    step++
-                } else {
-                    val presentation = if (showLocation) location else style
-                    save(DisplayRule(
-                        savedTarget,
-                        presentation,
-                        if (style == Presentation.HIDDEN) emptySet() else exceptions,
-                        enabled = editing?.enabled ?: true,
-                        options = if (style != Presentation.HIDDEN && target.includesNotifications) options else NotificationOptions.Default,
-                        grouping = if (style != Presentation.HIDDEN && target.includesNotifications) grouping else NotificationGrouping.DEFAULT,
-                    ))
-                }
-            }) { Text(stringResource(if (step < 2) R.string.island_rule_next else R.string.island_rule_save)) }
-        },
-        dismissButton = { TextButton(onClick = ::back) { Text(stringResource(if (step > 0) R.string.island_rule_back else android.R.string.cancel)) } },
-    )
+        }
+    }
+}
+
+private enum class RuleDetails { OVERVIEW, PRESENTATION, NOTIFICATIONS, EXCEPTIONS }
+
+private val RuleTargetSaver = Saver<RuleTarget, String>(
+    save = { DisplayRule(it.copy(notificationText = null), Presentation.NORMAL).encode() },
+    restore = { DisplayRule.read(it).singleOrNull()?.target },
+)
+
+private val RuleOptionsSaver = Saver<NotificationOptions, String>(
+    save = { it.encode().orEmpty() },
+    restore = { if (it.isEmpty()) NotificationOptions.Default else NotificationOptions.read(it) },
+)
+
+private val RuleExceptionsSaver = Saver<Set<VisibilityException>, Int>(
+    save = { selected -> selected.fold(0) { mask, flag -> mask or (1 shl flag.ordinal) } },
+    restore = { mask -> VisibilityException.entries.filter { mask and (1 shl it.ordinal) != 0 }.toSet() },
+)
+
+@Composable
+private fun RuleSectionRow(title: String, summary: String, icon: Int, onClick: () -> Unit) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.medium,
+        color = MaterialTheme.colorScheme.surfaceContainerHighest,
+        onClick = onClick,
+    ) {
+        Row(
+            Modifier.padding(12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            RuleIcon(icon)
+            Column(Modifier.weight(1f)) {
+                Text(title, style = MaterialTheme.typography.titleSmall)
+                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
+            }
+            RuleIcon(R.drawable.rounded_arrow_forward_24)
+        }
+    }
 }
 
 private fun ruleStyleIcon(style: Presentation): Int = when (style) {

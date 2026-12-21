@@ -44,6 +44,8 @@
     <string name="island_rule_enabled">Enable rule</string>
     <string name="island_rule_paused">Paused</string>
     <string name="island_rule_edit">Edit rule</string>
+    <string name="island_rule_editor_presentation">How to show</string>
+    <string name="island_rule_editor_no_exceptions">No exceptions</string>
     <string name="island_rule_step_content">What</string>
     <string name="island_rule_step_when">When</string>
     <string name="island_rule_step_how">How</string>
