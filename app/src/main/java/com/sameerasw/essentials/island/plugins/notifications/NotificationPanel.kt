@@ -42,6 +42,7 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -98,6 +99,14 @@ internal fun NotificationPanel(
                 }
             },
         )
+        if (rows.isEmpty()) {
+            Text(
+                stringResource(R.string.panel_empty),
+                style = IslandTextStyles.body,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth().padding(24.dp),
+            )
+        }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxListHeight)) {
             items(rows, key = { it.key }) { alert ->
                 val title = alert.title.ifBlank { alert.appName ?: alert.packageName }

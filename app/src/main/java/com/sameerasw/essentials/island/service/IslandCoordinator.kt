@@ -19,8 +19,13 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.Settings
 import android.view.WindowManager
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
@@ -33,9 +38,12 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -66,6 +74,9 @@ import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
 import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.model.IslandShade
+import com.sameerasw.essentials.island.model.edgePanelCanStayOpen
+import com.sameerasw.essentials.island.model.capturePanelVisibility
+import com.sameerasw.essentials.island.ui.ExpandedHost
 import com.sameerasw.essentials.island.ui.IslandShadeLayer
 import com.sameerasw.essentials.island.ui.IslandSurfaceBridge
 import androidx.compose.runtime.Composable
@@ -253,6 +264,16 @@ class IslandCoordinator(
                 !policy.canShowException(foregroundPackage, isLandscape, isFullscreenApp, screenHiding)
         }
 
+    private fun closeUnavailableEdgePanel() {
+        if (IslandShade.isOpen && IslandShade.fromEdge && !edgePanelAvailable()) IslandShade.close()
+    }
+
+    private fun edgePanelAvailable() = edgePanelCanStayOpen(
+        enabled = settings.isIslandEnabled() && settings.isIslandShowNotificationsEnabled(),
+        screenOff = isScreenOff,
+        locked = keyguardManager?.isKeyguardLocked == true,
+    )
+
     private val isContentSuppressed: Boolean
         get() = isWindowSuppressed ||
             when (settings.getIslandShowWhen()) {
@@ -285,8 +306,7 @@ class IslandCoordinator(
     private fun syncNotificationEdge() {
         val gestures = IslandShade.gestures
         val enabled = running && gestures.edge > 0 && gestures.panel != PanelAction.SYSTEM &&
-            !isScreenOff && keyguardManager?.isKeyguardLocked != true && !isContentSuppressed &&
-            !isShadeExpanded && !IslandShade.isOpen && settings.isIslandShowNotificationsEnabled() &&
+            edgePanelAvailable() && !isContentSuppressed && !isShadeExpanded && !IslandShade.isOpen &&
             !(isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled())
         val zone = notificationEdge.zone(gestures, enabled && !textInputActive)
         windowHost.setNotificationEdgeZone(zone)
@@ -432,6 +452,14 @@ class IslandCoordinator(
         notifications.presentationFor = { alert ->
             presentation(notifications.id, alert.packageName, alert.ruleContent())
         }
+        notifications.capturePanelVisibility = {
+            // A transient status bar does not change the viewing context of an open panel.
+            capturePanelVisibility(isFullscreenApp) { alert: ActiveNotificationAlert, fullscreen ->
+                policy.resolve(notifications.id, alert.packageName, foregroundPackage, isLandscape,
+                    fullscreen, defaults, alert.ruleContent()) != Presentation.HIDDEN
+            }
+        }
+        notifications.edgePanelAvailable = ::edgePanelAvailable
         notifications.groupingFor = { alert ->
             policy.notificationGrouping(alert.packageName, foregroundPackage, isLandscape, isFullscreenApp, alert.ruleContent())
         }
@@ -532,7 +560,10 @@ class IslandCoordinator(
     fun updateState() {
         mainHandler.post {
             if (!settings.isIslandEnabled()) controller.restoreIsland()
-            val shouldRun = settings.isIslandEnabled() && !isWindowSuppressed
+            closeUnavailableEdgePanel()
+            // Keep the notification host alive, not the Island UI, for a panel already open.
+            val edgePanelOpen = IslandShade.isOpen && IslandShade.fromEdge
+            val shouldRun = settings.isIslandEnabled() && (!isWindowSuppressed || edgePanelOpen)
             if (shouldRun) start() else stop(animate = true)
             if (running) {
                 applyConfig()
@@ -628,6 +659,7 @@ class IslandCoordinator(
             packageName == Settings.Secure.getString(service.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.substringBefore('/')
 
     private fun applyVisibilityRules() {
+        closeUnavailableEdgePanel()
         val entries = IslandPriorityEntries.entries(ProviderPriorities.entries(service, settings)).map { it.id to it.pluginIds } +
             (CALLS_ENTRY to setOf("call")) +
             (BriefPlugin.ITEM_KEY to setOf(BriefPlugin.ITEM_KEY))
@@ -740,6 +772,7 @@ class IslandCoordinator(
         defaults = readHiding()
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape != isLandscape) {
+            if (IslandShade.fromEdge) IslandShade.close()
             isLandscape = landscape
             refreshRules()
             applyVisibilityRules()
@@ -822,7 +855,12 @@ class IslandCoordinator(
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
             syncNotificationEdge()
-            if (open) showShade() else shadeWindow.setInteractive(false)
+            when {
+                open -> showShade()
+                IslandShade.quick -> shadeWindow.dismiss()
+                else -> shadeWindow.setInteractive(false)
+            }
+            if (IslandShade.fromEdge && isWindowSuppressed) updateState()
         }
         val attached = windowHost.attach(geo) {
             val state by controller.state.collectAsState()
@@ -1108,6 +1146,14 @@ class IslandCoordinator(
         }
     }
 
+    private val edgeQuickPanelItem = IslandItem(
+        key = "notification_edge_quick_panel",
+        priority = IslandPriority.NOTIFICATION,
+        placement = CompactPlacement.Dynamic,
+        compact = emptyList(),
+        expanded = ExpandedContent { notifications.EdgeQuickPanel(it) },
+    )
+
     private fun showShade() {
         val layout = spec.value
         val windowTop = layout.surfaceTop
@@ -1118,9 +1164,41 @@ class IslandCoordinator(
                 (service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             else -> true
         }
-        shadeWindow.show(topPx) {
-            IslandThemed(darkTheme = darkTheme) { layoutSpec ->
-                IslandShadeLayer(layoutSpec, windowTop, ::shadeAnchor, onExited = shadeWindow::dismissWhenClosed)
+        if (IslandShade.quick) {
+            // The chosen Quick layout can open without expanding an automatic Island item.
+            shadeWindow.dismiss()
+            val panelSpec = layout.copy(cameraAnchor = CameraAnchor.Center, cameraPresence = 0f)
+            shadeWindow.show(topPx) {
+                IslandThemed {
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                        Box(
+                            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
+                                .clickable(
+                                    interactionSource = null,
+                                    indication = null,
+                                    onClickLabel = stringResource(R.string.action_collapse),
+                                    onClick = IslandShade::close,
+                                ),
+                        )
+                        Box(
+                            Modifier.padding(horizontal = 8.dp)
+                                .clip(RoundedCornerShape(panelSpec.expandedCorner)).background(Color.Black),
+                        ) {
+                            ExpandedHost(
+                                edgeQuickPanelItem, panelSpec,
+                                onCollapse = IslandShade::close,
+                                onDismiss = IslandShade::close,
+                                onOpen = {},
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            shadeWindow.show(topPx) {
+                IslandThemed(darkTheme = darkTheme) { layoutSpec ->
+                    IslandShadeLayer(layoutSpec, windowTop, ::shadeAnchor, onExited = shadeWindow::dismissWhenClosed)
+                }
             }
         }
     }
@@ -1408,6 +1486,7 @@ class IslandCoordinator(
     private var lastContentSuppressed = false
 
     private fun applySuppression() {
+        closeUnavailableEdgePanel()
         val contentSuppressed = isContentSuppressed
         if (contentSuppressed != lastContentSuppressed) {
             lastContentSuppressed = contentSuppressed

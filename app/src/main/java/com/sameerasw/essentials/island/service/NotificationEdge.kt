@@ -103,7 +103,7 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
                     when (notificationEdgeDrag(event.rawX - startX, event.rawY - startY, distance)) {
                         EdgeDrag.OPEN -> {
                             tracking = false
-                            IslandShade.dispatch(PanelAction.SELECTED, startY)
+                            IslandShade.dispatch(PanelAction.SELECTED, startY, fromEdge = true)
                         }
                         EdgeDrag.CANCEL -> tracking = false
                         EdgeDrag.WAIT -> Unit
