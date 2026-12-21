@@ -112,7 +112,9 @@ fun LineTemplate(
                 leadingSlot()
                 if (line.showLeftIcon) icon()
                 MarqueeText(
-                    text = if (line.counter) AnnotatedString(line.start) else mergedLineText(line),
+                    text = remember(line.start, line.end, line.counter) {
+                        if (line.counter) AnnotatedString(line.start) else mergedLineText(line)
+                    },
                     style = IslandTextStyles.line,
                     textAlign = TextAlign.Start,
                     modifier = Modifier.weight(1f).morphTag(IslandMorph.TITLE),
