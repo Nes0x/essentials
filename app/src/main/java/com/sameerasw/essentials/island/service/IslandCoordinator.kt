@@ -323,10 +323,9 @@ class IslandCoordinator(
 
     private fun syncGestureHitbox() {
         syncNotificationEdge()
-        val duoVisibleInOrientation = !(settings.isFoldableDevice() && settings.isDuoHiddenInCurrentOrientation())
-        val duoTakesTap = duoVisibleInOrientation &&
-            (settings.isDuoOnlyWhenIslandDismissed() || (settings.isDuoIslandCombined() && settings.hasDuoGestures()))
-        val wanted = !duoTakesTap && (alwaysGesturesActive() || (controller.isDismissed && !gesturesBlockedByOrientation()))
+        val duoTakesTap = settings.isDuoOnlyWhenIslandDismissed() &&
+            !(settings.isFoldableDevice() && settings.isDuoHiddenInCurrentOrientation())
+        val wanted = alwaysGesturesActive() || (controller.isDismissed && !duoTakesTap && !gesturesBlockedByOrientation())
         windowHost.setAlwaysGestures(running && wanted && !isContentSuppressed)
     }
 
@@ -839,6 +838,14 @@ class IslandCoordinator(
         mainHandler.postDelayed(attachRetry, ATTACH_RETRY_BASE_MS * attachRetries)
     }
 
+    private val animationScaleObserver = object : android.database.ContentObserver(Handler(Looper.getMainLooper())) {
+        override fun onChange(selfChange: Boolean) = syncSystemAnimationScale()
+    }
+
+    private fun syncSystemAnimationScale() {
+        IslandMotion.systemScale = Settings.Global.getFloat(service.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f).coerceIn(0.1f, 10f)
+    }
+
     private fun start() {
         pendingStop?.let {
             mainHandler.removeCallbacks(it)
@@ -849,6 +856,7 @@ class IslandCoordinator(
         if (running) return
         running = true
         IslandShade.gestures = NotificationGestures.load(settings)
+        service.contentResolver.registerContentObserver(Settings.Global.getUriFor(Settings.Global.ANIMATOR_DURATION_SCALE), false, animationScaleObserver)
         revealing = true
         controller.setSuppressed(true)
         applyVisibilityRules()
@@ -1108,6 +1116,7 @@ class IslandCoordinator(
         mainHandler.removeCallbacks(stillRunnable)
         IslandStillness.set(false)
         revealing = false
+        runCatching { service.contentResolver.unregisterContentObserver(animationScaleObserver) }
         running = false
         notificationEdge.remove()
         if (notifications.touchPaused) controller.setUserHold(false)
@@ -1253,6 +1262,7 @@ class IslandCoordinator(
         val iconCustomMode = settings.getString(SettingsRepository.KEY_ISLAND_ICON_COLOR_MODE, null) == SettingsRepository.ISLAND_ICON_COLOR_CUSTOM
         val iconMaterialYou = settings.getBoolean(SettingsRepository.KEY_ISLAND_ICON_MATERIAL_YOU, true)
         IslandMotion.speed = settings.getIslandAnimationSpeed().coerceIn(0.5f, 1.5f)
+        syncSystemAnimationScale()
         spec.value = IslandLayoutSpec(
             cameraDiameter = (geo.diameter / density).dp,
             cameraGap = (geo.gap / density).dp,
