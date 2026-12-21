@@ -164,8 +164,37 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun matchesPanelRules(alert: ActiveNotificationAlert) =
         (panelPresentation ?: presentationFor)(alert) != Presentation.HIDDEN
 
+    private fun quickIncludesSilent() = IslandShade.quick && IslandShade.gestures.quickShowSilent
+
+    // Keep alerts fetched solely for the manual panel out of the automatic Island queue.
+    private var quickSilentAlerts = emptyList<ActiveNotificationAlert>()
+    private var quickSilentGeneration = 0
+
+    private fun panelAlerts(): Collection<ActiveNotificationAlert> {
+        if (!quickIncludesSilent() || quickSilentAlerts.isEmpty()) return alerts
+        val existingKeys = alerts.mapTo(HashSet()) { it.key }
+        val allowed = allowedPackages()
+        return alerts + quickSilentAlerts.filter {
+            it.key !in existingKeys && passesFilters(it, allowed = allowed, includeSilent = true)
+        }
+    }
+
     private fun panelVisible(alert: ActiveNotificationAlert) =
-        matchesPanelRules(alert) && (!IslandShade.quick || includeInStrip(alert))
+        matchesPanelRules(alert) && (!IslandShade.quick || includeInStrip(alert) ||
+            alert.isSilent && quickIncludesSilent() && passesFilters(alert, includeSilent = true))
+
+    private fun syncQuickSilentAlerts() {
+        val generation = ++quickSilentGeneration
+        if (!IslandShade.isOpen || !quickIncludesSilent() || !panelAvailable()) return
+        val listener = NotificationListener.instance ?: return
+        listener.hubAlertsAsync { active ->
+            if (generation != quickSilentGeneration || !IslandShade.isOpen ||
+                !quickIncludesSilent() || !panelAvailable()
+            ) return@hubAlertsAsync
+            quickSilentAlerts = active.orEmpty().filter { it.isSilent }
+            syncShade()
+        }
+    }
 
     private fun isVisible(alert: ActiveNotificationAlert) = visibleOnIsland(alert) && includeInStrip(alert)
 
@@ -456,7 +485,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 if (ctx !== session) return@post
                 val resync = snapshotPending
                 val previous = alerts.getOrNull(findExistingAlert(alert))
+                val wasQuickSilent = quickSilentAlerts.any { it.key == alert.key }
+                if (wasQuickSilent) quickSilentAlerts = quickSilentAlerts.filterNot { it.key == alert.key }
                 onPosted(alert)
+                if (wasQuickSilent) syncShade()
+                if (quickIncludesSilent() && (alert.isSilent || wasQuickSilent)) syncQuickSilentAlerts()
                 // Snapshots and deferred delivery never enter this live listener.
                 if (alert.isNewArrival(previous) && alerts.any { it.key == alert.key } &&
                     (isVisible(alert) || IslandShade.isOpen && panelVisible(alert)) && unlocked()) {
@@ -476,12 +509,27 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 // A snapshot captured before removal may still be in flight, even
                 // when the key was not yet present in the queue.
                 if (hub() || snapshotPending) syncNotifications()
+                if (quickIncludesSilent()) syncQuickSilentAlerts()
+            }
+        }
+
+        override fun onQuickSilentAlertsChanged(key: String) {
+            val session = ctx ?: return
+            session.mainHandler.post {
+                if (ctx !== session || !quickIncludesSilent()) return@post
+                quickSilentAlerts = quickSilentAlerts.filterNot { it.key == key }
+                syncShade()
+                syncQuickSilentAlerts()
             }
         }
 
         override fun onNotificationAlertsInvalidated() {
             val session = ctx ?: return
-            session.mainHandler.post { if (ctx === session) syncNotifications() }
+            session.mainHandler.post {
+                if (ctx !== session) return@post
+                syncNotifications()
+                if (quickIncludesSilent()) syncQuickSilentAlerts()
+            }
         }
     }
 
@@ -503,10 +551,12 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val pending = held.toList()
         held.clear()
         IslandShade.undoCount = 0
+        if (pending.isEmpty()) return
+        val current = panelAlerts().associateBy { it.key }
         pending.forEach { entry ->
             entry.entries.forEach { (key, original) ->
                 // A notification that updated after it was swiped away is new content, so it stays
-                if (alerts.none { it.samePanelVersion(original) && panelVisible(it) }) return@forEach
+                if (current[key]?.let { it.samePanelVersion(original) && panelVisible(it) } != true) return@forEach
                 if (entry.snooze) {
                     runCatching { NotificationListener.instance?.snoozeNotification(key, SHADE_SNOOZE_MS) }
                 } else {
@@ -558,6 +608,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             updateSummaries()
             syncShade()
             if (!IslandShade.isOpen) return
+            syncQuickSilentAlerts()
             openedWith = alerts.associate { it.key to it.timestamp }
             // Lets an open card finish collapsing before its item leaves the island
             ctx?.mainHandler?.postDelayed(hideListedRunnable, IslandMotion.COLLAPSE_MS.toLong())
@@ -572,6 +623,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
             panelGrouping = null
             panelOptions = null
             quickSlots = emptyList()
+            quickSilentGeneration++
+            quickSilentAlerts = emptyList()
             render()
             if (alerts.isNotEmpty()) scheduleTimeout()
             resumeDeferred()
@@ -709,7 +762,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             IslandShade.groups = emptyList()
             IslandShade.close()
         } else if (IslandShade.quick) {
-            val rows = alerts.filter { panelVisible(it) && !isHeld(it) }
+            val rows = panelAlerts().filter { panelVisible(it) && !isHeld(it) }
             val ordered = if (hub()) notificationDisplayRows(hubEntries(rows).map { it.alerts }, rows) else rows.asReversed()
             quickSlots = notificationSlots(ordered, ::grouping) { (panelOptions ?: optionsFor)(it).panel }
         } else {
@@ -1196,8 +1249,13 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun onRemoved(key: String) {
         arrivals.remove(key)
         deferred.remove(key)
+        val previousSize = quickSilentAlerts.size
+        quickSilentAlerts = quickSilentAlerts.filterNot { it.key == key }
         val index = alerts.indexOfFirst { it.key == key }
-        if (index < 0) return
+        if (index < 0) {
+            if (quickSilentAlerts.size != previousSize) syncShade()
+            return
+        }
         val wasCurrent = index == currentIndex && !alerts[index].hubOnly
         removeQuietly(key)
         if (alerts.isEmpty()) {
@@ -1363,7 +1421,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun currentEntry(key: String): ActiveNotificationAlert? {
         if (!IslandShade.isOpen || !panelAvailable()) return null
-        return alerts.firstOrNull { it.key == key && panelVisible(it) && !isHeld(it) }
+        return panelAlerts().firstOrNull { it.key == key && panelVisible(it) && !isHeld(it) }
     }
 
     private fun requestManualExpansion() {
@@ -1393,7 +1451,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         NotificationPanel(scope, if (open) live else lastFrame, { requested ->
             if (IslandShade.isOpen && IslandShade.quick && panelAvailable()) {
                 val displayed = quickSlots.flatMap { it.members }.mapTo(hashSetOf()) { it.key }
-                clearPanelRows(requested, alerts.filter { it.key in displayed && panelVisible(it) })
+                clearPanelRows(requested, panelAlerts().filter { it.key in displayed && panelVisible(it) })
             }
         }, ::shadeEntry, { alert ->
             if (IslandShade.quick && currentEntry(alert.key) === alert) shadeHost.open(alert.key)
@@ -1692,7 +1750,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun dismissAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
-        val visible = if (fromShade) alerts.filter(::panelVisible) else alerts.filter(::isVisible)
+        val visible = if (fromShade) panelAlerts().filter(::panelVisible) else alerts.filter(::isVisible)
         if (listOf(alert).panelClearKeys(visible).isEmpty()) return
         if (alert.key.startsWith("simulated_")) onRemoved(alert.key) else NotificationListener.dismissNotification(alert.key)
     }
@@ -1836,7 +1894,8 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun openAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {
-        if (alerts.none { it === alert } || lockedOut() || concealed() || alert.privateOnLockScreen && !unlocked()) return
+        val current = if (fromShade) currentEntry(alert.key) === alert else alerts.any { it === alert }
+        if (!current || lockedOut() || concealed() || alert.privateOnLockScreen && !unlocked()) return
         val visible = if (fromShade) panelVisible(alert) else visibleOnIsland(alert)
         if (!visible || fromShade && !panelAvailable()) return
         if (!fromShade && !includeInStrip(alert)) return

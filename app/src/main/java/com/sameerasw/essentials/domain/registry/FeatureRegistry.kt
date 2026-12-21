@@ -1353,6 +1353,7 @@ object FeatureRegistry {
                         SearchSetting(R.string.island_notif_hub_panel, R.string.island_notif_hub_panel_desc, "island_notif_hub_panel"),
                         SearchSetting(R.string.island_shade_theme_title, R.string.island_notif_shade_section, "island_shade_theme"),
                         SearchSetting(R.string.panel_edge_title, R.string.panel_edge_hint, "island_notification_hub_options_edge"),
+                        SearchSetting(R.string.panel_quick_show_silent, R.string.panel_quick, "island_notification_hub_options_quick_show_silent"),
                         SearchSetting(R.string.island_notif_dismiss_elasticity, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_dismiss_elasticity"),
                         SearchSetting(R.string.island_notif_preview_lines_title, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_preview_lines"),
                         SearchSetting(R.string.island_notif_tap_to_expand, R.string.island_notif_shade_section, "island_notification_hub_options_island_notif_tap_to_expand"),
@@ -1365,7 +1366,7 @@ object FeatureRegistry {
                         ),
                         SearchSetting(
                             R.string.island_notif_force_dismiss_on_open,
-                            R.string.island_notif_hub_title,
+                            R.string.panel_shared_settings,
                             "island_notification_hub_options_island_notif_force_dismiss_on_open",
                         ),
                         SearchSetting(

@@ -4722,6 +4722,10 @@
     <string name="news_231_preview_body">W sekcji „Widoczność i podglądy” wybierz styl podglądu i wyświetlaj krótkie powiadomienia na wyspie bez zasłaniania bocznych dymków.</string>
     <string name="news_231_snippets_summary">Data, godzina i pozycja kursora</string>
     <string name="news_231_snippets_body">Wstaw zmienną z bieżącą datą lub godziną, ustaw pozycję kursora i sprawdź wynik na podglądzie.</string>
+    <string name="panel_opening_section">Otwieranie paneli</string>
+    <string name="panel_shared_settings">Oba panele</string>
+    <string name="panel_quick_show_silent">Pokaż ciche powiadomienia</string>
+    <string name="panel_quick_show_silent_desc">Dotyczy tylko panelu podręcznego. Nie zmienia ikon na wyspie.</string>
     <string name="panel_style">Domyślny panel</string>
     <string name="panel_hold">Przytrzymanie</string>
     <string name="panel_default">Standardowa akcja</string>

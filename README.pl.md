@@ -30,7 +30,11 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 - W sekcji **Położenie i rozmiar** dostosujesz wyspę do wycięcia aparatu i ustawisz dymki. W sekcji **Wygląd** wybierzesz kolory i efekty. Włącz przezroczystość, aby dostosować stopniowe rozmycie.
 - **Minutniki i stopery** obejmują też nagrywanie ekranu. Aby zmienić opcje źródła, dotknij koła zębatego obok włączonego przełącznika. Wyłączenie funkcji zachowuje jej ustawienia.
 
+Stuknij pasek muzyki na wyspie, aby przejść do następnego utworu, jeśli odtwarzacz na to pozwala. Pasek pokazuje okładkę albo nutę.
+
 ## Panele powiadomień i gesty
+
+W jednym miejscu ustawisz sposób otwierania i opcje każdego z paneli.
 
 W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Stuknij **Wyczyść wszystko**, aby usunąć powiadomienia, które można zamknąć. Nie musisz przytrzymywać przycisku. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Możesz też zacząć gest na ikonach powiadomień wyspy po wybranej stronie. W trybie automatycznym strefa w poziomie jest tuż pod paskiem. Gest od samej góry odsłania pasek Androida, a gest tuż pod nim po wybranej stronie otwiera Essentials. Możesz też wybrać ten sam punkt startu w pionie i poziomie. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy.
 
