@@ -2195,27 +2195,37 @@ class NotificationListener : NotificationListenerService() {
     private fun StatusBarNotification.nativeGroup(): NativeNotificationGroup? {
         if (!isGroup) return null
         val summary = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
-        val extras = notification.extras
-        val payload = if (summary && extras != null) {
-            listOf(
-                extras.getCharSequence(Notification.EXTRA_TITLE),
-                extras.getCharSequence(Notification.EXTRA_TEXT),
-                extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
-                extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT),
-            ).plus(extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES).orEmpty().toList())
-                .mapNotNull { it?.toString()?.trim()?.takeIf(String::isNotEmpty) }.distinct()
+        val payload = if (summary) {
+            runCatching {
+                val extras = notification.extras ?: return@runCatching emptyList()
+                listOf(
+                    extras.getCharSequence(Notification.EXTRA_TITLE),
+                    extras.getCharSequence(Notification.EXTRA_TEXT),
+                    extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+                    extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT),
+                ).plus(extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES).orEmpty().toList())
+                    .mapNotNull { it?.toString()?.trim()?.takeIf(String::isNotEmpty) }.distinct()
+            }.getOrNull() ?: return null
         } else emptyList()
         return NativeNotificationGroup(key, groupKey, summary, payload)
     }
 
     private fun dismissIslandNotifications(keys: Collection<String>) {
-        val active = safeActiveNotifications() ?: return
+        val active = safeActiveNotifications()
+        if (active == null) {
+            // Callers already validate their selected rows; keep best-effort dismissal on loss of the snapshot.
+            keys.forEach { runCatching { cancelNotification(it) } }
+            return
+        }
         val selected = keys.toHashSet()
         val dismissed = active.filter { it.key in selected && it.isClearable && !it.isOngoing }
-        val summaries = dismissedGroupSummaries.remember(
-            dismissed.mapNotNull { it.nativeGroup() },
-            active.mapNotNull { it.nativeGroup() },
-        )
+        val groupChildren = dismissed.filter { it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+            .mapNotNull { it.nativeGroup() }
+        val affectedGroups = groupChildren.mapTo(hashSetOf()) { it.group }
+        val knownHeaders = active.filter {
+            it.groupKey in affectedGroups && it.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        }.mapNotNull { it.nativeGroup() }
+        val summaries = dismissedGroupSummaries.remember(groupChildren, knownHeaders)
         summaries.forEach { key ->
             alertDeliveries.invalidate(key)
             notifyAlertRemoved(key)
@@ -2228,7 +2238,8 @@ class NotificationListener : NotificationListenerService() {
         sbn: StatusBarNotification,
         active: Array<StatusBarNotification>?,
     ): Boolean {
-        val summary = sbn.nativeGroup() ?: return true
+        if (!sbn.isGroup) return true
+        val summary = sbn.nativeGroup() ?: return false
         val group = sbn.notification.group
         if (group?.startsWith("Aggregate_") == true || sbn.key.contains("Aggregate_")) return false
         if (dismissedGroupSummaries.isSuppressed(summary)) return false
