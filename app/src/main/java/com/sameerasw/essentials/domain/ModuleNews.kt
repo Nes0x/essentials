@@ -5,6 +5,7 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_VISUALS_FEATURE_ID
 
 internal enum class ModuleNewsSource(val heading: Int) {
     FORK(R.string.whats_new_fork_heading),
@@ -49,6 +50,9 @@ internal object ModuleNews {
         ModuleNewsEntry("23.1-shade", R.string.news_231_shade_body, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
         ModuleNewsEntry("23.1-preview", R.string.news_231_preview_body, featureId = ISLAND_BEHAVIOR_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
         ModuleNewsEntry("23.1-snippets", R.string.news_231_snippets_body, featureId = "Text Snippets", source = ModuleNewsSource.UPSTREAM),
+        ModuleNewsEntry("23.2-rules-arrivals", R.string.news_232_rules_body, featureId = ISLAND_BEHAVIOR_FEATURE_ID),
+        ModuleNewsEntry("23.2-panel-gestures", R.string.news_232_panel_body, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
+        ModuleNewsEntry("23.2-system-animation-speed", R.string.news_232_motion_body, featureId = ISLAND_VISUALS_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
     )
 
     fun unread(read: Set<String>, catalog: List<ModuleNewsEntry> = entries): List<ModuleNewsEntry> =

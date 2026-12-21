@@ -43,7 +43,16 @@ class ModuleNewsTest {
         assertEquals(beta, ModuleNews.unread(read))
     }
 
-    @Test fun onlyNewModuleChangesRemainAfterUpgradingFrom23() {
+    @Test fun onlyNewModuleChangesRemainAfterUpgradingFrom231() {
+        val (current, previous) = ModuleNews.entries.partition { it.id.startsWith("23.2-") }
+        val read = ModuleNews.acknowledge(emptySet(), previous)
+        assertEquals(current, ModuleNews.unread(read))
+        assertEquals(2, current.count { it.source == ModuleNewsSource.FORK })
+        assertEquals(1, current.count { it.source == ModuleNewsSource.UPSTREAM })
+        assertEquals(3, current.map { it.featureId }.distinct().size)
+    }
+
+    @Test fun version231ModuleNewsKeepsItsAttribution() {
         val (current, previous) = ModuleNews.entries.partition { it.id.startsWith("23.1-") }
         val read = ModuleNews.acknowledge(emptySet(), previous)
         assertEquals(current, ModuleNews.unread(read))

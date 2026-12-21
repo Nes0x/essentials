@@ -47,6 +47,10 @@ object WhatsNewRegistry {
 
     val releases: Map<String, List<WhatsNewItem>> =
         mapOf(
+            "23.2" to listOf(
+                WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_display_rules"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
+            ),
             "23.1" to listOf(
                 WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_notif_peek_style"),
                 WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_inline_peek"),

@@ -49,6 +49,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.domain.configshare.ConfigGallery
+import com.sameerasw.essentials.domain.registry.WhatsNewRegistry
 import com.sameerasw.essentials.island.remote.OvercastLink
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
@@ -145,7 +146,7 @@ private val forkHighlights = listOf(
     ),
 )
 
-private val releaseSections = listOf(
+private val highlights231 = listOf(
     R.string.whats_new_fork_heading to listOf(
         ReleaseHighlight(
             R.drawable.rounded_notifications_unread_24,
@@ -174,8 +175,37 @@ private val releaseSections = listOf(
             R.string.news_231_snippets_body,
         ),
     ),
-    R.string.whats_new_previous_updates to (forkHighlights + upstreamHighlights),
 )
+private val highlights232 = listOf(
+    R.string.whats_new_fork_heading to listOf(
+        ReleaseHighlight(
+            R.drawable.rounded_flash_on_24,
+            R.string.news_232_rules_title,
+            R.string.news_232_rules_summary,
+            R.string.news_232_rules_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_notifications_unread_24,
+            R.string.news_231_panel_title,
+            R.string.news_232_panel_summary,
+            R.string.news_232_panel_body,
+        ),
+    ),
+    R.string.whats_new_upstream_heading to listOf(
+        ReleaseHighlight(
+            R.drawable.rounded_settings_motion_mode_24,
+            R.string.news_232_motion_title,
+            R.string.news_232_motion_summary,
+            R.string.news_232_motion_body,
+        ),
+    ),
+)
+private val releaseSections = if (WhatsNewRegistry.currentRelease == "23.2") {
+    highlights232 + (R.string.whats_new_previous_updates to
+        (highlights231.flatMap { it.second } + forkHighlights + upstreamHighlights))
+} else {
+    highlights231 + (R.string.whats_new_previous_updates to (forkHighlights + upstreamHighlights))
+}
 private val previousUpdatesStart = releaseSections.sumOf { it.second.size }
 
 /**
