@@ -76,6 +76,7 @@ import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.island.model.edgePanelCanStayOpen
 import com.sameerasw.essentials.island.model.capturePanelVisibility
 import com.sameerasw.essentials.island.ui.ExpandedHost
+import com.sameerasw.essentials.island.ui.QuickPanelMotion
 import com.sameerasw.essentials.island.ui.IslandShadeLayer
 import com.sameerasw.essentials.island.ui.IslandSurfaceBridge
 import androidx.compose.runtime.Composable
@@ -279,9 +280,18 @@ class IslandCoordinator(
     private fun closeUnavailablePanel() {
         if (!manualPanelAvailable()) {
             notifications.endReading()
-            IslandShade.close()
+            closePanelOnContextChange()
         }
     }
+
+    private fun closePanelOnContextChange() {
+        // Remove a Quick panel even if an ordinary close is already animating out.
+        if (shadeWindow.isQuickPanel) shadeWindow.dismiss()
+        IslandShade.close()
+    }
+
+    private fun quickPanelMotionEnabled() =
+        Settings.Global.getFloat(service.contentResolver, Settings.Global.ANIMATOR_DURATION_SCALE, 1f) > 0f
 
     private fun manualPanelAvailable() = edgePanelCanStayOpen(
         enabled = settings.isIslandEnabled() && settings.isIslandShowNotificationsEnabled() &&
@@ -655,7 +665,7 @@ class IslandCoordinator(
         if (isTransientPackage(packageName) || foregroundPackage == packageName) return@Runnable
         val wasSuppressed = isWindowSuppressed
         notifications.endReading()
-        IslandShade.close()
+        closePanelOnContextChange()
         foregroundPackage = packageName
         refreshRules()
         if (wasSuppressed != isWindowSuppressed) updateState()
@@ -805,7 +815,7 @@ class IslandCoordinator(
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape != isLandscape) {
             notifications.endReading()
-            IslandShade.close()
+            closePanelOnContextChange()
             isLandscape = landscape
             refreshRules()
             applyVisibilityRules()
@@ -896,13 +906,15 @@ class IslandCoordinator(
         windowHost.onInteractiveBoundsChanged = ::syncNotificationEdge
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
-            syncNotificationEdge()
-            when {
-                open -> showShade()
-                IslandShade.quick || !manualPanelAvailable() -> shadeWindow.dismiss()
-                else -> shadeWindow.setInteractive(false)
+            if (!open) {
+                if (!manualPanelAvailable() || IslandShade.quick && !quickPanelMotionEnabled()) {
+                    shadeWindow.dismiss()
+                } else {
+                    shadeWindow.setInteractive(false)
+                }
             }
-            if (!open && isWindowSuppressed) updateState()
+            syncNotificationEdge()
+            if (open) showShade() else if (isWindowSuppressed) updateState()
         }
         val attached = windowHost.attach(geo) {
             val state by controller.state.collectAsState()
@@ -1205,18 +1217,21 @@ class IslandCoordinator(
         shadeWindow.dismiss()
         if (IslandShade.quick) {
             val panelSpec = layout.copy(cameraAnchor = CameraAnchor.Center, cameraPresence = 0f)
-            shadeWindow.show(topPx) {
+            shadeWindow.show(topPx, quick = true) {
                 IslandThemed {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                    val scrim: @Composable (Float) -> Unit = { opacity ->
                         Box(
-                            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f))
+                            Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.32f * opacity))
                                 .clickable(
                                     interactionSource = null,
                                     indication = null,
+                                    enabled = IslandShade.isOpen,
                                     onClickLabel = stringResource(R.string.action_collapse),
                                     onClick = IslandShade::close,
                                 ),
                         )
+                    }
+                    val panel: @Composable () -> Unit = {
                         Box(
                             Modifier.padding(horizontal = 8.dp)
                                 .clip(RoundedCornerShape(panelSpec.expandedCorner)).background(Color.Black),
@@ -1227,6 +1242,14 @@ class IslandCoordinator(
                                 onDismiss = IslandShade::close,
                                 onOpen = {},
                             )
+                        }
+                    }
+                    if (quickPanelMotionEnabled()) {
+                        QuickPanelMotion(IslandShade.isOpen, shadeWindow::dismissWhenClosed, scrim, panel)
+                    } else {
+                        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
+                            scrim(1f)
+                            panel()
                         }
                     }
                 }
