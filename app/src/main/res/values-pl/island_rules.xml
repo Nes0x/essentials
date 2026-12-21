@@ -91,4 +91,20 @@
     <string name="island_rule_grouping_merge">Grupuj</string>
     <string name="island_rule_grouping_separate">Pokaż osobno</string>
     <string name="island_rule_grouping_help">Dotyczy tylko wyspy, nie panelu Androida. Wiadomości z różnych rozmów nie są scalane.</string>
+    <string name="island_rule_options_default">Dziedzicz z innych reguł</string>
+    <string name="island_rule_group_icon">Ikona grupy</string>
+    <string name="island_rule_group_app">Zawsze używaj ikony aplikacji</string>
+    <string name="island_rule_group_original">Używaj zdjęcia z powiadomienia, jeśli jest dostępne</string>
+    <string name="island_rule_pulse">Pulsowanie ikony po nadejściu powiadomienia</string>
+    <string name="island_rule_pulse_off">Wyłączone</string>
+    <string name="island_rule_pulse_all">Grupy i pojedyncze powiadomienia</string>
+    <string name="island_rule_pulse_group">Tylko grupy</string>
+    <string name="island_rule_pulse_single">Tylko pojedyncze powiadomienia</string>
+    <string name="island_rule_panel_layout">Układ Panelu podręcznego</string>
+    <string name="island_rule_carousel_layout">Układ karuzeli Essentials</string>
+    <string name="island_rule_layout_all">Pokaż każde powiadomienie osobno</string>
+    <string name="island_rule_layout_group">Grupuj według aplikacji i zachowaj pojedyncze wpisy</string>
+    <string name="island_rule_layout_groups_only">Pokaż tylko grupy z co najmniej dwoma wpisami</string>
+    <string name="island_rule_layout_help">Stuknij grupę w Panelu podręcznym, aby zobaczyć wiadomości. W karuzeli stukaj wybraną grupę, aby je przeglądać. Wpisy z regułą „Pokaż osobno” pozostają poza grupami.</string>
+    <string name="island_rule_group_count">%1$s · %2$d</string>
 </resources>

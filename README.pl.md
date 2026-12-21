@@ -36,12 +36,11 @@ W Panelu podręcznym stuknij wpis, aby rozwinąć lub zwinąć szczegóły. Stuk
 
 Gest od góry otwiera wybrany panel, nawet jeśli przytrzymaniu przypiszesz inną akcję. Jeśli wybierzesz panel Androida, gest obsługuje system. W obu panelach aplikacji szczegóły pozostają otwarte, gdy podczas oglądania filmu znika pasek stanu. Panel zamkniesz gestem Wstecz, zmianą aplikacji, obrotem między pionem a poziomem lub zablokowaniem ekranu.
 
-## Co nowego w wersji 23?
+### Ikony grup i nowe wiadomości
 
-- **Z oryginalnego Essentials:** Podsumowanie z wyszukiwarką aplikacji i kartami na żywo, nowy układ odtwarzacza oraz grupowanie minutników.
-- **W tym forku:** Jedna reguła może objąć kilka aplikacji. Ekran modułów wyjaśnia, co się ukryje, a co przestanie działać. Lista nowości rozdziela zmiany forka i oryginału. Na Motoroli możesz ukryć ikonę IMS/VoLTE bez wyłączania usługi.
+W **Regułach wyświetlania** wybierz aplikację lub dopasuj tytuł albo treść. Wybierz ikonę grupy i zdecyduj, czy po nadejściu wiadomości mają pulsować ikony grup, pojedynczych wpisów, obu typów czy żadne. Dla Panelu podręcznego i karuzeli Essentials możesz niezależnie wybrać osobne wpisy, grupowanie według aplikacji lub same grupy z co najmniej dwoma widocznymi wpisami. Stuknij grupę w panelu, aby ją rozwinąć. W karuzeli stuknij ponownie wybraną grupę, aby przeczytać następną wiadomość.
 
-[Pełna lista zmian 23.0 (EN)](docs/releases/23.0.md) · [Przewodnik po wyspie (EN)](docs/ISLAND_FORK.md)
+[Przewodnik po wyspie (EN)](docs/ISLAND_FORK.md)
 
 ## Wyspa i Tasker
 

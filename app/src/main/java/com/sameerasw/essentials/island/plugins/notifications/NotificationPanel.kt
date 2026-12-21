@@ -33,6 +33,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -61,12 +62,18 @@ internal fun togglePanelExpandedKey(currentKey: String?, requestedKey: String): 
 @Composable
 internal fun NotificationPanel(
     scope: IslandExpandedScope,
-    rows: List<ActiveNotificationAlert>,
+    slots: List<NotificationSlot>,
     onClear: (List<ActiveNotificationAlert>) -> Unit,
     entryFor: (ActiveNotificationAlert) -> ShadeEntry,
     open: (ActiveNotificationAlert) -> Unit,
-    icon: @Composable (ActiveNotificationAlert) -> Unit,
+    icon: @Composable (NotificationSlot) -> Unit,
 ) {
+    val rows = slots.flatMap { it.members }
+    val openGroups = remember { mutableStateMapOf<String, Boolean>() }
+    val shown = slots.flatMap { slot ->
+        if (slot.grouped && openGroups[slot.key] == true) listOf(slot) + slot.members.map { NotificationSlot(listOf(it)) }
+        else listOf(slot)
+    }
     var expandedKey by remember { mutableStateOf<String?>(null) }
     val rowKeys = remember(rows) { rows.map { it.key } }
     LaunchedEffect(rowKeys) {
@@ -108,7 +115,28 @@ internal fun NotificationPanel(
             )
         }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxListHeight)) {
-            items(rows, key = { it.key }) { alert ->
+            items(shown, key = { it.key }) { slot ->
+                val alert = slot.lead
+                if (slot.grouped) {
+                    val expanded = openGroups[slot.key] == true
+                    Row(
+                        Modifier.fillMaxWidth().clickable { openGroups[slot.key] = !expanded }
+                            .heightIn(min = 56.dp).padding(horizontal = inset),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        icon(slot)
+                        Text(
+                            stringResource(R.string.island_rule_group_count, alert.appName ?: alert.packageName, slot.members.size),
+                            modifier = Modifier.weight(1f).padding(horizontal = 12.dp),
+                            style = IslandTextStyles.title,
+                        )
+                        Icon(
+                            painterResource(R.drawable.rounded_keyboard_arrow_down_24), null,
+                            modifier = Modifier.graphicsLayer { rotationZ = if (expanded) 180f else 0f },
+                        )
+                    }
+                    return@items
+                }
                 val title = alert.title.ifBlank { alert.appName ?: alert.packageName }
                 val expanded = expandedKey == alert.key
                 val preview = alert.text.ifBlank { alert.expandedText.orEmpty() }
@@ -142,7 +170,7 @@ internal fun NotificationPanel(
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         IconButton(onClick = { open(alert) }, modifier = Modifier.semantics { contentDescription = openLabel }) {
-                            icon(alert)
+                            icon(slot)
                         }
                         Column(Modifier.weight(1f).padding(start = 12.dp, end = 8.dp)) {
                             Text(

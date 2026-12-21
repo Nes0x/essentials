@@ -465,6 +465,14 @@ class IslandCoordinator(
                     fullscreen, defaults, alert.ruleContent())
             }
         }
+        notifications.optionsFor = { alert ->
+            policy.notificationOptions(alert.packageName, foregroundPackage, isLandscape, isFullscreenApp, alert.ruleContent())
+        }
+        notifications.captureOptions = {
+            capturePanelVisibility(isFullscreenApp) { alert: ActiveNotificationAlert, fullscreen ->
+                policy.notificationOptions(alert.packageName, foregroundPackage, isLandscape, fullscreen, alert.ruleContent())
+            }
+        }
         notifications.captureGrouping = {
             capturePanelVisibility(isFullscreenApp) { alert: ActiveNotificationAlert, fullscreen ->
                 policy.notificationGrouping(alert.packageName, foregroundPackage, isLandscape, fullscreen, alert.ruleContent())

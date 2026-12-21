@@ -1042,13 +1042,13 @@ private fun IslandRootContent(
             }
         },
     )
-    val foreignStackOwner = if (focusedItem != null && focusedItem.stack.isEmpty() && !liveFocused) {
+    val foreignStackOwner = if (focusedItem != null && focusedItem.key != NotificationsPlugin.ITEM_KEY && focusedItem.stack.isEmpty() && !liveFocused) {
         state.items.values.firstOrNull { it.key != focusedItem.key && it.stack.isNotEmpty() && !it.expandedQueueOnly }
     } else {
         null
     }
     val foreignStack = foreignStackOwner?.stack.orEmpty()
-    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, content = it.content) }
+    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, groupSize = it.groupSize, content = it.content) }
     val queuedIcons = when {
         stage == IslandStage.Expanded && focusedItem?.hideExpandedQueue == true -> emptyList()
         stage != IslandStage.Expanded && focusedItem?.expandedQueueOnly == true -> emptyList()
@@ -1061,7 +1061,11 @@ private fun IslandRootContent(
         liveFocused -> liveItems.filterNot { it.key == focusedItem?.key }
         else -> emptyList()
     }
-    val pillWanted = queuedIcons.isNotEmpty() || briefMore.isNotEmpty()
+    // A single group can contain several browsable messages even when no popup is waiting.
+    val showStack = if (stage == IslandStage.Expanded && focusedItem?.key == NotificationsPlugin.ITEM_KEY) {
+        fullStack.size > 1 || fullStack.singleOrNull()?.let { it.groupSize > 1 || !it.current } == true
+    } else queuedIcons.isNotEmpty()
+    val pillWanted = showStack || briefMore.isNotEmpty()
     val inlineLineQueue = spec.queueInline && stage == IslandStage.Line && queuedIcons.isNotEmpty()
     val queueShown = (stage == IslandStage.Expanded || (stage == IslandStage.Line && !spec.queueInline)) && pillWanted
     val notificationStack = focusedItem?.key == NotificationsPlugin.ITEM_KEY || foreignStackOwner?.key == NotificationsPlugin.ITEM_KEY

@@ -36,12 +36,11 @@ In the Quick panel, tap a row to expand or collapse its details. Tap the icon to
 
 The top swipe uses the preferred panel even if you assign a different action to touch and hold. Choosing Android leaves the edge to the system. In either app panel, details stay open when the temporary status bar disappears during video playback. Back, switching apps, rotating between portrait and landscape, or locking the screen closes the panel.
 
-## What’s new in version 23
+### Group icons and new messages
 
-- **From the original Essentials:** A redesigned Brief with app search and live cards, a new media player layout, and grouped timers.
-- **In this fork:** One display rule can cover several apps, the module screen shows what gets hidden or paused, and the update screen separates fork changes from the original. The Motorola IMS/VoLTE icon can be hidden without turning off the service.
+In **Display rules**, choose an app or match the title or message. Set the group icon and choose whether new arrivals pulse for groups, individual alerts, both or neither. You can choose a different layout for the Quick panel and the Essentials carousel. Show each alert, group by app, or show only groups with at least two visible alerts. Tap a group to expand it in the panel. Tap the selected group again in the carousel to read the next message.
 
-[Full 23.0 notes](docs/releases/23.0.md) · [Island guide](docs/ISLAND_FORK.md)
+[Island guide](docs/ISLAND_FORK.md)
 
 ## Using Island and Tasker
 

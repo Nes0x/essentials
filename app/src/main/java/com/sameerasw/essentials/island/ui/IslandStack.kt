@@ -807,6 +807,7 @@ fun IslandStackPill(
                 .height(itemWidth),
         ) { index ->
             val icon = icons[index]
+            val select by rememberUpdatedState(icon.onSelect)
             // Carousel slots are reused. Never carry the previous occupant’s border into a new card.
             val selected = if (icon.current) 1f else 0f
             val shape = RoundedCornerShape(14.dp)
@@ -821,7 +822,7 @@ fun IslandStackPill(
                             Modifier.pointerInput(icon.key, startHold != null) {
                                 detectTapGestures(
                                     onLongPress = startHold?.let { { _ -> startHold?.invoke() } },
-                                    onTap = { IslandHaptics.button(hapticContext); onInteraction(); icon.onSelect.invoke() },
+                                    onTap = { IslandHaptics.button(hapticContext); onInteraction(); select?.invoke() },
                                 )
                             }
                         } else {
@@ -835,7 +836,18 @@ fun IslandStackPill(
                     LocalIslandIconColor provides if (accent != null) ring else LocalIslandIconColor.current,
                     LocalLayoutDirection provides LayoutDirection.Ltr,
                 ) {
-                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { icon.content(itemWidth) }
+                    Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                        icon.content(itemWidth)
+                        if (icon.groupSize > 1) {
+                            Text(
+                                icon.groupSize.toString(), color = Color.White, fontWeight = FontWeight.Bold,
+                                fontSize = 10.sp, lineHeight = 12.sp, maxLines = 1,
+                                modifier = Modifier.align(Alignment.BottomEnd).padding(2.dp)
+                                    .background(Color.Black.copy(alpha = 0.85f), CircleShape)
+                                    .padding(horizontal = 4.dp, vertical = 1.dp),
+                            )
+                        }
+                    }
                 }
             }
         }

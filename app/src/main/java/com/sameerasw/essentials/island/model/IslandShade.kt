@@ -32,7 +32,13 @@ class ShadeEntry(
 )
 
 @Immutable
-class ShadeGroup(val key: String, val entries: List<ShadeEntry>, val collapsible: Boolean, val section: ShadeSection)
+class ShadeGroup(
+    val key: String,
+    val entries: List<ShadeEntry>,
+    val collapsible: Boolean,
+    val section: ShadeSection,
+    val groupIcon: (@Composable (Dp) -> Unit)? = null,
+)
 
 enum class ShadeSection { Priority, Normal, Silent }
 
