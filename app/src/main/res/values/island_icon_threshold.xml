@@ -1,0 +1,10 @@
+<resources>
+    <string name="island_rule_app_icon_threshold">When to use the app icon</string>
+    <string name="island_rule_app_icon_count">Minimum notifications</string>
+    <string name="island_rule_app_icon_count_help">An individual notification counts as one. In a group, count the notifications shown in that group.</string>
+    <string name="island_rule_app_icon_count_error">Enter a whole number of 1 or more.</string>
+    <plurals name="island_rule_app_icon_from">
+        <item quantity="one">App icon from %1$d notification</item>
+        <item quantity="other">App icon from %1$d notifications</item>
+    </plurals>
+</resources>

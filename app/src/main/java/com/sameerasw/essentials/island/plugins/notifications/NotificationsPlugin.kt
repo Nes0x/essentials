@@ -672,6 +672,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         val chatIcon = alert.chatIcon.takeUnless { hidden && hidesChatPictures() }
         val conversation = alert.isConversation
         val face = if (conversation) chatIcon ?: appIcon else appIcon
+        val appIconOnly = !hidden && (panelOptions ?: optionsFor)(alert).iconForDisplayedCount(1) == GroupIcon.APP
         return ShadeEntry(
             key = alert.key,
             appName = appName,
@@ -686,7 +687,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
             snoozable = alert.panelClearable && snoozeAvailable(),
             conversation = conversation,
             thumbnail = if (hidden) null else alert.image ?: chatIcon.takeUnless { conversation },
-            badge = if (conversation && chatIcon != null) ({ size -> AlertIcon(alert, appIcon, size, circle = true) }) else null,
+            badge = if (conversation && chatIcon != null && !appIconOnly) {
+                { size -> AlertIcon(alert, appIcon, size, circle = true, panel = true) }
+            } else null,
             shelfIcon = { size -> IslandBitmap(alert.smallIcon ?: appIcon, size, tint = LocalContentColor.current.takeIf { alert.smallIcon != null }, fallbackRes = R.drawable.rounded_notifications_unread_24) },
             icon = { size -> AlertIcon(alert, face, size, circle = true, panel = true) },
         )
@@ -1621,9 +1624,10 @@ class NotificationsPlugin : BaseIslandPlugin() {
             else -> null
         }
         val showCurrentOnIsland = bubble == null || (minimal && !bubbleOnly)
-        val group = entries.firstOrNull { it.grouped && alert in it.alerts }?.alerts
-            ?: carousel.firstOrNull { it.grouped && alert in it.members }?.members
-        val current = itemFor(alert, group)
+        fun displayedGroupOf(notification: ActiveNotificationAlert) =
+            entries.firstOrNull { it.grouped && notification in it.alerts }?.alerts
+                ?: carousel.firstOrNull { it.grouped && notification in it.members }?.members
+        val current = itemFor(alert, displayedGroupOf(alert))
         publishAlert(
             current.withStack(
                 onClearAll = { dismissEverything(browsable) },
@@ -1633,7 +1637,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 leadingCell = if (inlineQueue) queueCell(waiting) else null,
                 queue = next?.let {
                     QueueInfo(
-                        next = itemFor(it).withStack(null, carousel.map { slot -> carouselIcon(slot, it, panelGesture) }),
+                        next = itemFor(it, displayedGroupOf(it)).withStack(
+                            null, carousel.map { slot -> carouselIcon(slot, it, panelGesture) },
+                        ),
                         onAdvance = { advanceDisplayed(it.key) },
                     )
                 },
@@ -1734,7 +1740,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                 )
                 val appIcon = alert.appIcon
                 if (!minimal() && !themedBubble() && alert.chatIcon != null && appIcon != null &&
-                    (group == null || optionsFor(alert).icon != GroupIcon.APP)) {
+                    optionsFor(alert).iconForDisplayedCount(group?.size ?: 1) != GroupIcon.APP) {
                     add(CompactCell("notif.app", soloOnly = true) { NotificationBitmap(appIcon, 22.dp, circle = true) })
                 }
             },
@@ -1965,8 +1971,9 @@ class NotificationsPlugin : BaseIslandPlugin() {
         panel: Boolean = false,
     ) {
         val options = if (panel) panelOptions ?: optionsFor else optionsFor
-        val grouped = members != null && members.size > 1
-        val icon = if (grouped && !concealed()) options(alert).icon else GroupIcon.DEFAULT
+        val count = members?.size ?: 1
+        val grouped = count > 1
+        val icon = if (!concealed()) options(alert).iconForDisplayedCount(count) else GroupIcon.DEFAULT
         val arrival = if (grouped) {
             members?.mapNotNull { member ->
                 arrivals[member.key]?.takeIf { options(member).pulse.matches(true) }
