@@ -49,6 +49,7 @@ import com.sameerasw.essentials.services.handlers.AppFlowHandler
 import com.sameerasw.essentials.services.handlers.ButtonRemapHandler
 import com.sameerasw.essentials.services.handlers.DuoOverlayHandler
 import com.sameerasw.essentials.services.handlers.FlashlightHandler
+import com.sameerasw.essentials.island.model.NotificationGestures
 import com.sameerasw.essentials.island.service.IslandCoordinator
 import com.sameerasw.essentials.utils.StatusBarLayoutUtil
 import com.sameerasw.essentials.services.handlers.NotificationLightingHandler
@@ -120,7 +121,9 @@ class ScreenOffAccessibilityService :
     private val appCategoryCache = mutableMapOf<String, Boolean>()
     private val keyguardManager by lazy { getSystemService(KEYGUARD_SERVICE) as KeyguardManager }
 
-    private var isScreenOn = true
+    @Volatile private var isScreenOn = true
+    @Volatile private var useFastStatusBarEvents = false
+    private var standardAccessibilityDelay: Long? = null
     private var isA11yConnected = false
     private var isLightSensorRegistered = false
     private var isProximityRegisteredForPocket = false
@@ -330,6 +333,7 @@ class ScreenOffAccessibilityService :
 
     private val preferenceChangeListener =
         android.content.SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == null || key in STATUS_BAR_EVENT_SETTINGS) updateNotificationEdgeEventDelay()
             if (key == SettingsRepository.KEY_DEBUG_UI_MARGIN_OVERLAY) {
                 statusBarSectionsDebugHandler.start()
             } else if (key == SettingsRepository.KEY_ISLAND_HIDE_LIVE_UPDATES) {
@@ -513,6 +517,7 @@ class ScreenOffAccessibilityService :
                     when (intent?.action) {
                         Intent.ACTION_SCREEN_ON -> {
                             isScreenOn = true
+                            updateNotificationEdgeEventDelay()
                             notificationLightingHandler.onScreenOn()
                             ambientGlanceHandler.dismissImmediately()
                             aodForceTurnOffHandler.removeOverlay()
@@ -531,6 +536,7 @@ class ScreenOffAccessibilityService :
 
                         Intent.ACTION_SCREEN_OFF -> {
                             isScreenOn = false
+                            updateNotificationEdgeEventDelay()
                             volumeStepsHandler.stop()
                             screenshotShareCleanupHandler?.onScreenOff()
                             statusGlanceHandler.setShadeExpanded(false)
@@ -678,6 +684,7 @@ class ScreenOffAccessibilityService :
             }
         updateSnippetTextListening()
         wallpaperDockHandler.updateEventSubscription()
+        updateNotificationEdgeEventDelay()
         updateOmniOverlay()
         com.sameerasw.essentials.island.service.SharedOverlayWindow.revalidate()
         duoOverlayHandler.restart()
@@ -720,6 +727,30 @@ class ScreenOffAccessibilityService :
         val hiddenByShade = shadeExpandedNow && prefs.getBoolean(SettingsRepository.KEY_CIRCLE_TO_SEARCH_HIDE_ON_SHADE, false)
         val shouldShow = isGestureEnabled && isScreenOn && !keyguardManager.isKeyguardLocked && !hiddenByShade
         omniGestureOverlayHandler.updateOverlay(shouldShow, height, width, isPreview)
+    }
+
+    private fun updateNotificationEdgeEventDelay() {
+        if (!isA11yConnected) return
+        val info = serviceInfo ?: return
+        val normalDelay = standardAccessibilityDelay ?: info.notificationTimeout.also { standardAccessibilityDelay = it }
+        val settings = SettingsRepository(this)
+        val enabled = isScreenOn && settings.isIslandEnabled() && settings.isIslandShowNotificationsEnabled() &&
+            NotificationGestures.load(settings).interceptsEdge(
+                fullscreen = true,
+                disableInFullscreen = settings.isIslandDisableInteractionsInFullscreenEnabled(),
+            )
+        val changed = enabled != useFastStatusBarEvents
+        useFastStatusBarEvents = enabled
+        // Android debounces window events before delivering them to this service.
+        // Keep a short coalescing interval only while this opt-in feature needs it.
+        val delay = if (enabled) minOf(normalDelay, FAST_STATUS_BAR_EVENT_DELAY_MS) else normalDelay
+        if (info.notificationTimeout != delay) {
+            info.notificationTimeout = delay
+            serviceInfo = info
+        }
+        if (changed) {
+            if (enabled) requestWindowScan() else islandOverlayHandler.onStatusBarWindowVisibility(false)
+        }
     }
 
     private fun updateSnippetTextListening() {
@@ -817,6 +848,10 @@ class ScreenOffAccessibilityService :
             return
         }
 
+        val windowsChanged = event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
+            event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
+        if (windowsChanged) requestWindowScan()
+
         val trustsEventPackage = event.eventType != AccessibilityEvent.TYPE_WINDOWS_CHANGED
         val detectedPackage = if (trustsEventPackage) event.packageName?.toString() else null
         if (detectedPackage == null || detectedPackage == "android") {
@@ -833,10 +868,7 @@ class ScreenOffAccessibilityService :
             snippetExpansionHandler.onTextChanged(event)
         }
 
-        if (event.eventType == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED ||
-            event.eventType == AccessibilityEvent.TYPE_WINDOWS_CHANGED
-        ) {
-            requestWindowScan()
+        if (windowsChanged) {
             windowHandler.removeCallbacks(shadeRecheckRunnable)
             windowHandler.postDelayed(shadeRecheckRunnable, 300)
             faceUnlockBrightnessHandler.onWindowsChanged()
@@ -901,6 +933,14 @@ class ScreenOffAccessibilityService :
         } catch (_: Exception) {
             null
         }
+        val fastBarEvents = useFastStatusBarEvents
+        // Deliver the fast bar observation before querying foreground and volume nodes.
+        if (fastBarEvents) {
+            val visible = isScreenOn && runCatching { StatusBarLayoutUtil.hasVisibleStatusBar(snapshot) }.getOrDefault(false)
+            uiHandler.post {
+                if (useFastStatusBarEvents) islandOverlayHandler.onStatusBarWindowVisibility(visible && isScreenOn)
+            }
+        }
         // Events can come from overlays or background apps. Only a focused app
         // window establishes ownership for the Island's hide-in-owner filter.
         val focusedPackage = runCatching {
@@ -909,7 +949,8 @@ class ScreenOffAccessibilityService :
             }?.root?.packageName?.toString()
         }.getOrNull()
         val fullscreen = fullscreenOf(snapshot)
-        val statusBarVisible = isScreenOn && runCatching { StatusBarLayoutUtil.hasVisibleStatusBar(snapshot) }.getOrDefault(false)
+        val statusBarVisible = !fastBarEvents && isScreenOn &&
+            runCatching { StatusBarLayoutUtil.hasVisibleStatusBar(snapshot) }.getOrDefault(false)
         val shadeExpanded = try {
             isScreenOn && !keyguardManager.isKeyguardLocked &&
                 android.os.SystemClock.elapsedRealtime() - lastUnlockAt > UNLOCK_SHADE_GRACE_MS &&
@@ -933,7 +974,9 @@ class ScreenOffAccessibilityService :
             }
             statusGlanceHandler.setShadeExpanded(shadeExpanded)
             islandOverlayHandler.setShadeExpanded(shadeExpanded)
-            islandOverlayHandler.onStatusBarWindowVisibility(statusBarVisible)
+            if (!fastBarEvents && !useFastStatusBarEvents) {
+                islandOverlayHandler.onStatusBarWindowVisibility(statusBarVisible && isScreenOn)
+            }
             duoOverlayHandler.setShadeExpanded(shadeExpanded)
             if (shadeExpandedNow != shadeExpanded) {
                 shadeExpandedNow = shadeExpanded
@@ -1377,6 +1420,13 @@ class ScreenOffAccessibilityService :
     companion object {
         private val SHADE_WINDOW_TITLES = listOf("NotificationShade", "Notification shade", "Quick settings", "QuickSettings")
         private const val UNLOCK_SHADE_GRACE_MS = 1500L
+        private const val FAST_STATUS_BAR_EVENT_DELAY_MS = 16L
+        private val STATUS_BAR_EVENT_SETTINGS = setOf(
+            SettingsRepository.KEY_ISLAND_ENABLED,
+            SettingsRepository.KEY_ISLAND_SHOW_NOTIFICATIONS,
+            SettingsRepository.KEY_ISLAND_NOTIFICATION_GESTURES_V1,
+            SettingsRepository.KEY_ISLAND_DISABLE_INTERACTIONS_IN_FULLSCREEN,
+        )
 
         var instance: ScreenOffAccessibilityService? = null
 

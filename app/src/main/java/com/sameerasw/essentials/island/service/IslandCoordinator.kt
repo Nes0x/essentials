@@ -388,16 +388,23 @@ class IslandCoordinator(
         syncNotificationEdge()
     }
 
-    private fun canUseNotificationEdge() = running && edgeEnabled(IslandShade.gestures) &&
-        manualPanelAvailable() && !IslandShade.isOpen && !textInputActive &&
-        statusBarAllowsNotificationEdge(windowHost.statusBarVisible(), statusBarWindowVisible)
+    private fun currentNotificationEdgeMode() = notificationEdgeMode(
+        enabled = running && edgeEnabled(IslandShade.gestures) &&
+            manualPanelAvailable() && !IslandShade.isOpen && !textInputActive,
+        insetsVisible = windowHost.statusBarVisible(),
+        systemBarVisible = statusBarWindowVisible,
+    )
+
+    private fun canUseNotificationEdge() = currentNotificationEdgeMode() == NotificationEdgeMode.ARMED
 
     private fun syncNotificationEdge() {
         val gestures = IslandShade.gestures
-        // Do not install any touch strip while Android still owns the bar reveal.
-        val zone = notificationEdge.zone(gestures, canUseNotificationEdge())
+        val mode = currentNotificationEdgeMode()
+        val zone = notificationEdge.zone(gestures, mode != NotificationEdgeMode.OFF)
+        // Prepare the strip geometry but let Android take every touch while its bar is hidden.
+        // Once visible, change the window's input flag without creating new windows.
         windowHost.setNotificationEdgeZone(zone)
-        notificationEdge.update(zone, gestures.belowStatusBar, windowHost.interactiveBounds)
+        notificationEdge.update(zone, gestures.belowStatusBar, windowHost.interactiveBounds, mode)
     }
 
     private fun syncGestureHitbox() {
