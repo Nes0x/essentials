@@ -178,10 +178,10 @@ class NotificationListener : NotificationListenerService() {
             listenersCopy.forEach { it.onNotificationAlertsInvalidated() }
         }
 
-        fun dismissNotification(key: String) {
-            try {
-                instance?.cancelNotification(key)
-            } catch (_: Exception) {}
+        fun dismissNotification(key: String) = dismissNotifications(listOf(key))
+
+        fun dismissNotifications(keys: Collection<String>) {
+            if (keys.isNotEmpty()) instance?.dismissIslandNotifications(keys)
         }
 
         fun addProgressNotificationListener(listener: ProgressNotificationListener) {
@@ -399,6 +399,7 @@ class NotificationListener : NotificationListenerService() {
         super.onListenerConnected()
         instance = this
         alertDeliveries.clear()
+        dismissedGroupSummaries.clear()
         notifyAlertsInvalidated()
         scheduleProgressRefresh()
         LiveUpdatesEngine.attach(this)
@@ -626,6 +627,7 @@ class NotificationListener : NotificationListenerService() {
     override fun onListenerDisconnected() {
         super.onListenerDisconnected()
         alertDeliveries.clear()
+        dismissedGroupSummaries.clear()
         if (instance === this) instance = null
     }
 
@@ -633,6 +635,7 @@ class NotificationListener : NotificationListenerService() {
         super.onDestroy()
         if (instance === this) instance = null
         alertDeliveries.clear()
+        dismissedGroupSummaries.clear()
         latestProgress = emptyList()
         latestNavigation = null
         LiveUpdatesEngine.detach()
@@ -1159,7 +1162,7 @@ class NotificationListener : NotificationListenerService() {
             // Checked before the repost filter: opening a bubble only flips a flag, so the update looks like an unchanged repost
             notifyAlertRemoved(sbn.key)
         } else if (update != NotificationRepostFilter.Update.REPOST && bubble == BubbleDisposition.SHOW && isHeadsUpNotification(sbn, rankingMap, allowSilent = true)) {
-            deliverAlertAsync(sbn.key) {
+            deliverAlertAsync(sbn) {
                 val alert = extractNotificationAlert(sbn)?.copy(
                     editOnly = update == NotificationRepostFilter.Update.EDIT,
                     isSilent = isSilentNotification(sbn, rankingMap),
@@ -1171,7 +1174,7 @@ class NotificationListener : NotificationListenerService() {
                 alert?.takeUnless { callHidden }
             }
         } else if (update != NotificationRepostFilter.Update.REPOST && isHubEnabled()) {
-            deliverAlertAsync(sbn.key) {
+            deliverAlertAsync(sbn) {
                 hubAlertOf(sbn, rankingMap)?.copy(editOnly = update == NotificationRepostFilter.Update.EDIT)
             }
         }
@@ -1562,6 +1565,7 @@ class NotificationListener : NotificationListenerService() {
         alertDeliveries.invalidate(sbn.key)
         if (isFakeLiveUpdate(sbn)) scheduleProgressRefresh()
         NotificationRepostFilter.forget(sbn.key)
+        dismissedGroupSummaries.forget(sbn.key)
         HilightProgressTracker.onRemoved(sbn.key)
         CallStateRepository.onCallNotificationRemoved(sbn.key)
         ChronometerRepository.onRemoved(sbn.key)
@@ -2149,7 +2153,7 @@ class NotificationListener : NotificationListenerService() {
 
         val notif = sbn.notification
         val isGroupSummary = (notif.flags and Notification.FLAG_GROUP_SUMMARY) != 0
-        if (isGroupSummary && !isStandaloneSummary(sbn)) return false
+        if (isGroupSummary && !isStandaloneSummary(sbn, safeActiveNotifications())) return false
         if (allowSilent) return true
 
         try {
@@ -2185,23 +2189,75 @@ class NotificationListener : NotificationListenerService() {
         }
     }
 
-    private fun isStandaloneSummary(sbn: StatusBarNotification): Boolean {
-        val group = sbn.notification.group ?: return true
-        if (group.startsWith("Aggregate_") || sbn.key.contains("Aggregate_")) return false
-        val hasChildren = safeActiveNotifications().orEmpty().any {
-            it.key != sbn.key &&
-                it.packageName == sbn.packageName &&
-                it.notification.group == group &&
-                (it.notification.flags and Notification.FLAG_GROUP_SUMMARY) == 0
-        }
-        return !hasChildren
+    private val dismissedGroupSummaries = DismissedGroupSummaries()
+
+    // Android's native group key also distinguishes packages and user profiles.
+    private fun StatusBarNotification.nativeGroup(): NativeNotificationGroup? {
+        if (!isGroup) return null
+        val summary = notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        val payload = if (summary) {
+            runCatching {
+                val extras = notification.extras ?: return@runCatching emptyList()
+                listOf(
+                    extras.getCharSequence(Notification.EXTRA_TITLE),
+                    extras.getCharSequence(Notification.EXTRA_TEXT),
+                    extras.getCharSequence(Notification.EXTRA_BIG_TEXT),
+                    extras.getCharSequence(Notification.EXTRA_SUMMARY_TEXT),
+                ).plus(extras.getCharSequenceArray(Notification.EXTRA_TEXT_LINES).orEmpty().toList())
+                    .mapNotNull { it?.toString()?.trim()?.takeIf(String::isNotEmpty) }.distinct()
+            }.getOrNull() ?: return null
+        } else emptyList()
+        return NativeNotificationGroup(key, groupKey, summary, payload)
     }
 
-    private fun hubAlertOf(sbn: StatusBarNotification, rankingMap: RankingMap?): ActiveNotificationAlert? {
+    private fun dismissIslandNotifications(keys: Collection<String>) {
+        val active = safeActiveNotifications()
+        if (active == null) {
+            // Callers already validate their selected rows; keep best-effort dismissal on loss of the snapshot.
+            keys.forEach { runCatching { cancelNotification(it) } }
+            return
+        }
+        val selected = keys.toHashSet()
+        val dismissed = active.filter { it.key in selected && it.isClearable && !it.isOngoing }
+        val groupChildren = dismissed.filter { it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0 }
+            .mapNotNull { it.nativeGroup() }
+        val affectedGroups = groupChildren.mapTo(hashSetOf()) { it.group }
+        val knownHeaders = active.filter {
+            it.groupKey in affectedGroups && it.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0
+        }.mapNotNull { it.nativeGroup() }
+        val summaries = dismissedGroupSummaries.remember(groupChildren, knownHeaders)
+        summaries.forEach { key ->
+            alertDeliveries.invalidate(key)
+            notifyAlertRemoved(key)
+        }
+        // Do not cancel the parent: Android may still have other children in this group.
+        dismissed.forEach { runCatching { cancelNotification(it.key) } }
+    }
+
+    private fun isStandaloneSummary(
+        sbn: StatusBarNotification,
+        active: Array<StatusBarNotification>?,
+    ): Boolean {
+        if (!sbn.isGroup) return true
+        val summary = sbn.nativeGroup() ?: return false
+        val group = sbn.notification.group
+        if (group?.startsWith("Aggregate_") == true || sbn.key.contains("Aggregate_")) return false
+        if (dismissedGroupSummaries.isSuppressed(summary)) return false
+        return active?.none {
+            it.groupKey == summary.group && it.notification.flags and Notification.FLAG_GROUP_SUMMARY == 0
+        } == true
+    }
+
+    private fun hubAlertOf(
+        sbn: StatusBarNotification,
+        rankingMap: RankingMap?,
+        active: Array<StatusBarNotification>? = null,
+    ): ActiveNotificationAlert? {
         if (sbn.packageName == packageName || sbn.notification.visibility == Notification.VISIBILITY_SECRET ||
             !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
         if (isHandledAsProgress(sbn) || isShownByDedicatedFeature(sbn) || bubbleDisposition(sbn) == BubbleDisposition.HIDE) return null
-        if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 && !isStandaloneSummary(sbn)) return null
+        if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 &&
+            !isStandaloneSummary(sbn, active ?: safeActiveNotifications())) return null
         val silent = isSilentNotification(sbn, rankingMap)
         return extractNotificationAlert(sbn)?.copy(
             isSilent = silent,
@@ -2243,8 +2299,15 @@ class NotificationListener : NotificationListenerService() {
 
     fun hubAlertsAsync(onResult: (List<ActiveNotificationAlert>?) -> Unit) {
         runOffMain {
-            val alerts = safeActiveNotifications()?.mapNotNull { hubAlertOf(it, null) }?.sortedByDescending { it.timestamp }
-            alertHandler.post { onResult(alerts.takeIf { instance === this && !progressDestroyed }) }
+            val alerts = safeActiveNotifications()?.let { active ->
+                active.mapNotNull { sbn -> hubAlertOf(sbn, null, active)?.let { sbn to it } }
+                    .sortedByDescending { it.second.timestamp }
+            }
+            alertHandler.post {
+                onResult(alerts?.takeIf { instance === this && !progressDestroyed }?.mapNotNull { (sbn, alert) ->
+                    alert.takeUnless { sbn.nativeGroup()?.let(dismissedGroupSummaries::isSuppressed) == true }
+                })
+            }
         }
     }
 
@@ -2266,7 +2329,8 @@ class NotificationListener : NotificationListenerService() {
 
     // Listener callbacks and delivery run on the main looper. A removal must also
     // invalidate work that already passed the background active-notification check.
-    private fun deliverAlertAsync(key: String, extract: () -> ActiveNotificationAlert?) {
+    private fun deliverAlertAsync(sbn: StatusBarNotification, extract: () -> ActiveNotificationAlert?) {
+        val key = sbn.key
         val ticket = alertDeliveries.begin(key)
         runOffMain {
             var alert: ActiveNotificationAlert? = null
@@ -2275,7 +2339,8 @@ class NotificationListener : NotificationListenerService() {
             } finally {
                 val result = alert
                 alertHandler.post {
-                    if (alertDeliveries.finish(key, ticket) && result != null && !progressDestroyed && instance === this) {
+                    if (alertDeliveries.finish(key, ticket) && result != null && !progressDestroyed && instance === this &&
+                        sbn.nativeGroup()?.let(dismissedGroupSummaries::isSuppressed) != true) {
                         notifyAlertPosted(result)
                     }
                 }

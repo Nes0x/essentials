@@ -10,7 +10,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 1. Zainstaluj podpisany APK wersji Nes0x. Potrzebujesz Androida 8 lub nowszego. Niektóre funkcje wymagają nowszej wersji systemu albo dodatkowych uprawnień.
 2. Otwórz Essentials, włącz **Wyspę** i przyznaj dostęp potrzebny do funkcji, z których chcesz korzystać.
-3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Jeśli reguła ma działać tylko dla określonych powiadomień, wpisz tekst, którego ma szukać w tytule lub treści. Możesz też zdecydować, które powiadomienia wyspa grupuje, a które pokazuje osobno. Sprawdź regułę na przykładowym powiadomieniu.
+3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Dodaj regułę, aby otworzyć jej edytor. Wybierz, czego dotyczy, kiedy ma działać i jak ma wyglądać. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Jeśli reguła ma działać tylko dla określonych powiadomień, wpisz tekst, którego ma szukać w tytule lub treści. Możesz też zdecydować, które powiadomienia wyspa grupuje, a które pokazuje osobno. Sprawdź regułę na przykładowym powiadomieniu.
 
 ### Aktualizowanie forka
 
@@ -20,7 +20,7 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 
 ## Co zmienia ten fork?
 
-- Wybierasz, które powiadomienia trafiają na wyspę, jak wyglądają i jak długo zostają. Rozwiń wpis w panelu podręcznym, aby zobaczyć załączniki, odpowiedzieć lub użyć akcji aplikacji. Przesuń wpis w bok, aby usunąć powiadomienie, jeśli aplikacja na to pozwala.
+- Wybierasz, które powiadomienia trafiają na wyspę, jak wyglądają i jak długo zostają. Rozwiń wpis w panelu podręcznym, aby zobaczyć załączniki, odpowiedzieć lub użyć akcji aplikacji. Przesuń wpis w bok, aby usunąć powiadomienie, jeśli aplikacja na to pozwala. Po odrzuceniu ostatniego powiadomienia z grupy jej nagłówek nie jest pokazywany jako osobne powiadomienie.
 - W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień.
 - Polskie nazwy są prostsze. Małe ikony przy ustawieniach pokazują dodatkowe informacje i podpowiedzi.
 
@@ -32,9 +32,9 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 
 ## Panele powiadomień i gesty
 
-W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Stuknij **Wyczyść wszystko**, aby usunąć powiadomienia, które można zamknąć. Nie musisz przytrzymywać przycisku. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy.
+W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Stuknij **Wyczyść wszystko**, aby usunąć powiadomienia, które można zamknąć. Nie musisz przytrzymywać przycisku. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Możesz też zacząć gest na ikonach powiadomień wyspy po wybranej stronie. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy.
 
-W Panelu podręcznym stuknij wpis, aby rozwinąć lub zwinąć szczegóły. Stuknij ikonę, aby otworzyć aplikację źródłową. Przesuń wpis w bok, aby go usunąć, jeśli aplikacja na to pozwala. Panel Essentials uwzględnia ustawienia rozwijania po stuknięciu i cofania usunięcia.
+Panel podręczny rozwija się i zwija jak wyspa. Po wyłączeniu animacji w Androidzie otwiera się i zamyka od razu. W Panelu podręcznym stuknij wpis, aby rozwinąć lub zwinąć szczegóły. Stuknij ikonę, aby otworzyć aplikację źródłową. Przesuń wpis w bok, aby go usunąć, jeśli aplikacja na to pozwala. Panel Essentials uwzględnia ustawienia rozwijania po stuknięciu i cofania usunięcia.
 
 Gest od góry otwiera wybrany panel, nawet jeśli przytrzymaniu przypiszesz inną akcję. Jeśli wybierzesz panel Androida, gest obsługuje system. W obu panelach aplikacji szczegóły pozostają otwarte, gdy podczas oglądania filmu znika pasek stanu. Panel zamkniesz gestem Wstecz, zmianą aplikacji, obrotem między pionem a poziomem lub zablokowaniem ekranu.
 

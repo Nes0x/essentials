@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island
 
 import com.sameerasw.essentials.island.service.EdgeDrag
+import com.sameerasw.essentials.island.service.acceptsNotificationIconPull
 import com.sameerasw.essentials.island.service.islandTouchBounds
 import com.sameerasw.essentials.island.service.notificationEdgeDrag
 import com.sameerasw.essentials.island.service.EdgePiece
@@ -11,6 +12,8 @@ import com.sameerasw.essentials.island.service.NotificationEdgeFrame
 import com.sameerasw.essentials.island.service.notificationEdgeFrame
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotificationEdgeFrameTest {
@@ -69,6 +72,16 @@ class NotificationEdgeFrameTest {
         assertEquals(padded, islandTouchBounds(pill, padding = 8, notificationZone = null))
         assertEquals(padded, islandTouchBounds(pill, padding = 8, notificationZone = EdgeRect(40, 20, 50, 30)))
         assertEquals(padded, islandTouchBounds(pill, padding = 8, notificationZone = EdgeRect(75, 0, 100, 45)))
+    }
+
+    @Test fun iconPullKeepsSelectedWidthAndBelowBarBoundary() {
+        val belowRight = EdgeRect(60, 20, 100, 30)
+        assertTrue(belowRight.acceptsNotificationIconPull(65f, 20f))
+        assertTrue(belowRight.acceptsNotificationIconPull(65f, 32f))
+        assertFalse(belowRight.acceptsNotificationIconPull(59f, 25f))
+        assertFalse(belowRight.acceptsNotificationIconPull(100f, 25f))
+        assertFalse(belowRight.acceptsNotificationIconPull(65f, 19f))
+        assertFalse(null.acceptsNotificationIconPull(65f, 25f))
     }
 
     @Test fun diagonalStartCanBecomeADownwardPullButHorizontalAndReverseGesturesCannot() {

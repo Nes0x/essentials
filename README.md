@@ -10,7 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 1. Use Android 8 or later and install the signed Nes0x APK. Some features need a newer Android version or extra permissions.
 2. Open Essentials, turn on **Island** and allow access for the features you want.
-3. Try **Island → Visibility and previews → Display rules**. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. You can also choose which notifications the Island groups or keeps separate. Test the rule with an example notification before relying on it.
+3. Try **Island → Visibility and previews → Display rules**. Add a rule to open its own editor, then choose what it applies to, when it applies and how it looks. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. You can also choose which notifications the Island groups or keeps separate. Test the rule with an example notification before relying on it.
 
 ### Updating the fork
 
@@ -20,7 +20,7 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 
 ## What this fork changes
 
-- Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert.
+- Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert. The Android group header stays hidden after dismissing its last alert.
 - Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings.
 - Read clearer Polish labels and use the small status icons for extra details or help.
 
@@ -32,9 +32,9 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 
 ## Notification panels and gestures
 
-In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
+In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. You can also pull down directly on the Island's notification icons on that side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
 
-In the Quick panel, tap a row to expand or collapse its details. Tap the icon to open the source app. Swipe sideways to dismiss a clearable alert. The Essentials shade follows your tap-to-expand setting and offers Undo when enabled.
+The Quick panel expands and collapses like the Island. It opens and closes immediately if Android animations are off. In the Quick panel, tap a row to expand or collapse its details. Tap the icon to open the source app. Swipe sideways to dismiss a clearable alert. The Essentials shade follows your tap-to-expand setting and offers Undo when enabled.
 
 The top swipe uses the preferred panel even if you assign a different action to touch and hold. Choosing Android leaves the edge to the system. In either app panel, details stay open when the temporary status bar disappears during video playback. Back, switching apps, rotating between portrait and landscape, or locking the screen closes the panel.
 

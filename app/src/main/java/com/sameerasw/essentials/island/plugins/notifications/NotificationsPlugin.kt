@@ -30,6 +30,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -1372,14 +1374,17 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private fun clearPanelRows(requested: List<ActiveNotificationAlert>, current: List<ActiveNotificationAlert>) {
         // Wait for Android removal callbacks so rejected dismissals stay visible.
-        for (key in requested.panelClearKeys(current)) {
-            if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
-        }
+        dismissPanelKeys(requested.panelClearKeys(current))
     }
 
     @Composable
     internal fun QuickPanel(scope: IslandExpandedScope) {
-        NotificationPanel(scope, quickSlots, { requested ->
+        // Preserve the exiting frame, not notification state. The window stops accepting input on close.
+        val open = IslandShade.isOpen
+        val live = quickSlots
+        var lastFrame by remember { mutableStateOf(live) }
+        if (open) SideEffect { lastFrame = live }
+        NotificationPanel(scope, if (open) live else lastFrame, { requested ->
             if (IslandShade.isOpen && IslandShade.quick && panelAvailable()) {
                 val displayed = quickSlots.flatMap { it.members }.mapTo(hashSetOf()) { it.key }
                 clearPanelRows(requested, alerts.filter { it.key in displayed && panelVisible(it) })
@@ -1655,11 +1660,14 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun dismissEverything(requested: List<ActiveNotificationAlert>) {
-        val keys = requested.panelClearKeys(alerts.filter(::isVisible))
-        for (key in keys) {
-            if (key.startsWith("simulated_")) onRemoved(key) else NotificationListener.dismissNotification(key)
-        }
+        dismissPanelKeys(requested.panelClearKeys(alerts.filter(::isVisible)))
         ctx?.request?.invoke(PluginRequest.Collapse(ITEM_KEY))
+    }
+
+    private fun dismissPanelKeys(keys: Collection<String>) {
+        val (simulated, native) = keys.partition { it.startsWith("simulated_") }
+        simulated.forEach(::onRemoved)
+        NotificationListener.dismissNotifications(native)
     }
 
     private fun dismissAlert(alert: ActiveNotificationAlert, fromShade: Boolean = false) {

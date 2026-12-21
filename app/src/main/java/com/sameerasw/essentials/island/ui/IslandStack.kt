@@ -15,6 +15,7 @@ import androidx.compose.animation.animateColorAsState
 import com.sameerasw.essentials.island.ui.components.islandAccent
 
 import com.sameerasw.essentials.island.model.SideBubble
+import com.sameerasw.essentials.island.model.SideBubblePriority
 import androidx.compose.ui.graphics.lerp
 import com.sameerasw.essentials.island.ui.components.LocalIslandIconColor
 import com.sameerasw.essentials.island.model.CompactCell
@@ -944,7 +945,9 @@ fun IslandSideBubble(
 }
 
 fun inlineBubbleCell(bubble: SideBubble, ownerKey: String): CompactCell = CompactCell("bubble.inline.$ownerKey") {
-    val tap = Modifier.pointerInput(bubble) { detectTapGestures { bubble.onOpen() } }
+    val tap = Modifier
+        .notificationIconPull(bubble.priority == SideBubblePriority.NOTIFICATION)
+        .pointerInput(bubble) { detectTapGestures { bubble.onOpen() } }
     val content = bubble.content
     val cell = LocalIslandCellSize.current
     if (content != null) {
