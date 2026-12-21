@@ -4872,6 +4872,10 @@
     <string name="news_231_preview_body">In Visibility and previews, choose a preview style and let short alerts appear inside Island without replacing the side bubbles.</string>
     <string name="news_231_snippets_summary">Dates, times and cursor placement</string>
     <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
+    <string name="panel_opening_section">Opening the panels</string>
+    <string name="panel_shared_settings">Both panels</string>
+    <string name="panel_quick_show_silent">Show silent notifications</string>
+    <string name="panel_quick_show_silent_desc">Only changes the quick panel. It does not change which icons appear on the Island.</string>
     <string name="panel_style">Preferred panel</string>
     <string name="panel_hold">Touch and hold</string>
     <string name="panel_default">Standard action</string>

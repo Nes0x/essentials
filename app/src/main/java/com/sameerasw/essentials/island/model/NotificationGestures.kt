@@ -11,6 +11,7 @@ internal data class NotificationGestures(
     val edge: Int = 0,
     val right: Boolean = false,
     val edgeStart: NotificationEdgeStart = NotificationEdgeStart.AUTO,
+    val quickShowSilent: Boolean = false,
 ) {
     fun resolve(action: PanelAction) = if (action == PanelAction.SELECTED) panel else action
 
@@ -23,7 +24,11 @@ internal data class NotificationGestures(
     // Keep the retired tap/swipe slots and the old below-bar bit for v1 readers.
     fun encode(): String =
         (listOf(panel, PanelAction.DEFAULT, hold, PanelAction.DEFAULT, edge, right, edgeStart == NotificationEdgeStart.BELOW) +
-            if (edgeStart == NotificationEdgeStart.TOP) listOf(edgeStart.name) else emptyList()).joinToString(",")
+            when {
+                quickShowSilent -> listOf(edgeStart.name, "true")
+                edgeStart == NotificationEdgeStart.TOP -> listOf(edgeStart.name)
+                else -> emptyList()
+            }).joinToString(",")
 
     fun save(settings: SettingsRepository) {
         settings.putString(KEY, encode())
@@ -48,6 +53,7 @@ internal data class NotificationGestures(
                     fields.getOrNull(6) == "true" -> NotificationEdgeStart.BELOW
                     else -> NotificationEdgeStart.AUTO
                 },
+                quickShowSilent = fields.getOrNull(8) == "true",
             )
         }
     }

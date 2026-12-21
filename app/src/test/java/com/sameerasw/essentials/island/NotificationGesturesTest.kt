@@ -24,6 +24,14 @@ import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NotificationGesturesTest {
+    @Test fun silentQuickPanelIsOptInAndPreservesLegacyGesturePreferences() {
+        val legacy = NotificationGestures.parse("QUICK,DEFAULT,SELECTED,DEFAULT,50,true,true", false)
+        assertEquals(false, legacy.quickShowSilent)
+        val enabled = legacy.copy(quickShowSilent = true)
+        assertEquals(enabled, NotificationGestures.parse(enabled.encode(), false))
+        assertEquals(legacy, NotificationGestures.parse(enabled.copy(quickShowSilent = false).encode(), false))
+    }
+
     @Test fun accessibilityStartupCreatesQuickPanelWithoutOpeningIt() {
         val content = ExpandedContent { error("The panel must not render during service creation") }
         val panel = quickNotificationPanelItem(content)

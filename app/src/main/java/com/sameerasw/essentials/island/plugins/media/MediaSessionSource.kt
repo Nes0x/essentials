@@ -216,9 +216,15 @@ class MediaSessionSource(
             null
         }
 
-        fun artwork(context: Context, metadata: MediaMetadata?): Bitmap? {
-            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)?.let { return it }
-            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)?.let { return it }
+        fun trackArtwork(metadata: MediaMetadata?): Bitmap? =
+            metadata?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
+                ?: metadata?.getBitmap(MediaMetadata.METADATA_KEY_ART)
+
+        fun artwork(context: Context, metadata: MediaMetadata?): Bitmap? =
+            trackArtwork(metadata) ?: fallbackArtwork(context, metadata)
+
+        // Display icons and cached media images can represent the player, not the current song.
+        fun fallbackArtwork(context: Context, metadata: MediaMetadata?): Bitmap? {
             metadata?.getBitmap(MediaMetadata.METADATA_KEY_DISPLAY_ICON)?.let { return it }
             val title = metadata?.getString(MediaMetadata.METADATA_KEY_TITLE)
             val artist = metadata?.getString(MediaMetadata.METADATA_KEY_ARTIST)

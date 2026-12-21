@@ -5,6 +5,7 @@ import com.sameerasw.essentials.island.model.IslandHiding
 import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.ExpandedContent
+import com.sameerasw.essentials.island.model.InteractionOverrides
 import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandStage
 import com.sameerasw.essentials.island.model.LineContent
@@ -49,6 +50,7 @@ class IslandControllerTest {
         timedOut: (() -> Unit)? = null,
         sourcePackage: String? = null,
         contentId: String? = null,
+        interactions: InteractionOverrides = InteractionOverrides.Default,
     ) = IslandItem(
         key = key,
         priority = priority,
@@ -58,6 +60,7 @@ class IslandControllerTest {
         compact = listOf(CompactCell("$key.icon") {}),
         line = LineContent(icon = {}, start = "a", end = "b"),
         expanded = ExpandedContent { },
+        interactions = interactions,
         dismissible = true,
         onDismiss = dismissed,
         expandedTimeoutMs = timeoutMs,
@@ -351,6 +354,27 @@ class IslandControllerTest {
         controller.onTap(null)
         assertEquals(IslandStage.Expanded, stage)
         assertEquals("media", controller.state.value.focusedKey)
+    }
+
+    @Test fun consumedMediaLineTapDoesNotExpandOrChangeCompactTap() {
+        var next = 0
+        controller.setItems("media", listOf(item("media", interactions = InteractionOverrides(onLineTap = { next++; true }))))
+        controller.peek("media", 3000)
+        controller.onTap(null)
+        assertEquals(1, next)
+        assertEquals(IslandStage.Line, stage)
+        scheduler.runAll()
+        assertEquals(IslandStage.Compact, stage)
+        controller.onTap("media")
+        assertEquals(IslandStage.Expanded, stage)
+        assertEquals(1, next)
+    }
+
+    @Test fun unhandledMediaLineTapStillExpands() {
+        controller.setItems("media", listOf(item("media", interactions = InteractionOverrides(onLineTap = { false }))))
+        controller.peek("media", 3000)
+        controller.onTap(null)
+        assertEquals(IslandStage.Expanded, stage)
     }
 
     @Test fun peekNeverInterruptsExpanded() {

@@ -50,6 +50,7 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.HapticFeedbackType
 import com.sameerasw.essentials.domain.MapsState
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
+import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.domain.model.matchesCopiedOtp
 import com.sameerasw.essentials.domain.model.CONVERSATION_MESSAGE_LIMIT
 import com.sameerasw.essentials.domain.model.ConversationMessage
@@ -91,6 +92,7 @@ class NotificationListener : NotificationListenerService() {
         fun onNotificationAlertPosted(alert: ActiveNotificationAlert)
         fun onNotificationAlertRemoved(key: String)
         fun onNotificationAlertsInvalidated() {}
+        fun onQuickSilentAlertsChanged(key: String) {}
     }
 
     companion object {
@@ -1177,6 +1179,12 @@ class NotificationListener : NotificationListenerService() {
             deliverAlertAsync(sbn) {
                 hubAlertOf(sbn, rankingMap)?.copy(editOnly = update == NotificationRepostFilter.Update.EDIT)
             }
+        } else if (update != NotificationRepostFilter.Update.REPOST &&
+            IslandShade.isOpen && IslandShade.quick && IslandShade.gestures.quickShowSilent
+        ) {
+            // A non-heads-up post can change the manual list, but must not enter the Island queue.
+            val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
+            listenersCopy.forEach { it.onQuickSilentAlertsChanged(sbn.key) }
         }
 
         val pm = getSystemService(POWER_SERVICE) as PowerManager

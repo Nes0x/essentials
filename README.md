@@ -30,7 +30,11 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 - **Position and size** controls the camera cutout and bubbles. **Visuals** controls colors and effects. Enable transparency to adjust progressive blur.
 - **Timers and stopwatches** includes screen recording. Use the settings button next to an enabled source to configure it. Turning a parent option off keeps its saved choices.
 
+Tap the music line on the Island to skip to the next track when the player supports it. The line shows the cover or a music note.
+
 ## Notification panels and gestures
+
+Choose how to open either panel and adjust its own settings from this one screen.
 
 In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. You can also pull down directly on the Island's notification icons on that side. Automatic placement uses a separate strip below the bar in landscape. Swipe from the very top to reveal Android’s status bar, or start just below it on your chosen side to open Essentials. You can also choose the top edge or the below-bar strip in both orientations. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
 

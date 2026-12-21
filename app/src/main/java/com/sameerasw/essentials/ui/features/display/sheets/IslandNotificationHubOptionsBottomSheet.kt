@@ -32,7 +32,6 @@ import com.sameerasw.essentials.island.service.IslandPreviewRequests
 import com.sameerasw.essentials.translation.TranslatableText
 import com.sameerasw.essentials.ui.components.sliders.ConfigSliderItem
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
-import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import com.sameerasw.essentials.ui.core.sheets.EssentialsBottomSheet
 import com.sameerasw.essentials.ui.features.display.IslandSettingsSection
@@ -74,7 +73,7 @@ internal fun IslandNotificationHubOptionsBottomSheet(
 
             PanelControls(gestures, onGesturesChanged)
 
-            IslandSettingsSection(R.string.island_notif_section_in_island) {
+            IslandSettingsSection(R.string.panel_shared_settings) {
                 IconToggleItem(
                     iconRes = R.drawable.rounded_check_24,
                     title = stringResource(R.string.island_notif_force_dismiss_on_open),
@@ -85,87 +84,20 @@ internal fun IslandNotificationHubOptionsBottomSheet(
                     },
                     modifier = Modifier.highlight("island_notification_hub_options_island_notif_force_dismiss_on_open"),
                 )
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_invert_colors_24,
-                    title = stringResource(R.string.island_notif_themed_bubble_title),
-                    infoText = if (themedAppIcons) null else stringResource(R.string.island_notif_themed_bubble_needs_themed_icons),
-                    infoWarning = true,
-                    isChecked = viewModel.isIslandNotifThemedBubble.value && themedAppIcons,
-                    enabled = themedAppIcons,
-                    onCheckedChange = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        viewModel.setIslandNotifThemedBubble(it)
-                    },
-                    modifier = Modifier.highlight("island_notification_hub_options_island_notif_themed_bubble_title"),
-                )
             }
 
-            if (hub || target?.contains("_options_island_notif_hub_") == true) {
-                IslandSettingsSection(R.string.island_notif_hub_title) {
-                    IslandModeDropdownItem(
-                        title = stringResource(R.string.island_notif_hub_order_title),
-                        selected = viewModel.islandNotifHubOrder.value,
-                        options = listOf(
-                            SettingsRepository.ISLAND_NOTIF_HUB_ORDER_DYNAMIC to stringResource(R.string.island_notif_hub_order_dynamic),
-                            SettingsRepository.ISLAND_NOTIF_HUB_ORDER_PRIORITY to stringResource(R.string.island_notif_hub_order_priority),
-                            SettingsRepository.ISLAND_NOTIF_HUB_ORDER_RECENT to stringResource(R.string.island_notif_hub_order_recent),
-                        ),
-                        onSelected = viewModel::setIslandNotifHubOrder,
-                        modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_order_recent_picker"),
-                    )
+            if (gestures.usesQuickPanel() || target == QUICK_SILENT_SETTING) {
+                IslandSettingsSection(R.string.panel_quick) {
                     IconToggleItem(
-                        iconRes = R.drawable.rounded_apps_24,
-                        title = stringResource(R.string.island_notif_hub_group_apps),
-                        isChecked = viewModel.isIslandNotifHubGroupByApps.value,
+                        iconRes = R.drawable.rounded_notifications_off_24,
+                        title = stringResource(R.string.panel_quick_show_silent),
+                        description = stringResource(R.string.panel_quick_show_silent_desc),
+                        isChecked = gestures.quickShowSilent,
                         onCheckedChange = {
                             HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandNotifHubGroupByApps(it)
+                            onGesturesChanged(gestures.copy(quickShowSilent = it))
                         },
-                        modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_group_apps"),
-                    )
-                    if (viewModel.isIslandNotifSkipSilent.value || target?.endsWith("_include_silent") == true) {
-                        IconToggleItem(
-                            iconRes = R.drawable.rounded_notifications_off_24,
-                            title = stringResource(R.string.island_notif_hub_include_silent),
-                            isChecked = viewModel.isIslandNotifHubIncludeSilent.value,
-                            onCheckedChange = {
-                                HapticUtil.performVirtualKeyHaptic(view)
-                                viewModel.setIslandNotifHubIncludeSilent(it)
-                            },
-                            modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_include_silent"),
-                        )
-                    }
-                    if (!themed || target?.endsWith("_chat_pictures") == true) {
-                        IconToggleItem(
-                            iconRes = R.drawable.rounded_person_24,
-                            title = stringResource(R.string.island_notif_hub_chat_pictures),
-                            isChecked = viewModel.isIslandNotifHubPreferChatPictures.value,
-                            enabled = !themed,
-                            onCheckedChange = {
-                                HapticUtil.performVirtualKeyHaptic(view)
-                                viewModel.setIslandNotifHubPreferChatPictures(it)
-                            },
-                            modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_chat_pictures"),
-                        )
-                    }
-                }
-                IslandSettingsSection(R.string.island_notif_hub_overflow_title) {
-                    val numberLabel = stringResource(R.string.island_notif_hub_overflow_number)
-                    val dotLabel = stringResource(R.string.island_notif_hub_overflow_dot)
-                    val noneLabel = stringResource(R.string.island_notif_hub_overflow_none)
-                    SegmentedPicker(
-                        items = QueueOverflow.entries.toList(),
-                        selectedItem = viewModel.islandNotifHubOverflow.value,
-                        onItemSelected = { viewModel.setIslandNotifHubOverflow(it) },
-                        labelProvider = {
-                            when (it) {
-                                QueueOverflow.Dot -> dotLabel
-                                QueueOverflow.None -> noneLabel
-                                else -> numberLabel
-                            }
-                        },
-                        title = R.string.island_notif_hub_overflow_title,
-                        modifier = Modifier.fillMaxWidth().highlight("island_notification_hub_options_island_notif_hub_overflow_none_picker"),
+                        modifier = Modifier.highlight(QUICK_SILENT_SETTING),
                     )
                 }
             }
@@ -246,9 +178,99 @@ internal fun IslandNotificationHubOptionsBottomSheet(
                     )
                 }
             }
+
+            IslandSettingsSection(R.string.island_notif_section_in_island) {
+                IconToggleItem(
+                    iconRes = R.drawable.rounded_invert_colors_24,
+                    title = stringResource(R.string.island_notif_themed_bubble_title),
+                    infoText = if (themedAppIcons) null else stringResource(R.string.island_notif_themed_bubble_needs_themed_icons),
+                    infoWarning = true,
+                    isChecked = viewModel.isIslandNotifThemedBubble.value && themedAppIcons,
+                    enabled = themedAppIcons,
+                    onCheckedChange = {
+                        HapticUtil.performVirtualKeyHaptic(view)
+                        viewModel.setIslandNotifThemedBubble(it)
+                    },
+                    modifier = Modifier.highlight("island_notification_hub_options_island_notif_themed_bubble_title"),
+                )
+            }
+
+            if (hub || target?.contains("_options_island_notif_hub_") == true) {
+                IslandSettingsSection(R.string.island_notif_hub_title) {
+                    IslandModeDropdownItem(
+                        title = stringResource(R.string.island_notif_hub_order_title),
+                        selected = viewModel.islandNotifHubOrder.value,
+                        options = listOf(
+                            SettingsRepository.ISLAND_NOTIF_HUB_ORDER_DYNAMIC to stringResource(R.string.island_notif_hub_order_dynamic),
+                            SettingsRepository.ISLAND_NOTIF_HUB_ORDER_PRIORITY to stringResource(R.string.island_notif_hub_order_priority),
+                            SettingsRepository.ISLAND_NOTIF_HUB_ORDER_RECENT to stringResource(R.string.island_notif_hub_order_recent),
+                        ),
+                        onSelected = viewModel::setIslandNotifHubOrder,
+                        modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_order_recent_picker"),
+                    )
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_apps_24,
+                        title = stringResource(R.string.island_notif_hub_group_apps),
+                        isChecked = viewModel.isIslandNotifHubGroupByApps.value,
+                        onCheckedChange = {
+                            HapticUtil.performVirtualKeyHaptic(view)
+                            viewModel.setIslandNotifHubGroupByApps(it)
+                        },
+                        modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_group_apps"),
+                    )
+                    if (viewModel.isIslandNotifSkipSilent.value || target?.endsWith("_include_silent") == true) {
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_notifications_off_24,
+                            title = stringResource(R.string.island_notif_hub_include_silent),
+                            isChecked = viewModel.isIslandNotifHubIncludeSilent.value,
+                            onCheckedChange = {
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandNotifHubIncludeSilent(it)
+                            },
+                            modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_include_silent"),
+                        )
+                    }
+                    if (!themed || target?.endsWith("_chat_pictures") == true) {
+                        IconToggleItem(
+                            iconRes = R.drawable.rounded_person_24,
+                            title = stringResource(R.string.island_notif_hub_chat_pictures),
+                            isChecked = viewModel.isIslandNotifHubPreferChatPictures.value,
+                            enabled = !themed,
+                            onCheckedChange = {
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                viewModel.setIslandNotifHubPreferChatPictures(it)
+                            },
+                            modifier = Modifier.highlight("island_notification_hub_options_island_notif_hub_chat_pictures"),
+                        )
+                    }
+                }
+                IslandSettingsSection(R.string.island_notif_hub_overflow_title) {
+                    val numberLabel = stringResource(R.string.island_notif_hub_overflow_number)
+                    val dotLabel = stringResource(R.string.island_notif_hub_overflow_dot)
+                    val noneLabel = stringResource(R.string.island_notif_hub_overflow_none)
+                    SegmentedPicker(
+                        items = QueueOverflow.entries.toList(),
+                        selectedItem = viewModel.islandNotifHubOverflow.value,
+                        onItemSelected = { viewModel.setIslandNotifHubOverflow(it) },
+                        labelProvider = {
+                            when (it) {
+                                QueueOverflow.Dot -> dotLabel
+                                QueueOverflow.None -> noneLabel
+                                else -> numberLabel
+                            }
+                        },
+                        modifier = Modifier.fillMaxWidth().highlight("island_notification_hub_options_island_notif_hub_overflow_none_picker"),
+                    )
+                }
+            }
         }
     }
 }
+
+private const val QUICK_SILENT_SETTING = "island_notification_hub_options_quick_show_silent"
+
+private fun NotificationGestures.usesQuickPanel(): Boolean =
+    panel == PanelAction.QUICK || resolve(hold) == PanelAction.QUICK
 
 private val shadeSettings = setOf(
     "island_shade_theme",
@@ -267,7 +289,7 @@ internal fun NotificationGestures.usesAppPanel(): Boolean =
 @Composable
 private fun PanelControls(value: NotificationGestures, update: (NotificationGestures) -> Unit) {
     val view = LocalView.current
-    RoundedCardContainer {
+    IslandSettingsSection(R.string.panel_opening_section) {
         PanelChoice(R.string.panel_style, value.panel, NotificationGestures.panels) { update(value.copy(panel = it)) }
         PanelChoice(R.string.panel_hold, value.hold, PanelAction.entries - PanelAction.DEFAULT) { update(value.copy(hold = it)) }
     }
@@ -330,7 +352,7 @@ private fun PanelControls(value: NotificationGestures, update: (NotificationGest
     }
     TextButton(onClick = {
         HapticUtil.performVirtualKeyHaptic(view)
-        update(NotificationGestures())
+        update(NotificationGestures(quickShowSilent = value.quickShowSilent))
     }) { Text(stringResource(R.string.panel_reset)) }
 }
 
