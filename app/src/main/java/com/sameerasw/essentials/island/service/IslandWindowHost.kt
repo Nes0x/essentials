@@ -62,6 +62,8 @@ class IslandWindowHost(
     internal var interactiveBounds: EdgeRect? = null
         private set
 
+    private var notificationEdgeZone: EdgeRect? = null
+
     private val density get() = context.resources.displayMetrics.density
     private val settleTouchWindow = Runnable { layoutTouchWindow() }
     private val touchPad get() = (8 * density).roundToInt()
@@ -130,6 +132,12 @@ class IslandWindowHost(
         layoutTouchWindow()
     }
 
+    internal fun setNotificationEdgeZone(zone: EdgeRect?) {
+        if (notificationEdgeZone == zone) return
+        notificationEdgeZone = zone
+        layoutTouchWindow()
+    }
+
     fun onStageChanged(stage: IslandStage) {
         this.stage = stage
         layoutTouchWindow()
@@ -154,6 +162,7 @@ class IslandWindowHost(
         composeView = null
         drawRect = null
         targetBounds = null
+        notificationEdgeZone = null
     }
 
     private fun baseParams(touchable: Boolean) = WindowManager.LayoutParams(
@@ -246,15 +255,16 @@ class IslandWindowHost(
             removeTouchWindow()
             return
         }
-        val lp = touchParams ?: baseParams(touchable = true).also { touchParams = it }
-        val moved = lp.moveTo(
-            x = draw.left + bounds.left - touchPad,
-            y = draw.top + bounds.top - touchPad,
-            width = bounds.width + touchPad * 2,
-            height = bounds.height + touchPad * 2,
-        )
         val interactive = EdgeRect(
             draw.left + bounds.left, draw.top + bounds.top, draw.left + bounds.right, draw.top + bounds.bottom,
+        )
+        val target = islandTouchBounds(interactive, touchPad, notificationEdgeZone)
+        val lp = touchParams ?: baseParams(touchable = true).also { touchParams = it }
+        val moved = lp.moveTo(
+            x = target.left,
+            y = target.top,
+            width = target.width,
+            height = target.height,
         )
         if (!moved && touchAdded && touchView?.isAttachedToWindow == true) {
             publishInteractiveBounds(interactive)

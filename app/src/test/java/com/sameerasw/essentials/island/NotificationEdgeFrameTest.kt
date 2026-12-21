@@ -1,5 +1,8 @@
 package com.sameerasw.essentials.island
 
+import com.sameerasw.essentials.island.service.EdgeDrag
+import com.sameerasw.essentials.island.service.islandTouchBounds
+import com.sameerasw.essentials.island.service.notificationEdgeDrag
 import com.sameerasw.essentials.island.service.EdgePiece
 import com.sameerasw.essentials.island.service.EdgeRect
 import com.sameerasw.essentials.island.service.edgePieces
@@ -48,5 +51,31 @@ class NotificationEdgeFrameTest {
         )
         assertEquals(mapOf(EdgePiece.TOP to zone), edgePieces(zone, EdgeRect(0, 0, 59, 50)))
         assertEquals(emptyMap<EdgePiece, EdgeRect>(), edgePieces(zone, EdgeRect(0, 0, 100, 50)))
+    }
+
+    @Test fun paddingDoesNotCoverTheSwipeAreaAboveAPill() {
+        val zone = EdgeRect(0, 0, 100, 25)
+        val pill = EdgeRect(35, 18, 60, 38)
+        assertEquals(pill, islandTouchBounds(pill, padding = 12, notificationZone = zone))
+        assertEquals(EdgeRect(0, 0, 100, 18), edgePieces(zone, pill)[EdgePiece.TOP])
+        // Even when the pill is below the swipe area, its padding used to overlap it.
+        val below = pill.copy(top = 30)
+        assertEquals(below, islandTouchBounds(below, padding = 12, notificationZone = zone))
+    }
+
+    @Test fun islandTouchPaddingRemainsWhenThereIsNoOverlappingGestureZone() {
+        val pill = EdgeRect(35, 18, 60, 38)
+        val padded = EdgeRect(27, 10, 68, 46)
+        assertEquals(padded, islandTouchBounds(pill, padding = 8, notificationZone = null))
+        assertEquals(padded, islandTouchBounds(pill, padding = 8, notificationZone = EdgeRect(40, 20, 50, 30)))
+        assertEquals(padded, islandTouchBounds(pill, padding = 8, notificationZone = EdgeRect(75, 0, 100, 45)))
+    }
+
+    @Test fun diagonalStartCanBecomeADownwardPullButHorizontalAndReverseGesturesCannot() {
+        assertEquals(EdgeDrag.WAIT, notificationEdgeDrag(dx = 12f, dy = 9f, openDistance = 24f))
+        assertEquals(EdgeDrag.OPEN, notificationEdgeDrag(dx = 14f, dy = 28f, openDistance = 24f))
+        assertEquals(EdgeDrag.CANCEL, notificationEdgeDrag(dx = -35f, dy = 12f, openDistance = 24f))
+        assertEquals(EdgeDrag.CANCEL, notificationEdgeDrag(dx = 0f, dy = -28f, openDistance = 24f))
+        assertEquals(EdgeDrag.WAIT, notificationEdgeDrag(dx = 0f, dy = 0f, openDistance = 24f))
     }
 }

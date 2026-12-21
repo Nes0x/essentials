@@ -4722,16 +4722,14 @@
     <string name="news_231_snippets_summary">Data, godzina i pozycja kursora</string>
     <string name="news_231_snippets_body">Wstaw zmienną z bieżącą datą lub godziną, ustaw pozycję kursora i sprawdź wynik na podglądzie.</string>
     <string name="panel_style">Domyślny panel</string>
-    <string name="panel_tap">Dotknięcie</string>
     <string name="panel_hold">Przytrzymanie</string>
-    <string name="panel_swipe">Przesunięcie w bok</string>
     <string name="panel_default">Standardowa akcja</string>
     <string name="panel_selected">Domyślny panel</string>
     <string name="panel_quick">Panel podręczny</string>
     <string name="panel_essentials">Kurtyna Essentials</string>
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
-    <string name="panel_edge_hint">Wybierz połowę paska, a potem dopasuj szerokość suwakiem. Zostaw część paska dla Androida. Jeśli nadal otwiera się panel systemowy, włącz gest pod paskiem stanu.</string>
+    <string name="panel_edge_hint">Wybierz połowę paska, a potem dopasuj szerokość suwakiem. Zostaw część paska dla Androida. Jeśli gest przy samej górze nie działa, włącz przeciąganie tuż pod paskiem stanu.</string>
     <string name="panel_reset">Przywróć domyślny panel i gesty</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
     <string name="panel_empty">Brak powiadomień</string>

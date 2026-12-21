@@ -288,7 +288,9 @@ class IslandCoordinator(
             !isScreenOff && keyguardManager?.isKeyguardLocked != true && !isContentSuppressed &&
             !isShadeExpanded && !IslandShade.isOpen && settings.isIslandShowNotificationsEnabled() &&
             !(isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled())
-        notificationEdge.update(gestures, enabled && !textInputActive, windowHost.interactiveBounds)
+        val zone = notificationEdge.zone(gestures, enabled && !textInputActive)
+        windowHost.setNotificationEdgeZone(zone)
+        notificationEdge.update(zone, gestures.belowStatusBar, windowHost.interactiveBounds)
     }
 
     private fun syncGestureHitbox() {

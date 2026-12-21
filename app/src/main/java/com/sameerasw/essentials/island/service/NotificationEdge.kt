@@ -15,7 +15,6 @@ import android.view.WindowManager
 import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.island.model.NotificationGestures
 import com.sameerasw.essentials.island.model.PanelAction
-import kotlin.math.abs
 import kotlin.math.roundToInt
 
 /** Small opt-in touch windows; the visible Island keeps its own input. */
@@ -28,14 +27,18 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
     private var previewing = false
     private val endPreview = Runnable { clearPreview() }
 
-    fun update(settings: NotificationGestures, enabled: Boolean, island: EdgeRect?) {
-        if (!enabled) return remove()
+    fun zone(settings: NotificationGestures, enabled: Boolean): EdgeRect? {
+        if (!enabled) return null
         val density = context.resources.displayMetrics.density
         val display = displayTop()
-        val frame = notificationEdgeFrame(display.width, settings.edge, display.barHeight,
-            (12 * density).roundToInt(), settings.belowStatusBar) ?: return remove()
-        val pieces = edgePieces(frame.zone(display.width, settings.right), island)
-            .mapValues { (_, rect) -> Placement(rect, frame.top, settings.belowStatusBar) }
+        return notificationEdgeFrame(display.width, settings.edge, display.barHeight,
+            (12 * density).roundToInt(), settings.belowStatusBar)?.zone(display.width, settings.right)
+    }
+
+    fun update(zone: EdgeRect?, belowStatusBar: Boolean, island: EdgeRect?) {
+        if (zone == null) return remove()
+        val pieces = edgePieces(zone, island)
+            .mapValues { (_, rect) -> Placement(rect, zone.top, belowStatusBar) }
         sync(strips, pieces, touchable = true)
         if (previewing) updateHighlights()
     }
@@ -85,6 +88,7 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
     private fun createStrip() = View(context).apply {
         val density = context.resources.displayMetrics.density
         val slop = ViewConfiguration.get(context).scaledTouchSlop
+        val distance = maxOf(2 * slop.toFloat(), 24 * density)
         var startX = 0f
         var startY = 0f
         var tracking = false
@@ -95,14 +99,16 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
                     startY = event.rawY
                     tracking = true
                 }
-                MotionEvent.ACTION_MOVE -> if (tracking) {
-                    val dx = abs(event.rawX - startX)
-                    val dy = event.rawY - startY
-                    if (dx > slop && dx >= dy) tracking = false
-                    else if (dy > maxOf(3 * slop.toFloat(), 32 * density)) {
-                        tracking = false
-                        IslandShade.dispatch(PanelAction.SELECTED, startY)
+                MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (tracking) {
+                    when (notificationEdgeDrag(event.rawX - startX, event.rawY - startY, distance)) {
+                        EdgeDrag.OPEN -> {
+                            tracking = false
+                            IslandShade.dispatch(PanelAction.SELECTED, startY)
+                        }
+                        EdgeDrag.CANCEL -> tracking = false
+                        EdgeDrag.WAIT -> Unit
                     }
+                    if (event.actionMasked == MotionEvent.ACTION_UP) tracking = false
                 }
                 else -> tracking = false
             }

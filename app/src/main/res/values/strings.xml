@@ -4872,16 +4872,14 @@
     <string name="news_231_snippets_summary">Dates, times and cursor placement</string>
     <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
     <string name="panel_style">Preferred panel</string>
-    <string name="panel_tap">Tap</string>
     <string name="panel_hold">Touch and hold</string>
-    <string name="panel_swipe">Swipe sideways</string>
     <string name="panel_default">Standard action</string>
     <string name="panel_selected">Preferred panel</string>
     <string name="panel_quick">Quick panel</string>
     <string name="panel_essentials">Essentials shade</string>
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
-    <string name="panel_edge_hint">Choose a side, then adjust the width with the slider. Leave part of the bar free for Android. If Android still opens, start below the status bar.</string>
+    <string name="panel_edge_hint">Choose a side, then adjust the width with the slider. Leave part of the bar free for Android. If a swipe from the very top does not work, turn on swiping just below the status bar.</string>
     <string name="panel_reset">Reset panel and gestures</string>
     <string name="panel_open_notification">Open notification</string>
     <string name="panel_empty">No notifications</string>

@@ -334,7 +334,7 @@ class ConversationNotificationTest {
         val hidden = first.copy(packageName = "hidden", key = "hidden")
         val queue = listOf(silent, hidden, first)
         val projected = NotificationView.project(queue, 0, include = { !it.isSilent }) {
-            if (it == "hidden") Presentation.HIDDEN else Presentation.LINE
+            if (it.packageName == "hidden") Presentation.HIDDEN else Presentation.LINE
         }
         assertEquals(NotificationView(listOf(first), Presentation.LINE, first), projected)
         assertEquals(silent, NotificationView.project(queue, 0) { Presentation.NORMAL }.selected)
