@@ -18,7 +18,7 @@ class QuickPanelMotionTest {
         val open = mutableStateOf(true)
         var exits = 0
         compose.setContent {
-            QuickPanelMotion(open.value, onExited = { exits++ }, scrim = {}) {
+            QuickPanelMotion(open.value, IslandLayoutSpec(), compactWidthPx = 0, onExited = { exits++ }, scrim = {}) {
                 Text("Notification")
             }
         }
