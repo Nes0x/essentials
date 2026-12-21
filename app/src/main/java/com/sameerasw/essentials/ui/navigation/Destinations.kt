@@ -108,7 +108,7 @@ object Destinations {
                     type = DiyAutomation.Type.entries.find { it.name == route.automationType },
                 )
             is AppRoute.HomeTab -> DeepLinkTarget.Tab(route.tab)
-            AppRoute.Home -> null
+            AppRoute.Home, is AppRoute.IslandRuleEditor -> null
         }
 
     fun openFeature(
