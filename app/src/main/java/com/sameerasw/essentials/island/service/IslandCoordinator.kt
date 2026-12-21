@@ -73,6 +73,7 @@ import com.sameerasw.essentials.island.model.SideBubble
 import com.sameerasw.essentials.island.model.SideBubblePriority
 import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.model.IslandShade
+import com.sameerasw.essentials.island.model.PanelAction
 import com.sameerasw.essentials.island.model.edgePanelCanStayOpen
 import com.sameerasw.essentials.island.model.capturePanelVisibility
 import com.sameerasw.essentials.island.ui.ExpandedHost
