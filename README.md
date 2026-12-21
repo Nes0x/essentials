@@ -40,7 +40,7 @@ The top swipe uses the preferred panel even if you assign a different action to 
 
 ### Group icons and new messages
 
-In **Display rules**, choose an app or match the title or message. Set the group icon and choose whether new arrivals pulse for groups, individual alerts, both or neither. You can choose a different layout for the Quick panel and the Essentials carousel. Show each alert, group by app, or show only groups with at least two visible alerts. Tap a group to expand it in the panel. Tap the selected group again in the carousel to read the next message.
+In **Display rules**, choose an app or match the title or message. Set the group icon and choose whether new arrivals pulse for groups, individual alerts, both or neither. You can choose a different layout for the Quick panel and the Essentials carousel. Show each alert, group by app, or show only groups with at least two visible alerts. Tap a group to expand it in the panel. Tap a group icon on the Island to see its notifications, then tap a row to read it.
 
 [Island guide](docs/ISLAND_FORK.md)
 

@@ -107,6 +107,7 @@
     <string name="island_rule_layout_all">Show each notification separately</string>
     <string name="island_rule_layout_group">Group by app and keep single alerts</string>
     <string name="island_rule_layout_groups_only">Only show groups of two or more</string>
-    <string name="island_rule_layout_help">Tap a group in the Quick panel to see its messages. Tap the selected group in the carousel to cycle through them. Alerts marked Show separately stay outside groups.</string>
+    <string name="island_rule_layout_help">Tap a group in the Quick panel to see its messages. Tap a group icon in the carousel to list its notifications, then choose one to read. Alerts marked Show separately stay outside groups.</string>
+    <string name="island_rule_open_group">See all (%1$d)</string>
     <string name="island_rule_group_count">%1$s · %2$d</string>
 </resources>

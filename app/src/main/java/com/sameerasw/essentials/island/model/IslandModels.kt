@@ -119,6 +119,7 @@ class StackIcon(
     // Notifications keep stable, immediate entry but may still animate removal.
     val animateRemoval: Boolean = animateVisibility,
     val groupSize: Int = 1,
+    val onGroupTap: (() -> Unit)? = null,
     val content: @Composable (size: Dp) -> Unit,
 )
 
