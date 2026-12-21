@@ -115,6 +115,12 @@
     <string name="island_rule_name">Rule name (optional)</string>
     <string name="island_rule_name_help">This name helps you find the rule. It does not change how it works.</string>
     <string name="island_rule_more_apps">and %1$d more</string>
+    <string name="island_rule_priority_title">Priority and defaults</string>
+    <string name="island_rule_notification_help_title">How grouping works</string>
+    <string name="island_rule_view_help_title">About available views</string>
+    <string name="island_rule_review_inherited">The remaining notification options use inherited settings.</string>
+    <string name="island_rule_details_shown">Details shown</string>
+    <string name="island_rule_details_hidden">Details hidden</string>
     <string name="island_rule_priority_help">A more specific matching rule decides visibility and presentation. If two rules have the same priority, the one saved first wins. Paused rules do not apply.</string>
     <string name="island_rule_options_inheritance">If you leave a notification option unchanged, it uses the next matching rule that sets it. If none does, it uses the Island setting.</string>
     <string name="island_rule_conversation_help">Separate notifications affects the list, not the message history. To keep messages from one conversation together, turn on Group conversation messages in Island settings.</string>
