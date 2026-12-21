@@ -38,6 +38,21 @@ class WhatsNewRegistryTest {
         assertEquals(current.size, current.toSet().size)
     }
 
+    @Test fun version232HighlightsRulesAndPanelsWithoutMarkingOldModuleControlsNew() {
+        val release = WhatsNewRegistry.releaseKey("23.2")
+        val current = WhatsNewRegistry.releases.getValue(release)
+        assertEquals("23.2", release)
+        assertEquals(
+            setOf(
+                WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_display_rules"),
+                WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
+            ),
+            current.toSet(),
+        )
+        assertEquals(current.size, current.toSet().size)
+        assertFalse(WhatsNewItem(WhatsNewRegistry.SETTINGS, AppSettingsRegistry.OPTIONAL_MODULES) in current)
+    }
+
     @Test fun stableVersionHighlightsTimerStackingAndTheCurrentTaskerProvider() {
         val stable = WhatsNewRegistry.releases.getValue(WhatsNewRegistry.releaseKey("23.0"))
         assertTrue(WhatsNewItem("Island", "island_timer_options_island_timers_stack_title") in stable)

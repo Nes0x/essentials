@@ -4691,7 +4691,7 @@
     <string name="whats_new_fork_release_notes">Pełny opis tej kompilacji forka</string>
     <string name="whats_new_fork_notes_unavailable">Nie ma jeszcze opublikowanego opisu tej kompilacji. Najważniejsze zmiany powyżej możesz przeczytać bez internetu.</string>
     <string name="island_bubbles_layout_section">Dymki przy aparacie</string>
-    <string name="island_other_pulse_description">Wyspa na chwilę się rozświetli, gdy otworzy się lub zmieni np. karta minutnika albo nawigacji. Nie dotyczy powiadomień.</string>
+    <string name="island_other_pulse_description">Rozświetl wyspę na chwilę, gdy pojawi się lub zmieni np. minutnik albo nawigacja. Pulsowanie ikon powiadomień ustawisz osobno w regułach wyświetlania.</string>
     <string name="island_notif_visibility_section">Widoczność i miejsce powiadomień</string>
     <string name="island_notif_main_switch_title">Przełącznik powiadomień na wyspie</string>
     <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie wyspy. Pozostałe ustawienia zostaną bez zmian.</string>

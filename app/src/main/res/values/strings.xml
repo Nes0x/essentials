@@ -4855,7 +4855,7 @@
     <string name="whats_new_fork_release_notes">Full notes for this fork build</string>
     <string name="whats_new_fork_notes_unavailable">There are no published notes for this build yet. The highlights above are available offline.</string>
     <string name="island_bubbles_layout_section">Bubbles around the camera</string>
-    <string name="island_other_pulse_description">Make Island briefly glow as a timer, navigation card or other activity opens or changes. Notification pulses are separate.</string>
+    <string name="island_other_pulse_description">Briefly light up the Island when a timer or navigation activity starts or changes. To pulse notification icons instead, use Display rules.</string>
     <string name="island_notif_visibility_section">Where notifications appear</string>
     <string name="island_notif_main_switch_title">Main notification switch</string>
     <string name="island_notif_main_switch_off">Notifications are off. Open the Island page to turn them on without changing your other preferences.</string>
