@@ -4673,6 +4673,7 @@
     <string name="modules_news_summary">Unread: %1$d</string>
     <string name="modules_news_hidden">Currently hidden or paused</string>
     <string name="modules_news_read">Mark as read</string>
+    <string name="modules_news_mark_all_read">Mark all as read</string>
     <string name="modules_news_battery">Hiding this feature can now pause its battery notification service.</string>
     <string name="modules_news_calendar">Calendar synchronization now stops when this module is unavailable.</string>
     <string name="modules_news_diy">Pausing automations preserves your rules and prevents new rule execution. Other features may still use shared components.</string>

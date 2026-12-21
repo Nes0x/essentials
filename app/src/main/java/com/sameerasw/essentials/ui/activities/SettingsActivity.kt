@@ -94,6 +94,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.compose.ui.Alignment
@@ -213,6 +214,8 @@ fun SettingsContent(
     onAppColorSelectedWithPosition: ((Offset) -> Unit)? = null,
     tabNameInToolbar: Boolean = false,
     highlightSetting: String? = null,
+    moduleNewsOpen: Boolean,
+    onOpenModuleNews: () -> Unit,
 ) {
     val isAccessibilityEnabled by viewModel.isAccessibilityEnabled
     val isWriteSecureSettingsEnabled by viewModel.isWriteSecureSettingsEnabled
@@ -272,9 +275,13 @@ fun SettingsContent(
     }
     var showUnsupportedFeaturesSheet by remember { mutableStateOf(false) }
     var showToolbarConfigSheet by remember { mutableStateOf(false) }
-    var showModuleManagement by remember { mutableStateOf(highlightSetting == AppSettingsRegistry.OPTIONAL_MODULES) }
-    if (showModuleManagement) {
-        ModuleManagementSheet(viewModel, onDismissRequest = { showModuleManagement = false })
+    var showModuleManagement by rememberSaveable { mutableStateOf(highlightSetting == AppSettingsRegistry.OPTIONAL_MODULES) }
+    if (showModuleManagement && !moduleNewsOpen) {
+        ModuleManagementSheet(
+            viewModel,
+            onDismissRequest = { showModuleManagement = false },
+            onOpenNews = onOpenModuleNews,
+        )
     }
 
     if (showToolbarConfigSheet) {

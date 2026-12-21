@@ -152,7 +152,7 @@ class TwoPaneSceneStrategy(
         val paneLayout = layout ?: return null
         val last = entries.lastOrNull() ?: return null
         val lastRoute = last.route ?: return null
-        if (lastRoute is AppRoute.IslandRuleEditor) return null
+        if (lastRoute is AppRoute.IslandRuleEditor || lastRoute == AppRoute.ModuleNews) return null
         val list = entries.first()
         if (list.route !is AppRoute.Home) return null
         return TwoPaneScene(

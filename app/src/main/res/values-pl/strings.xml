@@ -4481,6 +4481,7 @@
     <string name="modules_news_summary">Do przeczytania: %1$d</string>
     <string name="modules_news_hidden">Obecnie ukryte lub wstrzymane</string>
     <string name="modules_news_read">Oznacz jako przeczytane</string>
+    <string name="modules_news_mark_all_read">Oznacz wszystkie jako przeczytane</string>
     <string name="modules_news_battery">Gdy ukryjesz Baterie, Essentials przestanie pokazywać powiadomienie o poziomie baterii podłączonych urządzeń. Android nadal pokaże stan baterii telefonu.</string>
     <string name="modules_news_calendar">Po ukryciu synchronizacji kalendarza nowe wydarzenia i zmiany nie będą trafiały na zegarek. Nie musisz usuwać kalendarzy z telefonu.</string>
     <string name="modules_news_diy">Możesz zatrzymać uruchamianie nowych automatyzacji i zachować wszystkie zapisane reguły. Tryby Androida nadal działają.</string>

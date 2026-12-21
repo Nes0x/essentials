@@ -53,6 +53,8 @@ sealed interface AppRoute {
         val highlightSetting: String? = null,
     ) : AppRoute
 
+    data object ModuleNews : AppRoute
+
     data class AutomationEditor(
         val automationId: String? = null,
         val automationType: String? = null,
@@ -114,6 +116,7 @@ object AppRoutes {
     const val EXTRA_NAV_FEATURE = "nav_feature"
     const val EXTRA_NAV_TARGET = "nav_target"
     const val EXTRA_NAV_TAB = "nav_tab"
+    private const val MODULE_NEWS_TARGET = "module_news"
 
     fun fromIntent(intent: Intent?): AppRoute? {
         if (intent == null) return null
@@ -143,6 +146,7 @@ object AppRoutes {
                     AppRoute.ModeEditor(modeId)
                 }
             }
+            MODULE_NEWS_TARGET -> AppRoute.ModuleNews
             YourAndroidActivity::class.java.name -> AppRoute.HomeTab(DIYTabs.YOUR_ANDROID)
             SettingsActivity::class.java.name ->
                 AppRoute.HomeTab(
@@ -183,6 +187,7 @@ object AppRoutes {
                         }
                     else -> mainIntent(context).putExtra(EXTRA_NAV_TAB, route.tab.name)
                 }
+            AppRoute.ModuleNews -> mainIntent(context).putExtra(EXTRA_NAV_TARGET, MODULE_NEWS_TARGET)
             is AppRoute.TabPage -> mainIntent(context).putExtra(EXTRA_NAV_TAB, route.tab.name)
             is AppRoute.AutomationEditor ->
                 Intent(context, AutomationEditorActivity::class.java).apply {
