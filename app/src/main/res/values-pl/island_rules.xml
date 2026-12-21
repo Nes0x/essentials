@@ -73,4 +73,22 @@
     <string name="island_rule_more_selected">%1$s i %2$d więcej</string>
     <string name="island_rule_selected_count">Wybrano: %1$d</string>
     <string name="island_rule_selection_done">Gotowe</string>
+    <string name="island_rule_text_title">Tytuł</string>
+    <string name="island_rule_text_body">Treść</string>
+    <string name="island_rule_text_either">Tytuł lub treść</string>
+    <string name="island_rule_text_contains">Zawiera</string>
+    <string name="island_rule_text_exact">Pasuje w całości</string>
+    <string name="island_rule_text_summary">%1$s · %2$s: %3$s</string>
+    <string name="island_rule_test_text_help">Wpisz przykładowe powiadomienie, żeby sprawdzić, które reguły do niego pasują. Niczego nie wysyłasz.</string>
+    <string name="island_rule_test_title">Przykładowy tytuł</string>
+    <string name="island_rule_test_body">Przykładowa treść</string>
+    <string name="island_rule_text_query">Szukaj tekstu w powiadomieniach</string>
+    <string name="island_rule_text_help">Pole opcjonalne. Jeśli wpiszesz tekst, reguła zadziała tylko dla powiadomień. Wielkość liter nie ma znaczenia.</string>
+    <string name="island_rule_text_field">Gdzie szukać</string>
+    <string name="island_rule_text_match">Jak dopasować tekst</string>
+    <string name="island_rule_grouping">Grupowanie powiadomień</string>
+    <string name="island_rule_grouping_default">Według ustawień wyspy</string>
+    <string name="island_rule_grouping_merge">Grupuj</string>
+    <string name="island_rule_grouping_separate">Pokaż osobno</string>
+    <string name="island_rule_grouping_help">Dotyczy tylko wyspy, nie panelu Androida. Wiadomości z różnych rozmów nie są scalane.</string>
 </resources>

@@ -105,6 +105,21 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
         VisibilityException.FULLSCREEN to R.drawable.rounded_fullscreen_portrait_24,
         VisibilityException.OWNER to R.drawable.rounded_smartphone_24,
     )
+    val textFields = mapOf(
+        NotificationTextField.TITLE to stringResource(R.string.island_rule_text_title),
+        NotificationTextField.BODY to stringResource(R.string.island_rule_text_body),
+        NotificationTextField.TITLE_OR_BODY to stringResource(R.string.island_rule_text_either),
+    )
+    val textMatches = mapOf(
+        NotificationTextMatch.CONTAINS to stringResource(R.string.island_rule_text_contains),
+        NotificationTextMatch.EXACT to stringResource(R.string.island_rule_text_exact),
+    )
+    val groupingChoices = mapOf(
+        NotificationGrouping.DEFAULT to stringResource(R.string.island_rule_grouping_default),
+        NotificationGrouping.GROUP to stringResource(R.string.island_rule_grouping_merge),
+        NotificationGrouping.SEPARATE to stringResource(R.string.island_rule_grouping_separate),
+    )
+    val groupingLabel = stringResource(R.string.island_rule_grouping)
     val sourceLabel = stringResource(R.string.island_rule_source)
     val foregroundLabel = stringResource(R.string.island_rule_foreground)
     fun close() {
@@ -142,6 +157,11 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                     ruleSelectionSummary(t.screenModes - ScreenMode.ALWAYS, modes, ScreenMode.ALWAYS),
                     t.sources.takeIf { it.isNotEmpty() }?.let { "$sourceLabel: ${ruleSelectionSummary(it, apps, "")}" },
                     t.foregroundApps.takeIf { it.isNotEmpty() }?.let { "$foregroundLabel: ${ruleSelectionSummary(it, apps, "")}" },
+                    t.notificationText?.let {
+                        stringResource(R.string.island_rule_text_summary, textFields.getValue(it.field), textMatches.getValue(it.match), it.query)
+                    },
+                    rule.grouping.takeUnless { it == NotificationGrouping.DEFAULT || rule.presentation == Presentation.HIDDEN }
+                        ?.let { "$groupingLabel: ${groupingChoices.getValue(it)}" },
                     if (rule.presentation != Presentation.HIDDEN && rule.exceptions.isNotEmpty()) {
                         val selected = VisibilityException.entries.filter { it in rule.exceptions }
                             .joinToString(", ") { exceptionLabels.getValue(it) }
@@ -195,17 +215,39 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     val allApps = stringResource(if (checking) R.string.island_rule_unknown else R.string.island_rule_all)
     val choices = remember(apps, allApps) { mapOf("" to allApps) + apps }
     if (checking) {
-        var group by remember { mutableStateOf("notifications") }
+        var group by remember { mutableStateOf(NOTIFICATION_RULE_GROUP) }
+        var notificationTitle by remember { mutableStateOf("") }
+        var notificationBody by remember { mutableStateOf("") }
         var source by remember { mutableStateOf("") }
         var foreground by remember { mutableStateOf("") }
         AlertDialog(
             onDismissRequest = { checking = false },
             title = { Text(stringResource(R.string.island_rule_check)) },
             text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
+                Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     RuleChoice(stringResource(R.string.island_rule_group), groups - "", group, icon = R.drawable.rounded_notifications_24) { group = it }
                     RuleChoice(sourceLabel, choices, source, true, R.drawable.rounded_apps_24) { source = it }
                     RuleChoice(foregroundLabel, choices, foreground, true, R.drawable.rounded_smartphone_24) { foreground = it }
+                    val notification = if (group == NOTIFICATION_RULE_GROUP) {
+                        if (rules.any { it.enabled && it.target.notificationText != null }) {
+                            Text(stringResource(R.string.island_rule_test_text_help), style = MaterialTheme.typography.bodySmall)
+                            OutlinedTextField(
+                                value = notificationTitle,
+                                onValueChange = { notificationTitle = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(stringResource(R.string.island_rule_test_title)) },
+                                singleLine = true,
+                            )
+                            OutlinedTextField(
+                                value = notificationBody,
+                                onValueChange = { notificationBody = it },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(stringResource(R.string.island_rule_test_body)) },
+                                maxLines = 4,
+                            )
+                        }
+                        NotificationContent(notificationTitle, notificationBody)
+                    } else null
                     HorizontalDivider()
                     for (landscape in listOf(false, true)) {
                         for (fullscreen in listOf(false, true)) {
@@ -215,10 +257,15 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                                 fullscreen -> R.string.island_rule_full_portrait
                                 else -> R.string.island_rule_windowed_portrait
                             }
-                            val result = policy.resolve(group, source, foreground, landscape, fullscreen, hiding)
+                            val result = policy.resolve(group, source, foreground, landscape, fullscreen, hiding, notification)
+                            val grouping = notification?.takeUnless { result == Presentation.HIDDEN }?.let {
+                                policy.notificationGrouping(source, foreground, landscape, fullscreen, it)
+                            }?.takeUnless { it == NotificationGrouping.DEFAULT }
+                            val labelWithStyle = "${stringResource(label)} → ${styleLabel(result, group == NOTIFICATION_RULE_GROUP)}"
+                            val resultLabel = grouping?.let { "$labelWithStyle · ${groupingChoices.getValue(it)}" } ?: labelWithStyle
                             Row(Modifier.padding(vertical = 6.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                                 RuleIcon(ruleStyleIcon(result))
-                                Text("${stringResource(label)} → ${styleLabel(result, group == "notifications")}")
+                                Text(resultLabel)
                             }
                         }
                     }
@@ -235,7 +282,18 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
     var location by remember(editing) {
         mutableStateOf(editing?.presentation?.takeIf { it in locations } ?: Presentation.COMPACT)
     }
+    var textQuery by remember(editing) { mutableStateOf(editing?.target?.notificationText?.query.orEmpty()) }
+    var textField by remember(editing) {
+        mutableStateOf(editing?.target?.notificationText?.field ?: NotificationTextField.TITLE_OR_BODY)
+    }
+    var textMatch by remember(editing) {
+        mutableStateOf(editing?.target?.notificationText?.match ?: NotificationTextMatch.CONTAINS)
+    }
+    val textCondition = textQuery.trim().takeIf { target.includesNotifications && it.isNotEmpty() }
+        ?.let { NotificationTextCondition(textField, textMatch, it) }
+    val savedTarget = target.copy(notificationText = textCondition)
     val showLocation = style == Presentation.COMPACT && target.includesNotifications
+    var grouping by remember(editing) { mutableStateOf(editing?.grouping ?: NotificationGrouping.DEFAULT) }
     var exceptions by remember(editing) { mutableStateOf(editing?.exceptions.orEmpty()) }
     var step by remember(editing) { mutableIntStateOf(0) }
     val stepTitles = listOf(
@@ -275,6 +333,22 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                             target = target.copy(source = it.encodeRuleValues())
                         }
                         Text(stringResource(R.string.island_rule_source_help), style = MaterialTheme.typography.bodySmall)
+                        if (target.includesNotifications) {
+                            OutlinedTextField(
+                                value = textQuery,
+                                onValueChange = {
+                                    if (it.length <= NOTIFICATION_RULE_TEXT_LIMIT) textQuery = it
+                                },
+                                modifier = Modifier.fillMaxWidth(),
+                                label = { Text(stringResource(R.string.island_rule_text_query)) },
+                                singleLine = true,
+                                supportingText = { Text(stringResource(R.string.island_rule_text_help)) },
+                            )
+                            if (textQuery.isNotBlank()) {
+                                RuleChoice(stringResource(R.string.island_rule_text_field), textFields, textField) { textField = it }
+                                RuleChoice(stringResource(R.string.island_rule_text_match), textMatches, textMatch) { textMatch = it }
+                            }
+                        }
                     }
                     1 -> {
                         Text(stringResource(R.string.island_rule_when_help), style = MaterialTheme.typography.bodyMedium)
@@ -313,6 +387,12 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                         }
                         if (showLocation) {
                             RuleChoice(stringResource(R.string.island_rule_icon_location), locations, location, icon = R.drawable.rounded_apps_24) { location = it }
+                        }
+                        if (style != Presentation.HIDDEN && target.includesNotifications) {
+                            RuleChoice(groupingLabel, groupingChoices, grouping, icon = R.drawable.rounded_notifications_24) { grouping = it }
+                            if (grouping != NotificationGrouping.DEFAULT) {
+                                Text(stringResource(R.string.island_rule_grouping_help), style = MaterialTheme.typography.bodySmall)
+                            }
                         }
                         if (style != Presentation.HIDDEN) {
                             Surface(
@@ -354,7 +434,7 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                             }
                         }
                         Text(stringResource(R.string.island_rule_hint), style = MaterialTheme.typography.bodySmall)
-                        if (rules.any { it != editing && it.target == target }) {
+                        if (rules.any { it != editing && it.target == savedTarget }) {
                             Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
                         }
                     }
@@ -375,7 +455,13 @@ internal fun IslandRuleEditor(settings: SettingsRepository, hiding: IslandHiding
                     step++
                 } else {
                     val presentation = if (showLocation) location else style
-                    save(DisplayRule(target, presentation, if (style == Presentation.HIDDEN) emptySet() else exceptions, enabled = editing?.enabled ?: true))
+                    save(DisplayRule(
+                        savedTarget,
+                        presentation,
+                        if (style == Presentation.HIDDEN) emptySet() else exceptions,
+                        enabled = editing?.enabled ?: true,
+                        grouping = if (style != Presentation.HIDDEN && target.includesNotifications) grouping else NotificationGrouping.DEFAULT,
+                    ))
                 }
             }) { Text(stringResource(if (step < 2) R.string.island_rule_next else R.string.island_rule_save)) }
         },

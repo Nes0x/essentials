@@ -23,7 +23,7 @@ Locate classes with `git ls-files '*ClassName.kt'`. Application source lives in 
 | Updates | UpdateRepository, AppUpdateWorker, SettingsActivity | UpdateRepositoryTest, stable and prerelease channels, independent outages. Only a higher fork build with its matching APK can trigger a download. The upstream version is informational. |
 | Release automation | `scripts/release_notes.py`, `.github/scripts/release_candidate.py` | `test_release_notes.py`, `test_release_candidate.py`. Check [beta and stable ranges, preview, versions and reuse](RELEASING.md). |
 | Status bar icons | StatusBarIconRegistry, StatusBarIconUtils, StatusBarIconHandler, StatusBarIconViewModel | StatusBarIconBlacklistPolicyTest: preserve entries from SystemUI Tuner/other tools across setting changes, reset and network updates; verify Motorola-only IMS visibility (on = shown, off = hidden), reset, master-control baseline restoration and persistence across process/device restart without disabling IMS. |
-| Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
+| Island rules | IslandDisplayPolicy, IslandRuleEditor, IslandCoordinator, IslandController | IslandDisplayPolicyTest, IslandControllerTest; preview vs rotation, fullscreen, foreground app changes, mixed-source stacks; case-insensitive title/message filters and two notifications from the same app; COMPACT vs COMPACT_INLINE with the secondary bubble on/off |
 | Island settings | IslandSettingsUI, IslandSubSettingsUI, IslandVisibilityOptions | DeepLinksTest and IslandSourceGroupsTest. Open old shade and timing links. Check that the navigation shortcut leads to the single owner switch. Toggle bubbles, chips, Brief, transparency, the notification hub and timer filters off and on. Check retained values, icon count with only the hub active, and English and Polish at large font sizes. |
 | Island visuals | IslandBriefSettingsUI, BriefHeader, IslandGlowOptionsBottomSheet, IslandCoordinator, MediaSurface | Upgrade in place with a two-line Brief header and rim light off; verify both settings persist and toggling them changes only the header layout or inner rim. |
 | Compact position | IslandRoot, CompactTemplate | CompactPositionTest, collapse with and without notifications, toggle visual centering, check both bubble sides |
@@ -44,7 +44,7 @@ ForkNotificationSettings.kt is the source of truth; SettingsRepository preserves
 
 | Key | Type/default |
 | --- | --- |
-| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; each of the first four fields can contain comma-separated alternatives (empty group/app fields are unrestricted). Single-value rules retain the original encoding. Older versions do not support multi-value fields; optional SHOW allows all three visibility exceptions; SHOW_LANDSCAPE, SHOW_FULLSCREEN and SHOW_OWNER select them independently. OFF pauses a rule. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. |
+| `island_display_rules_v1` | String, empty. Lines contain screen mode, group, source package, foreground package and presentation; each of the first four fields can contain comma-separated alternatives (empty group/app fields are unrestricted). Single-value rules retain the original encoding. Older versions do not support multi-value fields; optional SHOW allows all three visibility exceptions; SHOW_LANDSCAPE, SHOW_FULLSCREEN and SHOW_OWNER select them independently. OFF pauses a rule. COMPACT_INLINE keeps notification icons on the Island even with the secondary bubble enabled; existing COMPACT rules retain their behavior. An optional TEXT flag adds a literal notification title/body condition. GROUP_NOTIFICATIONS and SEPARATE_NOTIFICATIONS override Island grouping for matching alerts. Older versions skip unsupported rule flags rather than broadening them. |
 | `island_bubbles` | String, show; alternatives open and all. |
 | `island_notif_touch_pause` | Boolean, true. |
 | `island_notif_conversations` | Boolean, false. |
@@ -123,7 +123,7 @@ Phone updates require a higher Nes0x build with a matching APK, including on bet
 
 Brief-only items can be opened manually. Check notification order with media on both sides, split bubbles, and collapse with balancing on and off. The media width preference overrides the new expanded bubble default. Live updates retain the 1–3 limit.
 
-Island file sharing keeps display rules and app-specific durations. Both may contain package names and are omitted when submitting to the public gallery. Test file import and full backup separately. Check feather strength and reach, exact blur and thermal fallback on hardware.
+Island file sharing keeps display rules and app-specific durations. Rules may contain package names and user-entered search terms, and durations may contain package names. Both are omitted when submitting to the public gallery. Test file import and full backup separately. Check feather strength and reach, exact blur and thermal fallback on hardware.
 
 ## Optional modules
 

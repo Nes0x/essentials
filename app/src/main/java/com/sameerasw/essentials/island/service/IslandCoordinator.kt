@@ -51,6 +51,8 @@ import com.sameerasw.essentials.island.model.ExpandedContent
 import com.sameerasw.essentials.island.model.DisplayRule
 import com.sameerasw.essentials.island.model.IslandHiding
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
+import com.sameerasw.essentials.island.model.NotificationContent
+import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.PluginRequest
 import com.sameerasw.essentials.island.model.IslandItem
@@ -222,11 +224,17 @@ class IslandCoordinator(
     private var defaults = readHiding()
     private var heldNotificationSource: String? = null
 
-    private fun presentation(group: String, source: String?): Presentation {
+    private fun ActiveNotificationAlert.ruleContent(): NotificationContent {
+        // Expanded conversation text may include older messages, not just this update.
+        val currentMessage = text.takeIf { isConversation && it.isNotBlank() }
+        return NotificationContent(title, currentMessage ?: expandedText?.takeIf { it.isNotBlank() } ?: text)
+    }
+
+    private fun presentation(group: String, source: String?, notification: NotificationContent? = null): Presentation {
         // A held message may outlast a fullscreen setting change. Other sources stay filtered.
         val held = notifications.touchPaused && group == notifications.id && source != null && source == heldNotificationSource
         val hiding = if (held && defaults.fullscreen) defaults.copy(fullscreen = false) else defaults
-        return policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp, hiding)
+        return policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp, hiding, notification)
     }
 
     private fun refreshRules() {
@@ -412,16 +420,21 @@ class IslandCoordinator(
                 else -> IslandPriorityEntries.all.firstOrNull { id in it.pluginIds }?.id ?: id
             }
             val source = item.sourcePackage ?: if (provider) IslandPriorityEntries.providerPackage(id) else null
-            presentation(group, source)
+            if (plugin == notifications.id && item.key == NotificationsPlugin.ITEM_KEY) {
+                notifications.presentationForPublished(source) ?: presentation(group, source)
+            } else presentation(group, source)
         }
         controller.replacementPopup = { source, _ ->
             if (source == notifications.id) notifications.replacementPopup() else null
         }
-        notifications.presentationFor = { source ->
-            presentation(notifications.id, source)
+        notifications.presentationFor = { alert ->
+            presentation(notifications.id, alert.packageName, alert.ruleContent())
         }
-        notifications.deferFor = { source ->
-            policy.defersOwnerNotification(source, foregroundPackage, isLandscape, isFullscreenApp, defaults)
+        notifications.groupingFor = { alert ->
+            policy.notificationGrouping(alert.packageName, foregroundPackage, isLandscape, isFullscreenApp, alert.ruleContent())
+        }
+        notifications.deferFor = { alert ->
+            policy.defersOwnerNotification(alert.packageName, foregroundPackage, isLandscape, isFullscreenApp, defaults, alert.ruleContent())
         }
         settings.registerOnSharedPreferenceChangeListener(this)
         refreshThermalMonitor()
@@ -662,10 +675,10 @@ class IslandCoordinator(
         if (!running) return
         val focused = controller.state.value.focused
         val source = focused?.sourcePackage
+        val wasHidden = focused?.key == NotificationsPlugin.ITEM_KEY && source != null &&
+            (notifications.presentationForPublished(source) ?: presentation(notifications.id, source)) == Presentation.HIDDEN
         notifications.onDisplayContextChanged()
-        if (focused?.key == NotificationsPlugin.ITEM_KEY && source != null &&
-            notifications.presentationFor(source) == Presentation.HIDDEN
-        ) {
+        if (wasHidden) {
             controller.collapseImmediately()
         }
         // The flow collector runs later. Publish the replacement before recalculating other sources.
