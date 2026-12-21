@@ -94,8 +94,8 @@
     <string name="island_rule_grouping_separate">Show separately</string>
     <string name="island_rule_grouping_help">This changes grouping on the Island, not in the Android notification panel. Notifications from unrelated chats stay distinct.</string>
     <string name="island_rule_options_default">Inherit from other rules</string>
-    <string name="island_rule_group_icon">Group icon</string>
-    <string name="island_rule_group_app">Always use the app icon</string>
+    <string name="island_rule_group_icon">Notification icon</string>
+    <string name="island_rule_group_app">Use the app icon</string>
     <string name="island_rule_group_original">Use the notification image when available</string>
     <string name="island_rule_pulse">Pulse the icon on arrival</string>
     <string name="island_rule_pulse_off">Off</string>

@@ -186,11 +186,16 @@ private fun IslandRuleContent(
         NotificationLayout.GROUPS_ONLY to stringResource(R.string.island_rule_layout_groups_only),
     )
     val iconTitle = stringResource(R.string.island_rule_group_icon)
+    val resources = LocalContext.current.resources
     val pulseTitle = stringResource(R.string.island_rule_pulse)
     val panelTitle = stringResource(R.string.island_rule_panel_layout)
     val carouselTitle = stringResource(R.string.island_rule_carousel_layout)
     fun NotificationOptions.summary() = listOfNotNull(
-        if (icon != GroupIcon.DEFAULT) "$iconTitle · ${icons.getValue(icon)}" else null,
+        when (icon) {
+            GroupIcon.DEFAULT -> null
+            GroupIcon.APP -> "$iconTitle · ${resources.getQuantityString(R.plurals.island_rule_app_icon_from, appIconMinCount, appIconMinCount)}"
+            GroupIcon.NOTIFICATION -> "$iconTitle · ${icons.getValue(icon)}"
+        },
         if (pulse != ArrivalPulse.DEFAULT) "$pulseTitle · ${pulses.getValue(pulse)}" else null,
         if (panel != NotificationLayout.DEFAULT) "$panelTitle · ${layouts.getValue(panel)}" else null,
         if (carousel != NotificationLayout.DEFAULT) "$carouselTitle · ${layouts.getValue(carousel)}" else null,
@@ -474,7 +479,13 @@ private fun IslandRuleContent(
                                     Text(stringResource(R.string.island_rule_grouping_help), style = MaterialTheme.typography.bodySmall)
                                 }
                                 RuleChoice(iconTitle, icons, options.icon, icon = R.drawable.rounded_grid_view_24) {
-                                    options = options.copy(icon = it)
+                                    options = options.copy(
+                                        icon = it,
+                                        appIconMinCount = if (it == GroupIcon.APP) options.appIconMinCount else DEFAULT_APP_ICON_MIN_COUNT,
+                                    )
+                                }
+                                if (options.icon == GroupIcon.APP) {
+                                    RuleAppIconThreshold(options.appIconMinCount) { options = options.copy(appIconMinCount = it) }
                                 }
                                 RuleChoice(pulseTitle, pulses, options.pulse, icon = R.drawable.rounded_flash_on_24) {
                                     options = options.copy(pulse = it)
