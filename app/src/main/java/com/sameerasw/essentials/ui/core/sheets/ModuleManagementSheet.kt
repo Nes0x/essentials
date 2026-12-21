@@ -29,7 +29,6 @@ import com.sameerasw.essentials.domain.ModulePreferences
 import com.sameerasw.essentials.domain.ModuleRegistry
 import com.sameerasw.essentials.domain.ModuleManager
 import com.sameerasw.essentials.domain.ModuleNews
-import com.sameerasw.essentials.domain.ModuleNewsSource
 import com.sameerasw.essentials.domain.diy.DIYRepository
 import com.sameerasw.essentials.domain.modes.ModesController
 import com.sameerasw.essentials.domain.modes.ModesRepository
@@ -39,15 +38,18 @@ import com.sameerasw.essentials.viewmodels.MainViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit) {
+fun ModuleManagementSheet(
+    viewModel: MainViewModel,
+    onDismissRequest: () -> Unit,
+    onOpenNews: () -> Unit,
+) {
     val context = LocalContext.current
     val disabled by ModulePreferences.disabledTabs.collectAsState()
     val hidden by ModuleManager.unavailable.collectAsState()
-    var readNews by remember(context) { mutableStateOf(ModuleNews.read(context)) }
+    val readNews = remember(context) { ModuleNews.read(context) }
     val unread = ModuleNews.unread(readNews)
     val unreadFeatures = unread.mapNotNull { it.featureId }.toSet()
     val unreadTabs = unread.mapNotNull { it.tab }.toSet()
-    var newsOpen by remember { mutableStateOf(false) }
     val automations by DIYRepository.savedAutomations.collectAsState()
     val modes by ModesRepository.modes.collectAsState()
     val activeModes by ModesController.activeModeIds.collectAsState()
@@ -89,7 +91,7 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
                             stringResource(R.string.modules_news_summary, unread.size)
                         },
                         showToggle = false,
-                        onClick = { newsOpen = true },
+                        onClick = onOpenNews,
                         trailingContent = {
                             Icon(painterResource(R.drawable.rounded_chevron_forward_24), contentDescription = null)
                         },
@@ -137,56 +139,6 @@ fun ModuleManagementSheet(viewModel: MainViewModel, onDismissRequest: () -> Unit
             }
             if (!disabledOnly) ModuleDiagnostics()
         }
-    }
-
-    if (newsOpen) {
-        AlertDialog(
-            onDismissRequest = { newsOpen = false },
-            icon = { ModuleIcon(R.drawable.rounded_auto_awesome_24) },
-            title = { Text(stringResource(R.string.modules_news_title)) },
-            text = {
-                Column(
-                    Modifier.verticalScroll(rememberScrollState()),
-                    verticalArrangement = Arrangement.spacedBy(12.dp),
-                ) {
-                    ModuleNewsSource.entries.forEach { source ->
-                        val entries = ModuleNews.entries.asReversed().filter { it.source == source }
-                        if (entries.isNotEmpty()) {
-                            ModuleSectionTitle(stringResource(source.heading))
-                        }
-                        entries.groupBy { it.featureId to it.tab }.values.forEach { changes ->
-                            val module = changes.first()
-                            val title = stringResource(module.title)
-                            val isUnread = changes.any { it.id !in readNews }
-                            val icon = module.tab?.iconRes ?: ModuleRegistry.features.getValue(checkNotNull(module.featureId)).iconRes
-                            ModuleDetailBlock(
-                                icon,
-                                if (isUnread) stringResource(R.string.modules_news_unread_title, title) else title,
-                                accent = isUnread,
-                            ) {
-                                changes.forEach { ModuleDetailText(stringResource(it.description)) }
-                                if (module.isUnavailable(hidden, disabled)) {
-                                    Text(stringResource(R.string.modules_news_hidden), style = MaterialTheme.typography.labelMedium)
-                                }
-                            }
-                        }
-                    }
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = {
-                    if (unread.isNotEmpty()) readNews = ModuleNews.markRead(context, unread)
-                    newsOpen = false
-                }) {
-                    Text(if (unread.isEmpty()) stringResource(android.R.string.ok) else stringResource(R.string.modules_news_read))
-                }
-            },
-            dismissButton = {
-                if (unread.isNotEmpty()) {
-                    TextButton(onClick = { newsOpen = false }) { Text(stringResource(android.R.string.cancel)) }
-                }
-            },
-        )
     }
 
     pending?.let { TabConfirmation(viewModel, it) { pending = null } }

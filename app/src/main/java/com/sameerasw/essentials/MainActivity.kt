@@ -798,6 +798,8 @@ class MainActivity : AppCompatActivity() {
                                     contentPadding = contentPadding,
                                     expandPermissionsInitial = navViewModel.expandSettingsPermissions,
                                     highlightSetting = settingsHighlight,
+                                    moduleNewsOpen = topRoute == AppRoute.ModuleNews,
+                                    onOpenModuleNews = { navViewModel.navigate(AppRoute.ModuleNews) },
                                     onAppIconSelectedWithPosition = { _, pos -> AppRipple.fire(pos) },
                                     onAvatarLongClickWithPosition = AppRipple::fire,
                                     onRippleToggleEnabledWithPosition = AppRipple::fire,
@@ -1444,6 +1446,13 @@ class MainActivity : AppCompatActivity() {
                                                             )
                                                         }
                                                     }
+                                                }
+                                                entry<AppRoute.ModuleNews>(metadata = mapOf(ROUTE_METADATA_KEY to AppRoute.ModuleNews)) {
+                                                    ProvideBottomBar(
+                                                        AppRoute.ModuleNews,
+                                                        BottomBarSpec(title = "", onBack = navViewModel::pop, bottomBlurHeight = 0.dp, hidden = true),
+                                                    )
+                                                    com.sameerasw.essentials.ui.features.modules.ModuleNewsScreen(onBack = navViewModel::pop)
                                                 }
                                                 entry<AppRoute.AutomationEditor>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
                                                     UnderlayBlur(route = route, backStack = backStack, lastNavWasPop = navViewModel.lastNavWasPop) {

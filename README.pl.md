@@ -21,7 +21,7 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 ## Co zmienia ten fork?
 
 - Wybierasz, które powiadomienia trafiają na wyspę, jak wyglądają i jak długo zostają. Rozwiń wpis w panelu podręcznym, aby zobaczyć załączniki, odpowiedzieć lub użyć akcji aplikacji. Przesuń wpis w bok, aby usunąć powiadomienie, jeśli aplikacja na to pozwala. Po odrzuceniu ostatniego powiadomienia z grupy jej nagłówek nie jest pokazywany jako osobne powiadomienie.
-- W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień.
+- W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień. W **Nowościach w modułach** znajdziesz krótką listę zmian. Wybierz moduł, aby zobaczyć szczegóły.
 - Polskie nazwy są prostsze. Małe ikony przy ustawieniach pokazują dodatkowe informacje i podpowiedzi.
 
 ### Gdzie znaleźć ustawienia wyspy
