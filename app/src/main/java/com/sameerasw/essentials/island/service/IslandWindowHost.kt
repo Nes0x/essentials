@@ -58,6 +58,9 @@ class IslandWindowHost(
     // Fired for touches anywhere outside the island, via FLAG_WATCH_OUTSIDE_TOUCH.
     var onSurfaceTouch: ((Boolean) -> Unit)? = null
     var onOutsideTouch: (() -> Unit)? = null
+    internal var onInteractiveBoundsChanged: (() -> Unit)? = null
+    internal var interactiveBounds: EdgeRect? = null
+        private set
 
     private val density get() = context.resources.displayMetrics.density
     private val settleTouchWindow = Runnable { layoutTouchWindow() }
@@ -250,12 +253,19 @@ class IslandWindowHost(
             width = bounds.width + touchPad * 2,
             height = bounds.height + touchPad * 2,
         )
-        if (!moved && touchAdded && touchView?.isAttachedToWindow == true) return
+        val interactive = EdgeRect(
+            draw.left + bounds.left, draw.top + bounds.top, draw.left + bounds.right, draw.top + bounds.bottom,
+        )
+        if (!moved && touchAdded && touchView?.isAttachedToWindow == true) {
+            publishInteractiveBounds(interactive)
+            return
+        }
         val view = touchView ?: View(context).also { v ->
             v.setOnTouchListener { _, event -> forward(event) }
             touchView = v
         }
         touchAdded = placeWindow(view, lp, touchAdded, "touch")
+        publishInteractiveBounds(interactive.takeIf { touchAdded })
     }
 
     private fun forward(event: MotionEvent): Boolean {
@@ -314,7 +324,14 @@ class IslandWindowHost(
         }
     }
 
+    private fun publishInteractiveBounds(bounds: EdgeRect?) {
+        if (interactiveBounds == bounds) return
+        interactiveBounds = bounds
+        onInteractiveBoundsChanged?.invoke()
+    }
+
     private fun removeTouchWindow() {
+        publishInteractiveBounds(null)
         if (!touchAdded) return
         onSurfaceTouch?.invoke(false)
         try {

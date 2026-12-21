@@ -4740,5 +4740,6 @@
     <string name="panel_left_half">Lewa połowa</string>
     <string name="panel_right_half">Prawa połowa</string>
     <string name="panel_full">Cała szerokość</string>
+    <string name="panel_show_edge">Pokaż strefę</string>
     <string name="panel_below_status">Przeciąganie tuż pod paskiem stanu</string>
 </resources>

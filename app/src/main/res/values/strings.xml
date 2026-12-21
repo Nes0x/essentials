@@ -4890,5 +4890,6 @@
     <string name="panel_left_half">Left half</string>
     <string name="panel_right_half">Right half</string>
     <string name="panel_full">Full width</string>
+    <string name="panel_show_edge">Show gesture area</string>
     <string name="panel_below_status">Start just below the status bar</string>
 </resources>

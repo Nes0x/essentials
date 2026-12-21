@@ -280,7 +280,7 @@ class IslandCoordinator(
             !isScreenOff && keyguardManager?.isKeyguardLocked != true && !isContentSuppressed &&
             !isShadeExpanded && !IslandShade.isOpen && settings.isIslandShowNotificationsEnabled() &&
             !(isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled())
-        notificationEdge.update(gestures, enabled)
+        notificationEdge.update(gestures, enabled && !textInputActive, windowHost.interactiveBounds)
     }
 
     private fun syncGestureHitbox() {
@@ -342,6 +342,7 @@ class IslandCoordinator(
         override fun onTextInputChanged(active: Boolean) {
             textInputActive = active
             windowHost.setTextInput(active)
+            syncNotificationEdge()
             val state = controller.state.value
             val replying = active && state.stage == IslandStage.Expanded &&
                 state.focusedKey == NotificationsPlugin.ITEM_KEY
@@ -802,6 +803,7 @@ class IslandCoordinator(
         val geo = geometry ?: return
         windowHost.onSurfaceTouch = ::onSurfaceTouch
         windowHost.onOutsideTouch = ::onOutsideTouch
+        windowHost.onInteractiveBoundsChanged = ::syncNotificationEdge
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
             syncNotificationEdge()
@@ -883,6 +885,7 @@ class IslandCoordinator(
         controller.onAutoExpand = { autoExpandedAt = SystemClock.uptimeMillis() }
         controller.onManualExpand = { key -> if (key == NotificationsPlugin.ITEM_KEY) notifications.beginManualReading() }
         newScope.launch { IslandPreviewRequests.queue.collect { showQueuePreview() } }
+        newScope.launch { IslandPreviewRequests.notificationEdge.collect { notificationEdge.showPreview() } }
         if (settings.isIslandSuppressSystemHeadsUpEnabled()) settings.applyHeadsUpSuppression(true)
         applyPreviewStage()
     }
