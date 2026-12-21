@@ -1,5 +1,9 @@
 package com.sameerasw.essentials.island
 
+import com.sameerasw.essentials.island.service.EdgePiece
+import com.sameerasw.essentials.island.service.EdgeRect
+import com.sameerasw.essentials.island.service.edgePieces
+import com.sameerasw.essentials.island.service.zone
 import com.sameerasw.essentials.island.service.NotificationEdgeFrame
 import com.sameerasw.essentials.island.service.notificationEdgeFrame
 import org.junit.Assert.assertEquals
@@ -19,5 +23,30 @@ class NotificationEdgeFrameTest {
         assertEquals(NotificationEdgeFrame(432, 36, 0), notificationEdgeFrame(1080, 40, 0, 36, false))
         assertNull(notificationEdgeFrame(1080, 0, 96, 36, false))
         assertNull(notificationEdgeFrame(0, 50, 96, 36, false))
+    }
+
+    @Test fun visibleIslandKeepsItsTouchesWithoutRemovingSpaceAbove() {
+        val zone = EdgeRect(0, 0, 100, 40)
+        val pill = EdgeRect(40, 10, 70, 30)
+        assertEquals(
+            mapOf(
+                EdgePiece.TOP to EdgeRect(0, 0, 100, 10),
+                EdgePiece.LEFT to EdgeRect(0, 10, 40, 30),
+                EdgePiece.RIGHT to EdgeRect(70, 10, 100, 30),
+                EdgePiece.BOTTOM to EdgeRect(0, 30, 100, 40),
+            ),
+            edgePieces(zone, pill),
+        )
+    }
+
+    @Test fun rightBelowBarRegionOnlyLosesOverlappingPixels() {
+        val zone = NotificationEdgeFrame(40, 10, 20).zone(100, right = true)
+        assertEquals(EdgeRect(60, 20, 100, 30), zone)
+        assertEquals(
+            mapOf(EdgePiece.BOTTOM to EdgeRect(60, 25, 100, 30)),
+            edgePieces(zone, EdgeRect(30, 10, 110, 25)),
+        )
+        assertEquals(mapOf(EdgePiece.TOP to zone), edgePieces(zone, EdgeRect(0, 0, 59, 50)))
+        assertEquals(emptyMap<EdgePiece, EdgeRect>(), edgePieces(zone, EdgeRect(0, 0, 100, 50)))
     }
 }

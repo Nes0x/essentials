@@ -1,5 +1,6 @@
 package com.sameerasw.essentials.ui.features.display.sheets
 
+import com.sameerasw.essentials.island.service.IslandPreviewRequests
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -268,6 +269,9 @@ private fun PanelControls() {
             Slider(value = width, onValueChange = { width = it }, valueRange = 0f..100f, steps = 9,
                 onValueChangeFinished = { update(value.copy(edge = width.toInt())) })
             if (value.edge > 0) {
+                TextButton(onClick = IslandPreviewRequests::showNotificationEdge) {
+                    Text(stringResource(R.string.panel_show_edge))
+                }
                 Row(verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
                     Text(stringResource(R.string.panel_below_status), Modifier.weight(1f))
                     Switch(value.belowStatusBar, { update(value.copy(belowStatusBar = it)) })

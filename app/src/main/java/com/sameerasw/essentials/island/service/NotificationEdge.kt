@@ -3,6 +3,8 @@ package com.sameerasw.essentials.island.service
 import android.content.Context
 import android.graphics.PixelFormat
 import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.Log
 import android.view.Gravity
 import android.view.MotionEvent
@@ -16,32 +18,77 @@ import com.sameerasw.essentials.island.model.PanelAction
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** A narrow opt-in strip. System gestures outside this window remain untouched. */
+/** Small opt-in touch windows; the visible Island keeps its own input. */
 internal class NotificationEdge(private val context: Context, private val wm: WindowManager) {
-    private var view: View? = null
-    private data class Geometry(val frame: NotificationEdgeFrame, val right: Boolean, val below: Boolean)
-    private var geometry: Geometry? = null
+    private data class Placement(val rect: EdgeRect, val bandTop: Int, val below: Boolean)
+    private data class Attached(val view: View, val placement: Placement)
+    private val strips = mutableMapOf<EdgePiece, Attached>()
+    private val highlights = mutableMapOf<EdgePiece, Attached>()
+    private val main = Handler(Looper.getMainLooper())
+    private var previewing = false
+    private val endPreview = Runnable { clearPreview() }
 
-    fun update(settings: NotificationGestures, enabled: Boolean) {
+    fun update(settings: NotificationGestures, enabled: Boolean, island: EdgeRect?) {
         if (!enabled) return remove()
         val density = context.resources.displayMetrics.density
         val display = displayTop()
-        val frame = notificationEdgeFrame(
-            display.width,
-            settings.edge,
-            display.barHeight,
-            (12 * density).roundToInt(),
-            settings.belowStatusBar,
-        ) ?: return remove()
-        val target = Geometry(frame, settings.right, settings.belowStatusBar)
-        if (geometry == target) return
-        remove()
-        val strip = View(context)
+        val frame = notificationEdgeFrame(display.width, settings.edge, display.barHeight,
+            (12 * density).roundToInt(), settings.belowStatusBar) ?: return remove()
+        val pieces = edgePieces(frame.zone(display.width, settings.right), island)
+            .mapValues { (_, rect) -> Placement(rect, frame.top, settings.belowStatusBar) }
+        sync(strips, pieces, touchable = true)
+        if (previewing) updateHighlights()
+    }
+
+    fun showPreview() {
+        if (strips.isEmpty()) return
+        previewing = true
+        updateHighlights()
+        main.removeCallbacks(endPreview)
+        main.postDelayed(endPreview, PREVIEW_MS)
+    }
+
+    private fun updateHighlights() =
+        sync(highlights, strips.mapValues { it.value.placement }, touchable = false)
+
+    private fun sync(
+        windows: MutableMap<EdgePiece, Attached>,
+        target: Map<EdgePiece, Placement>,
+        touchable: Boolean,
+    ) {
+        (windows.keys - target.keys).forEach { piece -> windows.remove(piece)?.let(::detach) }
+        for ((piece, placement) in target) {
+            val current = windows[piece]
+            if (current?.placement == placement) continue
+            val lp = params(placement, touchable)
+            if (current != null) {
+                try {
+                    wm.updateViewLayout(current.view, lp)
+                    windows[piece] = current.copy(placement = placement)
+                    continue
+                } catch (e: Exception) {
+                    Log.w(TAG, "Top-edge gesture window could not update", e)
+                    windows.remove(piece)?.let(::detach)
+                }
+            }
+            val view = if (touchable) createStrip() else View(context).apply {
+                setBackgroundColor(PREVIEW_COLOR)
+                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+            }
+            runCatching { wm.addView(view, lp) }
+                .onSuccess { windows[piece] = Attached(view, placement) }
+                .onFailure { Log.w(TAG, "Top-edge gesture window could not attach", it) }
+        }
+    }
+
+    @android.annotation.SuppressLint("ClickableViewAccessibility")
+    private fun createStrip() = View(context).apply {
+        val density = context.resources.displayMetrics.density
         val slop = ViewConfiguration.get(context).scaledTouchSlop
         var startX = 0f
         var startY = 0f
         var tracking = false
-        strip.setOnTouchListener { _, event ->
+        setOnTouchListener { _, event ->
             when (event.actionMasked) {
                 MotionEvent.ACTION_DOWN -> {
                     startX = event.rawX
@@ -61,31 +108,33 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
             }
             true
         }
-        val params = WindowManager.LayoutParams(
-            frame.width,
-            frame.height,
-            WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
+    }
+
+    private fun params(placement: Placement, touchable: Boolean): WindowManager.LayoutParams {
+        val rect = placement.rect
+        return WindowManager.LayoutParams(
+            rect.width, rect.height, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            title = TAG
-            gravity = Gravity.TOP or (if (settings.right) Gravity.RIGHT else Gravity.LEFT)
+            title = if (touchable) TAG else "NotificationEdgePreview"
+            gravity = Gravity.TOP or Gravity.LEFT
+            x = rect.left
+            if (!touchable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE
+            y = rect.top
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-                // Both modes use screen-relative coordinates, so the inset is never counted twice.
                 flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 setFitInsetsTypes(0)
                 layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS
-                y = frame.top
-            } else if (!settings.belowStatusBar) {
+            } else if (placement.below) {
+                y -= placement.bandTop // Older Android already offsets the content area.
+            } else {
                 flags = flags or WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                     layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
                 }
             }
         }
-        runCatching { wm.addView(strip, params) }
-            .onSuccess { view = strip; geometry = target }
-            .onFailure { Log.w(TAG, "Top-edge gesture window could not attach", it) }
     }
 
     private data class DisplayTop(val width: Int, val barHeight: Int)
@@ -108,13 +157,26 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
         return DisplayTop(metrics.widthPixels, barHeight)
     }
 
+    private fun detach(window: Attached) {
+        runCatching { wm.removeViewImmediate(window.view) }
+    }
+
+    private fun clearPreview() {
+        previewing = false
+        highlights.values.forEach(::detach)
+        highlights.clear()
+    }
+
     fun remove() {
-        view?.let { runCatching { wm.removeViewImmediate(it) } }
-        view = null
-        geometry = null
+        main.removeCallbacks(endPreview)
+        clearPreview()
+        strips.values.forEach(::detach)
+        strips.clear()
     }
 
     private companion object {
         const val TAG = "NotificationEdge"
+        const val PREVIEW_MS = 2500L
+        const val PREVIEW_COLOR = -2009872390
     }
 }
