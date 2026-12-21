@@ -43,6 +43,7 @@ data class ActiveNotificationAlert(
     val clearable: Boolean = true,
     val editOnly: Boolean = false,
     val sourcePostTime: Long? = null,
+    val privateOnLockScreen: Boolean = false,
 )
 
 data class ConversationMessage(

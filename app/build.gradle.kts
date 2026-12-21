@@ -124,8 +124,8 @@ android {
         applicationId = "com.sameerasw.essentials"
         minSdk = 26
         targetSdk = 37
-        versionCode = 84
-        versionName = "23.1"
+        versionCode = 85
+        versionName = "23.2"
 
         val forkBuild = providers.gradleProperty("forkBuild").orElse("0").get().toInt()
         buildConfigField("int", "FORK_BUILD", forkBuild.toString())
@@ -239,6 +239,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // The test APK shares Debug's runtime versions. Compose tests require Futures 1.2.
+    constraints {
+        add("debugImplementation", "androidx.concurrent:concurrent-futures-ktx:1.2.0")
+    }
 
     // Shizuku
     implementation(libs.shizuku.api)

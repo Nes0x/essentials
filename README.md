@@ -32,14 +32,15 @@ Update through Essentials if you already use the signed Nes0x fork. Your setting
 
 In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. If Android keeps its swipe, start just below the status bar instead. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
 
-Tap a notification icon to open it immediately. Tap a row to expand it, then tap the content to open it. Actions appear below the preview. Swipe the row or preview sideways to dismiss it.
+In the Quick panel, tap a row to expand or collapse its details. Tap the icon to open the source app. Swipe sideways to dismiss a clearable alert. The Essentials shade follows your tap-to-expand setting and offers Undo when enabled.
 
-## What’s new in version 23
+The top swipe uses the preferred panel even if you assign a different action to touch and hold. Choosing Android leaves the edge to the system. In either app panel, details stay open when the temporary status bar disappears during video playback. Back, switching apps, rotating between portrait and landscape, or locking the screen closes the panel.
 
-- **From the original Essentials:** A redesigned Brief with app search and live cards, a new media player layout, and grouped timers.
-- **In this fork:** One display rule can cover several apps, the module screen shows what gets hidden or paused, and the update screen separates fork changes from the original. The Motorola IMS/VoLTE icon can be hidden without turning off the service.
+### Group icons and new messages
 
-[Full 23.0 notes](docs/releases/23.0.md) · [Island guide](docs/ISLAND_FORK.md)
+In **Display rules**, choose an app or match the title or message. Set the group icon and choose whether new arrivals pulse for groups, individual alerts, both or neither. You can choose a different layout for the Quick panel and the Essentials carousel. Show each alert, group by app, or show only groups with at least two visible alerts. Tap a group to expand it in the panel. Tap the selected group again in the carousel to read the next message.
+
+[Island guide](docs/ISLAND_FORK.md)
 
 ## Using Island and Tasker
 

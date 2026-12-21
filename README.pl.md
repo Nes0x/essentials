@@ -32,14 +32,15 @@ Jeśli masz już podpisaną wersję Nes0x, zaktualizuj aplikację w Essentials. 
 
 W sekcji **Wyspa → Powiadomienia → Panele powiadomień i gesty** wybierz, który panel otworzy się po przytrzymaniu powiadomienia. Możesz wyłączyć otwieranie po przytrzymaniu lub przywrócić ustawienia domyślne. Dotknięcie i przesunięcie w bok działają jak zwykle. Stuknij **Wyczyść wszystko**, aby usunąć powiadomienia, które można zamknąć. Nie musisz przytrzymywać przycisku. Strefa przeciągania może obejmować lewą lub prawą połowę paska stanu albo całą jego szerokość. Jeśli Android przejmuje gest, możesz zaczynać tuż pod paskiem. Wybierz **Lewą połowę** lub **Prawą połowę**, a potem dopasuj szerokość suwakiem. Reszta paska nadal otwiera panel Androida. **Pokaż strefę gestu** na chwilę podświetla miejsce gestu, z pominięciem przycisków wyspy.
 
-Dotknięcie ikony otwiera powiadomienie od razu. Dotknij wpisu, aby go rozwinąć, a następnie treści, aby otworzyć. Akcje są pod podglądem. Przesuń wpis lub podgląd w bok, aby usunąć powiadomienie.
+W Panelu podręcznym stuknij wpis, aby rozwinąć lub zwinąć szczegóły. Stuknij ikonę, aby otworzyć aplikację źródłową. Przesuń wpis w bok, aby go usunąć, jeśli aplikacja na to pozwala. Panel Essentials uwzględnia ustawienia rozwijania po stuknięciu i cofania usunięcia.
 
-## Co nowego w wersji 23?
+Gest od góry otwiera wybrany panel, nawet jeśli przytrzymaniu przypiszesz inną akcję. Jeśli wybierzesz panel Androida, gest obsługuje system. W obu panelach aplikacji szczegóły pozostają otwarte, gdy podczas oglądania filmu znika pasek stanu. Panel zamkniesz gestem Wstecz, zmianą aplikacji, obrotem między pionem a poziomem lub zablokowaniem ekranu.
 
-- **Z oryginalnego Essentials:** Podsumowanie z wyszukiwarką aplikacji i kartami na żywo, nowy układ odtwarzacza oraz grupowanie minutników.
-- **W tym forku:** Jedna reguła może objąć kilka aplikacji. Ekran modułów wyjaśnia, co się ukryje, a co przestanie działać. Lista nowości rozdziela zmiany forka i oryginału. Na Motoroli możesz ukryć ikonę IMS/VoLTE bez wyłączania usługi.
+### Ikony grup i nowe wiadomości
 
-[Pełna lista zmian 23.0 (EN)](docs/releases/23.0.md) · [Przewodnik po wyspie (EN)](docs/ISLAND_FORK.md)
+W **Regułach wyświetlania** wybierz aplikację lub dopasuj tytuł albo treść. Wybierz ikonę grupy i zdecyduj, czy po nadejściu wiadomości mają pulsować ikony grup, pojedynczych wpisów, obu typów czy żadne. Dla Panelu podręcznego i karuzeli Essentials możesz niezależnie wybrać osobne wpisy, grupowanie według aplikacji lub same grupy z co najmniej dwoma widocznymi wpisami. Stuknij grupę w panelu, aby ją rozwinąć. W karuzeli stuknij ponownie wybraną grupę, aby przeczytać następną wiadomość.
+
+[Przewodnik po wyspie (EN)](docs/ISLAND_FORK.md)
 
 ## Wyspa i Tasker
 

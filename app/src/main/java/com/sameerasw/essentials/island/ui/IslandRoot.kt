@@ -1,6 +1,5 @@
 package com.sameerasw.essentials.island.ui
 
-import com.sameerasw.essentials.island.model.PanelAction
 import androidx.compose.animation.core.snap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
@@ -599,7 +598,7 @@ private fun IslandRootContent(
             outgoing = null
             launch { contentAlpha.animateTo(1f, motionTween(durationMillis = 180)) }
             launch { contentMotion.animateTo(0f, IslandMotion.contentSpring()) }
-            delay(IslandMotion.COLLAPSE_MS + 400L)
+            delay(IslandMotion.COLLAPSE_MS + IslandMotion.wall(400L))
             if (dragCommitted) {
                 dragCommitted = false
                 collapse.animateTo(0f, IslandMotion.settle())
@@ -1043,13 +1042,13 @@ private fun IslandRootContent(
             }
         },
     )
-    val foreignStackOwner = if (focusedItem != null && focusedItem.stack.isEmpty() && !liveFocused) {
+    val foreignStackOwner = if (focusedItem != null && focusedItem.key != NotificationsPlugin.ITEM_KEY && focusedItem.stack.isEmpty() && !liveFocused) {
         state.items.values.firstOrNull { it.key != focusedItem.key && it.stack.isNotEmpty() && !it.expandedQueueOnly }
     } else {
         null
     }
     val foreignStack = foreignStackOwner?.stack.orEmpty()
-    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, content = it.content) }
+    val fullStack = focusedItem?.stack?.takeIf { it.isNotEmpty() } ?: foreignStack.map { StackIcon(it.key, current = false, onSelect = it.onSelect, onLongPress = it.onLongPress, animateVisibility = it.animateVisibility, groupSize = it.groupSize, content = it.content) }
     val queuedIcons = when {
         stage == IslandStage.Expanded && focusedItem?.hideExpandedQueue == true -> emptyList()
         stage != IslandStage.Expanded && focusedItem?.expandedQueueOnly == true -> emptyList()
@@ -1062,7 +1061,11 @@ private fun IslandRootContent(
         liveFocused -> liveItems.filterNot { it.key == focusedItem?.key }
         else -> emptyList()
     }
-    val pillWanted = queuedIcons.isNotEmpty() || briefMore.isNotEmpty()
+    // A single group can contain several browsable messages even when no popup is waiting.
+    val showStack = if (stage == IslandStage.Expanded && focusedItem?.key == NotificationsPlugin.ITEM_KEY) {
+        fullStack.size > 1 || fullStack.singleOrNull()?.let { it.groupSize > 1 || !it.current } == true
+    } else queuedIcons.isNotEmpty()
+    val pillWanted = showStack || briefMore.isNotEmpty()
     val inlineLineQueue = spec.queueInline && stage == IslandStage.Line && queuedIcons.isNotEmpty()
     val queueShown = (stage == IslandStage.Expanded || (stage == IslandStage.Line && !spec.queueInline)) && pillWanted
     val notificationStack = focusedItem?.key == NotificationsPlugin.ITEM_KEY || foreignStackOwner?.key == NotificationsPlugin.ITEM_KEY
@@ -1437,7 +1440,7 @@ private fun IslandRootContent(
                                 (foreignStackOwner?.key ?: focusedItem?.key) == NotificationsPlugin.ITEM_KEY
                             ) {
                                 {
-                                    if (IslandShade.gestures.panel != PanelAction.QUICK) actions.onCollapse()
+                                    actions.onCollapse()
                                     IslandShade.dispatch(IslandShade.gestures.panel, surfaceTopPx - edgeShift.floatValue + liveSurfaceHeight.intValue + pillGapPx)
                                 }
                             } else {
@@ -2101,7 +2104,7 @@ private fun IslandRootContent(
                     var switchMode = downMode
                     suspend fun awaitNextContent(focused: IslandItem) {
                         quietContentChange = true
-                        val changed = withTimeoutOrNull(600L) {
+                        val changed = withTimeoutOrNull(IslandMotion.wall(600L)) {
                             snapshotFlow { currentState.focused }.first {
                                 it !== focused && (focused.contentId == null || it?.contentId != focused.contentId)
                             }
@@ -2425,7 +2428,13 @@ private fun IslandRootContent(
                         .onSizeChanged {
                             target = it
                             layerSizes[layerKey] = it
-                            if (key.stage == IslandStage.Compact) compactSize = it
+                            if (key.stage == IslandStage.Compact) {
+                                compactSize = it
+                                if (dragCommitted && previewCompactSize[0] > 0) {
+                                    previewCompactSize[0] = it.width.coerceAtLeast(minSurfaceWidth)
+                                    previewCompactSize[1] = it.height
+                                }
+                            }
                         }
                         .graphicsLayer {
                             alpha = (if (pending) 0f else contentAlpha.value) * growGate(0.3f, 0.5f) *

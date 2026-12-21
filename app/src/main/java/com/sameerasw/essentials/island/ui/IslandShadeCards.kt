@@ -287,7 +287,8 @@ private fun ShadeGroupHeader(group: ShadeGroup, first: Boolean, last: Boolean, e
             .padding(horizontal = 16.dp, vertical = 14.dp),
         verticalAlignment = Alignment.Top,
     ) {
-        ShadeIcon(newest)
+        val groupIcon = group.groupIcon
+        if (groupIcon != null) groupIcon(ICON_SIZE) else ShadeIcon(newest)
         Column(Modifier.weight(1f).padding(start = 10.dp, end = 8.dp).heightIn(min = ICON_SIZE), verticalArrangement = Arrangement.Center) {
             HeaderLine(newest.appName, newest.timestamp)
             AnimatedVisibility(

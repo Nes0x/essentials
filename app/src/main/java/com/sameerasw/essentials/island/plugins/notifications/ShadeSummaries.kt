@@ -69,12 +69,8 @@ object ShadeSummaries {
         if (signature == group.signature) return
         group.signature = signature
         group.changes++
-        val previous = summaries[key]
-        summaries[key] = if (previous == null) {
-            counted(packageName, lines, stale = true)
-        } else {
-            previous.copy(stale = true)
-        }
+        // An older sentence can quote a removed or newly hidden notification.
+        summaries[key] = counted(packageName, lines, stale = true)
         val settle = if (group.changes > 1) BUSY_SETTLE_MS else SETTLE_MS
         val app = context.applicationContext
         group.job?.cancel()

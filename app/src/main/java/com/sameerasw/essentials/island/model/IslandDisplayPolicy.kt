@@ -102,6 +102,7 @@ internal data class DisplayRule(
     val exceptions: Set<VisibilityException> = emptySet(),
     val enabled: Boolean = true,
     val grouping: NotificationGrouping = NotificationGrouping.DEFAULT,
+    val options: NotificationOptions = NotificationOptions.Default,
 ) {
     fun encode(): String = with(target) {
         val flags = if (exceptions == allVisibilityExceptions) listOf("SHOW")
@@ -110,14 +111,18 @@ internal data class DisplayRule(
             screenModes.sortedBy { it.ordinal }.joinToString(",") { it.name },
             group, source, foreground, presentation.name,
         ) +
-            flags + (if (!enabled) listOf("OFF") else emptyList()) + listOfNotNull(notificationText?.encode(), grouping.flag)).joinToString("|")
+            flags + (if (!enabled) listOf("OFF") else emptyList()) + listOfNotNull(notificationText?.encode(), grouping.flag, options.encode())).joinToString("|")
     }
 
     companion object {
         fun read(value: String?): List<DisplayRule> = value.orEmpty().lineSequence().mapNotNull { line ->
             val fields = line.split('|')
             if (fields.size < 5) return@mapNotNull null
-            val flags = fields.drop(5).filterNot { it.startsWith("TEXT:") }
+            val views = fields.drop(5).filter { it.startsWith("VIEW:") }
+            if (views.size > 1) return@mapNotNull null
+            val options = if (views.isEmpty()) NotificationOptions.Default
+                else NotificationOptions.read(views.single()) ?: return@mapNotNull null
+            val flags = fields.drop(5).filterNot { it.startsWith("TEXT:") || it.startsWith("VIEW:") }
             val textFlags = fields.drop(5).filter { it.startsWith("TEXT:") }
             if (textFlags.size > 1) return@mapNotNull null
             val notificationText = textFlags.firstOrNull()?.let {
@@ -143,8 +148,8 @@ internal data class DisplayRule(
                 .withScreenModes(modes)
             if (notificationText != null && !target.includesNotifications) return@mapNotNull null
             val grouping = groupingFlags.singleOrNull() ?: NotificationGrouping.DEFAULT
-            if (grouping != NotificationGrouping.DEFAULT && !target.includesNotifications) return@mapNotNull null
-            DisplayRule(target, style, exceptions, enabled = "OFF" !in flags, grouping = grouping)
+            if ((grouping != NotificationGrouping.DEFAULT || views.isNotEmpty()) && !target.includesNotifications) return@mapNotNull null
+            DisplayRule(target, style, exceptions, enabled = "OFF" !in flags, grouping = grouping, options = options)
         }.distinctBy { it.target }.toList()
     }
 }
@@ -234,6 +239,26 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         hiding.hidesOwner("notifications", source, foreground) &&
             resolve(NOTIFICATION_RULE_GROUP, source, foreground, landscape, fullscreen, hiding, notification) == Presentation.HIDDEN &&
             resolve(NOTIFICATION_RULE_GROUP, source, foreground, landscape, fullscreen, hiding.copy(owner = false), notification) != Presentation.HIDDEN
+
+    // A user request bypasses automatic screen suppression only. Explicit Hide and owner rules still win.
+    fun manualNotification(
+        source: String, foreground: String?, landscape: Boolean, fullscreen: Boolean,
+        hiding: IslandHiding, content: NotificationContent,
+    ) = resolve(NOTIFICATION_RULE_GROUP, source, foreground, landscape, fullscreen,
+        hiding.copy(landscape = false, fullscreen = false), content)
+
+    fun notificationOptions(
+        source: String?, foreground: String?, landscape: Boolean, fullscreen: Boolean, notification: NotificationContent,
+    ): NotificationOptions {
+        var result = NotificationOptions.Default
+        for (rule in activeRules(landscape, fullscreen)) {
+            if (rule.presentation == Presentation.HIDDEN || rule.options == NotificationOptions.Default) continue
+            if (rule.target.matches(NOTIFICATION_RULE_GROUP, source, foreground, notification)) {
+                result = result.withFallback(rule.options)
+            }
+        }
+        return result
+    }
 
     fun notificationGrouping(
         source: String?, foreground: String?, landscape: Boolean, fullscreen: Boolean, notification: NotificationContent,

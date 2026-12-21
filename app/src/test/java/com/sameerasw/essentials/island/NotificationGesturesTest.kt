@@ -13,10 +13,32 @@ import com.sameerasw.essentials.island.model.capturePanelVisibility
 import com.sameerasw.essentials.island.model.edgePanelCanStayOpen
 import com.sameerasw.essentials.island.model.PanelAction
 import com.sameerasw.essentials.ui.features.display.sheets.usesAppPanel
+import com.sameerasw.essentials.island.service.EdgeDrag
+import com.sameerasw.essentials.island.service.notificationEdgeDrag
+import com.sameerasw.essentials.island.service.notificationEdgeFrame
+import com.sameerasw.essentials.island.service.zone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NotificationGesturesTest {
+    @Test fun leftHalfInVideoFollowsThePanelAndLeavesAndroidGesturesAlone() {
+        for (width in listOf(1080, 2400)) for (barHeight in listOf(0, 96)) {
+            val fullscreen = barHeight == 0
+            for (panel in NotificationGestures.panels) {
+                val gestures = NotificationGestures(panel = panel, edge = 50, hold = PanelAction.OFF)
+                assertEquals(panel != PanelAction.SYSTEM, gestures.interceptsEdge(fullscreen, disableInFullscreen = false))
+                assertEquals(!fullscreen && panel != PanelAction.SYSTEM,
+                    gestures.interceptsEdge(fullscreen, disableInFullscreen = true))
+                val zone = notificationEdgeFrame(width, gestures.edge, barHeight, 36, false)!!.zone(width, gestures.right)
+                assertEquals(0, zone.left)
+                assertEquals(width / 2, zone.right)
+                assertEquals(EdgeDrag.OPEN, notificationEdgeDrag(18f, 90f, 72f))
+                assertEquals(panel, gestures.resolve(PanelAction.SELECTED))
+                assertEquals(PanelAction.OFF, gestures.resolve(gestures.hold))
+            }
+        }
+    }
+
     @Test fun legacyPanelSelectionOnlyChangesTheDefaultDestination() {
         for (enabled in listOf(false, true)) {
             val gestures = NotificationGestures.parse(null, enabled)

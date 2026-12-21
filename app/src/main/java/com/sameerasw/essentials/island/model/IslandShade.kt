@@ -32,7 +32,13 @@ class ShadeEntry(
 )
 
 @Immutable
-class ShadeGroup(val key: String, val entries: List<ShadeEntry>, val collapsible: Boolean, val section: ShadeSection)
+class ShadeGroup(
+    val key: String,
+    val entries: List<ShadeEntry>,
+    val collapsible: Boolean,
+    val section: ShadeSection,
+    val groupIcon: (@Composable (Dp) -> Unit)? = null,
+)
 
 enum class ShadeSection { Priority, Normal, Silent }
 
@@ -101,7 +107,7 @@ object IslandShade {
 }
 
 /** Captures the screen mode, not the list: notifications and rules can still update. */
-internal fun <T> capturePanelVisibility(fullscreenAtOpen: Boolean, visible: (T, Boolean) -> Boolean): (T) -> Boolean =
+internal fun <T, R> capturePanelVisibility(fullscreenAtOpen: Boolean, visible: (T, Boolean) -> R): (T) -> R =
     { item -> visible(item, fullscreenAtOpen) }
 
 internal fun edgePanelCanStayOpen(enabled: Boolean, screenOff: Boolean, locked: Boolean): Boolean =
