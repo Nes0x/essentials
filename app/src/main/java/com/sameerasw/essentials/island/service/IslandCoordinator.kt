@@ -169,7 +169,7 @@ class IslandCoordinator(
     private val wm by lazy { service.getSystemService(Context.WINDOW_SERVICE) as WindowManager }
     private val keyguardManager by lazy { service.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager }
     private val windowHost by lazy { IslandWindowHost(service, wm) }
-    private val notificationEdge by lazy { NotificationEdge(service, wm) }
+    private val notificationEdge by lazy { NotificationEdge(service, wm, ::canUseNotificationEdge) }
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
 
     private val controller = IslandController(
@@ -375,10 +375,26 @@ class IslandCoordinator(
     ) && settings.isIslandShowNotificationsEnabled() &&
         !(settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation())
 
+    private var statusBarWindowVisible = false
+
+    internal fun watchesNotificationStatusBar(): Boolean = running &&
+        IslandShade.gestures.edge > 0 && IslandShade.gestures.panel != PanelAction.SYSTEM &&
+        settings.isIslandShowNotificationsEnabled()
+
+    internal fun onStatusBarWindowVisibility(visible: Boolean) {
+        if (statusBarWindowVisible == visible) return
+        statusBarWindowVisible = visible
+        syncNotificationEdge()
+    }
+
+    private fun canUseNotificationEdge() = running && edgeEnabled(IslandShade.gestures) &&
+        manualPanelAvailable() && !IslandShade.isOpen && !textInputActive &&
+        statusBarAllowsNotificationEdge(windowHost.statusBarVisible(), statusBarWindowVisible)
+
     private fun syncNotificationEdge() {
         val gestures = IslandShade.gestures
-        val enabled = running && edgeEnabled(gestures) && manualPanelAvailable() && !IslandShade.isOpen
-        val zone = notificationEdge.zone(gestures, enabled && !textInputActive)
+        // Do not install any touch strip while Android still owns the bar reveal.
+        val zone = notificationEdge.zone(gestures, canUseNotificationEdge())
         windowHost.setNotificationEdgeZone(zone)
         notificationEdge.update(zone, gestures.belowStatusBar, windowHost.interactiveBounds)
     }
@@ -946,6 +962,8 @@ class IslandCoordinator(
         windowHost.onSurfaceTouch = ::onSurfaceTouch
         windowHost.onOutsideTouch = ::onOutsideTouch
         windowHost.onInteractiveBoundsChanged = ::syncNotificationEdge
+        windowHost.onStatusBarInsetsChanged = ::syncNotificationEdge
+        windowHost.canOpenNotificationEdge = ::canUseNotificationEdge
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
             if (!open) {

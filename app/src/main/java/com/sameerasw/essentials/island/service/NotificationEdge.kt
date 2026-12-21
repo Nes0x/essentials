@@ -18,7 +18,11 @@ import com.sameerasw.essentials.island.model.PanelAction
 import kotlin.math.roundToInt
 
 /** Small opt-in touch windows; the visible Island keeps its own input. */
-internal class NotificationEdge(private val context: Context, private val wm: WindowManager) {
+internal class NotificationEdge(
+    private val context: Context,
+    private val wm: WindowManager,
+    private val canOpen: () -> Boolean,
+) {
     private data class Placement(val rect: EdgeRect, val bandTop: Int, val below: Boolean)
     private data class Attached(val view: View, val placement: Placement)
     private val strips = mutableMapOf<EdgePiece, Attached>()
@@ -97,9 +101,13 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
                 MotionEvent.ACTION_DOWN -> {
                     startX = event.rawX
                     startY = event.rawY
-                    tracking = true
+                    tracking = canOpen()
                 }
                 MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (tracking) {
+                    if (!canOpen()) {
+                        tracking = false
+                        return@setOnTouchListener true
+                    }
                     when (notificationEdgeDrag(event.rawX - startX, event.rawY - startY, distance)) {
                         EdgeDrag.OPEN -> {
                             tracking = false
@@ -112,7 +120,7 @@ internal class NotificationEdge(private val context: Context, private val wm: Wi
                 }
                 else -> tracking = false
             }
-            true
+            event.actionMasked != MotionEvent.ACTION_DOWN || tracking
         }
     }
 

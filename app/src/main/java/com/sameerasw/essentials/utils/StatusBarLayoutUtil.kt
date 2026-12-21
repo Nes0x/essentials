@@ -45,6 +45,29 @@ object StatusBarLayoutUtil {
         service.serviceInfo = info
     }
 
+    /**
+     * Transient bars can be visible on screen without becoming visible in an app's insets.
+     * Use the same default display's window scan as the Island, and require a real SystemUI bar.
+     */
+    fun hasVisibleStatusBar(windows: List<AccessibilityWindowInfo>?): Boolean {
+        if (windows.isNullOrEmpty()) return false
+        val bounds = Rect()
+        return windows.any { window ->
+            if (window.type != AccessibilityWindowInfo.TYPE_SYSTEM) return@any false
+            window.getBoundsInScreen(bounds)
+            if (bounds.top != 0 || bounds.isEmpty || bounds.height() > bounds.width() / 4) return@any false
+            val root = window.root ?: return@any false
+            if (root.packageName?.toString() != SYSTEMUI || !root.isVisibleToUser) return@any false
+            val title = window.title?.toString()
+            if (title.equals("StatusBar", ignoreCase = true) || title.equals("Status bar", ignoreCase = true)) return@any true
+            BAR_VISIBILITY_IDS.any { id ->
+                visibleBounds(root, id).any { Rect.intersects(bounds, it) }
+            }
+        }
+    }
+
+    private val BAR_VISIBILITY_IDS = listOf("clock", "battery", "status_bar_contents")
+
     fun statusBarRoot(service: AccessibilityService): AccessibilityNodeInfo? {
         val windows = runCatching { service.windows }.getOrNull() ?: return null
         for (window in windows) {

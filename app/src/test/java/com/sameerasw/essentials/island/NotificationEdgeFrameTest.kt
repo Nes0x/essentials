@@ -10,6 +10,7 @@ import com.sameerasw.essentials.island.service.edgePieces
 import com.sameerasw.essentials.island.service.zone
 import com.sameerasw.essentials.island.service.NotificationEdgeFrame
 import com.sameerasw.essentials.island.service.notificationEdgeFrame
+import com.sameerasw.essentials.island.service.statusBarAllowsNotificationEdge
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertFalse
@@ -17,6 +18,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotificationEdgeFrameTest {
+    @Test fun hiddenAndUnknownBarsLeaveTheFirstSwipeToAndroid() {
+        assertFalse(statusBarAllowsNotificationEdge(insetsVisible = false, systemBarVisible = false))
+        assertFalse(statusBarAllowsNotificationEdge(insetsVisible = null, systemBarVisible = false))
+    }
+
+    @Test fun observedTransientBarEnablesTheNextSwipeAndHidingReturnsItToAndroid() {
+        assertTrue(statusBarAllowsNotificationEdge(insetsVisible = false, systemBarVisible = true))
+        assertFalse(statusBarAllowsNotificationEdge(insetsVisible = false, systemBarVisible = false))
+        assertTrue(statusBarAllowsNotificationEdge(insetsVisible = true, systemBarVisible = false))
+    }
+
     @Test fun statusBarModeCoversTheMeasuredBarOnTheChosenPartOfTheScreen() {
         assertEquals(NotificationEdgeFrame(540, 96, 0), notificationEdgeFrame(1080, 50, 96, 36, false))
     }

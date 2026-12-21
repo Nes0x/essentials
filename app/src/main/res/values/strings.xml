@@ -4880,7 +4880,7 @@
     <string name="panel_essentials">Essentials shade</string>
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
-    <string name="panel_edge_hint">Choose a side, then adjust the width with the slider. Leave part of the bar free for Android. If a swipe from the very top does not work, turn on swiping just below the status bar.</string>
+    <string name="panel_edge_hint">Choose a side and adjust the width. In full screen, the first swipe reveals the Android status bar. Swipe again while it is visible to open the panel. If Android takes the second swipe, start just below the status bar.</string>
     <string name="panel_reset">Reset panel and gestures</string>
     <string name="panel_open_notification">Open notification</string>
     <string name="panel_empty">No notifications</string>
