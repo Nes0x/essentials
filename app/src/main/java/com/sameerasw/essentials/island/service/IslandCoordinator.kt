@@ -1,6 +1,5 @@
 package com.sameerasw.essentials.island.service
 
-import com.sameerasw.essentials.island.model.PanelAction
 import com.sameerasw.essentials.island.model.NotificationGestures
 import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import android.accessibilityservice.AccessibilityService
@@ -257,6 +256,7 @@ class IslandCoordinator(
     private val isWindowSuppressed: Boolean
         get() {
             if (settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation()) return true
+            if (notifications.reading && manualPanelAvailable()) return false
             val screenHiding = defaults.copy(
                 fullscreen = hideInFullscreen(isFullscreenApp, !defaults.fullscreen, notifications.touchPaused),
             )
@@ -264,12 +264,16 @@ class IslandCoordinator(
                 !policy.canShowException(foregroundPackage, isLandscape, isFullscreenApp, screenHiding)
         }
 
-    private fun closeUnavailableEdgePanel() {
-        if (IslandShade.isOpen && IslandShade.fromEdge && !edgePanelAvailable()) IslandShade.close()
+    private fun closeUnavailablePanel() {
+        if (!manualPanelAvailable()) {
+            notifications.endReading()
+            IslandShade.close()
+        }
     }
 
-    private fun edgePanelAvailable() = edgePanelCanStayOpen(
-        enabled = settings.isIslandEnabled() && settings.isIslandShowNotificationsEnabled(),
+    private fun manualPanelAvailable() = edgePanelCanStayOpen(
+        enabled = settings.isIslandEnabled() && settings.isIslandShowNotificationsEnabled() &&
+            !isShadeExpanded && !(settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation()),
         screenOff = isScreenOff,
         locked = keyguardManager?.isKeyguardLocked == true,
     )
@@ -303,11 +307,15 @@ class IslandCoordinator(
     private fun gesturesBlockedByOrientation() =
         settings.isIslandAlwaysGesturesEnabled() && settings.isIslandAlwaysGesturesPortraitOnlyEnabled() && isLandscape
 
+    private fun edgeEnabled(gestures: NotificationGestures) = gestures.interceptsEdge(
+        fullscreen = isFullscreenApp,
+        disableInFullscreen = settings.isIslandDisableInteractionsInFullscreenEnabled(),
+    ) && settings.isIslandShowNotificationsEnabled() &&
+        !(settings.isFoldableDevice() && settings.isIslandHiddenInCurrentOrientation())
+
     private fun syncNotificationEdge() {
         val gestures = IslandShade.gestures
-        val enabled = running && gestures.edge > 0 && gestures.panel != PanelAction.SYSTEM &&
-            edgePanelAvailable() && !isContentSuppressed && !isShadeExpanded && !IslandShade.isOpen &&
-            !(isFullscreenApp && settings.isIslandDisableInteractionsInFullscreenEnabled())
+        val enabled = running && edgeEnabled(gestures) && manualPanelAvailable() && !IslandShade.isOpen
         val zone = notificationEdge.zone(gestures, enabled && !textInputActive)
         windowHost.setNotificationEdgeZone(zone)
         notificationEdge.update(zone, gestures.belowStatusBar, windowHost.interactiveBounds)
@@ -449,17 +457,22 @@ class IslandCoordinator(
         controller.replacementPopup = { source, _ ->
             if (source == notifications.id) notifications.replacementPopup() else null
         }
-        notifications.presentationFor = { alert ->
+        notifications.automaticPresentation = { alert ->
             presentation(notifications.id, alert.packageName, alert.ruleContent())
         }
-        notifications.capturePanelVisibility = {
-            // A transient status bar does not change the viewing context of an open panel.
+        notifications.capturePresentation = {
             capturePanelVisibility(isFullscreenApp) { alert: ActiveNotificationAlert, fullscreen ->
-                policy.resolve(notifications.id, alert.packageName, foregroundPackage, isLandscape,
-                    fullscreen, defaults, alert.ruleContent()) != Presentation.HIDDEN
+                policy.manualNotification(alert.packageName, foregroundPackage, isLandscape,
+                    fullscreen, defaults, alert.ruleContent())
             }
         }
-        notifications.edgePanelAvailable = ::edgePanelAvailable
+        notifications.captureGrouping = {
+            capturePanelVisibility(isFullscreenApp) { alert: ActiveNotificationAlert, fullscreen ->
+                policy.notificationGrouping(alert.packageName, foregroundPackage, isLandscape, fullscreen, alert.ruleContent())
+            }
+        }
+        notifications.onReadingEnded = { if (running && isFullscreenApp) updateState() }
+        notifications.manualPanelAvailable = ::manualPanelAvailable
         notifications.groupingFor = { alert ->
             policy.notificationGrouping(alert.packageName, foregroundPackage, isLandscape, isFullscreenApp, alert.ruleContent())
         }
@@ -560,10 +573,10 @@ class IslandCoordinator(
     fun updateState() {
         mainHandler.post {
             if (!settings.isIslandEnabled()) controller.restoreIsland()
-            closeUnavailableEdgePanel()
-            // Keep the notification host alive, not the Island UI, for a panel already open.
-            val edgePanelOpen = IslandShade.isOpen && IslandShade.fromEdge
-            val shouldRun = settings.isIslandEnabled() && (!isWindowSuppressed || edgePanelOpen)
+            closeUnavailablePanel()
+            // An opted-in edge needs its listener even when automatic previews are suppressed.
+            val shouldRun = settings.isIslandEnabled() && (!isWindowSuppressed || IslandShade.isOpen ||
+                edgeEnabled(if (running) IslandShade.gestures else NotificationGestures.load(settings)))
             if (shouldRun) start() else stop(animate = true)
             if (running) {
                 applyConfig()
@@ -622,8 +635,9 @@ class IslandCoordinator(
         pendingPackage = null
         if (isTransientPackage(packageName) || foregroundPackage == packageName) return@Runnable
         val wasSuppressed = isWindowSuppressed
-        foregroundPackage = packageName
+        notifications.endReading()
         IslandShade.close()
+        foregroundPackage = packageName
         refreshRules()
         if (wasSuppressed != isWindowSuppressed) updateState()
         onLauncher = packageName in launcherPackages
@@ -631,7 +645,6 @@ class IslandCoordinator(
     }
 
     fun onForegroundPackage(packageName: String) {
-        if (IslandShade.isOpen && packageName == service.packageName) return
         if (isTransientPackage(packageName) || pendingPackage == packageName) return
         pendingPackage = packageName
         mainHandler.removeCallbacks(applyForegroundPackage)
@@ -659,7 +672,7 @@ class IslandCoordinator(
             packageName == Settings.Secure.getString(service.contentResolver, Settings.Secure.DEFAULT_INPUT_METHOD)?.substringBefore('/')
 
     private fun applyVisibilityRules() {
-        closeUnavailableEdgePanel()
+        closeUnavailablePanel()
         val entries = IslandPriorityEntries.entries(ProviderPriorities.entries(service, settings)).map { it.id to it.pluginIds } +
             (CALLS_ENTRY to setOf("call")) +
             (BriefPlugin.ITEM_KEY to setOf(BriefPlugin.ITEM_KEY))
@@ -772,7 +785,8 @@ class IslandCoordinator(
         defaults = readHiding()
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape != isLandscape) {
-            if (IslandShade.fromEdge) IslandShade.close()
+            notifications.endReading()
+            IslandShade.close()
             isLandscape = landscape
             refreshRules()
             applyVisibilityRules()
@@ -812,7 +826,7 @@ class IslandCoordinator(
 
     private var attachRetries = 0
     private val attachRetry = Runnable {
-        if (!running && settings.isIslandEnabled() && !isWindowSuppressed) start()
+        if (!running && settings.isIslandEnabled()) updateState()
     }
 
     private fun scheduleAttachRetry() {
@@ -857,10 +871,10 @@ class IslandCoordinator(
             syncNotificationEdge()
             when {
                 open -> showShade()
-                IslandShade.quick -> shadeWindow.dismiss()
+                IslandShade.quick || !manualPanelAvailable() -> shadeWindow.dismiss()
                 else -> shadeWindow.setInteractive(false)
             }
-            if (IslandShade.fromEdge && isWindowSuppressed) updateState()
+            if (!open && isWindowSuppressed) updateState()
         }
         val attached = windowHost.attach(geo) {
             val state by controller.state.collectAsState()
@@ -1146,12 +1160,12 @@ class IslandCoordinator(
         }
     }
 
-    private val edgeQuickPanelItem = IslandItem(
+    private val quickPanelItem = IslandItem(
         key = "notification_edge_quick_panel",
         priority = IslandPriority.NOTIFICATION,
         placement = CompactPlacement.Dynamic,
         compact = emptyList(),
-        expanded = ExpandedContent { notifications.EdgeQuickPanel(it) },
+        expanded = ExpandedContent { notifications.QuickPanel(it) },
     )
 
     private fun showShade() {
@@ -1164,9 +1178,9 @@ class IslandCoordinator(
                 (service.resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
             else -> true
         }
+        // An exiting shade still owns its old composition and gesture state.
+        shadeWindow.dismiss()
         if (IslandShade.quick) {
-            // The chosen Quick layout can open without expanding an automatic Island item.
-            shadeWindow.dismiss()
             val panelSpec = layout.copy(cameraAnchor = CameraAnchor.Center, cameraPresence = 0f)
             shadeWindow.show(topPx) {
                 IslandThemed {
@@ -1185,7 +1199,7 @@ class IslandCoordinator(
                                 .clip(RoundedCornerShape(panelSpec.expandedCorner)).background(Color.Black),
                         ) {
                             ExpandedHost(
-                                edgeQuickPanelItem, panelSpec,
+                                quickPanelItem, panelSpec,
                                 onCollapse = IslandShade::close,
                                 onDismiss = IslandShade::close,
                                 onOpen = {},
@@ -1486,7 +1500,7 @@ class IslandCoordinator(
     private var lastContentSuppressed = false
 
     private fun applySuppression() {
-        closeUnavailableEdgePanel()
+        closeUnavailablePanel()
         val contentSuppressed = isContentSuppressed
         if (contentSuppressed != lastContentSuppressed) {
             lastContentSuppressed = contentSuppressed
@@ -1536,7 +1550,7 @@ class IslandCoordinator(
         key ?: return
         if (key == NotificationGestures.KEY) {
             IslandShade.gestures = NotificationGestures.load(settings)
-            applyVisibilityRules()
+            updateState()
             return
         }
         val baseKey = key.substringBefore('@')
@@ -1577,7 +1591,7 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_HIDE_WHEN_SCREEN_OFF, SettingsRepository.KEY_ISLAND_SHOW_WHEN -> applySuppression()
             in LAUNCHER_ONLY_KEYS, SettingsRepository.KEY_ISLAND_PROVIDERS_LAUNCHER_ONLY -> applyVisibilityRules()
             SettingsRepository.KEY_ISLAND_PROVIDERS_ON_UPDATE, SettingsRepository.KEY_ISLAND_PEEK_DURATION_MS -> applyUpdateOnly()
-            SettingsRepository.KEY_ISLAND_SHOW_NOTIFICATIONS -> syncNotificationEdge()
+            SettingsRepository.KEY_ISLAND_SHOW_NOTIFICATIONS -> updateState()
             SettingsRepository.KEY_ISLAND_HIDE_ON_SHADE -> applySuppression()
             SettingsRepository.KEY_ISLAND_PREVIEW_RING -> if (running) applyPreviewRing()
             SettingsRepository.KEY_ISLAND_PREVIEW_STAGE -> applyPreviewStage()

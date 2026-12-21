@@ -1154,7 +1154,7 @@ class NotificationListener : NotificationListenerService() {
         }
 
         val bubble = bubbleDisposition(sbn)
-        if (isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
+        if (sbn.notification.visibility == Notification.VISIBILITY_SECRET || isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
             alertDeliveries.invalidate(sbn.key)
             // Checked before the repost filter: opening a bubble only flips a flag, so the update looks like an unchanged repost
             notifyAlertRemoved(sbn.key)
@@ -2198,7 +2198,8 @@ class NotificationListener : NotificationListenerService() {
     }
 
     private fun hubAlertOf(sbn: StatusBarNotification, rankingMap: RankingMap?): ActiveNotificationAlert? {
-        if (sbn.packageName == packageName || !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
+        if (sbn.packageName == packageName || sbn.notification.visibility == Notification.VISIBILITY_SECRET ||
+            !hasReadableExtras(sbn) || isMediaNotification(sbn)) return null
         if (isHandledAsProgress(sbn) || isShownByDedicatedFeature(sbn) || bubbleDisposition(sbn) == BubbleDisposition.HIDE) return null
         if ((sbn.notification.flags and Notification.FLAG_GROUP_SUMMARY) != 0 && !isStandaloneSummary(sbn)) return null
         val silent = isSilentNotification(sbn, rankingMap)
@@ -2600,6 +2601,7 @@ class NotificationListener : NotificationListenerService() {
             icon = bitmap,
             contentIntent = notif.contentIntent,
             clearable = sbn.isClearable,
+            privateOnLockScreen = notif.visibility == Notification.VISIBILITY_PRIVATE,
             sourcePostTime = sbn.postTime,
             autoCancel = (notif.flags and Notification.FLAG_AUTO_CANCEL) != 0,
             appColor = appColor,

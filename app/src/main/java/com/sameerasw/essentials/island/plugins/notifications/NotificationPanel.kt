@@ -131,13 +131,12 @@ internal fun NotificationPanel(
                                 change.consume()
                                 drag += dx
                             }
-                        }
-                        .clickable(enabled = expanded, onClickLabel = openLabel) { open(alert) },
+                        },
                 ) {
                     Row(
                         Modifier.fillMaxWidth()
                             .clickable {
-                                if (expanded) open(alert) else expandedKey = alert.key
+                                expandedKey = togglePanelExpandedKey(expandedKey, alert.key)
                             }
                             .heightIn(min = 64.dp).padding(horizontal = inset),
                         verticalAlignment = Alignment.CenterVertically,

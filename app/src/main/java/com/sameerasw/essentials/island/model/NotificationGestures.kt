@@ -13,6 +13,9 @@ internal data class NotificationGestures(
 ) {
     fun resolve(action: PanelAction) = if (action == PanelAction.SELECTED) panel else action
 
+    fun interceptsEdge(fullscreen: Boolean, disableInFullscreen: Boolean) =
+        edge > 0 && panel != PanelAction.SYSTEM && !(fullscreen && disableInFullscreen)
+
     // Keep the retired tap and swipe slots for readers of the v1 preference.
     fun encode(): String =
         listOf(panel, PanelAction.DEFAULT, hold, PanelAction.DEFAULT, edge, right, belowStatusBar).joinToString(",")

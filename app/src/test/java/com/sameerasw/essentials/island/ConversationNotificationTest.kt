@@ -14,6 +14,11 @@ import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.model.QueueOverflow
 import com.sameerasw.essentials.island.ui.queueVisible
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
+import com.sameerasw.essentials.island.plugins.notifications.shadeBucket
+import com.sameerasw.essentials.island.plugins.notifications.samePanelVersion
+import com.sameerasw.essentials.island.plugins.notifications.NotificationReading
+import com.sameerasw.essentials.island.model.capturePanelVisibility
+import com.sameerasw.essentials.island.model.NotificationGrouping
 import com.sameerasw.essentials.island.plugins.notifications.togglePanelExpandedKey
 import com.sameerasw.essentials.island.plugins.notifications.ConversationGrouping
 import com.sameerasw.essentials.island.plugins.notifications.DeferredNotificationQueue
@@ -49,6 +54,36 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun readingKeepsOnlyTheOpenedKeyAndRechecksReplacementsWhenTheBarHides() {
+        var fullscreen = false
+        val style = { alert: ActiveNotificationAlert, full: Boolean ->
+            if (full || alert.text == "private") Presentation.HIDDEN else Presentation.NORMAL
+        }
+        val reading = NotificationReading(first.key, capturePanelVisibility(fullscreen, style))
+        fullscreen = true
+        val automatic = { alert: ActiveNotificationAlert -> style(alert, fullscreen) }
+        assertEquals(Presentation.HIDDEN, automatic(first))
+        assertEquals(Presentation.NORMAL, reading.resolve(first.copy(text = "edited"), automatic))
+        assertEquals(Presentation.HIDDEN, reading.resolve(first.copy(text = "private"), automatic))
+        assertEquals(Presentation.HIDDEN, reading.resolve(first.copy(key = "other"), automatic))
+    }
+
+    @Test fun undoWindowDoesNotDismissAnEditWithTheSameKeyAndTimestamp() {
+        assertTrue(first.samePanelVersion(first.copy()))
+        assertFalse(first.samePanelVersion(first.copy(text = "Edited")))
+        assertFalse(first.samePanelVersion(first.copy(sourcePostTime = 123)))
+        assertFalse(first.samePanelVersion(first.copy(clearable = false)))
+        assertFalse(first.samePanelVersion(null))
+    }
+
+    @Test fun separateRowsFromTheSameAppStayOutOfTheShadeGroup() {
+        val other = first.copy(key = "other")
+        val grouped = first.shadeBucket(NotificationGrouping.GROUP)
+        assertEquals(grouped, other.shadeBucket(NotificationGrouping.DEFAULT))
+        assertTrue(grouped != other.shadeBucket(NotificationGrouping.SEPARATE))
+        assertTrue(first.shadeBucket(NotificationGrouping.SEPARATE) != other.shadeBucket(NotificationGrouping.SEPARATE))
+    }
 
     @Test fun matchingMessageCanBeHiddenWithoutReplacingAVisibleMessageFromTheSameApp() {
         val shown = first.copy(conversationId = "thread", key = "shown", text = "Hello")
@@ -390,9 +425,9 @@ class ConversationNotificationTest {
         }
 
         assertEquals(mail, view.selected)
-        assertTrue(shouldCollapseHiddenNotification(first, showing = true, isVisible = visible))
-        assertFalse(shouldCollapseHiddenNotification(mail, showing = true, isVisible = visible))
-        assertFalse(shouldCollapseHiddenNotification(first, showing = false, isVisible = visible))
+        assertTrue(shouldCollapseHiddenNotification(showing = true, hidden = !visible(first)))
+        assertFalse(shouldCollapseHiddenNotification(showing = true, hidden = !visible(mail)))
+        assertFalse(shouldCollapseHiddenNotification(showing = false, hidden = !visible(first)))
     }
 
     @Test fun unchangedForegroundRulesKeepTheSameViewAndHiddenEntriesCannotAdvance() {

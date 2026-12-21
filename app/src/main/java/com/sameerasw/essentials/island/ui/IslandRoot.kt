@@ -1,6 +1,5 @@
 package com.sameerasw.essentials.island.ui
 
-import com.sameerasw.essentials.island.model.PanelAction
 import androidx.compose.animation.core.snap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
@@ -1437,7 +1436,7 @@ private fun IslandRootContent(
                                 (foreignStackOwner?.key ?: focusedItem?.key) == NotificationsPlugin.ITEM_KEY
                             ) {
                                 {
-                                    if (IslandShade.gestures.panel != PanelAction.QUICK) actions.onCollapse()
+                                    actions.onCollapse()
                                     IslandShade.dispatch(IslandShade.gestures.panel, surfaceTopPx - edgeShift.floatValue + liveSurfaceHeight.intValue + pillGapPx)
                                 }
                             } else {

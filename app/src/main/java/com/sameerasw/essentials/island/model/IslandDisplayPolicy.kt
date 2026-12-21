@@ -235,6 +235,13 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
             resolve(NOTIFICATION_RULE_GROUP, source, foreground, landscape, fullscreen, hiding, notification) == Presentation.HIDDEN &&
             resolve(NOTIFICATION_RULE_GROUP, source, foreground, landscape, fullscreen, hiding.copy(owner = false), notification) != Presentation.HIDDEN
 
+    // A user request bypasses automatic screen suppression only. Explicit Hide and owner rules still win.
+    fun manualNotification(
+        source: String, foreground: String?, landscape: Boolean, fullscreen: Boolean,
+        hiding: IslandHiding, content: NotificationContent,
+    ) = resolve(NOTIFICATION_RULE_GROUP, source, foreground, landscape, fullscreen,
+        hiding.copy(landscape = false, fullscreen = false), content)
+
     fun notificationGrouping(
         source: String?, foreground: String?, landscape: Boolean, fullscreen: Boolean, notification: NotificationContent,
     ): NotificationGrouping = activeRules(landscape, fullscreen).firstOrNull {

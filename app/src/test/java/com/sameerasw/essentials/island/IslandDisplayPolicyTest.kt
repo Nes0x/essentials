@@ -13,6 +13,47 @@ class IslandDisplayPolicyTest {
         DisplayRule(RuleTarget(ScreenMode.BOTH, "notifications", "chat", "game"), Presentation.NORMAL),
     )
 
+    @Test fun manualVideoPanelIgnoresPreviewSuppressionButKeepsOwnerTextAndGroupingRules() {
+        val video = "com.google.android.youtube"
+        val target = RuleTarget(ScreenMode.ALWAYS, "notifications", "chat")
+        val title = NotificationTextCondition(NotificationTextField.TITLE, NotificationTextMatch.EXACT, "Private")
+        val body = NotificationTextCondition(NotificationTextField.BODY, NotificationTextMatch.CONTAINS, "invoice")
+        val policy = IslandDisplayPolicy(listOf(
+            DisplayRule(target, Presentation.COMPACT, grouping = NotificationGrouping.GROUP),
+            DisplayRule(target.copy(notificationText = title), Presentation.HIDDEN),
+            DisplayRule(target.copy(notificationText = body), Presentation.LINE, grouping = NotificationGrouping.SEPARATE),
+            DisplayRule(target.copy(mode = ScreenMode.BOTH), Presentation.EXPANDED),
+        ))
+        val hiding = IslandHiding(landscape = true, fullscreen = true, owner = true)
+        val message = NotificationContent("Mail", "INVOICE ready")
+        for (landscape in listOf(false, true)) for (fullscreen in listOf(false, true)) {
+            val panel = capturePanelVisibility(fullscreen) { content: NotificationContent, mode ->
+                policy.manualNotification("chat", video, landscape, mode, hiding, content)
+            }
+            assertEquals(Presentation.LINE, panel(message))
+            assertEquals(Presentation.HIDDEN, panel(NotificationContent("private", "unread")))
+            assertEquals(Presentation.HIDDEN, policy.manualNotification(video, video, landscape, fullscreen, hiding, message))
+            assertEquals(NotificationGrouping.SEPARATE, policy.notificationGrouping("chat", video, landscape, fullscreen, message))
+            assertEquals(if (landscape || fullscreen) Presentation.HIDDEN else Presentation.LINE,
+                policy.resolve("notifications", "chat", video, landscape, fullscreen, hiding, message))
+        }
+    }
+
+    @Test fun transientBarDoesNotRegroupAnOpenList() {
+        val content = NotificationContent("Chat", "Hi")
+        val policy = IslandDisplayPolicy(listOf(
+            DisplayRule(RuleTarget(ScreenMode.FULLSCREEN), Presentation.NORMAL, grouping = NotificationGrouping.GROUP),
+            DisplayRule(RuleTarget(ScreenMode.WINDOWED), Presentation.NORMAL, grouping = NotificationGrouping.SEPARATE),
+        ))
+        var fullscreen = false
+        val group = capturePanelVisibility(fullscreen) { source: String, mode ->
+            policy.notificationGrouping(source, "video", true, mode, content)
+        }
+        fullscreen = true
+        assertEquals(NotificationGrouping.GROUP, policy.notificationGrouping("chat", "video", true, fullscreen, content))
+        assertEquals(NotificationGrouping.SEPARATE, group("chat"))
+    }
+
     @Test fun groupingIsIndependentFromPresentationAndKeepsExistingRulesUnchanged() {
         val general = RuleTarget(ScreenMode.ALWAYS, group = "notifications", source = "chat")
         val specific = RuleTarget(

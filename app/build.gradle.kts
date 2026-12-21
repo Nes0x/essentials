@@ -239,6 +239,10 @@ dependencies {
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     debugImplementation(libs.androidx.compose.ui.tooling)
     debugImplementation(libs.androidx.compose.ui.test.manifest)
+    // The test APK shares Debug's runtime versions. Compose tests require Futures 1.2.
+    constraints {
+        add("debugImplementation", "androidx.concurrent:concurrent-futures-ktx:1.2.0")
+    }
 
     // Shizuku
     implementation(libs.shizuku.api)

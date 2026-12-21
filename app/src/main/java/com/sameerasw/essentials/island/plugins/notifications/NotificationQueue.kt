@@ -2,7 +2,17 @@ package com.sameerasw.essentials.island.plugins.notifications
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.isSameConversation
+import com.sameerasw.essentials.island.model.NotificationGrouping
 import com.sameerasw.essentials.island.model.Presentation
+
+/** Only the explicitly opened key may keep its screen mode across transient bar changes. */
+internal class NotificationReading(
+    val key: String,
+    private val presentation: (ActiveNotificationAlert) -> Presentation,
+) {
+    fun resolve(alert: ActiveNotificationAlert, automatic: (ActiveNotificationAlert) -> Presentation) =
+        if (key == alert.key) presentation(alert) else automatic(alert)
+}
 
 /** Keep visibility separate from notification lifetime. Only visible changes require new icons. */
 internal data class NotificationView(
@@ -115,6 +125,9 @@ internal class NotificationStrip(private val grouping: ConversationGrouping) {
     fun clear() = order.clear()
 }
 
+internal fun ActiveNotificationAlert.shadeBucket(grouping: NotificationGrouping) =
+    if (grouping == NotificationGrouping.SEPARATE) "key:$key" else "app:$packageName"
+
 internal val ActiveNotificationAlert.panelClearable: Boolean
     get() = clearable && !ongoing
 
@@ -128,11 +141,14 @@ internal fun List<ActiveNotificationAlert>.panelClearKeys(current: List<ActiveNo
 internal fun notificationQueueLimit(hub: Boolean, queue: Boolean, maxQueue: Int, maxHub: Int): Int =
     if (hub) maxHub else if (queue) maxQueue else 1
 
-internal fun shouldCollapseHiddenNotification(
-    current: ActiveNotificationAlert?,
-    showing: Boolean,
-    isVisible: (ActiveNotificationAlert) -> Boolean,
-): Boolean = showing && current != null && !isVisible(current)
+/** Android edits can keep the original display timestamp and notification key. */
+internal fun ActiveNotificationAlert.samePanelVersion(other: ActiveNotificationAlert?) =
+    other != null && key == other.key && packageName == other.packageName &&
+        sourcePostTime == other.sourcePostTime && timestamp == other.timestamp &&
+        title == other.title && text == other.text && expandedText == other.expandedText &&
+        panelClearable && other.panelClearable
+
+internal fun shouldCollapseHiddenNotification(showing: Boolean, hidden: Boolean) = showing && hidden
 
 /** Preserve the seen state when a quiet conversation update replaces its Android key. */
 internal fun MutableSet<String>.transferSeenKey(previous: String, next: String) {
