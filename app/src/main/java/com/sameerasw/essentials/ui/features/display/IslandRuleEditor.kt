@@ -204,6 +204,16 @@ private fun IslandRuleContent(
     val pulseTitle = stringResource(R.string.island_rule_pulse)
     val panelTitle = stringResource(R.string.island_rule_panel_layout)
     val carouselTitle = stringResource(R.string.island_rule_carousel_layout)
+    fun NotificationOptions.summary() = listOfNotNull(
+        when (icon) {
+            GroupIcon.DEFAULT -> null
+            GroupIcon.APP -> "$iconTitle · ${resources.getQuantityString(R.plurals.island_rule_app_icon_from, appIconMinCount, appIconMinCount)}"
+            GroupIcon.NOTIFICATION -> "$iconTitle · ${icons.getValue(icon)}"
+        },
+        if (pulse != ArrivalPulse.DEFAULT) "$pulseTitle · ${pulses.getValue(pulse)}" else null,
+        if (panel != NotificationLayout.DEFAULT) "$panelTitle · ${layouts.getValue(panel)}" else null,
+        if (carousel != NotificationLayout.DEFAULT) "$carouselTitle · ${layouts.getValue(carousel)}" else null,
+    ).joinToString("\n").takeIf { it.isNotBlank() }
     val groupingLabel = stringResource(R.string.island_rule_grouping)
     val sourceLabel = stringResource(R.string.island_rule_source)
     val foregroundLabel = stringResource(R.string.island_rule_foreground)
