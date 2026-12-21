@@ -4880,7 +4880,7 @@
     <string name="panel_essentials">Essentials shade</string>
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
-    <string name="panel_edge_hint">Choose a side and adjust the width. In full screen, the first swipe reveals the Android status bar. Swipe again while it is visible to open the panel. If Android takes the second swipe, start just below the status bar.</string>
+    <string name="panel_edge_hint">Choose the side and width for Essentials. Leave the other side for Android. Starting below the bar leaves the exact top edge to Android.</string>
     <string name="panel_reset">Reset panel and gestures</string>
     <string name="panel_open_notification">Open notification</string>
     <string name="panel_empty">No notifications</string>
@@ -4888,6 +4888,10 @@
     <string name="panel_right_half">Right half</string>
     <string name="panel_full">Full width</string>
     <string name="panel_show_edge">Show gesture area</string>
+    <string name="panel_edge_start">Start of the swipe</string>
+    <string name="panel_edge_start_auto">Automatic (below the bar in landscape)</string>
+    <string name="panel_edge_start_top">At the top edge</string>
+    <string name="panel_edge_start_below">Below the status bar</string>
     <string name="panel_below_status">Start just below the status bar</string>
     <string name="island_screen_recording">Screen recording</string>
     <string name="island_settings_layout">Layout and appearance</string>

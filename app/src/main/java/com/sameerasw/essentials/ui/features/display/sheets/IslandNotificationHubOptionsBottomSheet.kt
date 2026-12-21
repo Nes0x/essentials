@@ -24,6 +24,7 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.island.model.NotificationEdgeStart
 import com.sameerasw.essentials.island.model.NotificationGestures
 import com.sameerasw.essentials.island.model.PanelAction
 import com.sameerasw.essentials.island.model.QueueOverflow
@@ -305,10 +306,15 @@ private fun PanelControls(value: NotificationGestures, update: (NotificationGest
                 }
             }
             if (value.edge > 0) {
-                IconToggleItem(
-                    title = stringResource(R.string.panel_below_status),
-                    isChecked = value.belowStatusBar,
-                    onCheckedChange = { update(value.copy(belowStatusBar = it)) },
+                IslandModeDropdownItem(
+                    title = stringResource(R.string.panel_edge_start),
+                    selected = value.edgeStart,
+                    options = listOf(
+                        NotificationEdgeStart.AUTO to stringResource(R.string.panel_edge_start_auto),
+                        NotificationEdgeStart.TOP to stringResource(R.string.panel_edge_start_top),
+                        NotificationEdgeStart.BELOW to stringResource(R.string.panel_edge_start_below),
+                    ),
+                    onSelected = { update(value.copy(edgeStart = it)) },
                 )
                 IconToggleItem(
                     iconRes = R.drawable.rounded_visibility_24,

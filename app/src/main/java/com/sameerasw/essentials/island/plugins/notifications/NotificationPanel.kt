@@ -31,12 +31,14 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
@@ -68,11 +70,19 @@ internal fun NotificationPanel(
     open: (ActiveNotificationAlert) -> Unit,
     icon: @Composable (NotificationSlot) -> Unit,
 ) {
-    val rows = slots.flatMap { it.members }
+    val rows = remember(slots) { slots.flatMap { it.members } }
     val openGroups = remember { mutableStateMapOf<String, Boolean>() }
-    val shown = slots.flatMap { slot ->
-        if (slot.grouped && openGroups[slot.key] == true) listOf(slot) + slot.members.map { NotificationSlot(listOf(it)) }
-        else listOf(slot)
+    val shown by remember(slots) {
+        derivedStateOf {
+            buildList {
+                slots.forEach { slot ->
+                    add(slot)
+                    if (slot.grouped && openGroups[slot.key] == true) {
+                        slot.members.forEach { add(NotificationSlot(listOf(it))) }
+                    }
+                }
+            }
+        }
     }
     var expandedKey by remember { mutableStateOf<String?>(null) }
     val rowKeys = remember(rows) { rows.map { it.key } }
@@ -81,7 +91,7 @@ internal fun NotificationPanel(
     }
     val spec = scope.spec
     val inset = spec.expandedPadding + spec.expandedCorner * 0.35f
-    val canClear = rows.any { it.panelClearable }
+    val canClear = remember(rows) { rows.any { it.panelClearable } }
     val maxListHeight = if (spec.maxExpandedHeight == Dp.Unspecified) 264.dp else {
         val chrome = spec.expandedOutset * 2 + spec.expandedTopPadding + spec.compactHeight +
             spec.expandedBottomPadding + (if (canClear) 48.dp else 0.dp)
@@ -138,7 +148,9 @@ internal fun NotificationPanel(
                     return@items
                 }
                 val title = alert.title.ifBlank { alert.appName ?: alert.packageName }
-                val expanded = expandedKey == alert.key
+                val expanded by remember(alert.key) {
+                    derivedStateOf(structuralEqualityPolicy()) { expandedKey == alert.key }
+                }
                 val preview = alert.text.ifBlank { alert.expandedText.orEmpty() }
                 var drag by remember { mutableFloatStateOf(0f) }
                 val clear by rememberUpdatedState { onClear(listOf(alert)) }

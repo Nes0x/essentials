@@ -31,6 +31,26 @@ class NotificationEdgeFrameTest {
         assertEquals(NotificationEdgeMode.OFF, notificationEdgeMode(false, true, true))
     }
 
+    @Test fun separatedRegionIsReadyBeforeTheBarAppearsAndMirrorsUserChoice() {
+        assertEquals(NotificationEdgeMode.ARMED, notificationEdgeMode(true, false, false, belowStatusBar = true))
+        assertEquals(NotificationEdgeMode.ARMED, notificationEdgeMode(true, true, true, belowStatusBar = true))
+        assertEquals(NotificationEdgeMode.OFF, notificationEdgeMode(false, false, false, belowStatusBar = true))
+
+        val barBottom = 96
+        val frame = notificationEdgeFrame(1080, 50, barBottom, 36, true)!!
+        val left = frame.zone(1080, right = false)
+        val right = frame.zone(1080, right = true)
+        val island = EdgeRect(400, 90, 680, 125)
+        assertEquals(EdgeRect(0, barBottom, 540, 132), left)
+        assertEquals(EdgeRect(540, barBottom, 1080, 132), right)
+        assertFalse(left.acceptsNotificationIconPull(100f, 0f))
+        assertFalse(left.acceptsNotificationIconPull(900f, 100f))
+        assertFalse(right.acceptsNotificationIconPull(100f, 100f))
+        assertTrue(edgePieces(left, island).values.none {
+            it.left < island.right && it.right > island.left && it.top < island.bottom && it.bottom > island.top
+        })
+    }
+
     @Test fun hiddenAndUnknownBarsLeaveTheFirstSwipeToAndroid() {
         assertFalse(statusBarAllowsNotificationEdge(insetsVisible = false, systemBarVisible = false))
         assertFalse(statusBarAllowsNotificationEdge(insetsVisible = null, systemBarVisible = false))

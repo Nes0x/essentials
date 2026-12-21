@@ -4730,7 +4730,7 @@
     <string name="panel_essentials">Kurtyna Essentials</string>
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
-    <string name="panel_edge_hint">Wybierz stronę i dopasuj szerokość. Na pełnym ekranie pierwszy gest pokazuje pasek stanu Androida. Przeciągnij ponownie, gdy pasek jest widoczny, aby otworzyć panel. Jeśli drugi gest przejmuje Android, zacznij tuż pod paskiem stanu.</string>
+    <string name="panel_edge_hint">Wybierz stronę i szerokość strefy Essentials. Reszta zostaje dla Androida. Gdy zaczynasz pod paskiem, samą górną krawędź obsługuje Android.</string>
     <string name="panel_reset">Przywróć domyślny panel i gesty</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
     <string name="panel_empty">Brak powiadomień</string>
@@ -4738,6 +4738,10 @@
     <string name="panel_right_half">Prawa połowa</string>
     <string name="panel_full">Cała szerokość</string>
     <string name="panel_show_edge">Pokaż strefę gestu</string>
+    <string name="panel_edge_start">Miejsce rozpoczęcia gestu</string>
+    <string name="panel_edge_start_auto">Automatycznie (w poziomie pod paskiem)</string>
+    <string name="panel_edge_start_top">Od górnej krawędzi</string>
+    <string name="panel_edge_start_below">Tuż pod paskiem stanu</string>
     <string name="panel_below_status">Przeciąganie tuż pod paskiem stanu</string>
     <string name="island_screen_recording">Nagrywanie ekranu</string>
     <string name="island_settings_layout">Układ i wygląd</string>

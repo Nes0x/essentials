@@ -3,22 +3,27 @@ package com.sameerasw.essentials.island.model
 import com.sameerasw.essentials.data.repository.SettingsRepository
 
 internal enum class PanelAction { DEFAULT, SELECTED, QUICK, ESSENTIALS, SYSTEM, OFF }
+internal enum class NotificationEdgeStart { AUTO, TOP, BELOW }
 
 internal data class NotificationGestures(
     val panel: PanelAction = PanelAction.ESSENTIALS,
     val hold: PanelAction = PanelAction.SELECTED,
     val edge: Int = 0,
     val right: Boolean = false,
-    val belowStatusBar: Boolean = false,
+    val edgeStart: NotificationEdgeStart = NotificationEdgeStart.AUTO,
 ) {
     fun resolve(action: PanelAction) = if (action == PanelAction.SELECTED) panel else action
 
     fun interceptsEdge(fullscreen: Boolean, disableInFullscreen: Boolean) =
         edge > 0 && panel != PanelAction.SYSTEM && !(fullscreen && disableInFullscreen)
 
-    // Keep the retired tap and swipe slots for readers of the v1 preference.
+    fun startsBelowStatusBar(landscape: Boolean) =
+        edgeStart == NotificationEdgeStart.BELOW || (edgeStart == NotificationEdgeStart.AUTO && landscape)
+
+    // Keep the retired tap/swipe slots and the old below-bar bit for v1 readers.
     fun encode(): String =
-        listOf(panel, PanelAction.DEFAULT, hold, PanelAction.DEFAULT, edge, right, belowStatusBar).joinToString(",")
+        (listOf(panel, PanelAction.DEFAULT, hold, PanelAction.DEFAULT, edge, right, edgeStart == NotificationEdgeStart.BELOW) +
+            if (edgeStart == NotificationEdgeStart.TOP) listOf(edgeStart.name) else emptyList()).joinToString(",")
 
     fun save(settings: SettingsRepository) {
         settings.putString(KEY, encode())
@@ -38,7 +43,11 @@ internal data class NotificationGestures(
                 action(2)?.takeUnless { it == PanelAction.DEFAULT } ?: PanelAction.SELECTED,
                 fields.getOrNull(4)?.toIntOrNull()?.coerceIn(0, 100) ?: 0,
                 fields.getOrNull(5) == "true",
-                fields.getOrNull(6) == "true",
+                when {
+                    fields.getOrNull(7) == NotificationEdgeStart.TOP.name -> NotificationEdgeStart.TOP
+                    fields.getOrNull(6) == "true" -> NotificationEdgeStart.BELOW
+                    else -> NotificationEdgeStart.AUTO
+                },
             )
         }
     }

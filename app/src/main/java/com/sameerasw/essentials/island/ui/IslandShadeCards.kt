@@ -612,22 +612,21 @@ private fun Modifier.roundAtListEdges(): Modifier {
     }
 }
 
-// How much of each card is still below the fold, from 1 (hidden) to 0 (scrolled into view)
-private fun belowFold(state: LazyListState, index: Int, revealPx: Float, extraPx: Float = 0f): Float {
-    val info = state.layoutInfo
-    val visible = info.visibleItemsInfo
-    if (visible.isEmpty()) return 0f
-    val item = visible.firstOrNull { it.index == index } ?: return if (index > visible.last().index) 1f else 0f
-    val shown = (info.viewportEndOffset + extraPx - item.offset) / minOf(revealPx, item.size.toFloat()).coerceAtLeast(1f)
+// How much of the card is still below the fold, from 1 (hidden) to 0 (scrolled into view).
+private fun shadeBelowFold(viewportEnd: Int, itemOffset: Int, itemSize: Int, revealPx: Float, extraPx: Float = 0f): Float {
+    val shown = (viewportEnd + extraPx - itemOffset) / minOf(revealPx, itemSize.toFloat()).coerceAtLeast(1f)
     return (1f - shown).coerceIn(0f, 1f)
 }
 
-// Judged against the list as if the shelf took no room, so showing it cannot flip the answer back
+// Judged against the list as if the shelf took no room, so showing it cannot flip the answer back.
 internal fun shelfDemand(count: Int, state: LazyListState, revealPx: Float, takenPx: Float): Float {
-    val visible = state.layoutInfo.visibleItemsInfo
+    val info = state.layoutInfo
+    val visible = info.visibleItemsInfo
     if (visible.isEmpty()) return 0f
     if (visible.last().index < count - 1) return 1f
-    return visible.sumOf { belowFold(state, it.index, revealPx, takenPx).toDouble() }.toFloat().coerceIn(0f, 1f)
+    return visible.sumOf {
+        shadeBelowFold(info.viewportEndOffset, it.offset, it.size, revealPx, takenPx).toDouble()
+    }.toFloat().coerceIn(0f, 1f)
 }
 
 @Composable
@@ -642,11 +641,17 @@ internal fun ShadeShelf(groups: List<ShadeGroup>, state: LazyListState) {
             val visible = info.visibleItemsInfo
             val sums = FloatArray(groups.size + 1)
             if (visible.isNotEmpty()) {
+                val lastVisible = visible.last().index
+                var visibleIndex = 0
                 for (i in groups.indices) {
+                    val item = visible.getOrNull(visibleIndex)
                     val amount = when {
-                        i < visible.first().index -> 0f
-                        i > visible.last().index -> 1f
-                        else -> belowFold(state, i, revealPx)
+                        item != null && item.index == i -> {
+                            visibleIndex++
+                            shadeBelowFold(info.viewportEndOffset, item.offset, item.size, revealPx)
+                        }
+                        i > lastVisible -> 1f
+                        else -> 0f
                     }
                     sums[i + 1] = sums[i] + amount
                 }

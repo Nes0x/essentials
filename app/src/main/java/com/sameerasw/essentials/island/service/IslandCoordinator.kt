@@ -380,12 +380,12 @@ class IslandCoordinator(
 
     internal fun watchesNotificationStatusBar(): Boolean = running &&
         IslandShade.gestures.edge > 0 && IslandShade.gestures.panel != PanelAction.SYSTEM &&
-        settings.isIslandShowNotificationsEnabled()
+        !IslandShade.gestures.startsBelowStatusBar(isLandscape) && settings.isIslandShowNotificationsEnabled()
 
     internal fun onStatusBarWindowVisibility(visible: Boolean) {
         if (statusBarWindowVisible == visible) return
         statusBarWindowVisible = visible
-        syncNotificationEdge()
+        if (!IslandShade.gestures.startsBelowStatusBar(isLandscape)) syncNotificationEdge()
     }
 
     private fun currentNotificationEdgeMode() = notificationEdgeMode(
@@ -393,6 +393,7 @@ class IslandCoordinator(
             manualPanelAvailable() && !IslandShade.isOpen && !textInputActive,
         insetsVisible = windowHost.statusBarVisible(),
         systemBarVisible = statusBarWindowVisible,
+        belowStatusBar = IslandShade.gestures.startsBelowStatusBar(isLandscape),
     )
 
     private fun canUseNotificationEdge() = currentNotificationEdgeMode() == NotificationEdgeMode.ARMED
@@ -400,11 +401,12 @@ class IslandCoordinator(
     private fun syncNotificationEdge() {
         val gestures = IslandShade.gestures
         val mode = currentNotificationEdgeMode()
-        val zone = notificationEdge.zone(gestures, mode != NotificationEdgeMode.OFF)
-        // Prepare the strip geometry but let Android take every touch while its bar is hidden.
-        // Once visible, change the window's input flag without creating new windows.
+        // Auto keeps the same location throughout landscape playback, even while Android
+        // shows and hides its transient bar. Existing side/width choices still apply.
+        val startsBelow = gestures.startsBelowStatusBar(isLandscape)
+        val zone = notificationEdge.zone(gestures, enabled = mode != NotificationEdgeMode.OFF, belowStatusBar = startsBelow)
         windowHost.setNotificationEdgeZone(zone)
-        notificationEdge.update(zone, gestures.belowStatusBar, windowHost.interactiveBounds, mode)
+        notificationEdge.update(zone, windowHost.interactiveBounds, mode)
     }
 
     private fun syncGestureHitbox() {
@@ -875,6 +877,7 @@ class IslandCoordinator(
     }
 
     fun onConfigurationChanged() {
+        notificationEdge.invalidateDisplayGeometry()
         colorRevision++
         defaults = readHiding()
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
