@@ -1,0 +1,12 @@
+<resources>
+    <string name="island_rule_app_icon_threshold">Kiedy używać ikony aplikacji</string>
+    <string name="island_rule_app_icon_count">Najmniejsza liczba powiadomień</string>
+    <string name="island_rule_app_icon_count_help">Pojedyncze powiadomienie liczy się jako jedno. W grupie liczą się powiadomienia, które są w niej widoczne.</string>
+    <string name="island_rule_app_icon_count_error">Wpisz liczbę całkowitą większą od zera.</string>
+    <plurals name="island_rule_app_icon_from">
+        <item quantity="one">Ikona aplikacji od %1$d powiadomienia</item>
+        <item quantity="few">Ikona aplikacji od %1$d powiadomień</item>
+        <item quantity="many">Ikona aplikacji od %1$d powiadomień</item>
+        <item quantity="other">Ikona aplikacji od %1$d powiadomień</item>
+    </plurals>
+</resources>

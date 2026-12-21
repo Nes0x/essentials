@@ -10,7 +10,7 @@ To moja wersja [Essentials stworzonego przez Sameerę Sandakeluma](https://githu
 
 1. Zainstaluj podpisany APK wersji Nes0x. Potrzebujesz Androida 8 lub nowszego. Niektóre funkcje wymagają nowszej wersji systemu albo dodatkowych uprawnień.
 2. Otwórz Essentials, włącz **Wyspę** i przyznaj dostęp potrzebny do funkcji, z których chcesz korzystać.
-3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Dodaj regułę, aby otworzyć jej edytor. Wybierz, czego dotyczy, kiedy ma działać i jak ma wyglądać. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Jeśli reguła ma działać tylko dla określonych powiadomień, wpisz tekst, którego ma szukać w tytule lub treści. Możesz też zdecydować, które powiadomienia wyspa grupuje, a które pokazuje osobno. Sprawdź regułę na przykładowym powiadomieniu.
+3. Wejdź w **Wyspa → Widoczność i podglądy → Reguły wyświetlania**. Dodaj regułę, aby otworzyć jej edytor na pełnym ekranie. Wybierz, czego dotyczy, kiedy ma działać i jak ma wyglądać. Wybierz aplikację i zdecyduj, czy jej powiadomienia mają się rozwijać, pokazywać jeden wiersz czy zostać jako ikony. Jeśli reguła ma działać tylko dla określonych powiadomień, wpisz tekst, którego ma szukać w tytule lub treści. Możesz też zdecydować, które powiadomienia wyspa grupuje, a które pokazuje osobno. Sprawdź regułę na przykładowym powiadomieniu.
 
 ### Aktualizowanie forka
 
@@ -21,7 +21,7 @@ Jeśli Essentials zamyka się przy uruchamianiu, zainstaluj nowszy podpisany APK
 ## Co zmienia ten fork?
 
 - Wybierasz, które powiadomienia trafiają na wyspę, jak wyglądają i jak długo zostają. Rozwiń wpis w panelu podręcznym, aby zobaczyć załączniki, odpowiedzieć lub użyć akcji aplikacji. Przesuń wpis w bok, aby usunąć powiadomienie, jeśli aplikacja na to pozwala. Po odrzuceniu ostatniego powiadomienia z grupy jej nagłówek nie jest pokazywany jako osobne powiadomienie.
-- W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień.
+- W **Modułach aplikacji** ukryjesz narzędzia, których nie używasz. Tam, gdzie jest taka opcja, możesz też wstrzymać ich działanie w tle bez utraty ustawień. W **Nowościach w modułach** znajdziesz krótką listę zmian. Wybierz moduł, aby zobaczyć szczegóły.
 - Polskie nazwy są prostsze. Małe ikony przy ustawieniach pokazują dodatkowe informacje i podpowiedzi.
 
 ### Gdzie znaleźć ustawienia wyspy

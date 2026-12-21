@@ -798,6 +798,8 @@ class MainActivity : AppCompatActivity() {
                                     contentPadding = contentPadding,
                                     expandPermissionsInitial = navViewModel.expandSettingsPermissions,
                                     highlightSetting = settingsHighlight,
+                                    moduleNewsOpen = topRoute == AppRoute.ModuleNews,
+                                    onOpenModuleNews = { navViewModel.navigate(AppRoute.ModuleNews) },
                                     onAppIconSelectedWithPosition = { _, pos -> AppRipple.fire(pos) },
                                     onAvatarLongClickWithPosition = AppRipple::fire,
                                     onRippleToggleEnabledWithPosition = AppRipple::fire,
@@ -897,7 +899,7 @@ class MainActivity : AppCompatActivity() {
                                         }
                                     val barMode = if (((barAtHome || pageTab == DIYTabs.FREEZE) && isSearchActive) || detailSearch != null) "search" else "bar"
                                     androidx.compose.animation.AnimatedVisibility(
-                                        visible = detailSpec?.hidden != true,
+                                        visible = detailSpec?.hidden != true && barRoute !is AppRoute.IslandRuleEditor,
                                         enter = fadeIn() + slideInVertically { it },
                                         exit = fadeOut() + slideOutVertically { it },
                                     ) {
@@ -1445,6 +1447,13 @@ class MainActivity : AppCompatActivity() {
                                                         }
                                                     }
                                                 }
+                                                entry<AppRoute.ModuleNews>(metadata = mapOf(ROUTE_METADATA_KEY to AppRoute.ModuleNews)) {
+                                                    ProvideBottomBar(
+                                                        AppRoute.ModuleNews,
+                                                        BottomBarSpec(title = "", onBack = navViewModel::pop, bottomBlurHeight = 0.dp, hidden = true),
+                                                    )
+                                                    com.sameerasw.essentials.ui.features.modules.ModuleNewsScreen(onBack = navViewModel::pop)
+                                                }
                                                 entry<AppRoute.AutomationEditor>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
                                                     UnderlayBlur(route = route, backStack = backStack, lastNavWasPop = navViewModel.lastNavWasPop) {
                                                         Box(
@@ -1468,6 +1477,13 @@ class MainActivity : AppCompatActivity() {
                                                         )
                                                     }
                                                 }
+                                                entry<AppRoute.IslandRuleEditor>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
+                                                    com.sameerasw.essentials.ui.features.display.IslandRuleScreen(
+                                                        savedRule = route.savedRule,
+                                                        onClose = { navViewModel.pop() },
+                                                        isActive = backStack.lastOrNull() == route,
+                                                    )
+                                                }
                                                 entry<AppRoute.FeatureSettings>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
                                                     UnderlayBlur(route = route, backStack = backStack, lastNavWasPop = navViewModel.lastNavWasPop) {
                                                         Box(
@@ -1484,6 +1500,7 @@ class MainActivity : AppCompatActivity() {
                                                                         it.featureId == route.featureId && backStack.lastOrNull() == route
                                                                     },
                                                                 onImportClosed = { navViewModel.pendingConfig = null },
+                                                                onOpenIslandRule = { navViewModel.navigate(AppRoute.IslandRuleEditor(it)) },
                                                             )
                                                         }
                                                     }

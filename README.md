@@ -10,7 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 1. Use Android 8 or later and install the signed Nes0x APK. Some features need a newer Android version or extra permissions.
 2. Open Essentials, turn on **Island** and allow access for the features you want.
-3. Try **Island → Visibility and previews → Display rules**. Add a rule to open its own editor, then choose what it applies to, when it applies and how it looks. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. You can also choose which notifications the Island groups or keeps separate. Test the rule with an example notification before relying on it.
+3. Try **Island → Visibility and previews → Display rules**. Add a rule to open its full-screen editor, then choose what it applies to, when it applies and how it looks. Pick an app and choose whether its notifications open in full, show one line, or stay as icons. To match only certain messages, enter text to look for in the title or message. You can also choose which notifications the Island groups or keeps separate. Test the rule with an example notification before relying on it.
 
 ### Updating the fork
 
@@ -21,7 +21,7 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 ## What this fork changes
 
 - Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert. The Android group header stays hidden after dismissing its last alert.
-- Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings.
+- Hide tools you don't use in **App modules**. Where available, you can also pause their background tasks without losing settings. Open **What’s new in modules** for a short overview, then choose a module to read its changes.
 - Read clearer Polish labels and use the small status icons for extra details or help.
 
 ### Finding Island settings

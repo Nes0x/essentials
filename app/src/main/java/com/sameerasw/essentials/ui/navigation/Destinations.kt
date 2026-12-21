@@ -100,6 +100,7 @@ object Destinations {
                     "music" -> DeepLinkTarget.Feature("Daily Wallpaper", "wallpaper_music_album_art")
                     else -> DeepLinkTarget.Feature("Daily Wallpaper")
                 }
+            AppRoute.ModuleNews -> null
             is AppRoute.TabPage -> DeepLinkTarget.Tab(route.tab)
             is AppRoute.ModeEditor -> DeepLinkTarget.Mode(route.modeId)
             is AppRoute.AutomationEditor ->
@@ -108,7 +109,7 @@ object Destinations {
                     type = DiyAutomation.Type.entries.find { it.name == route.automationType },
                 )
             is AppRoute.HomeTab -> DeepLinkTarget.Tab(route.tab)
-            AppRoute.Home -> null
+            AppRoute.Home, is AppRoute.IslandRuleEditor -> null
         }
 
     fun openFeature(

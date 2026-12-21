@@ -37,6 +37,9 @@ sealed interface AppRoute {
         val highlightSetting: String? = null,
     ) : AppRoute
 
+    // Internal destination: do not expose rule contents through intents or deep links.
+    data class IslandRuleEditor(val savedRule: String? = null) : AppRoute
+
     data class TabPage(
         val tab: DIYTabs,
     ) : AppRoute
@@ -49,6 +52,8 @@ sealed interface AppRoute {
         val tab: String = "daily",
         val highlightSetting: String? = null,
     ) : AppRoute
+
+    data object ModuleNews : AppRoute
 
     data class AutomationEditor(
         val automationId: String? = null,
@@ -79,7 +84,7 @@ class AppNavigationViewModel : ViewModel() {
             pendingTab = route.tab
             return
         }
-        if (isTwoPane) {
+        if (isTwoPane && route !is AppRoute.IslandRuleEditor) {
             val keepUntil =
                 if (route is AppRoute.FeatureSettings) {
                     val parentId = FeatureRegistry.ALL_FEATURES.find { it.id == route.featureId }?.parentFeatureId
@@ -111,6 +116,7 @@ object AppRoutes {
     const val EXTRA_NAV_FEATURE = "nav_feature"
     const val EXTRA_NAV_TARGET = "nav_target"
     const val EXTRA_NAV_TAB = "nav_tab"
+    private const val MODULE_NEWS_TARGET = "module_news"
 
     fun fromIntent(intent: Intent?): AppRoute? {
         if (intent == null) return null
@@ -140,6 +146,7 @@ object AppRoutes {
                     AppRoute.ModeEditor(modeId)
                 }
             }
+            MODULE_NEWS_TARGET -> AppRoute.ModuleNews
             YourAndroidActivity::class.java.name -> AppRoute.HomeTab(DIYTabs.YOUR_ANDROID)
             SettingsActivity::class.java.name ->
                 AppRoute.HomeTab(
@@ -180,6 +187,7 @@ object AppRoutes {
                         }
                     else -> mainIntent(context).putExtra(EXTRA_NAV_TAB, route.tab.name)
                 }
+            AppRoute.ModuleNews -> mainIntent(context).putExtra(EXTRA_NAV_TARGET, MODULE_NEWS_TARGET)
             is AppRoute.TabPage -> mainIntent(context).putExtra(EXTRA_NAV_TAB, route.tab.name)
             is AppRoute.AutomationEditor ->
                 Intent(context, AutomationEditorActivity::class.java).apply {
@@ -190,6 +198,8 @@ object AppRoutes {
                 Intent(context, ModeEditorActivity::class.java).apply {
                     route.modeId?.let { putExtra(ModeEditorActivity.EXTRA_MODE_ID, it) }
                 }
+            is AppRoute.IslandRuleEditor ->
+                toIntent(context, AppRoute.FeatureSettings(com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID))
             AppRoute.Home -> mainIntent(context)
         }
 

@@ -197,12 +197,13 @@ fun FeatureSettingsScreen(
     onBack: () -> Unit,
     importConfig: ParsedConfig? = null,
     onImportClosed: () -> Unit = {},
+    onOpenIslandRule: (String?) -> Unit,
 ) {
     CompositionLocalProvider(
         LocalWhatsNewScope provides route.featureId,
         LocalHighlightSetting provides route.highlightSetting,
     ) {
-        FeatureSettingsContent(route, onBack, importConfig, onImportClosed)
+        FeatureSettingsContent(route, onBack, importConfig, onImportClosed, onOpenIslandRule)
     }
 }
 
@@ -212,6 +213,7 @@ private fun FeatureSettingsContent(
     onBack: () -> Unit,
     importConfig: ParsedConfig?,
     onImportClosed: () -> Unit,
+    onOpenIslandRule: (String?) -> Unit,
 ) {
     val featureId = route.featureId
     val hidden by ModuleManager.unavailable.collectAsState()
@@ -1492,6 +1494,7 @@ private fun FeatureSettingsContent(
                             ISLAND_BEHAVIOR_FEATURE_ID -> {
                                 IslandBehaviorSettingsUI(
                                     viewModel = viewModel,
+                                    onOpenRule = onOpenIslandRule,
                                     modifier = Modifier.padding(top = 16.dp),
                                     highlightSetting = highlightSetting,
                                 )

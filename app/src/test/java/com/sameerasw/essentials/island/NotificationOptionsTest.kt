@@ -75,6 +75,53 @@ class NotificationOptionsTest {
         assertTrue(notificationSlots(listOf(first), { NotificationGrouping.GROUP }) { NotificationLayout.GROUPS_ONLY }.isEmpty())
     }
 
+    @Test fun readsLegacyThresholdAndRoundTripsCustomPositiveCounts() {
+        val old = "VIEW:APP:ALL:GROUPED:INDIVIDUAL"
+        assertEquals(old, defaults.options.encode())
+        assertEquals(2, NotificationOptions.read(old)?.appIconMinCount)
+        for (min in listOf(1, 2, 4, Int.MAX_VALUE)) {
+            val rule = defaults.copy(options = defaults.options.copy(appIconMinCount = min))
+            assertEquals(rule, DisplayRule.read(rule.encode()).single())
+        }
+        for (invalid in listOf("0", "-1", "+1", "1.5", "2147483648", "", "N")) {
+            assertNull(NotificationOptions.read("$old:$invalid"))
+        }
+        assertNull(NotificationOptions.read("VIEW:DEFAULT:ALL:GROUPED:INDIVIDUAL:3"))
+    }
+
+    @Test fun inheritsThresholdWithTheAppIconButNotFromAnUnselectedRule() {
+        val broader = defaults.options.copy(appIconMinCount = 5)
+        val inherited = NotificationOptions(pulse = ArrivalPulse.OFF).withFallback(broader)
+        assertEquals(broader.copy(pulse = ArrivalPulse.OFF), inherited)
+        val override = NotificationOptions(icon = GroupIcon.APP, appIconMinCount = 1).withFallback(broader)
+        assertEquals(broader.copy(appIconMinCount = 1), override)
+        val original = NotificationOptions(icon = GroupIcon.NOTIFICATION).withFallback(broader)
+        assertEquals(GroupIcon.NOTIFICATION, original.iconForDisplayedCount(2))
+        assertEquals(GroupIcon.DEFAULT, original.iconForDisplayedCount(1))
+    }
+
+    @Test fun thresholdUsesDisplayedSlotSizeAndDropsAfterDismissal() {
+        val third = first.copy(key = "d")
+        val separate = other.copy(packageName = first.packageName)
+        fun slots(rows: List<ActiveNotificationAlert>) = notificationSlots(rows, {
+            if (it == separate) NotificationGrouping.SEPARATE else NotificationGrouping.GROUP
+        }) { NotificationLayout.GROUPED }
+        val grouped = slots(listOf(first, second, third, separate)).first()
+        val afterDismissal = slots(listOf(first, second, separate)).first()
+        val individual = slots(listOf(first, separate)).first()
+        val threshold1 = defaults.options.copy(appIconMinCount = 1)
+        val threshold2 = defaults.options
+        val threshold3 = defaults.options.copy(appIconMinCount = 3)
+        assertEquals(GroupIcon.APP, threshold1.iconForDisplayedCount(individual.members.size))
+        assertEquals(GroupIcon.DEFAULT, threshold2.iconForDisplayedCount(individual.members.size))
+        assertEquals(GroupIcon.APP, threshold2.iconForDisplayedCount(afterDismissal.members.size))
+        assertEquals(GroupIcon.APP, threshold3.iconForDisplayedCount(grouped.members.size))
+        assertEquals(GroupIcon.DEFAULT, threshold3.iconForDisplayedCount(afterDismissal.members.size))
+        val separateSlot = slots(listOf(first, second, separate)).last()
+        assertEquals(listOf(separate), separateSlot.members)
+        assertEquals(GroupIcon.DEFAULT, threshold2.iconForDisplayedCount(separateSlot.members.size))
+    }
+
     @Test fun pulseModesAreIndependentAndEditsAndRepostsStayQuiet() {
         assertTrue(first.isNewArrival(null))
         assertTrue(first.copy(text = "New message").isNewArrival(first))

@@ -94,8 +94,8 @@
     <string name="island_rule_grouping_separate">Pokaż osobno</string>
     <string name="island_rule_grouping_help">Dotyczy tylko wyspy, nie panelu Androida. Wiadomości z różnych rozmów nie są scalane.</string>
     <string name="island_rule_options_default">Dziedzicz z innych reguł</string>
-    <string name="island_rule_group_icon">Ikona grupy</string>
-    <string name="island_rule_group_app">Zawsze używaj ikony aplikacji</string>
+    <string name="island_rule_group_icon">Ikona powiadomienia</string>
+    <string name="island_rule_group_app">Używaj ikony aplikacji</string>
     <string name="island_rule_group_original">Używaj zdjęcia z powiadomienia, jeśli jest dostępne</string>
     <string name="island_rule_pulse">Pulsowanie ikony po nadejściu powiadomienia</string>
     <string name="island_rule_pulse_off">Wyłączone</string>
