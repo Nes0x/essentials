@@ -1,6 +1,5 @@
 package com.sameerasw.essentials.island.ui
 
-import androidx.compose.animation.core.snap
 import androidx.compose.ui.layout.boundsInRoot
 import androidx.compose.ui.layout.boundsInWindow
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -61,7 +60,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.Icon
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.FastOutSlowInEasing
@@ -487,7 +485,9 @@ private fun IslandRootContent(
         growFlags[1] = false
     }
     fun growGate(start: Float, span: Float): Float =
-        if (!growFlags[1]) 1f else ((growProgress.floatValue - start) / span).coerceIn(0f, 1f)
+        if (!growFlags[1]) 1f else islandContentGrowGate(growProgress.floatValue, start, span)
+    fun expandedGrowGate(): Float =
+        if (!growFlags[1]) 1f else islandExpandedContentGrowGate(growProgress.floatValue)
     fun leaveGate(end: Float): Float =
         if (!growFlags[1]) 1f else (1f - growProgress.floatValue / end).coerceIn(0f, 1f)
     fun pillGate(): Float = if (currentState.stage == IslandStage.Expanded) growGate(0.5f, 0.5f) else 1f
@@ -524,7 +524,7 @@ private fun IslandRootContent(
     val outgoingMotion = remember { Animatable(0f) }
     val morph = remember { IslandMorph() }
     val morphOrigin = remember { FloatArray(2) }
-    val contentShiftPx = with(density) { 10.dp.toPx() }
+    val contentShiftPx = with(density) { ISLAND_CONTENT_SHIFT_DP.dp.toPx() }
     // Hidden: the width shrinks to a circle first, then the circle shrinks to nothing, so it never turns oval.
     val squash = remember { Animatable(0f) }
     val dismissPull = remember { Animatable(0f) }
@@ -647,8 +647,7 @@ private fun IslandRootContent(
             }
         }
         lastKey = key
-        launch { contentMotion.animateTo(0f, if (growing) IslandMotion.contentSpring() else IslandMotion.collapseFloat()) }
-        contentAlpha.animateTo(1f, motionTween(durationMillis = if (growing) 200 else 160, delayMillis = if (handOver) 60 else 0))
+        animateIslandContentEntrance(contentAlpha, contentMotion, growing, handOver)
     }
     // Net upward lift of the expanded surface: scale outset, capped so it never rises above the screen, minus the user offset.
     val outsetPx = with(density) {
@@ -702,7 +701,7 @@ private fun IslandRootContent(
             scope.launch {
                 if (dismissOffset.value != 0f) launch { dismissOffset.animateTo(0f, IslandMotion.release()) }
                 val finished = try {
-                    collapse.animateTo(1f, IslandMotion.collapseProgress())
+                    animateIslandCollapse(collapse)
                     true
                 } catch (_: CancellationException) {
                     // Interrupted by another animation (a drag, or the stage already changed): still hand over.
@@ -1939,8 +1938,11 @@ private fun IslandRootContent(
                         collapseEnd
                     }
                     // Never smaller than the camera, whatever a spring or fling does.
-                    val preW = (if (t > 0f) lerp(child.width, end.width, t) else child.width).coerceAtLeast(minSurfaceWidth)
-                    val preH = (if (t > 0f) lerp(child.height, end.height, t) else child.height).coerceAtLeast(minSurfaceHeight)
+                    val pre = islandCollapsedSurfaceSize(
+                        IntSize(child.width, child.height), end, t, IntSize(minSurfaceWidth, minSurfaceHeight),
+                    )
+                    val preW = pre.width
+                    val preH = pre.height
                     val hiding = currentState.stage == IslandStage.Hidden
                     // While hiding, the pill keeps its last visible size until its turn to close into the camera.
                     val baseW = if (hiding && holdSize[0] > 0) holdSize[0] else preW
@@ -1962,9 +1964,9 @@ private fun IslandRootContent(
                     val dw = growTarget[0] - growFrom[0]
                     val dh = growTarget[1] - growFrom[1]
                     if (!growFlags[0] && growFrom[0] > 0 && (abs(dw) > 2 || abs(dh) > 2)) {
-                        val pw = if (abs(dw) > 2) ((w - growFrom[0]).toFloat() / dw).coerceIn(0f, 1f) else 1f
-                        val ph = if (abs(dh) > 2) ((h - growFrom[1]).toFloat() / dh).coerceIn(0f, 1f) else 1f
-                        val prog = minOf(pw, ph)
+                        val prog = islandSurfaceGrowth(
+                            IntSize(growFrom[0], growFrom[1]), IntSize(growTarget[0], growTarget[1]), IntSize(w, h),
+                        )
                         if (prog >= 0.98f) growFlags[0] = true
                         growFlags[1] = !growFlags[0]
                         growProgress.floatValue = if (growFlags[0]) 1f else prog
@@ -1988,14 +1990,11 @@ private fun IslandRootContent(
                     val h = p.height.coerceAtLeast(minSurfaceHeight)
                     layout(w, h) { p.place(centeredX(w, p.width), 0) }
                 }
-                .animateContentSize(
-                    animationSpec = when {
-                        IslandLiveResize.active || (stage == IslandStage.Compact && bubblesResizing) -> snap()
-                        stage == IslandStage.Expanded && focusedItem?.key == BriefPlugin.ITEM_KEY -> IslandMotion.sizeSteady
-                        stage == IslandStage.Expanded || stage == IslandStage.Line -> IslandMotion.size
-                        stage == IslandStage.Compact && compactSettled -> IslandMotion.compactSize
-                        else -> IslandMotion.collapseSize
-                    },
+                .animateIslandSurfaceSize(
+                    stage = stage,
+                    snapSize = IslandLiveResize.active || (stage == IslandStage.Compact && bubblesResizing),
+                    steadyExpanded = focusedItem?.key == BriefPlugin.ITEM_KEY,
+                    compactSettled = compactSettled,
                     alignment = when {
                         spec.growDirection > 0 -> Alignment.TopStart
                         spec.growDirection < 0 -> Alignment.TopEnd
@@ -2401,7 +2400,7 @@ private fun IslandRootContent(
                             layout(0, 0) { p.place(0, 0) }
                         }
                         .graphicsLayer {
-                            alpha = contentAlpha.value * growGate(0.3f, 0.5f) * (1f - collapse.value * 1.6f).coerceIn(0f, 1f) *
+                            alpha = contentAlpha.value * expandedGrowGate() * islandExpandedContentCollapseAlpha(collapse.value) *
                                 if (surfaceSize.width > 0 && !slideReveal) (1f - abs(dismissOffset.value) / surfaceSize.width * 0.6f).coerceIn(0f, 1f) else 1f
                             translationX = dismissOffset.value + wiggle.value
                             val sliding = dismissOffset.value != 0f
@@ -2438,8 +2437,8 @@ private fun IslandRootContent(
                             }
                         }
                         .graphicsLayer {
-                            alpha = (if (pending) 0f else contentAlpha.value) * growGate(0.3f, 0.5f) *
-                                (if (previewing) 1f - collapse.value * 1.6f else 1f).coerceIn(0f, 1f) *
+                            alpha = (if (pending) 0f else contentAlpha.value) * expandedGrowGate() *
+                                (if (previewing) islandExpandedContentCollapseAlpha(collapse.value) else 1f) *
                                 (if (carouselDrag || carouselActive || slideReveal || surfaceSize.width <= 0) 1f else (1f - abs(dismissOffset.value) / surfaceSize.width * 0.6f).coerceIn(0f, 1f)) *
                                 (if (surfaceSize.height > 0) (1f - dropOffset.value / surfaceSize.height).coerceIn(0f, 1f) else 1f)
                             translationX = if (carouselActive) {
@@ -2641,7 +2640,7 @@ private fun seamedSurfaceOutline(size: Size, compactHeightPx: Float, expandedCor
     return Outline.Rounded(RoundRect(size.toRect(), top, top, bottom, bottom))
 }
 
-private fun seamedSurfaceShape(compactHeightPx: Float, expandedCornerPx: Float, seamCornerPx: Float, seam: Float): Shape = object : Shape {
+internal fun seamedSurfaceShape(compactHeightPx: Float, expandedCornerPx: Float, seamCornerPx: Float, seam: Float): Shape = object : Shape {
     override fun createOutline(size: Size, layoutDirection: LayoutDirection, density: Density): Outline =
         seamedSurfaceOutline(size, compactHeightPx, expandedCornerPx, seamCornerPx, seam)
 }
@@ -2693,7 +2692,7 @@ private val IslandStage.rank: Int
         IslandStage.Expanded -> 3
     }
 
-private fun contentScaleFor(stage: IslandStage, flat: Boolean = false): Float = when (stage) {
+internal fun contentScaleFor(stage: IslandStage, flat: Boolean = false): Float = when (stage) {
     IslandStage.Hidden, IslandStage.Compact -> 0.25f
     IslandStage.Line -> 0.1f
     IslandStage.Expanded -> if (flat) 0f else IslandMotion.CONTENT_SCALE

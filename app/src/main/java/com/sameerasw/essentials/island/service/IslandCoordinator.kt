@@ -1217,6 +1217,7 @@ class IslandCoordinator(
         shadeWindow.dismiss()
         if (IslandShade.quick) {
             val panelSpec = layout.copy(cameraAnchor = CameraAnchor.Center, cameraPresence = 0f)
+            val compactWidth = shadeAnchor().width.roundToInt()
             shadeWindow.show(topPx, quick = true) {
                 IslandThemed {
                     val scrim: @Composable (Float) -> Unit = { opacity ->
@@ -1232,24 +1233,22 @@ class IslandCoordinator(
                         )
                     }
                     val panel: @Composable () -> Unit = {
-                        Box(
-                            Modifier.padding(horizontal = 8.dp)
-                                .clip(RoundedCornerShape(panelSpec.expandedCorner)).background(Color.Black),
-                        ) {
-                            ExpandedHost(
-                                quickPanelItem, panelSpec,
-                                onCollapse = IslandShade::close,
-                                onDismiss = IslandShade::close,
-                                onOpen = {},
-                            )
-                        }
+                        ExpandedHost(
+                            quickPanelItem, panelSpec,
+                            onCollapse = IslandShade::close,
+                            onDismiss = IslandShade::close,
+                            onOpen = {},
+                        )
                     }
                     if (quickPanelMotionEnabled()) {
-                        QuickPanelMotion(IslandShade.isOpen, shadeWindow::dismissWhenClosed, scrim, panel)
+                        QuickPanelMotion(IslandShade.isOpen, panelSpec, compactWidth, shadeWindow::dismissWhenClosed, scrim, panel)
                     } else {
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                             scrim(1f)
-                            panel()
+                            Box(
+                                Modifier.padding(horizontal = 8.dp)
+                                    .clip(RoundedCornerShape(panelSpec.expandedCorner)).background(Color.Black),
+                            ) { panel() }
                         }
                     }
                 }
