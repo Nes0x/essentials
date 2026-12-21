@@ -102,6 +102,10 @@ import com.sameerasw.essentials.island.plugins.starlink.StarlinkPlugin
 import com.sameerasw.essentials.island.plugins.timebattery.TimeBatteryPlugin
 import com.sameerasw.essentials.island.plugins.timer.TimerPlugin
 import com.sameerasw.essentials.island.plugins.travel.TravelPlugin
+import com.sameerasw.essentials.island.model.PROVIDER_RULE_GROUP
+import com.sameerasw.essentials.island.model.ProviderRuleItem
+import com.sameerasw.essentials.island.model.ProviderSurface
+import com.sameerasw.essentials.island.remote.RemoteBriefCards
 import com.sameerasw.essentials.island.remote.ProviderPriorities
 import com.sameerasw.essentials.island.remote.ProviderTrustStore
 import com.sameerasw.essentials.island.remote.RemoteProvidersPlugin
@@ -196,6 +200,9 @@ class IslandCoordinator(
     }
 
     private val notifications = NotificationsPlugin()
+    private val remoteProviders = RemoteProvidersPlugin().also { plugin ->
+        plugin.canOpenForRule = { providerArrivalRequest(it) != null }
+    }
     private val plugins: List<IslandPlugin> = listOf(
         CallPlugin(),
         TimeBatteryPlugin(),
@@ -208,7 +215,7 @@ class IslandCoordinator(
         TimerPlugin(),
         SoundModePlugin(),
         AlarmPlugin(),
-        RemoteProvidersPlugin(),
+        remoteProviders,
         CaffeinatePlugin(),
         TravelPlugin(),
         NavigationPlugin(),
@@ -253,16 +260,49 @@ class IslandCoordinator(
         return NotificationContent(title, currentMessage ?: expandedText?.takeIf { it.isNotBlank() } ?: text)
     }
 
-    private fun presentation(group: String, source: String?, notification: NotificationContent? = null): Presentation {
+    private fun presentation(
+        group: String, source: String?, notification: NotificationContent? = null, providerItem: ProviderRuleItem? = null,
+    ): Presentation {
         // A held message may outlast a fullscreen setting change. Other sources stay filtered.
         val held = notifications.touchPaused && group == notifications.id && source != null && source == heldNotificationSource
         val hiding = if (held && defaults.fullscreen) defaults.copy(fullscreen = false) else defaults
-        return policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp, hiding, notification)
+        return policy.resolve(group, source, foregroundPackage, isLandscape, isFullscreenApp, hiding, notification, providerItem)
+    }
+
+    private fun IslandItem.providerRuleItem(source: String): ProviderRuleItem? {
+        val prefix = "$source:"
+        val rawId = key.takeIf { it.startsWith(prefix) }?.removePrefix(prefix)?.takeIf { it.isNotEmpty() } ?: return null
+        return ProviderRuleItem(rawId, buildSet {
+            if (compactVisible && compact.isNotEmpty()) add(ProviderSurface.PILL)
+            if (line != null) add(ProviderSurface.LINE)
+            if (expanded != null) add(ProviderSurface.EXPANDED)
+        })
+    }
+
+    private fun providerArrivalRequest(item: IslandItem): PluginRequest? {
+        if (!running || revealing || isContentSuppressed || isShadeExpanded || IslandShade.isOpen || isScreenOff || controller.isDismissed ||
+            keyguardManager?.isKeyguardLocked == true || controller.state.value.stage in setOf(IslandStage.Expanded, IslandStage.Line)
+        ) return null
+        val source = item.priorityGroup?.takeIf(IslandPriorityEntries::isProvider)
+            ?.let(IslandPriorityEntries::providerPackage) ?: return null
+        val providerItem = item.providerRuleItem(source) ?: return null
+        return when (policy.providerArrival(source, foregroundPackage, isLandscape, isFullscreenApp, defaults, providerItem)) {
+            Presentation.EXPANDED -> PluginRequest.Expand(item.key)
+            Presentation.LINE -> PluginRequest.Peek(item.key, settings.getIslandPeekDurationMs())
+            else -> null
+        }
+    }
+
+    private fun refreshBriefVisibility() {
+        RemoteBriefCards.setVisibility { card ->
+            policy.showsProviderBriefCard(card.packageName, foregroundPackage, isLandscape, isFullscreenApp, card.payload.key)
+        }
     }
 
     private fun refreshRules() {
         refreshNotificationView()
         controller.refreshPresentation()
+        refreshBriefVisibility()
     }
     private var textInputActive = false
 
@@ -466,14 +506,14 @@ class IslandCoordinator(
             val id = item.priorityGroup ?: plugin
             val provider = IslandPriorityEntries.isProvider(id)
             val group = when {
-                provider -> "remote_providers"
+                provider -> PROVIDER_RULE_GROUP
                 id == "call" -> CALLS_ENTRY
                 else -> IslandPriorityEntries.all.firstOrNull { id in it.pluginIds }?.id ?: id
             }
             val source = item.sourcePackage ?: if (provider) IslandPriorityEntries.providerPackage(id) else null
             if (plugin == notifications.id && item.key == NotificationsPlugin.ITEM_KEY) {
                 notifications.presentationForPublished(source) ?: presentation(group, source)
-            } else presentation(group, source)
+            } else presentation(group, source, providerItem = source?.takeIf { provider }?.let { item.providerRuleItem(it) })
         }
         controller.replacementPopup = { source, _ ->
             if (source == notifications.id) notifications.replacementPopup() else null
@@ -511,6 +551,7 @@ class IslandCoordinator(
         settings.registerOnSharedPreferenceChangeListener(this)
         refreshThermalMonitor()
         isLandscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        refreshBriefVisibility()
         service.registerReceiver(
             screenReceiver,
             IntentFilter().apply {
@@ -851,6 +892,7 @@ class IslandCoordinator(
         } catch (_: Exception) {
         }
         stop()
+        RemoteBriefCards.setVisibility { true }
     }
 
     private var attachRetries = 0
@@ -960,7 +1002,11 @@ class IslandCoordinator(
                         if (scope !== newScope || !running) return@post
                         // A request can arrive before the item flow collector has run.
                         syncItems(plugin.items.value)
-                        controller.handle(request)
+                        if (request is PluginRequest.ProviderArrival) {
+                            if (plugin === remoteProviders && plugin.items.value.any { it === request.item }) {
+                                providerArrivalRequest(request.item)?.let(controller::handle)
+                            }
+                        } else controller.handle(request)
                     }
                 },
                 isContentSuppressed = { isContentSuppressed },

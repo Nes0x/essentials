@@ -14,6 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performScrollTo
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.platform.app.InstrumentationRegistry
@@ -22,6 +23,8 @@ import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.DisplayRule
 import com.sameerasw.essentials.island.model.IslandHiding
 import com.sameerasw.essentials.island.model.Presentation
+import com.sameerasw.essentials.island.model.PROVIDER_RULE_GROUP
+import com.sameerasw.essentials.island.model.ProviderSurface
 import com.sameerasw.essentials.island.model.RuleTarget
 import com.sameerasw.essentials.island.model.ScreenMode
 import com.sameerasw.essentials.island.model.VisibilityException
@@ -51,7 +54,7 @@ class IslandRuleEditorTest {
             node.performClick()
         }
         fun how() {
-            compose.onNode(hasText("3. ${app.getString(R.string.island_rule_step_how)}") and hasClickAction()).performClick()
+            compose.onNode(hasText(app.getString(R.string.island_rule_step_how)) and hasClickAction()).performClick()
         }
         try {
             compose.setContent {
@@ -80,14 +83,19 @@ class IslandRuleEditorTest {
             click(R.string.island_rule_exception_fullscreen, scroll = true)
             click(R.string.island_rule_back)
             compose.runOnIdle { assertEquals(listOf(original), DisplayRule.read(settings.getString(key))) }
+            click(R.string.island_rule_next)
+            compose.onNodeWithText(app.getString(R.string.island_rule_review_title)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_name)).performTextInput("Travel alerts")
+            compose.runOnIdle { assertEquals(listOf(original), DisplayRule.read(settings.getString(key))) }
             click(R.string.island_rule_save)
             compose.runOnIdle {
                 assertEquals(
-                    listOf(original.copy(presentation = Presentation.EXPANDED, exceptions = setOf(VisibilityException.FULLSCREEN))),
+                    listOf(original.copy(presentation = Presentation.EXPANDED, exceptions = setOf(VisibilityException.FULLSCREEN), name = "Travel alerts")),
                     DisplayRule.read(settings.getString(key)),
                 )
             }
             compose.onNodeWithText(app.getString(R.string.island_rule_title)).assertExists()
+            compose.onNodeWithText("Travel alerts").assertExists()
             click(R.string.island_rule_add)
             compose.onNode(isDialog()).assertDoesNotExist()
             compose.onNode(hasContentDescription(app.getString(R.string.content_desc_back))).performClick()
@@ -96,4 +104,40 @@ class IslandRuleEditorTest {
             settings.remove(key)
         }
     }
+    @Test
+    fun providerReviewKeepsSpecificIdScopedToOneApp() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val settings = SettingsRepository(object : ContextWrapper(app) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences("provider_rule_review_$name", Context.MODE_PRIVATE)
+        })
+        val key = SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1
+        val providerPackage = "pl.nes0x.taskerislandintergration"
+        val rule = DisplayRule(
+            RuleTarget(
+                ScreenMode.ALWAYS,
+                group = PROVIDER_RULE_GROUP,
+                source = providerPackage,
+                providerItemId = "weather",
+                providerSurface = ProviderSurface.PILL,
+            ),
+            Presentation.EXPANDED,
+            name = "Weather pill",
+        )
+        settings.putString(key, rule.encode())
+        try {
+            compose.setContent {
+                MaterialTheme { IslandRuleScreen(rule.encode(), onClose = {}, settings = settings) }
+            }
+            compose.onNode(hasText(app.getString(R.string.island_rule_step_review)) and hasClickAction()).performClick()
+            compose.onNodeWithText("Weather pill").assertExists()
+            compose.onNodeWithText("weather").assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_provider_pill)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).performScrollTo().assertExists()
+            compose.runOnIdle { assertEquals(listOf(rule), DisplayRule.read(settings.getString(key))) }
+        } finally {
+            settings.remove(key)
+        }
+    }
+
 }

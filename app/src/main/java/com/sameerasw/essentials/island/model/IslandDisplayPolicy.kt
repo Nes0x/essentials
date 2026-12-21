@@ -9,6 +9,25 @@ internal enum class NotificationGrouping(val flag: String?) {
 }
 internal const val NOTIFICATION_RULE_TEXT_LIMIT = 256
 internal const val NOTIFICATION_RULE_GROUP = "notifications"
+internal const val PROVIDER_RULE_GROUP = "remote_providers"
+internal const val PROVIDER_RULE_ITEM_ID_LIMIT = 64
+internal const val RULE_NAME_LIMIT = 80
+
+internal enum class ProviderSurface { PILL, LINE, EXPANDED, BRIEF }
+internal data class ProviderRuleItem(val id: String, val surfaces: Set<ProviderSurface>)
+
+// Treat the first snapshot as a baseline, including after a reconnect.
+internal fun newProviderItemKeys(previous: Set<String>?, current: Set<String>): Set<String> =
+    if (previous == null) emptySet() else current - previous
+
+private fun encodeRuleText(value: String): String =
+    Base64.getUrlEncoder().withoutPadding().encodeToString(value.encodeToByteArray())
+
+private fun decodeRuleText(value: String, limit: Int): String? {
+    if (value.length > limit * 4) return null
+    return runCatching { Base64.getUrlDecoder().decode(value).decodeToString(throwOnInvalidSequence = true) }
+        .getOrNull()?.takeIf { it.isNotBlank() && it.length <= limit && it.none(Char::isISOControl) }
+}
 
 internal class NotificationContent(val title: String, val body: String)
 
@@ -60,12 +79,15 @@ internal data class RuleTarget(
     val foreground: String = "",
     val additionalModes: Set<ScreenMode> = emptySet(),
     val notificationText: NotificationTextCondition? = null,
+    val providerItemId: String? = null,
+    val providerSurface: ProviderSurface? = null,
 ) {
     val screenModes = setOf(mode) + additionalModes
     val groups = group.ruleValues()
     val includesNotifications get() = groups.isEmpty() || NOTIFICATION_RULE_GROUP in groups
     val sources = source.ruleValues()
     val foregroundApps = foreground.ruleValues()
+    val targetsProviderItem get() = providerItemId != null || providerSurface != null
 
     fun withScreenModes(selected: Set<ScreenMode>): RuleTarget {
         val modes = selected.filterNot { it == ScreenMode.ALWAYS }.sortedBy { it.ordinal }
@@ -103,6 +125,7 @@ internal data class DisplayRule(
     val enabled: Boolean = true,
     val grouping: NotificationGrouping = NotificationGrouping.DEFAULT,
     val options: NotificationOptions = NotificationOptions.Default,
+    val name: String? = null,
 ) {
     fun encode(): String = with(target) {
         val flags = if (exceptions == allVisibilityExceptions) listOf("SHOW")
@@ -111,7 +134,12 @@ internal data class DisplayRule(
             screenModes.sortedBy { it.ordinal }.joinToString(",") { it.name },
             group, source, foreground, presentation.name,
         ) +
-            flags + (if (!enabled) listOf("OFF") else emptyList()) + listOfNotNull(notificationText?.encode(), grouping.flag, options.encode())).joinToString("|")
+            flags + (if (!enabled) listOf("OFF") else emptyList()) + listOfNotNull(
+                notificationText?.encode(), grouping.flag, options.encode(),
+                providerItemId?.let { "ID:" + encodeRuleText(it) },
+                providerSurface?.let { "KIND:" + it.name },
+                name?.let { "NAME:" + encodeRuleText(it) },
+            )).joinToString("|")
     }
 
     companion object {
@@ -122,7 +150,24 @@ internal data class DisplayRule(
             if (views.size > 1) return@mapNotNull null
             val options = if (views.isEmpty()) NotificationOptions.Default
                 else NotificationOptions.read(views.single()) ?: return@mapNotNull null
-            val flags = fields.drop(5).filterNot { it.startsWith("TEXT:") || it.startsWith("VIEW:") }
+            val extra = fields.drop(5)
+            val ids = extra.filter { it.startsWith("ID:") }
+            val kinds = extra.filter { it.startsWith("KIND:") }
+            val names = extra.filter { it.startsWith("NAME:") }
+            if (ids.size > 1 || kinds.size > 1 || names.size > 1) return@mapNotNull null
+            val providerItemId = ids.firstOrNull()?.let {
+                decodeRuleText(it.removePrefix("ID:"), PROVIDER_RULE_ITEM_ID_LIMIT) ?: return@mapNotNull null
+            }
+            val providerSurface = kinds.firstOrNull()?.let { flag ->
+                ProviderSurface.entries.firstOrNull { it.name == flag.removePrefix("KIND:") } ?: return@mapNotNull null
+            }
+            val name = names.firstOrNull()?.let {
+                decodeRuleText(it.removePrefix("NAME:"), RULE_NAME_LIMIT) ?: return@mapNotNull null
+            }
+            val flags = extra.filterNot {
+                it.startsWith("TEXT:") || it.startsWith("VIEW:") || it.startsWith("ID:") ||
+                    it.startsWith("KIND:") || it.startsWith("NAME:")
+            }
             val textFlags = fields.drop(5).filter { it.startsWith("TEXT:") }
             if (textFlags.size > 1) return@mapNotNull null
             val notificationText = textFlags.firstOrNull()?.let {
@@ -144,12 +189,14 @@ internal data class DisplayRule(
             val source = parseRuleValues(fields[2]) ?: return@mapNotNull null
             val foreground = parseRuleValues(fields[3]) ?: return@mapNotNull null
             val style = Presentation.entries.find { it.name == fields[4] } ?: return@mapNotNull null
-            val target = RuleTarget(ScreenMode.ALWAYS, group, source, foreground, notificationText = notificationText)
-                .withScreenModes(modes)
+            val target = RuleTarget(ScreenMode.ALWAYS, group, source, foreground, notificationText = notificationText,
+                providerItemId = providerItemId, providerSurface = providerSurface).withScreenModes(modes)
+            if (target.targetsProviderItem && target.groups != setOf(PROVIDER_RULE_GROUP)) return@mapNotNull null
+            if (providerItemId != null && target.sources.size != 1) return@mapNotNull null
             if (notificationText != null && !target.includesNotifications) return@mapNotNull null
             val grouping = groupingFlags.singleOrNull() ?: NotificationGrouping.DEFAULT
             if ((grouping != NotificationGrouping.DEFAULT || views.isNotEmpty()) && !target.includesNotifications) return@mapNotNull null
-            DisplayRule(target, style, exceptions, enabled = "OFF" !in flags, grouping = grouping, options = options)
+            DisplayRule(target, style, exceptions, enabled = "OFF" !in flags, grouping = grouping, options = options, name = name)
         }.distinctBy { it.target }.toList()
     }
 }
@@ -198,6 +245,8 @@ private fun RuleTarget.matchingSpecificity(landscape: Boolean, fullscreen: Boole
 
 internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
     private val priority = compareByDescending<DisplayRule> { it.target.source.isNotEmpty() }
+        .thenByDescending { it.target.providerItemId != null }
+        .thenByDescending { it.target.providerSurface != null }
         .thenByDescending { it.target.foreground.isNotEmpty() }
         .thenByDescending { it.target.notificationText != null }
         .thenByDescending { it.target.group.isNotEmpty() }
@@ -267,12 +316,43 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
             it.target.matches(NOTIFICATION_RULE_GROUP, source, foreground, notification)
     }?.grouping ?: NotificationGrouping.DEFAULT
 
-    private fun RuleTarget.matches(group: String, source: String?, foreground: String?, notification: NotificationContent?): Boolean =
+    private fun RuleTarget.matches(
+        group: String, source: String?, foreground: String?, notification: NotificationContent?,
+        providerItem: ProviderRuleItem? = null,
+    ): Boolean =
         sources.matchesRuleValue(source) &&
             foregroundApps.matchesRuleValue(foreground) &&
             groups.matchesRuleValue(group) &&
+            (!targetsProviderItem || (group == PROVIDER_RULE_GROUP && providerItem != null &&
+                (providerItemId == null || (sources.size == 1 && providerItem.id == providerItemId)) &&
+                (providerSurface == null || providerSurface in providerItem.surfaces))) &&
             (notificationText == null ||
                 (group == NOTIFICATION_RULE_GROUP && notification != null && notificationText.matches(notification)))
+
+    // Brief cards are already inside a manually opened surface. Only explicit
+    // item-level visibility rules may change their presence, never their layout.
+    fun showsProviderBriefCard(source: String, foreground: String?, landscape: Boolean, fullscreen: Boolean, id: String): Boolean {
+        val item = ProviderRuleItem(id, setOf(ProviderSurface.BRIEF))
+        return activeRules(landscape, fullscreen).firstOrNull {
+            it.target.targetsProviderItem && (it.presentation == Presentation.NORMAL || it.presentation == Presentation.HIDDEN) &&
+                it.target.matches(PROVIDER_RULE_GROUP, source, foreground, null, item)
+        }?.presentation != Presentation.HIDDEN
+    }
+
+    fun providerArrival(
+        source: String, foreground: String?, landscape: Boolean, fullscreen: Boolean,
+        hiding: IslandHiding, item: ProviderRuleItem,
+    ): Presentation? {
+        val rule = activeRules(landscape, fullscreen).firstOrNull {
+            it.target.matches(PROVIDER_RULE_GROUP, source, foreground, null, item)
+        } ?: return null
+        if (!rule.target.targetsProviderItem) return null  // Preserve the request-only behavior of older rules.
+        val style = resolvePresentation(rule, PROVIDER_RULE_GROUP, source, foreground, landscape, fullscreen, hiding)
+        return style.takeIf {
+            (it == Presentation.EXPANDED && ProviderSurface.EXPANDED in item.surfaces) ||
+                (it == Presentation.LINE && ProviderSurface.LINE in item.surfaces)
+        }
+    }
 
     fun resolve(
         group: String,
@@ -282,10 +362,18 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         fullscreen: Boolean,
         hiding: IslandHiding = IslandHiding(),
         notification: NotificationContent? = null,
+        providerItem: ProviderRuleItem? = null,
     ): Presentation {
         val match = activeRules(landscape, fullscreen).firstOrNull {
-            it.target.matches(group, source, foreground, notification)
+            it.target.matches(group, source, foreground, notification, providerItem)
         }
+        return resolvePresentation(match, group, source, foreground, landscape, fullscreen, hiding)
+    }
+
+    private fun resolvePresentation(
+        match: DisplayRule?, group: String, source: String?, foreground: String?,
+        landscape: Boolean, fullscreen: Boolean, hiding: IslandHiding,
+    ): Presentation {
         val remaining = if (match == null || match.exceptions.isEmpty()) hiding else hiding.allowing(match.exceptions)
         if (remaining.hidesScreen(landscape, fullscreen) || remaining.hidesOwner(group, source, foreground)) {
             return Presentation.HIDDEN

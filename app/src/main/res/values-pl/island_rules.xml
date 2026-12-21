@@ -110,4 +110,27 @@
     <string name="island_rule_layout_help">Stuknij grupę w Panelu podręcznym, aby zobaczyć wiadomości. Stuknij ikonę grupy w karuzeli, aby zobaczyć listę i wybrać powiadomienie. Wpisy z regułą „Pokaż osobno” pozostają poza grupami.</string>
     <string name="island_rule_open_group">Zobacz wszystkie (%1$d)</string>
     <string name="island_rule_group_count">%1$s · %2$d</string>
+    <string name="island_rule_step_review">Podsumuj</string>
+    <string name="island_rule_review_title">Podsumowanie reguły</string>
+    <string name="island_rule_name">Nazwa reguły (opcjonalna)</string>
+    <string name="island_rule_name_help">Nazwa pomaga znaleźć regułę. Nie zmienia jej działania.</string>
+    <string name="island_rule_more_apps">i jeszcze %1$d</string>
+    <string name="island_rule_priority_help">Bardziej szczegółowa pasująca reguła decyduje o widoczności i wyglądzie. Przy tym samym priorytecie wygrywa reguła zapisana wcześniej. Wstrzymane reguły nie działają.</string>
+    <string name="island_rule_options_inheritance">Jeśli nie ustawisz danej opcji powiadomień, wyspa szuka jej w kolejnej pasującej regule. Jeśli żadna jej nie ustawia, obowiązuje ustawienie wyspy.</string>
+    <string name="island_rule_conversation_help">Osobne powiadomienia zmieniają układ listy, nie historię wiadomości. Aby widzieć kolejne wiadomości w jednym powiadomieniu, w ustawieniach wyspy włącz „Łącz wiadomości w rozmowy”.</string>
+    <string name="island_rule_conversation_on">Włączone. Wiadomości z tego samego czatu pozostają razem.</string>
+    <string name="island_rule_conversation_off">Wyłączone. Włącz tę opcję w ustawieniach wyspy, aby widzieć wiadomości z jednego czatu razem.</string>
+    <string name="island_rule_provider_surface">Dopasuj elementy, które mają</string>
+    <string name="island_rule_provider_any_surface">Dowolny widok</string>
+    <string name="island_rule_provider_pill">Pigułkę</string>
+    <string name="island_rule_provider_expanded">Widok rozwinięty</string>
+    <string name="island_rule_provider_surface_help">Element może mieć kilka widoków. Ten filtr wybiera elementy, a nie widok, który ma się pojawić.</string>
+    <string name="island_rule_provider_id">ID elementu (opcjonalne)</string>
+    <string name="island_rule_provider_id_help">Wpisz dokładne ID ustawione w dodatku. Wielkość liter ma znaczenie. Zostaw puste, aby uwzględnić wszystkie ID.</string>
+    <string name="island_rule_provider_id_summary">ID: %1$s</string>
+    <string name="island_rule_provider_one_app_help">Wybierz jedną aplikację źródłową, aby dopasować konkretne ID.</string>
+    <string name="island_rule_provider_action_help">Dodatek musi udostępniać wybrany widok. Reguła z ID albo typem widoku może otworzyć nowy element. Karty Brief można tylko pokazać lub ukryć.</string>
+    <string name="island_rule_provider_tester_help">Ten podgląd nie sprawdza ID elementu ani jego dostępnych widoków. Sprawdź te filtry na elemencie wysłanym z dodatku.</string>
+    <string name="island_rule_provider_view_help">Pokaż ten widok, jeśli udostępnia go dodatek.</string>
+    <string name="island_rule_provider_compact_help">Zostaw pigułkę, jeśli udostępnia ją dodatek.</string>
 </resources>

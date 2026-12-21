@@ -21,6 +21,7 @@ import com.sameerasw.essentials.island.model.capturePanelVisibility
 import com.sameerasw.essentials.island.model.NotificationGrouping
 import com.sameerasw.essentials.island.plugins.notifications.togglePanelExpandedKey
 import com.sameerasw.essentials.island.plugins.notifications.ConversationGrouping
+import com.sameerasw.essentials.island.plugins.notifications.keepsConversationHistory
 import com.sameerasw.essentials.island.plugins.notifications.DeferredNotificationQueue
 import com.sameerasw.essentials.island.plugins.notifications.NotificationView
 import com.sameerasw.essentials.island.plugins.notifications.NotificationStrip
@@ -54,6 +55,23 @@ class ConversationNotificationTest {
         contentIntent = null,
         isConversation = true,
     )
+
+    @Test fun separateRowsStillReadSuccessiveMessagesFromOneMessengerThread() {
+        val rule = NotificationGrouping.SEPARATE
+        val grouping = ConversationGrouping { rule.keepsConversationHistory(enabledByDefault = true) }
+        val earlier = first.copy(conversationId = "alice", conversationMessages = listOf(ConversationMessage("Hi", 10L)))
+        val next = earlier.copy(key = "replacement", text = "Are you there?",
+            conversationMessages = listOf(ConversationMessage("Are you there?", 20L)))
+        val otherThread = next.copy(key = "other", conversationId = "bob")
+        assertTrue(grouping.combines(earlier, next))
+        assertFalse(grouping.combines(earlier, otherThread))
+        assertFalse(grouping.combines(earlier, next.copy(packageName = "another.app")))
+        assertTrue(earlier.shadeBucket(rule) != otherThread.shadeBucket(rule))
+        val merged = next.withConversationHistory(earlier, append = true)
+        assertEquals("Hi\nAre you there?", merged.readableNotificationText(next.text, rule.keepsConversationHistory(true)))
+        assertFalse(rule.keepsConversationHistory(enabledByDefault = false))
+        assertTrue(NotificationGrouping.GROUP.keepsConversationHistory(enabledByDefault = false))
+    }
 
     @Test fun readingKeepsOnlyTheOpenedKeyAndRechecksReplacementsWhenTheBarHides() {
         var fullscreen = false

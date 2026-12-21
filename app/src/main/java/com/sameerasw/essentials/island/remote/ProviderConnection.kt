@@ -21,6 +21,7 @@ import com.sameerasw.essentials.island.ui.IslandColorBridge
 import com.sameerasw.essentials.island.model.IslandItem
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.model.PluginRequest
+import com.sameerasw.essentials.island.model.newProviderItemKeys
 import com.sameerasw.essentials.island.ui.IslandLayoutSpec
 import com.sameerasw.essentials.utils.DeviceUtils
 import kotlin.math.roundToInt
@@ -52,6 +53,7 @@ class ProviderConnection(
     private val request: (PluginRequest) -> Unit,
     private val onItemsChanged: () -> Unit,
     private val onUnauthorized: () -> Unit,
+    private val canOpenForRule: (IslandItem) -> Boolean = { false },
 ) : RemoteItemHandler {
     private val _items = MutableStateFlow<List<IslandItem>>(emptyList())
     val items: StateFlow<List<IslandItem>> = _items
@@ -149,7 +151,7 @@ class ProviderConnection(
         closed = false
         mapper = scope.launch {
             pending.filterNotNull().collect { decoded ->
-                apply(decoded)
+                apply(decoded, fromPublication = true)
                 delay(MIN_UPDATE_GAP_MS)
             }
         }
@@ -229,10 +231,11 @@ class ProviderConnection(
     private var lastDecoded: DecodedPayload? = null
 
     fun remap() {
-        lastDecoded?.let(::apply)
+        lastDecoded?.let { apply(it) }
     }
 
-    private fun apply(decoded: DecodedPayload) {
+    private fun apply(decoded: DecodedPayload, fromPublication: Boolean = false) {
+        val previous = lastDecoded
         lastDecoded = decoded
         val siblings = decoded.payload.items.map { it.key }.toSet()
         _items.value = decoded.payload.items.mapNotNull { RemoteItemMapper.map(it, decoded.assets, siblings, this) }
@@ -250,6 +253,13 @@ class ProviderConnection(
         )
         RemoteProviderOptions.set(info.packageName, decoded.payload.options, ::setOption)
         onItemsChanged()
+        if (fromPublication && !closed && provider != null) {
+            val newKeys = newProviderItemKeys(previous?.payload?.items?.map { it.key }?.toSet(), siblings)
+                .mapTo(HashSet(), ::namespaced)
+            val arrival = _items.value.firstOrNull { it.key in newKeys && canOpenForRule(it) }
+            // Share the SDK request throttle; a provider that also asks for a popup does not reopen it.
+            if (arrival != null && allowPopup(MIN_EXPAND_GAP_MS)) request(PluginRequest.ProviderArrival(arrival))
+        }
     }
 
     private fun setOption(key: String, checked: Boolean) {
