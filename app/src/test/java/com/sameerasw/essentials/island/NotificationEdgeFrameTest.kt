@@ -9,6 +9,8 @@ import com.sameerasw.essentials.island.service.EdgeRect
 import com.sameerasw.essentials.island.service.edgePieces
 import com.sameerasw.essentials.island.service.zone
 import com.sameerasw.essentials.island.service.NotificationEdgeFrame
+import com.sameerasw.essentials.island.service.NotificationEdgeMode
+import com.sameerasw.essentials.island.service.notificationEdgeMode
 import com.sameerasw.essentials.island.service.notificationEdgeFrame
 import com.sameerasw.essentials.island.service.statusBarAllowsNotificationEdge
 import org.junit.Assert.assertEquals
@@ -18,6 +20,17 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotificationEdgeFrameTest {
+    @Test fun configuredZoneStaysInPassThroughUntilARealBarAppears() {
+        fun mode(native: Boolean?, observed: Boolean) = notificationEdgeMode(true, native, observed)
+
+        assertEquals(NotificationEdgeMode.PASS_THROUGH, mode(null, false))
+        assertEquals(NotificationEdgeMode.PASS_THROUGH, mode(false, false))
+        assertEquals(NotificationEdgeMode.ARMED, mode(false, true))
+        assertEquals(NotificationEdgeMode.ARMED, mode(true, false))
+        assertEquals(NotificationEdgeMode.PASS_THROUGH, mode(false, false))
+        assertEquals(NotificationEdgeMode.OFF, notificationEdgeMode(false, true, true))
+    }
+
     @Test fun hiddenAndUnknownBarsLeaveTheFirstSwipeToAndroid() {
         assertFalse(statusBarAllowsNotificationEdge(insetsVisible = false, systemBarVisible = false))
         assertFalse(statusBarAllowsNotificationEdge(insetsVisible = null, systemBarVisible = false))

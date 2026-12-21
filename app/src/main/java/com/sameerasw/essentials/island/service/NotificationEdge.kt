@@ -24,7 +24,7 @@ internal class NotificationEdge(
     private val canOpen: () -> Boolean,
 ) {
     private data class Placement(val rect: EdgeRect, val bandTop: Int, val below: Boolean)
-    private data class Attached(val view: View, val placement: Placement)
+    private data class Attached(val view: View, val placement: Placement, val touchable: Boolean)
     private val strips = mutableMapOf<EdgePiece, Attached>()
     private val highlights = mutableMapOf<EdgePiece, Attached>()
     private val main = Handler(Looper.getMainLooper())
@@ -39,16 +39,17 @@ internal class NotificationEdge(
             (12 * density).roundToInt(), settings.belowStatusBar)?.zone(display.width, settings.right)
     }
 
-    fun update(zone: EdgeRect?, belowStatusBar: Boolean, island: EdgeRect?) {
-        if (zone == null) return remove()
+    fun update(zone: EdgeRect?, belowStatusBar: Boolean, island: EdgeRect?, mode: NotificationEdgeMode) {
+        if (zone == null || mode == NotificationEdgeMode.OFF) return remove()
         val pieces = edgePieces(zone, island)
             .mapValues { (_, rect) -> Placement(rect, zone.top, belowStatusBar) }
-        sync(strips, pieces, touchable = true)
-        if (previewing) updateHighlights()
+        val touchable = mode == NotificationEdgeMode.ARMED
+        sync(strips, pieces, touchable = touchable, preview = false)
+        if (!touchable) clearPreview() else if (previewing) updateHighlights()
     }
 
     fun showPreview() {
-        if (strips.isEmpty()) return
+        if (strips.values.none { it.touchable }) return
         previewing = true
         updateHighlights()
         main.removeCallbacks(endPreview)
@@ -56,40 +57,42 @@ internal class NotificationEdge(
     }
 
     private fun updateHighlights() =
-        sync(highlights, strips.mapValues { it.value.placement }, touchable = false)
+        sync(highlights, strips.filterValues { it.touchable }.mapValues { it.value.placement }, touchable = false, preview = true)
 
     private fun sync(
         windows: MutableMap<EdgePiece, Attached>,
         target: Map<EdgePiece, Placement>,
         touchable: Boolean,
+        preview: Boolean,
     ) {
         (windows.keys - target.keys).forEach { piece -> windows.remove(piece)?.let(::detach) }
         for ((piece, placement) in target) {
             val current = windows[piece]
-            if (current?.placement == placement) continue
-            val lp = params(placement, touchable)
+            if (current != null && current.placement == placement && current.touchable == touchable) continue
+            val lp = params(placement, touchable, preview)
             if (current != null) {
                 try {
                     wm.updateViewLayout(current.view, lp)
-                    windows[piece] = current.copy(placement = placement)
+                    windows[piece] = current.copy(placement = placement, touchable = touchable)
                     continue
                 } catch (e: Exception) {
                     Log.w(TAG, "Top-edge gesture window could not update", e)
                     windows.remove(piece)?.let(::detach)
                 }
             }
-            val view = if (touchable) createStrip() else View(context).apply {
+            val view = if (!preview) createStrip() else View(context).apply {
                 setBackgroundColor(PREVIEW_COLOR)
                 importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
             }
             runCatching { wm.addView(view, lp) }
-                .onSuccess { windows[piece] = Attached(view, placement) }
+                .onSuccess { windows[piece] = Attached(view, placement, touchable) }
                 .onFailure { Log.w(TAG, "Top-edge gesture window could not attach", it) }
         }
     }
 
     @android.annotation.SuppressLint("ClickableViewAccessibility")
     private fun createStrip() = View(context).apply {
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         val density = context.resources.displayMetrics.density
         val slop = ViewConfiguration.get(context).scaledTouchSlop
         val distance = maxOf(2 * slop.toFloat(), 24 * density)
@@ -124,14 +127,14 @@ internal class NotificationEdge(
         }
     }
 
-    private fun params(placement: Placement, touchable: Boolean): WindowManager.LayoutParams {
+    private fun params(placement: Placement, touchable: Boolean, preview: Boolean): WindowManager.LayoutParams {
         val rect = placement.rect
         return WindowManager.LayoutParams(
             rect.width, rect.height, WindowManager.LayoutParams.TYPE_ACCESSIBILITY_OVERLAY,
             WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE or WindowManager.LayoutParams.FLAG_NOT_TOUCH_MODAL,
             PixelFormat.TRANSLUCENT,
         ).apply {
-            title = if (touchable) TAG else "NotificationEdgePreview"
+            title = if (preview) "NotificationEdgePreview" else TAG
             gravity = Gravity.TOP or Gravity.LEFT
             x = rect.left
             if (!touchable) flags = flags or WindowManager.LayoutParams.FLAG_NOT_TOUCHABLE

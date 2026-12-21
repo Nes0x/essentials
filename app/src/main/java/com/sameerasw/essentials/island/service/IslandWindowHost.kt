@@ -99,7 +99,7 @@ class IslandWindowHost(
                     val visible = insets.isVisible(WindowInsets.Type.statusBars())
                     if (statusBarInsetsVisible != visible) {
                         statusBarInsetsVisible = visible
-                        view.post { if (composeView === view) onStatusBarInsetsChanged?.invoke() }
+                        if (composeView === view) onStatusBarInsetsChanged?.invoke()
                     }
                     insets
                 }

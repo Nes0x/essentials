@@ -72,6 +72,17 @@ internal fun islandTouchBounds(island: EdgeRect, padding: Int, notificationZone:
 internal fun statusBarAllowsNotificationEdge(insetsVisible: Boolean?, systemBarVisible: Boolean): Boolean =
     insetsVisible == true || systemBarVisible
 
+internal enum class NotificationEdgeMode {
+    OFF, PASS_THROUGH, ARMED
+}
+
+internal fun notificationEdgeMode(enabled: Boolean, insetsVisible: Boolean?, systemBarVisible: Boolean): NotificationEdgeMode =
+    when {
+        !enabled -> NotificationEdgeMode.OFF
+        statusBarAllowsNotificationEdge(insetsVisible, systemBarVisible) -> NotificationEdgeMode.ARMED
+        else -> NotificationEdgeMode.PASS_THROUGH
+    }
+
 internal enum class EdgeDrag { WAIT, OPEN, CANCEL }
 
 /** Don't let slight diagonal movement make an otherwise downward pull stop tracking. */
