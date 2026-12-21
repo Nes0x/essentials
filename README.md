@@ -16,6 +16,8 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 Update through Essentials if you already use the signed Nes0x fork. Your settings normally stay in place. **Export your settings first if you are switching from the original Essentials or another build:** Android can require uninstalling an app signed with a different key.
 
+If Essentials closes on startup, install the newer signed Nes0x APK over the existing app. Keep your app data. After updating, check that the Essentials accessibility service is enabled if you use Island gestures.
+
 ## What this fork changes
 
 - Choose which notifications appear on the Island, how they open and how long they stay. Expand a quick panel row for attachments, replies and app actions. Swipe the row sideways to dismiss a clearable alert.

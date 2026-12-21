@@ -2,6 +2,7 @@ package com.sameerasw.essentials.island
 
 import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.island.model.DisplayRule
+import com.sameerasw.essentials.island.model.ExpandedContent
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.island.model.IslandShadeHost
@@ -16,11 +17,21 @@ import com.sameerasw.essentials.ui.features.display.sheets.usesAppPanel
 import com.sameerasw.essentials.island.service.EdgeDrag
 import com.sameerasw.essentials.island.service.notificationEdgeDrag
 import com.sameerasw.essentials.island.service.notificationEdgeFrame
+import com.sameerasw.essentials.island.service.quickNotificationPanelItem
 import com.sameerasw.essentials.island.service.zone
 import org.junit.Assert.assertEquals
 import org.junit.Test
 
 class NotificationGesturesTest {
+    @Test fun accessibilityStartupCreatesQuickPanelWithoutOpeningIt() {
+        val content = ExpandedContent { error("The panel must not render during service creation") }
+        val panel = quickNotificationPanelItem(content)
+
+        assertEquals(content, panel.expanded)
+        assertEquals(false, panel.compactVisible)
+        assertEquals(1, panel.compact.size)
+    }
+
     @Test fun leftHalfInVideoFollowsThePanelAndLeavesAndroidGesturesAlone() {
         for (width in listOf(1080, 2400)) for (barHeight in listOf(0, 96)) {
             val fullscreen = barHeight == 0
