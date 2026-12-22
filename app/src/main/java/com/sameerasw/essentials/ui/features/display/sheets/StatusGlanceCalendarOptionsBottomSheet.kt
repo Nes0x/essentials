@@ -133,7 +133,6 @@ fun StatusGlanceCalendarOptionsBottomSheet(
                         enabled = !iconOnly,
                     )
                 }
-                IslandVisibilityOptions("calendar")
             }
 
             RoundedCardContainer {

@@ -62,7 +62,6 @@ fun IslandCaffeinateOptionsBottomSheet(onDismissRequest: () -> Unit) {
                     modifier = Modifier.highlight("island_caffeinate_options_island_caffeinate_show_time_title"),
                 )
             }
-            IslandVisibilityOptions("caffeinate")
         }
     }
 }

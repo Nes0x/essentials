@@ -102,7 +102,6 @@ fun IslandDevicesBatteryBottomSheet(
                 )
             }
             IslandDeviceAlertOptions()
-            IslandVisibilityOptions("devices")
         }
     }
 }

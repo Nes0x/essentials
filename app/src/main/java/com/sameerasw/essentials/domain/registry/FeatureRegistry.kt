@@ -1151,6 +1151,11 @@ object FeatureRegistry {
                             R.string.island_rule_icon_location,
                             "island_display_rules",
                         ),
+                        SearchSetting(
+                            R.string.island_rule_sources_title,
+                            R.string.island_rule_sources_summary,
+                            com.sameerasw.essentials.ui.navigation.ISLAND_SOURCE_SETTINGS_SEARCH,
+                        ),
                     ),
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true

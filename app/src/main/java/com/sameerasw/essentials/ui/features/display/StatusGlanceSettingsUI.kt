@@ -97,7 +97,7 @@ fun StatusGlanceSettingsUI(
     var requestingPermissionsFor by remember { mutableStateOf<Pair<Int, List<String>>?>(null) }
     var showMediaAppSelectionSheet by remember { mutableStateOf(false) }
     var showBatteryOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_battery_options_") == true) }
-    var showCalendarOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_calendar_options_") == true || highlightSetting?.startsWith("island_visibility_calendar_") == true) }
+    var showCalendarOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_calendar_options_") == true) }
 
     var pickingActionForGesture by remember { mutableStateOf<String?>(null) }
     var activeConfigGesture by remember { mutableStateOf<String?>(null) }

@@ -75,7 +75,6 @@ fun IslandLiveUpdatesOptionsBottomSheet(onDismissRequest: () -> Unit) {
                     )
                 }
             }
-            IslandVisibilityOptions("live_updates")
         }
     }
 }

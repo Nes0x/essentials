@@ -49,7 +49,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
-import com.sameerasw.essentials.island.plugins.brief.BriefPlugin
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.plugins.brief.BriefSections
 import com.sameerasw.essentials.island.remote.ProviderDiscovery
@@ -62,7 +61,6 @@ import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandModeDropdownItem
 import com.sameerasw.essentials.ui.features.display.sheets.IslandPrefToggle
-import com.sameerasw.essentials.ui.features.display.sheets.IslandVisibilityOptions
 import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
@@ -231,13 +229,6 @@ fun IslandBriefSettingsUI(
         IslandSettingsHeading(R.string.island_brief_sections_title)
         BriefSectionEditor(Modifier.whatsNewSetting("island_brief_section_order").highlight("island_brief_section_order", highlightSetting))
 
-        IslandSettingsHeading(R.string.island_brief_availability_title)
-        IslandVisibilityOptions(
-            entryId = BriefPlugin.ITEM_KEY,
-            showChip = false,
-            showBriefOnly = false,
-            lockTitleRes = R.string.island_available_when_title,
-        )
         Spacer(Modifier.height(16.dp))
     }
 }

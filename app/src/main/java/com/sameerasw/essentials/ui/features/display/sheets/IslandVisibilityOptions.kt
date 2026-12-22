@@ -37,7 +37,6 @@ fun IslandVisibilityOptions(
     showChip: Boolean = true,
     showBriefOnly: Boolean = true,
     lockTitleRes: Int = R.string.island_lock_mode_title,
-    onLockModeChanged: ((String) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val view = LocalView.current
@@ -65,7 +64,6 @@ fun IslandVisibilityOptions(
             onSelected = {
                 lockMode = it
                 settings.setIslandLockMode(entryId, it)
-                onLockModeChanged?.invoke(it)
             },
         )
         IslandModeDropdownItem(
@@ -178,7 +176,6 @@ fun IslandEntryOptionsBottomSheet(
                     )
                 }
             }
-            IslandVisibilityOptions(entryId = entryId)
             if (moreSettingsTitle != null && onMoreSettings != null) {
                 RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
                     IconToggleItem(
