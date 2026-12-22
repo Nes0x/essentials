@@ -93,7 +93,6 @@ fun IslandAlarmOptionsBottomSheet(
                 )
             }
 
-            IslandVisibilityOptions("alarm")
         }
     }
 }

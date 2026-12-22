@@ -155,7 +155,6 @@ fun IslandNavigationOptionsBottomSheet(
                         .highlight("island_navigation_options_island_navigation_hide_in_app_title"),
                 )
             }
-            IslandVisibilityOptions("navigation")
         }
     }
 }

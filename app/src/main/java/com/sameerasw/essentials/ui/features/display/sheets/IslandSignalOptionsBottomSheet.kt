@@ -157,7 +157,6 @@ fun IslandSignalOptionsBottomSheet(onDismissRequest: () -> Unit) {
                     )
                 }
             }
-            IslandVisibilityOptions("network")
         }
     }
 

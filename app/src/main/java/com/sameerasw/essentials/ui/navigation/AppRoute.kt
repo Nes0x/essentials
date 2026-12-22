@@ -41,6 +41,8 @@ sealed interface AppRoute {
     sealed interface IslandRulePage : AppRoute
     data object IslandRules : IslandRulePage
     data object IslandRuleCheck : IslandRulePage
+    data object IslandRuleSources : IslandRulePage
+    data class IslandRuleSource(val entryId: String, val highlightSetting: String? = null) : IslandRulePage
     data class IslandRuleEditor(val savedRule: String? = null) : IslandRulePage
 
     data class TabPage(
@@ -79,6 +81,12 @@ class AppNavigationViewModel : ViewModel() {
     var isTwoPane = false
 
     fun navigate(route: AppRoute) {
+        if (route is AppRoute.FeatureSettings) {
+            islandSourceSettingsRoute(route.highlightSetting)?.let {
+                navigate(it)
+                return
+            }
+        }
         if (route is AppRoute.HomeTab) {
             if (backStack.size > 1) lastNavWasPop = true
             while (backStack.size > 1) backStack.removeAt(backStack.lastIndex)

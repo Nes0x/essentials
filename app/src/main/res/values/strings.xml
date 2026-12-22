@@ -4876,6 +4876,7 @@
     <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
     <string name="panel_opening_section">Opening the panels</string>
     <string name="panel_shared_settings">Both panels</string>
+    <string name="panel_quick_silent_heading">Silent notifications</string>
     <string name="panel_quick_show_silent">Show silent notifications</string>
     <string name="panel_quick_show_silent_desc">Only changes the quick panel. It does not change which icons appear on the Island.</string>
     <string name="panel_style">Preferred panel</string>
@@ -4886,7 +4887,7 @@
     <string name="panel_essentials">Essentials shade</string>
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
-    <string name="panel_edge_hint">In landscape, Auto covers the area below the bar and the bar itself once revealed. The other side stays with Android.</string>
+    <string name="panel_edge_hint">In landscape, drag farther while the status bar is hidden. Once it appears, a normal swipe opens the panel. Outside the selected area, Android handles the gesture.</string>
     <string name="panel_reset">Reset panel and gestures</string>
     <string name="panel_open_notification">Open notification</string>
     <string name="panel_empty">No notifications</string>

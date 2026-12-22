@@ -171,7 +171,9 @@ class IslandCoordinator(
     private val wm by lazy { service.getSystemService(Context.WINDOW_SERVICE) as WindowManager }
     private val keyguardManager by lazy { service.getSystemService(Context.KEYGUARD_SERVICE) as? KeyguardManager }
     private val windowHost by lazy { IslandWindowHost(service, wm) }
-    private val notificationEdge by lazy { NotificationEdge(service, wm, ::canUseNotificationEdge) }
+    private val notificationEdge by lazy {
+        NotificationEdge(service, wm, ::canUseNotificationEdge, ::requiresLongNotificationPull)
+    }
     private val shadeWindow by lazy { IslandShadeWindow(service, wm) }
 
     private val controller = IslandController(
@@ -373,7 +375,8 @@ class IslandCoordinator(
 
     internal fun watchesNotificationStatusBar(): Boolean = running &&
         IslandShade.gestures.edge > 0 && IslandShade.gestures.panel != PanelAction.SYSTEM &&
-        IslandShade.gestures.edgeStart != NotificationEdgeStart.BELOW && settings.isIslandShowNotificationsEnabled()
+        (isLandscape || IslandShade.gestures.edgeStart != NotificationEdgeStart.BELOW) &&
+        settings.isIslandShowNotificationsEnabled()
 
     internal fun onStatusBarWindowVisibility(visible: Boolean) {
         if (statusBarWindowVisible == visible) return
@@ -399,7 +402,10 @@ class IslandCoordinator(
         insetsVisible = windowHost.statusBarVisible(),
         systemBarVisible = statusBarWindowVisible,
         belowStatusBar = IslandShade.gestures.startsBelowStatusBar(isLandscape),
+        landscape = isLandscape,
     )
+
+    private fun requiresLongNotificationPull() = isLandscape && !barVisible()
 
     private fun canUseNotificationEdge() = currentNotificationEdgeMode() == NotificationEdgeMode.ARMED
 
@@ -408,7 +414,7 @@ class IslandCoordinator(
         val mode = currentNotificationEdgeMode()
         val startsBelow = gestures.startsBelowStatusBar(isLandscape)
         val zone = notificationEdge.zone(gestures, enabled = mode != NotificationEdgeMode.OFF, belowStatusBar = startsBelow)
-            ?.withRevealedBar(gestures.edgeStart, isLandscape, barVisible())
+            ?.withLandscapeAutoTop(gestures.edgeStart, isLandscape)
         windowHost.setNotificationEdgeZone(zone)
         notificationEdge.update(zone, windowHost.interactiveBounds, mode)
     }
@@ -986,6 +992,7 @@ class IslandCoordinator(
         windowHost.onInteractiveBoundsChanged = ::syncNotificationEdge
         windowHost.onStatusBarInsetsChanged = ::onStatusBarChanged
         windowHost.canOpenNotificationEdge = ::canUseNotificationEdge
+        windowHost.requiresLongNotificationPull = ::requiresLongNotificationPull
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
             if (!open) {

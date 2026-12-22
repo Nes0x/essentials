@@ -22,7 +22,6 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
-import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.remote.ProviderTrustStore
 import com.sameerasw.essentials.island.remote.RemoteProviderOptions
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
@@ -44,7 +43,6 @@ fun IslandAppOptionsBottomSheet(
     val view = LocalView.current
     val store = remember { ProviderTrustStore(SettingsRepository(context)) }
     var showOnUpdate by remember { mutableStateOf(packageName in store.showOnUpdate()) }
-    var chip by remember { mutableStateOf(packageName in store.chipped()) }
     var attachments by remember { mutableStateOf(packageName !in store.attachmentsBlocked()) }
     val providerOptions by RemoteProviderOptions.options.collectAsState()
     val ownOptions = providerOptions[packageName].orEmpty()
@@ -64,7 +62,6 @@ fun IslandAppOptionsBottomSheet(
                 modifier = Modifier.padding(start = 8.dp, bottom = 4.dp),
             )
 
-            IslandVisibilityOptions(IslandPriorityEntries.providerId(packageName), showChip = false)
 
             RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp) {
                 IconToggleItem(
@@ -91,17 +88,6 @@ fun IslandAppOptionsBottomSheet(
                         },
                     )
                 }
-                IconToggleItem(
-                    iconRes = R.drawable.rounded_palette_24,
-                    title = stringResource(R.string.island_provider_chip_title),
-                    isChecked = chip,
-                    onCheckedChange = {
-                        HapticUtil.performVirtualKeyHaptic(view)
-                        chip = it
-                        store.setChip(packageName, it)
-                    },
-                    modifier = Modifier.highlight("island_app_options_island_provider_chip_title"),
-                )
             }
 
             if (ownOptions.isNotEmpty()) {

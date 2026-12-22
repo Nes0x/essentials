@@ -1,5 +1,8 @@
 package com.sameerasw.essentials.ui.features.display
 
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.filter
+import androidx.compose.runtime.collectAsState
 import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import com.sameerasw.essentials.ui.features.display.sheets.IslandMediaButtonsBottomSheet
 import com.sameerasw.essentials.island.plugins.media.MediaButtonKind
@@ -1728,14 +1731,16 @@ fun IslandBehaviorSettingsUI(
 
         }
 
-        IconToggleItem(
-            iconRes = R.drawable.rounded_filter_alt_24,
-            title = stringResource(R.string.island_rule_title),
-            description = stringResource(R.string.island_rule_manage),
-            showToggle = false,
-            onClick = onOpenRules,
-            modifier = Modifier.highlight("island_display_rules", highlightSetting),
-        )
+        RoundedCardContainer {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_filter_alt_24,
+                title = stringResource(R.string.island_rule_title),
+                description = stringResource(R.string.island_rule_manage),
+                showToggle = false,
+                onClick = onOpenRules,
+                modifier = Modifier.highlight("island_display_rules", highlightSetting),
+            )
+        }
 
         IslandSettingsSection(R.string.island_section_statusbar) {
             IconToggleItem(
@@ -1918,11 +1923,13 @@ fun IslandNotificationSettingsUI(
         )
     }
     var showOtpPermissions by remember { mutableStateOf(false) }
-    var lockedDisabled by remember {
-        mutableStateOf(
-            notificationSettings.getIslandLockMode("notifications") == SettingsRepository.ISLAND_LOCK_UNLOCKED
-        )
-    }
+    val notificationLockMode = remember(notificationSettings) {
+        notificationSettings.observeKeyChanges()
+            .filter { it == SettingsRepository.KEY_ISLAND_LOCK_MODE_PREFIX + "notifications" ||
+                it == SettingsRepository.KEY_ISLAND_NOTIF_DISABLE_LOCKED || it == null }
+            .map { notificationSettings.getIslandLockMode("notifications") }
+    }.collectAsState(notificationSettings.getIslandLockMode("notifications"))
+    val lockedDisabled = notificationLockMode.value == SettingsRepository.ISLAND_LOCK_UNLOCKED
     var concealed by remember {
         mutableStateOf(
             notificationSettings.getBoolean(SettingsRepository.KEY_ISLAND_NOTIF_CONCEAL_LOCKED, false)
@@ -1980,12 +1987,6 @@ fun IslandNotificationSettingsUI(
         }
 
         if (!viewModel.isIslandShowNotifications.value && highlightSetting == null) return@Column
-
-        IslandSettingsHeading(R.string.island_notif_visibility_section)
-        com.sameerasw.essentials.ui.features.display.sheets.IslandVisibilityOptions(
-            "notifications",
-            onLockModeChanged = { lockedDisabled = it == SettingsRepository.ISLAND_LOCK_UNLOCKED },
-        )
 
         IslandSettingsSection(R.string.island_notif_section_sources) {
             IconToggleItem(
@@ -2401,7 +2402,6 @@ fun IslandMediaSettingsUI(
             .padding(16.dp),
         verticalArrangement = Arrangement.spacedBy(24.dp),
     ) {
-        com.sameerasw.essentials.ui.features.display.sheets.IslandVisibilityOptions("media")
         CopyLinkHost(modifier = Modifier.highlight("island_media_player_style", highlightSetting)) {
             Column(            verticalArrangement = Arrangement.spacedBy(8.dp),
             ) {

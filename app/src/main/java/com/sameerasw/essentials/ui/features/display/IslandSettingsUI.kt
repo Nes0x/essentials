@@ -164,19 +164,8 @@ fun IslandSettingsUI(
     val prioritySettings = remember { SettingsRepository(context) }
     var reorderMode by remember { mutableStateOf(false) }
     var providerVersion by remember { mutableIntStateOf(0) }
-    var providerOptionsFor by remember {
-        val linked = highlightSetting?.removePrefix("island_visibility_")
-            ?.takeIf { it != highlightSetting && IslandPriorityEntries.isProvider(it) }
-            ?.let { IslandPriorityEntries.providerPackage(it).substringBefore("_island_") }
-            ?.removeSuffix("_lock")?.removeSuffix("_launcher")?.removeSuffix("_rotation")
-        mutableStateOf(linked?.let { packageName -> ProviderDiscovery.find(context, packageName)?.let { packageName to it.label } })
-    }
-    var entryOptionsFor by remember {
-        mutableStateOf(
-            listOf("flashlight", "conscious_gate", "travel", "hotspot", "device_state")
-                .firstOrNull { highlightSetting?.startsWith("island_visibility_${it}_") == true },
-        )
-    }
+    var providerOptionsFor by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var entryOptionsFor by remember { mutableStateOf<String?>(null) }
     val providerEntries = remember(providerVersion) { ProviderPriorities.entries(context, prioritySettings) }
     var savedRaw by remember { mutableStateOf(prioritySettings.getIslandPriorityOrder().orEmpty()) }
     val savedOrder = remember(savedRaw, providerEntries) { IslandPriorityEntries.normalize(savedRaw, providerEntries) }
@@ -209,26 +198,26 @@ fun IslandSettingsUI(
             }
         }
     }
-    var showCalendarOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_calendar_options_") == true || highlightSetting?.startsWith("island_visibility_calendar_") == true) }
-    var showSoundModeOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_sound_mode_options_") == true || highlightSetting?.startsWith("island_visibility_sound_mode_") == true) }
-    var showLiveUpdatesOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_visibility_live_updates_") == true) }
-    var showDevicesBatterySheet by remember { mutableStateOf(highlightSetting?.startsWith("island_battery_options_") == true || highlightSetting?.startsWith("battery_color_options_") == true || highlightSetting?.startsWith("island_visibility_devices_") == true) }
-    var showTimeOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_time_options_") == true || highlightSetting?.startsWith("island_visibility_time_") == true) }
-    var showStarlinkOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_starlink_options_") == true || highlightSetting?.startsWith("island_visibility_starlink_") == true) }
-    var showBatteryOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_battery_options_") == true || highlightSetting?.startsWith("battery_color_options_") == true || highlightSetting?.startsWith("island_visibility_battery_") == true) }
-    var showTimerOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_timer_options_") == true || highlightSetting?.startsWith("island_visibility_timer_") == true) }
-    var showCaffeinateOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_caffeinate_options_") == true || highlightSetting?.startsWith("island_visibility_caffeinate_") == true) }
-    var showCallOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_call_options_") == true || highlightSetting?.startsWith("island_visibility_calls_") == true) }
-    var showSignalOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_signal_options_") == true || highlightSetting?.startsWith("island_visibility_network_") == true) }
-    var showAlarmOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_alarm_options_") == true || highlightSetting?.startsWith("island_visibility_alarm_") == true) }
-    var showNavigationOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_navigation_options_") == true || highlightSetting?.startsWith("island_visibility_navigation_") == true) }
+    var showCalendarOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("status_glance_calendar_options_") == true) }
+    var showSoundModeOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_sound_mode_options_") == true) }
+    var showLiveUpdatesOptionsSheet by remember { mutableStateOf(false) }
+    var showDevicesBatterySheet by remember { mutableStateOf(highlightSetting?.startsWith("island_battery_options_") == true || highlightSetting?.startsWith("battery_color_options_") == true || highlightSetting == "island_visibility_devices_alerts_new") }
+    var showTimeOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_time_options_") == true) }
+    var showStarlinkOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_starlink_options_") == true) }
+    var showBatteryOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_battery_options_") == true || highlightSetting?.startsWith("battery_color_options_") == true) }
+    var showTimerOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_timer_options_") == true) }
+    var showCaffeinateOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_caffeinate_options_") == true) }
+    var showCallOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_call_options_") == true) }
+    var showSignalOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_signal_options_") == true) }
+    var showAlarmOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_alarm_options_") == true) }
+    var showNavigationOptionsSheet by remember { mutableStateOf(highlightSetting?.startsWith("island_navigation_options_") == true) }
 
     val openBriefSettings: (String?) -> Unit = { highlight ->
         Destinations.openFeature(context, ISLAND_BRIEF_FEATURE_ID, highlight)
     }
     LaunchedEffect(Unit) {
         val briefSetting = highlightSetting?.takeIf {
-            it == "island_brief_show_alarm" || it == "island_brief_app_search" || it.startsWith("island_brief_options_") || it.startsWith("island_visibility_brief_")
+            it == "island_brief_show_alarm" || it == "island_brief_app_search" || it.startsWith("island_brief_options_")
         }
         if (briefSetting != null) openBriefSettings(briefSetting)
     }
@@ -474,7 +463,6 @@ fun IslandSettingsUI(
                             HapticUtil.performVirtualKeyHaptic(view)
                             viewModel.setIslandShowFlashlight(checked)
                         },
-                        onSettingsClick = { entryOptionsFor = "flashlight" },
                         modifier = Modifier.highlight("island_show_flashlight", highlightSetting),
                     )
                     "timer" -> IconToggleItem(
@@ -547,7 +535,6 @@ fun IslandSettingsUI(
                             HapticUtil.performVirtualKeyHaptic(view)
                             viewModel.setIslandShowTravel(checked)
                         },
-                        onSettingsClick = { entryOptionsFor = "travel" },
                         modifier = Modifier.highlight("island_show_travel", highlightSetting),
                     )
                     "calendar" -> IconToggleItem(
@@ -652,7 +639,6 @@ fun IslandSettingsUI(
                                 if (missing.isNotEmpty()) requestingPermissionsFor = Pair(R.string.island_title, missing)
                             }
                         },
-                        onSettingsClick = { entryOptionsFor = "hotspot" },
                         modifier = Modifier.highlight("island_show_hotspot", highlightSetting),
                     )
                     "starlink" -> IconToggleItem(

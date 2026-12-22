@@ -18,6 +18,8 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
+import com.sameerasw.essentials.ui.core.cards.IconToggleItem
+import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.utils.HapticUtil
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -55,6 +57,7 @@ internal fun IslandRuleList(
     onBack: () -> Unit,
     onCheck: () -> Unit,
     onOpenRule: (String?) -> Unit,
+    onOpenSources: () -> Unit,
     settings: SettingsRepository = rememberRuleSettings(),
 ) {
     val (store, apps, labels) = rememberRuleData(settings)
@@ -64,6 +67,17 @@ internal fun IslandRuleList(
     val ordered = remember(rules) { IslandDisplayPolicy(rules).ordered }
     RulePage(R.string.island_rule_title, onBack) {
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            item {
+                RoundedCardContainer {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_visibility_24,
+                        title = stringResource(R.string.island_rule_sources_title),
+                        description = stringResource(R.string.island_rule_sources_summary),
+                        showToggle = false,
+                        onClick = { haptic(); onOpenSources() },
+                    )
+                }
+            }
             item {
                 FilledTonalButton(onClick = { haptic(); onOpenRule(null) }, modifier = Modifier.fillMaxWidth()) {
                     RuleIcon(R.drawable.rounded_add_24)

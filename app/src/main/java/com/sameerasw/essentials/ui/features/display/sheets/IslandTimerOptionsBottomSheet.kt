@@ -129,7 +129,6 @@ fun IslandTimerOptionsBottomSheet(
                     )
                 }
             }
-            IslandVisibilityOptions("timer")
             RoundedCardContainer {
                 IconToggleItem(
                     title = stringResource(R.string.island_timer_diagnostic_title),

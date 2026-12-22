@@ -50,7 +50,6 @@ fun IslandStarlinkOptionsBottomSheet(
     val view = LocalView.current
     val settings = remember { SettingsRepository(context) }
     var showInCompact by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_STARLINK_COMPACT, true)) }
-    var chip by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_STARLINK_CHIP, false)) }
     var statusColor by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_STARLINK_STATUS_COLOR, false)) }
     var showSpeeds by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_STARLINK_SPEEDS, false)) }
     var speedMode by remember {
@@ -81,23 +80,6 @@ fun IslandStarlinkOptionsBottomSheet(
                     },
                     modifier = Modifier.highlight("island_starlink_options_island_starlink_compact_title"),
                 )
-                AnimatedVisibility(
-                    visible = showInCompact,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    IconToggleItem(
-                        iconRes = R.drawable.rounded_palette_24,
-                        title = stringResource(R.string.island_time_chip_title),
-                        isChecked = chip,
-                        onCheckedChange = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            chip = it
-                            settings.putBoolean(SettingsRepository.KEY_ISLAND_STARLINK_CHIP, it)
-                        },
-                        modifier = Modifier.highlight("island_starlink_options_island_time_chip_title"),
-                    )
-                }
                 IconToggleItem(
                     iconRes = R.drawable.rounded_palette_24,
                     title = stringResource(R.string.island_starlink_status_color_title),
@@ -211,7 +193,6 @@ fun IslandStarlinkOptionsBottomSheet(
                     }
                 }
             }
-            IslandVisibilityOptions("starlink", showChip = false)
         }
     }
 }

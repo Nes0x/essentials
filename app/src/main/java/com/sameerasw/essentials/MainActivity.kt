@@ -57,6 +57,8 @@ import androidx.navigation3.ui.NavDisplay
 import com.sameerasw.essentials.ui.features.display.IslandRuleList
 import com.sameerasw.essentials.ui.features.display.IslandRuleCheckScreen
 import com.sameerasw.essentials.ui.features.display.IslandRuleScreen
+import com.sameerasw.essentials.ui.features.display.IslandRuleSourceList
+import com.sameerasw.essentials.ui.features.display.IslandRuleSourceScreen
 import android.animation.ObjectAnimator
 import android.content.Intent
 import android.net.Uri
@@ -1485,6 +1487,20 @@ class MainActivity : AppCompatActivity() {
                                                         onBack = { navViewModel.pop() },
                                                         onCheck = { navViewModel.navigate(AppRoute.IslandRuleCheck) },
                                                         onOpenRule = { navViewModel.navigate(AppRoute.IslandRuleEditor(it)) },
+                                                        onOpenSources = { navViewModel.navigate(AppRoute.IslandRuleSources) },
+                                                    )
+                                                }
+                                                entry<AppRoute.IslandRuleSources>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) {
+                                                    IslandRuleSourceList(
+                                                        onBack = navViewModel::pop,
+                                                        onOpenSource = { navViewModel.navigate(AppRoute.IslandRuleSource(it)) },
+                                                    )
+                                                }
+                                                entry<AppRoute.IslandRuleSource>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
+                                                    IslandRuleSourceScreen(
+                                                        entryId = route.entryId,
+                                                        onBack = navViewModel::pop,
+                                                        highlightSetting = route.highlightSetting,
                                                     )
                                                 }
                                                 entry<AppRoute.IslandRuleCheck>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) {

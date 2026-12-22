@@ -72,7 +72,9 @@ class IslandWindowHost(
 
     private var notificationEdgeZone: EdgeRect? = null
     internal var canOpenNotificationEdge: () -> Boolean = { false }
+    internal var requiresLongNotificationPull: () -> Boolean = { false }
     private val notificationIconPull = NotificationIconPull(
+        requiresLongPull = { requiresLongNotificationPull() },
         accepts = { start ->
             !textInput && !interactionsDisabled && canOpenNotificationEdge() &&
                 notificationEdgeZone.acceptsNotificationIconPull(start.x, start.y)

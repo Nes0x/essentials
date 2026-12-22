@@ -12,13 +12,14 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
-import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.island.service.EdgeDrag
 import com.sameerasw.essentials.island.service.notificationEdgeDrag
+import com.sameerasw.essentials.island.service.notificationEdgeOpenDistance
 
 internal class NotificationIconPull(
     val accepts: (Offset) -> Boolean,
     val open: (Float) -> Unit,
+    val requiresLongPull: () -> Boolean,
 )
 
 internal val LocalNotificationIconPull = staticCompositionLocalOf<NotificationIconPull?> { null }
@@ -30,12 +31,12 @@ internal fun Modifier.notificationIconPull(enabled: Boolean): Modifier {
     if (!enabled) return this
     val coordinates = remember { arrayOfNulls<LayoutCoordinates>(1) }
     return onGloballyPositioned { coordinates[0] = it }.pointerInput(action) {
-        val distance = maxOf(24.dp.toPx(), 2 * viewConfiguration.touchSlop)
         awaitEachGesture {
             val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
             val layout = coordinates[0]?.takeIf { it.isAttached } ?: return@awaitEachGesture
             val start = layout.localToScreen(down.position)
             if (!start.isSpecified || !action.accepts(start)) return@awaitEachGesture
+            val distance = notificationEdgeOpenDistance(density, viewConfiguration.touchSlop, action.requiresLongPull())
             while (true) {
                 val event = awaitPointerEvent(PointerEventPass.Initial)
                 val change = event.changes.singleOrNull { it.id == down.id } ?: break

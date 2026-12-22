@@ -48,6 +48,27 @@ internal fun notificationSlots(
     }
 }
 
+internal data class QuickPanelRow(val slot: NotificationSlot, val silentHeading: Boolean = false)
+
+/** Keep existing groups and clear targets intact; only the Quick panel presentation is sectioned. */
+internal fun quickPanelRows(
+    slots: List<NotificationSlot>,
+    expanded: (String) -> Boolean,
+): List<QuickPanelRow> = buildList {
+    val (quiet, standard) = slots.partition { slot -> slot.members.all { it.isSilent } }
+    fun append(slot: NotificationSlot, heading: Boolean = false) {
+        add(QuickPanelRow(slot, heading))
+        if (!slot.grouped || !expanded(slot.key)) return
+        val (silentMembers, otherMembers) = slot.members.partition { it.isSilent }
+        otherMembers.forEach { add(QuickPanelRow(NotificationSlot(listOf(it)))) }
+        silentMembers.forEachIndexed { index, member ->
+            add(QuickPanelRow(NotificationSlot(listOf(member)), silentHeading = index == 0 && otherMembers.isNotEmpty()))
+        }
+    }
+    standard.forEach { append(it) }
+    quiet.forEachIndexed { index, slot -> append(slot, heading = index == 0) }
+}
+
 internal fun ActiveNotificationAlert.isNewArrival(previous: ActiveNotificationAlert?) =
     !editOnly && (previous == null || !isOlderPostThan(previous) &&
         !isConversationEditOf(previous) && hasNewPopupContentAfter(previous))

@@ -22,6 +22,7 @@ internal class NotificationEdge(
     private val context: Context,
     private val wm: WindowManager,
     private val canOpen: () -> Boolean,
+    private val requiresLongPull: () -> Boolean,
 ) {
     private data class Attached(val view: View, val rect: EdgeRect, val touchable: Boolean)
     private val strips = mutableMapOf<EdgePiece, Attached>()
@@ -98,7 +99,7 @@ internal class NotificationEdge(
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
         val density = context.resources.displayMetrics.density
         val slop = ViewConfiguration.get(context).scaledTouchSlop
-        val distance = maxOf(2 * slop.toFloat(), 24 * density)
+        var distance = 0f
         var startX = 0f
         var startY = 0f
         var tracking = false
@@ -108,6 +109,8 @@ internal class NotificationEdge(
                     startX = event.rawX
                     startY = event.rawY
                     tracking = canOpen()
+                    // A bar revealed mid-swipe must not turn a short pull into a panel action.
+                    if (tracking) distance = notificationEdgeOpenDistance(density, slop.toFloat(), requiresLongPull())
                 }
                 MotionEvent.ACTION_MOVE, MotionEvent.ACTION_UP -> if (tracking) {
                     if (!canOpen()) {

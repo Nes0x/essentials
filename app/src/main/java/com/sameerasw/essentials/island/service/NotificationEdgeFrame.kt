@@ -82,11 +82,12 @@ internal fun notificationEdgeMode(
     insetsVisible: Boolean?,
     systemBarVisible: Boolean,
     belowStatusBar: Boolean = false,
+    landscape: Boolean = false,
 ): NotificationEdgeMode =
     when {
         !enabled -> NotificationEdgeMode.OFF
-        // A separate strip below the native gesture starts ready, even before the bar appears.
-        belowStatusBar || statusBarAllowsNotificationEdge(insetsVisible, systemBarVisible) -> NotificationEdgeMode.ARMED
+        // Landscape pulls are ready even while Android is revealing its bars.
+        landscape || belowStatusBar || statusBarAllowsNotificationEdge(insetsVisible, systemBarVisible) -> NotificationEdgeMode.ARMED
         else -> NotificationEdgeMode.PASS_THROUGH
     }
 
@@ -99,6 +100,9 @@ internal fun notificationEdgeDrag(dx: Float, dy: Float, openDistance: Float): Ed
     else -> EdgeDrag.WAIT
 }
 
-/** Auto keeps the below-bar start usable and adds the top only after Android reveals its bar. */
-internal fun EdgeRect.withRevealedBar(start: NotificationEdgeStart, landscape: Boolean, visible: Boolean) =
-    if (start == NotificationEdgeStart.AUTO && landscape && visible) copy(top = 0) else this
+/** Keep the same touch window while the native bar animates in or out. */
+internal fun EdgeRect.withLandscapeAutoTop(start: NotificationEdgeStart, landscape: Boolean) =
+    if (start == NotificationEdgeStart.AUTO && landscape) copy(top = 0) else this
+
+internal fun notificationEdgeOpenDistance(density: Float, touchSlop: Float, longPull: Boolean): Float =
+    maxOf(2 * touchSlop, (if (longPull) 72 else 24) * density)
