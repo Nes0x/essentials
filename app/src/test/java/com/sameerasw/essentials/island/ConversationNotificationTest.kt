@@ -5,6 +5,7 @@ import com.sameerasw.essentials.domain.model.quietReplacement
 import com.sameerasw.essentials.domain.model.isNewConversationMessageAfter
 import com.sameerasw.essentials.domain.model.hasNewPopupContentAfter
 import com.sameerasw.essentials.domain.model.ConversationMessage
+import com.sameerasw.essentials.domain.model.conversationShortcutIdentity
 import com.sameerasw.essentials.domain.model.isSameConversation
 import com.sameerasw.essentials.domain.model.shouldReopenAfter
 import com.sameerasw.essentials.domain.model.withConversationHistory
@@ -279,6 +280,36 @@ class ConversationNotificationTest {
         assertEquals(null, grouping.threadIdentity(edit))
     }
 
+    @Test fun distinctReportsSharingAnAppShortcutAreNotOneConversation() {
+        val packageName = "com.google.android.googlequicksearchbox"
+        val reports = (1..4).map { number ->
+            first.copy(
+                key = "report-$number",
+                packageName = packageName,
+                title = "Report $number",
+                text = "Summary $number",
+                // A plain alert may still be marked CATEGORY_MESSAGE by Android.
+                isConversation = true,
+                conversationId = conversationShortcutIdentity("10", packageName, "open-app", hasNativeMessaging = false),
+            )
+        }
+        val grouped = ConversationGrouping.All
+        val queue = DeferredNotificationQueue(10, grouped)
+        reports.forEach { queue.put(it) }
+        assertEquals(reports, queue.ready { true })
+        assertEquals(reports, reports.distinctBy { grouped.threadIdentity(it) ?: "key:${it.key}" })
+        assertFalse(grouped.combines(reports.first(), reports.last()))
+    }
+
+    @Test fun genuineNativeMessagesKeepTheirExplicitConversationShortcut() {
+        val thread = conversationShortcutIdentity("10", first.packageName, "thread", hasNativeMessaging = true)
+        val before = first.copy(conversationId = thread)
+        assertEquals("10:${first.packageName}:thread", thread)
+        assertTrue(ConversationGrouping.All.combines(before, before.copy(key = "new-message")))
+        assertNull(conversationShortcutIdentity("10", first.packageName, "thread", hasNativeMessaging = false))
+        assertNull(conversationShortcutIdentity("10", first.packageName, "", hasNativeMessaging = true))
+    }
+
     @Test fun conversationGroupingNeverJoinsDifferentAppsOrOngoingAlerts() {
         val grouping = ConversationGrouping.All
         val one = first.copy(conversationId = "thread")
@@ -536,6 +567,53 @@ class ConversationNotificationTest {
         val sliding = next.copy(conversationMessages = listOf(original, edited))
         assertTrue(sliding.isNewConversationMessageAfter(old))
         assertEquals(listOf(anchor, original, edited), sliding.withConversationHistory(old, true).conversationMessages)
+    }
+
+    @Test fun restampedEditInLargerNativeSnapshotDoesNotDuplicateHistory() {
+        val older = ConversationMessage("Older context", 1L, "Bob")
+        val anchor = ConversationMessage("Question", 10L, "Bob")
+        val original = ConversationMessage("15", 20L, "Alice")
+        val reply = ConversationMessage("OK", 30L, "Bob")
+        val previous = first.copy(latestMessageTimestamp = 30L, conversationMessages = listOf(anchor, original, reply))
+        val revised = original.copy(text = "20", timestamp = 40L)
+        val update = previous.copy(text = "20", latestMessageTimestamp = 40L,
+            conversationMessages = listOf(older, anchor, revised, reply))
+        val expected = listOf(anchor, revised, reply)
+
+        assertFalse(update.shouldReopenAfter(previous, wasShown = true, allowRepeat = true))
+        for (append in listOf(false, true)) {
+            val merged = update.withConversationHistory(previous, append)
+            assertEquals(expected, merged.conversationMessages)
+            assertEquals(expected, update.withConversationHistory(merged, append).conversationMessages)
+        }
+    }
+
+    @Test fun largerNativeSnapshotCanContainAnEditAndARealReply() {
+        val older = ConversationMessage("Older context", 1L, "Bob")
+        val anchor = ConversationMessage("Question", 10L, "Bob")
+        val original = ConversationMessage("15", 20L, "Alice")
+        val previous = first.copy(latestMessageTimestamp = 20L, conversationMessages = listOf(anchor, original))
+        val revised = original.copy(text = "20", timestamp = 30L)
+        val reply = ConversationMessage("OK", 40L, "Bob")
+        val update = previous.copy(latestMessageTimestamp = 40L,
+            conversationMessages = listOf(older, anchor, revised, reply))
+
+        assertTrue(update.shouldReopenAfter(previous, wasShown = true, allowRepeat = true))
+        assertEquals(listOf(anchor, revised, reply), update.withConversationHistory(previous, true).conversationMessages)
+        assertEquals(listOf(anchor, revised), update.withConversationHistory(previous, false).conversationMessages)
+    }
+
+    @Test fun largerSnapshotKeepsANewMessageWhenThePreviousWindowIsUnchanged() {
+        val older = ConversationMessage("Older context", 1L, "Bob")
+        val anchor = ConversationMessage("Question", 10L, "Bob")
+        val original = ConversationMessage("Hello", 20L, "Alice")
+        val previous = first.copy(latestMessageTimestamp = 20L, conversationMessages = listOf(anchor, original))
+        val next = original.copy(timestamp = 30L)
+        val update = previous.copy(latestMessageTimestamp = 30L,
+            conversationMessages = listOf(older, anchor, original, next))
+
+        assertTrue(update.shouldReopenAfter(previous, wasShown = true, allowRepeat = false))
+        assertEquals(listOf(anchor, original, next), update.withConversationHistory(previous, true).conversationMessages)
     }
 
     @Test fun restampedEarlierMessageIsNotAppendedAgainWithTheNextReply() {
