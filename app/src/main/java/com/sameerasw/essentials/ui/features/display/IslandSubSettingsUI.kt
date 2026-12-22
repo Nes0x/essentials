@@ -1736,26 +1736,7 @@ internal fun IslandBehaviorDefaults(
                 }
 
             }
-            IslandDefaultsCategory.BRIEF -> {
-                IslandSettingsSection(R.string.island_settings_daily_summary) {
-                    IconToggleItem(
-                        iconRes = R.drawable.rounded_calendar_today_24,
-                        title = stringResource(R.string.island_brief_title),
-                        description = stringResource(R.string.island_brief_desc),
-                        isChecked = viewModel.isIslandBriefEnabled.value,
-                        onCheckedChange = { checked ->
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandBriefEnabled(checked)
-                        },
-                        onSettingsClick = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            Destinations.openFeature(context, ISLAND_BRIEF_FEATURE_ID)
-                        },
-                        modifier = Modifier.highlight("island_brief_enabled", highlightSetting),
-                    )
-                }
-
-            }
+            IslandDefaultsCategory.BRIEF -> IslandBriefDefaults(viewModel, highlightSetting)
             IslandDefaultsCategory.NOTIFICATIONS -> {
                 IslandNotificationDisplayDefaults(
                     viewModel = viewModel,
