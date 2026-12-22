@@ -10,12 +10,14 @@ import java.util.Locale
  * this diagnostic data when the caller has verified that there is one user.
  */
 internal object PendingClockAlarm {
-    private val users = Regex("""UserInfo\{0:[^\r\n}]*:[0-9a-fA-F]+} running""")
+    // Android uses ICU regex syntax, which rejects unescaped literal closing
+    // braces outside character classes even when the desktop JVM accepts them.
+    private val users = Regex("""UserInfo\{0:[^\r\n\}]*:[0-9a-fA-F]+\} running""")
     private val section = Regex("""(\d+) pending alarms:""")
     private val record = Regex(
-        """(RTC_WAKEUP|RTC|ELAPSED_WAKEUP|ELAPSED) #(\d+): Alarm\{[0-9a-fA-F]+ type (\d+) origWhen (-?\d+) whenElapsed -?\d+ ([\w.]+)}""",
+        """(RTC_WAKEUP|RTC|ELAPSED_WAKEUP|ELAPSED) #(\d+): Alarm\{[0-9a-fA-F]+ type (\d+) origWhen (-?\d+) whenElapsed -?\d+ ([\w.]+)\}""",
     )
-    private val pendingIntent = Regex("""PendingIntentRecord\{[0-9a-fA-F]+ ([\w.]+)(?:/[^\s}]+)? [^}]+}""")
+    private val pendingIntent = Regex("""PendingIntentRecord\{[0-9a-fA-F]+ ([\w.]+)(?:/[^\s\}]+)? [^\}]+\}""")
     private val dates = listOf(
         DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss.SSS", Locale.ROOT),
         DateTimeFormatter.ofPattern("uuuu-MM-dd HH:mm:ss", Locale.ROOT),

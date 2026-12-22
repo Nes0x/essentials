@@ -257,7 +257,7 @@ fun IslandBriefSettingsUI(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 8.dp),
         )
-        BriefSectionEditor(Modifier.highlight("island_brief_section_order", highlightSetting))
+        BriefSectionEditor(Modifier.whatsNewSetting("island_brief_section_order").highlight("island_brief_section_order", highlightSetting))
 
         val phoneOption = BriefSections.BATTERY !in hiddenSections
         val liveSearch = highlightSetting == "island_brief_live_sources" || highlightSetting?.startsWith("island_brief_part_live_") == true
@@ -400,9 +400,8 @@ internal fun BriefPartToggle(
         description = description?.let { stringResource(it) },
         isChecked = visibility.shows(part),
         onCheckedChange = { onChange(part, it) },
-        // highlight already includes the scoped What's New glow; avoid a second
-        // off-screen layer for every independently configurable row.
-        modifier = Modifier.highlight("island_brief_part_${part.id}"),
+        modifier = Modifier.whatsNewSetting("island_brief_part_${part.id}", ISLAND_BRIEF_FEATURE_ID)
+            .highlight("island_brief_part_${part.id}"),
     )
 }
 
