@@ -42,6 +42,7 @@ import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -74,14 +75,7 @@ internal fun NotificationPanel(
     val openGroups = remember { mutableStateMapOf<String, Boolean>() }
     val shown by remember(slots) {
         derivedStateOf {
-            buildList {
-                slots.forEach { slot ->
-                    add(slot)
-                    if (slot.grouped && openGroups[slot.key] == true) {
-                        slot.members.forEach { add(NotificationSlot(listOf(it))) }
-                    }
-                }
-            }
+            quickPanelRows(slots) { openGroups[it] == true }
         }
     }
     var expandedKey by remember { mutableStateOf<String?>(null) }
@@ -125,7 +119,16 @@ internal fun NotificationPanel(
             )
         }
         LazyColumn(Modifier.fillMaxWidth().heightIn(max = maxListHeight)) {
-            items(shown, key = { it.key }) { slot ->
+            items(shown, key = { it.slot.key }) { row ->
+                if (row.silentHeading) {
+                    Text(
+                        stringResource(R.string.panel_quick_silent_heading),
+                        style = IslandTextStyles.title,
+                        modifier = Modifier.fillMaxWidth().padding(horizontal = inset, vertical = 8.dp)
+                            .semantics { heading() },
+                    )
+                }
+                val slot = row.slot
                 val alert = slot.lead
                 if (slot.grouped) {
                     val expanded = openGroups[slot.key] == true

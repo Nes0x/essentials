@@ -4,6 +4,8 @@ import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.island.model.*
 import com.sameerasw.essentials.island.plugins.notifications.isNewArrival
 import com.sameerasw.essentials.island.plugins.notifications.notificationSlots
+import com.sameerasw.essentials.island.plugins.notifications.NotificationSlot
+import com.sameerasw.essentials.island.plugins.notifications.quickPanelRows
 import com.sameerasw.essentials.island.plugins.notifications.panelClearKeys
 import org.junit.Assert.*
 import org.junit.Test
@@ -18,6 +20,23 @@ class NotificationOptionsTest {
         grouping = NotificationGrouping.GROUP,
         options = NotificationOptions(GroupIcon.APP, ArrivalPulse.ALL, NotificationLayout.GROUPED, NotificationLayout.INDIVIDUAL),
     )
+
+    @Test fun quickPanelLabelsTheQuietSectionOnlyWhenItHasRows() {
+        val quiet = second.copy(isSilent = true)
+        val rows = quickPanelRows(listOf(quiet, other, first).map { NotificationSlot(listOf(it)) }) { false }
+        assertEquals(listOf(other, first, quiet), rows.map { it.slot.lead })
+        assertEquals(listOf(quiet), rows.filter { it.silentHeading }.map { it.slot.lead })
+        assertFalse(quickPanelRows(listOf(NotificationSlot(listOf(first)))) { false }.single().silentHeading)
+    }
+
+    @Test fun mixedQuickPanelGroupKeepsItsMembersAndLabelsOnlyTheExpandedSilentRows() {
+        val quiet = second.copy(isSilent = true)
+        val mixed = NotificationSlot(listOf(quiet, first))
+        assertEquals(mixed, quickPanelRows(listOf(mixed)) { false }.single().slot)
+        val open = quickPanelRows(listOf(mixed)) { true }
+        assertEquals(listOf(mixed.lead, first, quiet), open.map { it.slot.lead })
+        assertEquals(listOf(quiet), open.filter { it.silentHeading }.map { it.slot.lead })
+    }
 
     @Test fun optionsUseAnOptionalStrictFlagAndLeaveLegacyEncodingIntact() {
         val old = "ALWAYS|notifications|mail||COMPACT|GROUP_NOTIFICATIONS"

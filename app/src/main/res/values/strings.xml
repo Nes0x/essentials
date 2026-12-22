@@ -4876,6 +4876,7 @@
     <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
     <string name="panel_opening_section">Opening the panels</string>
     <string name="panel_shared_settings">Both panels</string>
+    <string name="panel_quick_silent_heading">Silent notifications</string>
     <string name="panel_quick_show_silent">Show silent notifications</string>
     <string name="panel_quick_show_silent_desc">Only changes the quick panel. It does not change which icons appear on the Island.</string>
     <string name="panel_style">Preferred panel</string>
