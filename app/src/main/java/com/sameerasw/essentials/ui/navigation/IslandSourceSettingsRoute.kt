@@ -3,6 +3,7 @@ package com.sameerasw.essentials.ui.navigation
 import com.sameerasw.essentials.domain.deeplink.IslandDisplaySettingLinks
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.IslandDefaultsCategory
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.STARLINK_CHIP_HIGHLIGHT
@@ -38,7 +39,7 @@ internal fun islandSourceSettingsRoute(highlight: String?): AppRoute.IslandRuleP
 
 internal fun islandDefaultsCategoryForHighlight(highlight: String?): IslandDefaultsCategory? = when {
     highlight == null || highlight == ISLAND_DEFAULTS_SETTINGS_SEARCH -> null
-    highlight == "island_brief_enabled" -> IslandDefaultsCategory.BRIEF
+    highlight.startsWith("island_brief_") -> IslandDefaultsCategory.BRIEF
     highlight in IslandDisplaySettingLinks.notifications -> IslandDefaultsCategory.NOTIFICATIONS
     highlight in IslandDisplaySettingLinks.bubbles -> IslandDefaultsCategory.BUBBLES
     else -> IslandDefaultsCategory.VISIBILITY
@@ -46,6 +47,14 @@ internal fun islandDefaultsCategoryForHighlight(highlight: String?): IslandDefau
 
 internal fun islandDisplaySettingsRoute(featureId: String, highlight: String?): AppRoute.IslandRulePage? {
     islandSourceSettingsRoute(highlight)?.let { return it }
+    if (featureId == ISLAND_BRIEF_FEATURE_ID) {
+        return AppRoute.IslandRuleDefaults(highlight?.takeIf { it.startsWith("island_brief_") } ?: "island_brief_enabled")
+    }
+    if (featureId in setOf("Island", ISLAND_BEHAVIOR_FEATURE_ID) &&
+        highlight == "island_navigation_options_island_navigation_hide_in_app_title"
+    ) {
+        return AppRoute.IslandRuleDefaults("island_navigation_hide_in_app")
+    }
     val owner = IslandDisplaySettingLinks.ownerFor(featureId, highlight) ?: featureId
     if (owner == ISLAND_DURATION_FEATURE_ID) return AppRoute.IslandRuleTiming(highlight)
     if (owner == ISLAND_BEHAVIOR_FEATURE_ID) {

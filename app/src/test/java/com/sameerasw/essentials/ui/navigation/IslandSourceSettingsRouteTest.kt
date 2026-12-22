@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.ui.navigation
 
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.IslandDefaultsCategory
 import com.sameerasw.essentials.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
@@ -96,5 +97,29 @@ class IslandSourceSettingsRouteTest {
         assertEquals(IslandDefaultsCategory.VISIBILITY, islandDefaultsCategoryForHighlight("island_keep_on_landscape"))
         assertNull(islandDefaultsCategoryForHighlight(null))
         assertNull(islandDisplaySettingsRoute(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"))
+    }
+    @Test fun previousBriefPageAndSettingsLinksOpenTheInlineCategory() {
+        assertEquals(AppRoute.IslandRuleDefaults("island_brief_enabled"),
+            islandDisplaySettingsRoute(ISLAND_BRIEF_FEATURE_ID, null))
+        for (highlight in listOf(
+            "island_brief_enabled",
+            "island_brief_translucent_cards",
+            "island_brief_app_search",
+            "island_brief_section_order",
+        )) {
+            assertEquals(AppRoute.IslandRuleDefaults(highlight),
+                islandDisplaySettingsRoute(ISLAND_BRIEF_FEATURE_ID, highlight))
+            assertEquals(IslandDefaultsCategory.BRIEF, islandDefaultsCategoryForHighlight(highlight))
+        }
+        assertEquals(AppRoute.IslandRuleSource("brief", "island_visibility_brief_lock"),
+            islandDisplaySettingsRoute(ISLAND_BRIEF_FEATURE_ID, "island_visibility_brief_lock"))
+    }
+    @Test fun oldNavigationShortcutOpensTheActualVisibilitySetting() {
+        val key = "island_navigation_options_island_navigation_hide_in_app_title"
+        assertEquals(AppRoute.IslandRuleDefaults("island_navigation_hide_in_app"),
+            islandDisplaySettingsRoute("Island", key))
+        assertEquals(AppRoute.IslandRuleDefaults("island_navigation_hide_in_app"),
+            islandDisplaySettingsRoute(ISLAND_BEHAVIOR_FEATURE_ID, key))
+        assertNull(islandDisplaySettingsRoute("Island", "island_navigation_options_island_navigation_expand_title"))
     }
 }

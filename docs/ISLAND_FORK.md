@@ -91,7 +91,7 @@ In **Island → Brief → Sections → Edit**, choose the square layout for the 
 
 ### Finding Island settings
 
-The main Island screen groups sources by purpose. Use **Show notifications** under communication sources to turn notifications on or off. Tap its gear for the panel and gestures; use **Display rules → Defaults → Notifications** for notification display settings and **Timing** for duration. The Brief switch and its settings gear are in **Daily overview**. Grouping does not change display priority. Edit priorities to reorder sources or restore hidden ones; saving applies the order and hidden entries. Cancel order changes leaves the saved order unchanged; source switches still apply immediately.
+The main Island screen groups sources by purpose. Use **Show notifications** under communication sources to turn notifications on or off. Tap its gear for the panel and gestures; use **Display rules → Defaults → Notifications** for notification display settings and **Timing** for duration. In **Daily overview**, the Brief settings appear below its switch when enabled. Turning it off hides the controls without resetting their values. Grouping does not change display priority. Edit priorities to reorder sources or restore hidden ones; saving applies the order and hidden entries. Cancel order changes leaves the saved order unchanged; source switches still apply immediately.
 
 ### Consistent notification order and timing
 

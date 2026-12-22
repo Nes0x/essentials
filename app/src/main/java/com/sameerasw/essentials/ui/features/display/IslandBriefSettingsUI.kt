@@ -61,6 +61,7 @@ import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.core.sheets.PermissionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandModeDropdownItem
 import com.sameerasw.essentials.ui.features.display.sheets.IslandPrefToggle
+import com.sameerasw.essentials.ui.modifiers.LocalWhatsNewScope
 import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.utils.HapticUtil
@@ -74,10 +75,56 @@ import kotlin.math.roundToInt
 private const val HIDE_LINE = "hide_line"
 
 @Composable
+internal fun IslandBriefDefaults(viewModel: MainViewModel, highlightSetting: String?) {
+    BriefSettingsSection(
+        enabled = viewModel.isIslandBriefEnabled.value,
+        onEnabledChange = { viewModel.setIslandBriefEnabled(it) },
+        highlightSetting = highlightSetting,
+    ) {
+        CompositionLocalProvider(LocalWhatsNewScope provides ISLAND_BRIEF_FEATURE_ID) {
+            IslandBriefSettingsUI(
+                viewModel = viewModel,
+                highlightSetting = highlightSetting,
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+    }
+}
+
+@Composable
+internal fun BriefSettingsSection(
+    enabled: Boolean,
+    onEnabledChange: (Boolean) -> Unit,
+    highlightSetting: String?,
+    content: @Composable () -> Unit,
+) {
+    // Keep the switch visible even when the daily overview is disabled. The
+    // existing settings are only composed once enabled; their saved values stay intact.
+    val switchHighlight = if (!enabled && highlightSetting != null) "island_brief_enabled" else highlightSetting
+    Column(
+        modifier = Modifier.fillMaxWidth(),
+        verticalArrangement = Arrangement.spacedBy(16.dp),
+    ) {
+        RoundedCardContainer {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_calendar_today_24,
+                title = stringResource(R.string.island_brief_title),
+                description = stringResource(R.string.island_brief_desc),
+                isChecked = enabled,
+                onCheckedChange = onEnabledChange,
+                modifier = Modifier.highlight("island_brief_enabled", switchHighlight),
+            )
+        }
+        if (enabled) content()
+    }
+}
+
+@Composable
 fun IslandBriefSettingsUI(
     viewModel: MainViewModel,
     modifier: Modifier = Modifier,
     highlightSetting: String? = null,
+    contentPadding: PaddingValues = PaddingValues(start = 16.dp, end = 16.dp, bottom = 32.dp),
 ) {
     val view = LocalView.current
     val context = LocalContext.current
@@ -100,8 +147,7 @@ fun IslandBriefSettingsUI(
     Column(
         modifier = modifier
             .fillMaxWidth()
-            .padding(horizontal = 16.dp)
-            .padding(bottom = 32.dp),
+            .padding(contentPadding),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         IslandSettingsSection(R.string.island_section_visuals) {
