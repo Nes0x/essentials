@@ -41,6 +41,21 @@ object BriefSections {
         return rest.subList(0, at) + members + rest.subList(at + 1, rest.size)
     }
 
+    /** A toggle in the reorder editor edits the draft rather than the saved preferences. */
+    fun withDraftVisibility(order: List<String>, id: String, visible: Boolean, line: String, squares: Set<String>): List<String> {
+        if (id == line || id !in order || line !in order) return order
+        val alreadyVisible = order.indexOf(id) < order.indexOf(line)
+        if (alreadyVisible == visible) return order
+        val result = order.toMutableList().apply { remove(id) }
+        val destination = result.indexOf(line) + if (visible) 0 else 1
+        result.add(destination, id)
+        return grouped(result, squares, line)
+    }
+
+    /** Settings are allowed to remember providers that are temporarily unavailable. */
+    fun committedHidden(previous: Set<String>, draft: List<String>, line: String): Set<String> =
+        if (line !in draft) previous else (previous - draft.toSet()) + draft.drop(draft.indexOf(line) + 1)
+
     fun hidden(saved: Set<String>, packages: List<String>): Set<String> =
         if (LEGACY_CARDS in saved) saved - LEGACY_CARDS + packages.map(IslandPriorityEntries::providerId) else saved
 }

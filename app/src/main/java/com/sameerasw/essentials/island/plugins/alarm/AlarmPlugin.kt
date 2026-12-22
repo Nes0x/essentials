@@ -43,7 +43,8 @@ import com.sameerasw.essentials.island.ui.components.MarqueeText
 import com.sameerasw.essentials.utils.CalendarEventUtil
 import java.text.SimpleDateFormat
 import java.util.Date
-import java.util.Locale
+import java.time.Instant
+import java.time.ZoneId
 
 class AlarmPlugin : BaseIslandPlugin() {
     override val id = "alarm"
@@ -195,21 +196,58 @@ class AlarmPlugin : BaseIslandPlugin() {
     }
 }
 
+/** Tasker can use alarm-clock events to wake automation profiles, not ring a clock. */
+internal fun isAutomationAlarmSource(packageName: String?): Boolean =
+    packageName == "net.dinglisch.android.taskerm"
+
+internal fun displayableAlarmTime(triggerTime: Long, source: String?, now: Long): Long? =
+    triggerTime.takeIf { it > now && !isAutomationAlarmSource(source) }
+
+internal enum class AlarmDay { TODAY, TOMORROW, LATER }
+
+internal fun alarmDay(triggerTime: Long, now: Long, zone: ZoneId): AlarmDay {
+    val today = Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    val due = Instant.ofEpochMilli(triggerTime).atZone(zone).toLocalDate()
+    return when (due) {
+        today -> AlarmDay.TODAY
+        today.plusDays(1) -> AlarmDay.TOMORROW
+        else -> AlarmDay.LATER
+    }
+}
+
 object NextAlarm {
-    fun get(context: Context): AlarmManager.AlarmClockInfo? =
+    private fun systemAlarm(context: Context): AlarmManager.AlarmClockInfo? =
         try {
             context.getSystemService(AlarmManager::class.java)?.nextAlarmClock
         } catch (_: Exception) {
             null
         }
 
-    fun within(context: Context, hours: Int): AlarmManager.AlarmClockInfo? {
-        val info = get(context) ?: return null
-        val delta = info.triggerTime - System.currentTimeMillis()
-        return info.takeIf { delta in 0..hours * 3_600_000L }
+    fun isMaskedByAutomation(context: Context): Boolean =
+        isAutomationAlarmSource(systemAlarm(context)?.showIntent?.creatorPackage)
+
+    fun get(context: Context): AlarmManager.AlarmClockInfo? {
+        val info = systemAlarm(context) ?: return null
+        // Android exposes only the earliest alarm-clock event. Do not invent a
+        // later alarm when a scheduler masks it, and do not alter its settings.
+        return info.takeIf {
+            displayableAlarmTime(it.triggerTime, it.showIntent?.creatorPackage, System.currentTimeMillis()) != null
+        }
     }
 
-    fun format(context: Context, millis: Long, withPeriod: Boolean): String {
-        return IslandTimeFormat.format(context, SettingsRepository(context), millis, period = withPeriod)
+    fun format(context: Context, millis: Long, withPeriod: Boolean): String =
+        IslandTimeFormat.format(context, SettingsRepository(context), millis, period = withPeriod)
+
+    fun formatBrief(context: Context, millis: Long, now: Long): String {
+        val time = format(context, millis, withPeriod = true)
+        return when (alarmDay(millis, now, ZoneId.systemDefault())) {
+            AlarmDay.TODAY -> time
+            AlarmDay.TOMORROW -> context.getString(R.string.island_brief_tomorrow, time)
+            AlarmDay.LATER -> {
+                val locale = context.resources.configuration.locales[0]
+                val date = SimpleDateFormat(DateFormat.getBestDateTimePattern(locale, "MMMd"), locale).format(Date(millis))
+                "$date, $time"
+            }
+        }
     }
 }
