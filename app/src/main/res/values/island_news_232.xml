@@ -1,7 +1,7 @@
 <resources>
     <string name="news_232_defaults_title">Display settings in one place</string>
     <string name="news_232_defaults_summary">Clear categories and bulk settings for every source</string>
-    <string name="news_232_defaults_body">Open Island → Display rules → Defaults to find visibility, source behavior, notifications, camera bubbles and add-ons, daily overview and timing. Apply selected settings to all compatible sources at once without changing other choices. Each source has its own icon, and duplicate navigation shortcuts are gone.</string>
+    <string name="news_232_defaults_body">Open Island → Display rules → Defaults to find visibility, source behavior, notifications, camera bubbles and add-ons, daily overview and timing. Apply selected settings to all compatible sources at once without changing other choices. Each source has its own icon, and duplicate navigation shortcuts are gone. The navigation after-collapse short-preview switch stays visible and keeps its saved choice.</string>
     <string name="news_232_rules_title">Display and notification rules</string>
     <string name="news_232_rules_summary">Choose what appears, when, and how</string>
     <string name="news_232_rules_body">Create named rules in one screen with What, When and How, live summaries, a separate rule tester and direct saving. Match an app, a notification title or text, or a specific add-on element ID. Override grouping, icon thresholds, arrival pulses and the Quick panel or carousel layout independently; unspecified choices inherit defaults. Activity glow is separate from arrival pulses.</string>

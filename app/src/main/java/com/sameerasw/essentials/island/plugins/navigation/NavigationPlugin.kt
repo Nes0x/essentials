@@ -62,13 +62,22 @@ class NavigationPlugin : BaseIslandPlugin() {
         val c = ctx ?: return@Runnable
         if (c.focusedKey() != ITEM_KEY || c.currentStage() != IslandStage.Expanded) return@Runnable
         c.request(PluginRequest.Collapse(ITEM_KEY))
-        if (settings.isIslandNavigationPeekAfterExpandEnabled() && settings.isIslandLineStageEnabled()) {
+        if (keepPeekAfterCollapse()) {
             c.mainHandler.postDelayed(peekAfterCollapse, IslandMotion.wall(COLLAPSE_ANIM_MS))
         }
     }
 
+    private fun keepPeekAfterCollapse(): Boolean =
+        shouldKeepNavigationPeek(
+            settings.isIslandNavigationPeekAfterExpandEnabled(),
+            settings.isIslandLineStageEnabled(),
+        )
+
     private val peekAfterCollapse = Runnable {
-        ctx?.request?.invoke(PluginRequest.Peek(ITEM_KEY, settings.getIslandPeekDurationMs()))
+        // Preferences may have changed during the collapse animation.
+        if (ctx != null && enabled() && keepPeekAfterCollapse()) {
+            ctx?.request?.invoke(PluginRequest.Peek(ITEM_KEY, settings.getIslandPeekDurationMs()))
+        }
     }
 
     private val listener = object : NotificationListener.NavigationNotificationListener {
@@ -237,6 +246,9 @@ internal fun Maneuver(d: NavigationNotificationData, size: Int) {
         )
     }
 }
+
+internal fun shouldKeepNavigationPeek(keepPeek: Boolean, lineStageEnabled: Boolean): Boolean =
+    keepPeek && lineStageEnabled
 
 internal class NavigationTrigger {
     enum class Action { None, Expand, Peek }

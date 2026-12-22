@@ -3,6 +3,8 @@ package com.sameerasw.essentials.island.plugins.navigation
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.plugins.navigation.NavigationTrigger.Action
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NavigationTriggerTest {
@@ -16,6 +18,14 @@ class NavigationTriggerTest {
         canExpand: Boolean = true,
         now: Long = 100_000L,
     ) = trigger.decide(instruction, turned, meters, 200, onNew, canPeek = true, canExpand = canExpand, now = now)
+
+    @Test
+    fun afterCollapsePreferenceStillRequiresSharedShortPreviews() {
+        assertTrue(shouldKeepNavigationPeek(true, true))
+        assertFalse(shouldKeepNavigationPeek(true, false))
+        assertFalse(shouldKeepNavigationPeek(false, true))
+        assertFalse(shouldKeepNavigationPeek(false, false))
+    }
 
     @Test
     fun newInstructionPeeks() {

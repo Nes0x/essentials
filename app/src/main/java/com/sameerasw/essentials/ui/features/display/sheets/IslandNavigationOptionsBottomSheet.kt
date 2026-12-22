@@ -1,10 +1,5 @@
 package com.sameerasw.essentials.ui.features.display.sheets
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -114,22 +109,11 @@ fun IslandNavigationOptionsBottomSheet(
                     }
                 }
 
-                AnimatedVisibility(
-                    visible = viewModel.isIslandLineStageEnabled.value,
-                    enter = expandVertically() + fadeIn(),
-                    exit = shrinkVertically() + fadeOut(),
-                ) {
-                    IconToggleItem(
-                        iconRes = R.drawable.round_navigation_24,
-                        title = stringResource(R.string.island_navigation_peek_after_expand_title),
-                        isChecked = viewModel.isIslandNavigationPeekAfterExpand.value,
-                        onCheckedChange = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandNavigationPeekAfterExpand(it)
-                        },
-                        modifier = Modifier.highlight("island_navigation_options_island_navigation_peek_after_expand_title"),
-                    )
-                }
+                NavigationAfterCollapseOption(
+                    lineStageEnabled = viewModel.isIslandLineStageEnabled.value,
+                    checked = viewModel.isIslandNavigationPeekAfterExpand.value,
+                    onCheckedChange = viewModel::setIslandNavigationPeekAfterExpand,
+                )
 
                 IconToggleItem(
                     iconRes = R.drawable.rounded_directions_car_24,
@@ -145,4 +129,26 @@ fun IslandNavigationOptionsBottomSheet(
             }
         }
     }
+}
+
+
+/** Keep the saved per-source choice accessible even when the shared line stage is off. */
+@Composable
+internal fun NavigationAfterCollapseOption(
+    lineStageEnabled: Boolean,
+    checked: Boolean,
+    onCheckedChange: (Boolean) -> Unit,
+) {
+    val view = LocalView.current
+    IconToggleItem(
+        iconRes = R.drawable.round_navigation_24,
+        title = stringResource(R.string.island_navigation_peek_after_expand_title),
+        description = if (lineStageEnabled) null else stringResource(R.string.island_navigation_peek_requires_line),
+        isChecked = checked,
+        onCheckedChange = {
+            HapticUtil.performVirtualKeyHaptic(view)
+            onCheckedChange(it)
+        },
+        modifier = Modifier.highlight("island_navigation_options_island_navigation_peek_after_expand_title"),
+    )
 }

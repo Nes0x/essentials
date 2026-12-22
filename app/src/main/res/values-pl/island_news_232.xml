@@ -1,7 +1,7 @@
 <resources>
     <string name="news_232_defaults_title">Ustawienia wyświetlania w jednym miejscu</string>
     <string name="news_232_defaults_summary">Czytelne kategorie i wspólne ustawienia dla źródeł</string>
-    <string name="news_232_defaults_body">W Wyspa → Reguły wyświetlania → Ustawienia domyślne znajdziesz widoczność, zachowanie źródeł, powiadomienia, dymki przy aparacie i dodatki, podsumowanie dnia oraz czas wyświetlania. Zastosuj wybrane ustawienia jednocześnie do wszystkich pasujących źródeł bez zmiany pozostałych opcji. Każde źródło ma własną ikonę, a zbędne skróty z nawigacji usunięto.</string>
+    <string name="news_232_defaults_body">W Wyspa → Reguły wyświetlania → Ustawienia domyślne znajdziesz widoczność, zachowanie źródeł, powiadomienia, dymki przy aparacie i dodatki, podsumowanie dnia oraz czas wyświetlania. Zastosuj wybrane ustawienia jednocześnie do wszystkich pasujących źródeł bez zmiany pozostałych opcji. Każde źródło ma własną ikonę, a zbędne skróty z nawigacji usunięto. Przełącznik krótkiego podglądu po zwinięciu nawigacji pozostaje widoczny i zachowuje zapisany wybór.</string>
     <string name="news_232_rules_title">Reguły wyświetlania i powiadomień</string>
     <string name="news_232_rules_summary">Wybierz, co wyświetlać, kiedy i jak</string>
     <string name="news_232_rules_body">Twórz nazwane reguły na jednym ekranie z sekcjami Co, Kiedy i Jak, bieżącym podsumowaniem, osobnym testerem i bezpośrednim zapisem. Dopasuj aplikację, tytuł lub treść powiadomienia albo konkretny element dodatku. Osobno ustaw grupowanie, próg zmiany ikony, pulsowanie przy nadejściu i układ panelu lub karuzeli. Reszta opcji korzysta z ustawień domyślnych. Poświata aktywności jest niezależna od pulsowania ikon.</string>

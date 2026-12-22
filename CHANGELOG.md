@@ -2,6 +2,7 @@
 
 ## 23.2 (Unreleased)
 
+- Keep the navigation after-collapse short-preview choice visible when global short previews are disabled.
 - Centralize display defaults, allow bulk source edits, simplify named rules and support notification text, element IDs, grouping, layout and icon thresholds.
 - Unify panel and gesture options, preserve manual reading in full screen, use Island motion and show optional silent rows in Quick panel.
 - Keep all active Android notification keys in both panels and the notification hub, browse grouped entries, and reconcile edited conversations without duplicate messages.
