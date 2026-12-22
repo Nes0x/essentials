@@ -2,6 +2,8 @@ package com.sameerasw.essentials.island.plugins.alarm
 
 import java.time.LocalDateTime
 import java.time.ZoneId
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.*
 import org.junit.Test
 
@@ -29,5 +31,17 @@ class NextAlarmTest {
         assertEquals(AlarmDay.TODAY, alarmDay(time(22, 14, 0), now, zone))
         assertEquals(AlarmDay.TOMORROW, alarmDay(time(23, 10, 0), now, zone))
         assertEquals(AlarmDay.LATER, alarmDay(time(24, 10, 0), now, zone))
+    }
+
+    @Test fun privilegedReadFailureLeavesTheAlarmUnavailable() = runBlocking {
+        assertNull(readAlarmSafely { throw SecurityException("binder permission changed") })
+        assertNull(readAlarmSafely { throw IllegalStateException("binder unavailable") })
+        assertNull(readAlarmSafely { throw NoSuchMethodError("unsupported vendor API") })
+        assertEquals(123L, readAlarmSafely { 123L })
+    }
+
+    @Test fun alarmReadCancellationIsNotSwallowed() = runBlocking {
+        val result = runCatching { readAlarmSafely { throw CancellationException("closed") } }
+        assertTrue(result.exceptionOrNull() is CancellationException)
     }
 }
