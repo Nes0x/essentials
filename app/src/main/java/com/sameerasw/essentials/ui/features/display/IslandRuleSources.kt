@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -14,6 +15,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
@@ -35,29 +37,61 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 @Composable
-internal fun IslandRuleSourceList(onBack: () -> Unit, onOpenSource: (String) -> Unit) {
+internal fun IslandRuleSourceList(
+    onBack: () -> Unit,
+    onOpenSource: (String) -> Unit,
+    settings: SettingsRepository = rememberRuleSettings(),
+) {
     val context = LocalContext.current
     val view = LocalView.current
     val resources = context.resources
     val labels = IslandRuleLabels(resources).groups
     val builtIn = (IslandPriorityEntries.all.map { it.id } + listOf("calls", "brief"))
         .mapNotNull { id -> labels[id]?.let { id to it } }
-    val providers by produceState(emptyList<Pair<String, String>>(), context) {
+    val providers by produceState<List<Pair<String, String>>?>(null, context, settings) {
         value = withContext(Dispatchers.IO) {
-            val trust = ProviderTrustStore(SettingsRepository(context))
+            val trust = ProviderTrustStore(settings)
             ProviderDiscovery.query(context).filter { trust.isEnabled(it.packageName) }
                 .map { IslandPriorityEntries.providerId(it.packageName) to it.label }
         }
     }
-    val sources = remember(builtIn, providers) { (builtIn + providers).distinctBy { it.first }.sortedBy { it.second.lowercase() } }
+    val sources = remember(builtIn, providers) {
+        (builtIn + providers.orEmpty()).distinctBy { it.first }.sortedBy { it.second.lowercase() }
+    }
+    val listState = rememberLazyListState()
+    var bulkOpen by rememberSaveable { mutableStateOf(false) }
+    if (bulkOpen && providers != null) {
+        IslandSourceBulkEditor(sources.map { it.first }, settings, onClose = { bulkOpen = false })
+        return
+    }
     RulePage(R.string.island_rule_sources_title, onBack) {
         Text(stringResource(R.string.island_rule_sources_summary), style = MaterialTheme.typography.bodyMedium)
-        LazyColumn(Modifier.weight(1f).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        LazyColumn(
+            Modifier.weight(1f).fillMaxWidth(),
+            state = listState,
+            verticalArrangement = Arrangement.spacedBy(6.dp),
+        ) {
+            item {
+                RoundedCardContainer {
+                    IconToggleItem(
+                        iconRes = R.drawable.rounded_checklist_24,
+                        title = stringResource(R.string.island_source_bulk_title),
+                        showToggle = false,
+                        enabled = providers != null,
+                        onClick = {
+                            if (providers != null) {
+                                HapticUtil.performVirtualKeyHaptic(view)
+                                bulkOpen = true
+                            }
+                        },
+                    )
+                }
+            }
             items(sources, key = { it.first }) { (id, label) ->
                 val providerIcon = if (IslandPriorityEntries.isProvider(id)) ProviderAppIcon(IslandPriorityEntries.providerPackage(id)) else null
                 RoundedCardContainer {
                     IconToggleItem(
-                        iconRes = if (providerIcon == null) R.drawable.rounded_visibility_24 else 0,
+                        iconRes = if (providerIcon == null) islandSourceIcon(id) else 0,
                         leadingIcon = providerIcon,
                         title = label,
                         showToggle = false,
@@ -70,6 +104,31 @@ internal fun IslandRuleSourceList(onBack: () -> Unit, onOpenSource: (String) -> 
             }
         }
     }
+}
+
+internal fun islandSourceIcon(entryId: String): Int = when (entryId) {
+    "alarm" -> R.drawable.rounded_alarm_24
+    "battery" -> R.drawable.rounded_battery_android_0_24
+    "brief" -> R.drawable.rounded_widgets_24
+    "caffeinate" -> R.drawable.rounded_coffee_24
+    "calendar" -> R.drawable.rounded_calendar_today_24
+    "calls" -> R.drawable.rounded_call_24
+    "conscious_gate" -> R.drawable.rounded_pause_24
+    "device_state" -> R.drawable.rounded_lock_24
+    "devices" -> R.drawable.rounded_bluetooth_24
+    "flashlight" -> R.drawable.rounded_flashlight_on_24
+    "hotspot" -> R.drawable.rounded_wifi_tethering_24
+    "live_updates" -> R.drawable.rounded_downloading_24
+    "media" -> R.drawable.rounded_motion_play_24
+    "navigation" -> R.drawable.rounded_navigation_24
+    "network" -> R.drawable.rounded_android_wifi_3_bar_24
+    "notifications" -> R.drawable.rounded_notifications_unread_24
+    "sound_mode" -> R.drawable.rounded_volume_up_24
+    "starlink" -> R.drawable.ic_starlink_24
+    "time" -> R.drawable.rounded_schedule_24
+    "timer" -> R.drawable.rounded_timer_24
+    "travel" -> R.drawable.rounded_map_24
+    else -> R.drawable.rounded_apps_24
 }
 
 @Composable

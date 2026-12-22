@@ -19,7 +19,7 @@ import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.IslandChips
-import com.sameerasw.essentials.island.model.IslandPriorityEntries
+import com.sameerasw.essentials.island.model.islandSourceGroup
 import com.sameerasw.essentials.ui.core.cards.ConfigPickerItem
 import com.sameerasw.essentials.ui.modifiers.LocalHighlightSetting
 import com.sameerasw.essentials.ui.components.menus.SegmentedDropdownMenuItem
@@ -45,7 +45,7 @@ fun IslandVisibilityOptions(
     var launcherMode by remember(entryId) { mutableStateOf(settings.getIslandLauncherMode(entryId)) }
     var rotationMode by remember(entryId) { mutableStateOf(settings.getIslandRotationMode(entryId)) }
     var chip by remember(entryId) {
-        mutableStateOf(settings.getIslandChipOverride(entryId) ?: (entryChipGroup(entryId) in IslandChips.items))
+        mutableStateOf(settings.getIslandChipOverride(entryId) ?: (islandSourceGroup(entryId) in IslandChips.items))
     }
 
     RoundedCardContainer(spacing = 2.dp, cornerRadius = 24.dp, modifier = modifier) {
@@ -54,13 +54,7 @@ fun IslandVisibilityOptions(
             title = stringResource(lockTitleRes),
             modifier = Modifier.highlight("island_visibility_${entryId}_lock").whatsNewSetting("island_lock_mode", "Island"),
             selected = lockMode,
-            options =
-                listOf(
-                    SettingsRepository.ISLAND_LOCK_ALWAYS to stringResource(R.string.island_lock_mode_always),
-                    SettingsRepository.ISLAND_LOCK_UNLOCKED to stringResource(R.string.island_lock_mode_after_lock_screen),
-                    SettingsRepository.ISLAND_LOCK_UNLOCKED_KEYGUARD to stringResource(R.string.island_lock_mode_unlocked_keyguard),
-                    SettingsRepository.ISLAND_LOCK_LOCKED to stringResource(R.string.island_lock_mode_on_lock_screen),
-                ),
+            options = islandLockOptions(),
             onSelected = {
                 lockMode = it
                 settings.setIslandLockMode(entryId, it)
@@ -71,12 +65,7 @@ fun IslandVisibilityOptions(
             title = stringResource(R.string.island_launcher_mode_title),
             modifier = Modifier.highlight("island_visibility_${entryId}_launcher"),
             selected = launcherMode,
-            options =
-                listOf(
-                    SettingsRepository.ISLAND_LAUNCHER_DEFAULT to stringResource(R.string.island_mode_default),
-                    SettingsRepository.ISLAND_LAUNCHER_HIDE to stringResource(R.string.island_launcher_mode_hide),
-                    SettingsRepository.ISLAND_LAUNCHER_ONLY to stringResource(R.string.island_launcher_mode_only),
-                ),
+            options = islandLauncherOptions(),
             onSelected = {
                 launcherMode = it
                 settings.setIslandLauncherMode(entryId, it)
@@ -87,12 +76,7 @@ fun IslandVisibilityOptions(
             title = stringResource(R.string.island_rotation_mode_title),
             modifier = Modifier.highlight("island_visibility_${entryId}_rotation"),
             selected = rotationMode,
-            options =
-                listOf(
-                    SettingsRepository.ISLAND_ROTATION_DEFAULT to stringResource(R.string.island_mode_default),
-                    SettingsRepository.ISLAND_ROTATION_PORTRAIT to stringResource(R.string.island_rotation_mode_portrait),
-                    SettingsRepository.ISLAND_ROTATION_LANDSCAPE to stringResource(R.string.island_rotation_mode_landscape),
-                ),
+            options = islandRotationOptions(),
             onSelected = {
                 rotationMode = it
                 settings.setIslandRotationMode(entryId, it)
@@ -114,7 +98,7 @@ fun IslandVisibilityOptions(
                 modifier = Modifier.highlight("island_visibility_${entryId}_island_brief_only_title").whatsNewSetting("island_brief_only", "Island"),
             )
         }
-        val bubbleSource = entryChipGroup(entryId)
+        val bubbleSource = islandSourceGroup(entryId)
         if (bubbleSource in IslandChips.bubbleable &&
             (settings.isIslandSecondaryBubbleEnabled() || target == "island_visibility_${entryId}_island_show_in_bubble_title")
         ) {
@@ -221,9 +205,24 @@ internal fun <T> IslandModeDropdownItem(
     }
 }
 
-private fun entryChipGroup(entryId: String): String =
-    when {
-        entryId == "calls" -> "call"
-        IslandPriorityEntries.isProvider(entryId) -> entryId
-        else -> IslandPriorityEntries.all.firstOrNull { it.id == entryId }?.pluginIds?.firstOrNull() ?: entryId
-    }
+@Composable
+internal fun islandLockOptions() = listOf(
+    SettingsRepository.ISLAND_LOCK_ALWAYS to stringResource(R.string.island_lock_mode_always),
+    SettingsRepository.ISLAND_LOCK_UNLOCKED to stringResource(R.string.island_lock_mode_after_lock_screen),
+    SettingsRepository.ISLAND_LOCK_UNLOCKED_KEYGUARD to stringResource(R.string.island_lock_mode_unlocked_keyguard),
+    SettingsRepository.ISLAND_LOCK_LOCKED to stringResource(R.string.island_lock_mode_on_lock_screen),
+)
+
+@Composable
+internal fun islandLauncherOptions() = listOf(
+    SettingsRepository.ISLAND_LAUNCHER_DEFAULT to stringResource(R.string.island_mode_default),
+    SettingsRepository.ISLAND_LAUNCHER_HIDE to stringResource(R.string.island_launcher_mode_hide),
+    SettingsRepository.ISLAND_LAUNCHER_ONLY to stringResource(R.string.island_launcher_mode_only),
+)
+
+@Composable
+internal fun islandRotationOptions() = listOf(
+    SettingsRepository.ISLAND_ROTATION_DEFAULT to stringResource(R.string.island_mode_default),
+    SettingsRepository.ISLAND_ROTATION_PORTRAIT to stringResource(R.string.island_rotation_mode_portrait),
+    SettingsRepository.ISLAND_ROTATION_LANDSCAPE to stringResource(R.string.island_rotation_mode_landscape),
+)

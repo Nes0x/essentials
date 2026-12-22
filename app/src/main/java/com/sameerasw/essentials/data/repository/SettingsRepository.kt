@@ -41,6 +41,9 @@ import com.sameerasw.essentials.domain.model.TrackedRepo
 import com.sameerasw.essentials.domain.model.github.GitHubUser
 import com.sameerasw.essentials.domain.modes.ModesRepository
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
+import com.sameerasw.essentials.island.model.IslandSourceCapsule
+import com.sameerasw.essentials.island.model.IslandSourceDefaultsCapabilities
+import com.sameerasw.essentials.island.model.IslandSourceDefaultsPatch
 import com.sameerasw.essentials.island.remote.ProviderTrustStore
 import com.sameerasw.essentials.ui.core.pickers.NetworkType
 import com.sameerasw.essentials.utils.DuoBatteryLevels
@@ -4855,6 +4858,54 @@ class SettingsRepository(
         entryId: String,
         chip: Boolean,
     ) = putBoolean(KEY_ISLAND_CHIP_PREFIX + entryId, chip)
+
+    internal fun islandSourceDefaultsCapabilities() = IslandSourceDefaultsCapabilities(
+        briefEnabled = isIslandBriefEnabled(),
+        bubbleEnabled = isIslandSecondaryBubbleEnabled(),
+        capsulesEnabled = getBoolean(KEY_ISLAND_CHIPS, false),
+        starlinkCompact = getBoolean(KEY_ISLAND_STARLINK_COMPACT, true),
+    )
+
+    internal fun applyIslandSourceDefaults(entryIds: Collection<String>, patch: IslandSourceDefaultsPatch) {
+        if (!patch.hasChanges || entryIds.isEmpty()) return
+        val capabilities = islandSourceDefaultsCapabilities()
+        val trust = ProviderTrustStore(this)
+        val trusted = trust.trusted().keys
+        val known = IslandPriorityEntries.all.mapTo(mutableSetOf("calls", "brief")) { it.id }
+        val editor = prefs.edit()
+        val providerCapsules = mutableSetOf<String>()
+        for (id in entryIds.toSet()) {
+            val provider = IslandPriorityEntries.isProvider(id)
+            if (id !in known && (!provider || IslandPriorityEntries.providerPackage(id) !in trusted)) continue
+            val change = capabilities.applicablePatch(id, patch)
+            change.lockMode?.let { editor.putString(KEY_ISLAND_LOCK_MODE_PREFIX + id, it) }
+            change.launcherMode?.let { editor.putString(KEY_ISLAND_LAUNCHER_MODE_PREFIX + id, it) }
+            change.rotationMode?.let { editor.putString(KEY_ISLAND_ROTATION_MODE_PREFIX + id, it) }
+            change.briefOnly?.let { editor.putBoolean(KEY_ISLAND_BRIEF_ONLY_PREFIX + id, it) }
+            change.bubble?.let { enabled ->
+                capabilities.bubbleGroup(id)?.let { editor.putBoolean(KEY_ISLAND_BUBBLE_PREFIX + it, enabled) }
+            }
+            change.capsule?.let { enabled ->
+                when (capabilities.capsuleTarget(id)) {
+                    IslandSourceCapsule.Override -> editor.putBoolean(KEY_ISLAND_CHIP_PREFIX + id, enabled)
+                    IslandSourceCapsule.Clock -> editor.putBoolean(KEY_ISLAND_TIME_CHIP, enabled)
+                    IslandSourceCapsule.Starlink -> editor.putBoolean(KEY_ISLAND_STARLINK_CHIP, enabled)
+                    IslandSourceCapsule.Provider -> providerCapsules.add(IslandPriorityEntries.providerPackage(id))
+                    null -> Unit
+                }
+            }
+        }
+        patch.capsule?.let { enabled ->
+            if (providerCapsules.isNotEmpty()) {
+                val current = trust.chipped()
+                val updated = if (enabled) current + providerCapsules else current - providerCapsules
+                if (updated != current) {
+                    editor.putString(KEY_ISLAND_PROVIDERS_CHIP, updated.takeIf { it.isNotEmpty() }?.let(Gson()::toJson))
+                }
+            }
+        }
+        editor.apply()
+    }
 
     fun getIslandShowWhen(): String =
         getString(KEY_ISLAND_SHOW_WHEN, null)
