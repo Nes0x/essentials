@@ -23,6 +23,7 @@ import com.sameerasw.essentials.ui.core.cards.IconToggleItem
 import com.sameerasw.essentials.ui.core.containers.RoundedCardContainer
 import com.sameerasw.essentials.ui.modifiers.LocalHighlightSetting
 import com.sameerasw.essentials.ui.modifiers.LocalWhatsNewScope
+import com.sameerasw.essentials.ui.modifiers.whatsNewFeature
 import com.sameerasw.essentials.ui.navigation.islandDefaultsCategoryForHighlight
 import com.sameerasw.essentials.viewmodels.MainViewModel
 
@@ -72,11 +73,12 @@ internal fun IslandRuleDefaultsScreen(
                     }
                     val visibility = IslandDefaultsCategory.VISIBILITY
                     DefaultsCategoryRow(visibility.title, visibility.description, visibility.icon) { open(visibility) }
-                    DefaultsCategoryRow(R.string.island_rule_sources_title, R.string.island_rule_sources_summary, R.drawable.rounded_apps_24, onOpenSources)
+                    DefaultsCategoryRow(R.string.island_rule_sources_title, R.string.island_rule_sources_summary, R.drawable.rounded_apps_24, onClick = onOpenSources)
                     for (item in listOf(IslandDefaultsCategory.NOTIFICATIONS, IslandDefaultsCategory.BUBBLES, IslandDefaultsCategory.BRIEF)) {
-                        DefaultsCategoryRow(item.title, item.description, item.icon) { open(item) }
+                        val highlight = if (item == IslandDefaultsCategory.BRIEF) Modifier.whatsNewFeature(ISLAND_BRIEF_FEATURE_ID) else Modifier
+                        DefaultsCategoryRow(item.title, item.description, item.icon, modifier = highlight) { open(item) }
                     }
-                    DefaultsCategoryRow(R.string.island_section_duration, R.string.island_settings_duration_summary, R.drawable.rounded_timer_24, onOpenTiming)
+                    DefaultsCategoryRow(R.string.island_section_duration, R.string.island_settings_duration_summary, R.drawable.rounded_timer_24, onClick = onOpenTiming)
                 }
             } else {
                 key(current) {
@@ -93,10 +95,11 @@ internal fun IslandRuleDefaultsScreen(
 }
 
 @Composable
-private fun DefaultsCategoryRow(title: Int, description: Int, icon: Int, onClick: () -> Unit) {
+private fun DefaultsCategoryRow(title: Int, description: Int, icon: Int, modifier: Modifier = Modifier, onClick: () -> Unit) {
     RoundedCardContainer {
         IconToggleItem(
             iconRes = icon,
+            modifier = modifier,
             title = stringResource(title),
             description = stringResource(description),
             showToggle = false,

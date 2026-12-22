@@ -1,10 +1,28 @@
 <resources>
-    <string name="news_232_rules_title">Notification rules</string>
-    <string name="news_232_rules_summary">Choose how alerts are grouped and when their icons pulse</string>
-    <string name="news_232_rules_body">In Island → Display rules, choose group icons, when icons pulse on arrival and how matching notifications appear in the Quick panel or the Essentials carousel. The activity glow around Island is a separate setting.</string>
-    <string name="news_232_panel_summary">Keep the chosen panel visible while reading</string>
-    <string name="news_232_panel_body">Choose a panel for the top-edge gesture and, separately, for a long press. Hiding the status bar no longer closes your reading view. Tap one row to expand it or tap its icon to open the app.</string>
+    <string name="news_232_defaults_title">Display settings in one place</string>
+    <string name="news_232_defaults_summary">Clear categories and bulk settings for every source</string>
+    <string name="news_232_defaults_body">Open Island → Display rules → Defaults to find visibility, source behavior, notifications, camera bubbles and add-ons, daily overview and timing. Apply selected settings to all compatible sources at once without changing other choices. Each source has its own icon, and duplicate navigation shortcuts are gone.</string>
+    <string name="news_232_rules_title">Display and notification rules</string>
+    <string name="news_232_rules_summary">Choose what appears, when, and how</string>
+    <string name="news_232_rules_body">Create named rules in one screen with What, When and How, live summaries, a separate rule tester and direct saving. Match an app, a notification title or text, or a specific add-on element ID. Override grouping, icon thresholds, arrival pulses and the Quick panel or carousel layout independently; unspecified choices inherit defaults. Activity glow is separate from arrival pulses.</string>
+    <string name="news_232_panel_summary">Configure gestures and panels without losing your view</string>
+    <string name="news_232_panel_body">Open the gear next to Show notifications for shared and panel-specific options. Choose the top-edge panel and a separate hold action, adjust side, width and start position, or pull down on notification icons. In full screen, reveal the Android status bar first or use a longer landscape pull; the opposite side remains available to Android. The chosen panel uses Island motion and stays open when the bar hides. Tap a row for details or its icon to open the app. Clear all with one tap; optionally show silent notifications in Quick panel under their own heading.</string>
+    <string name="news_232_notifications_title">Complete notification lists</string>
+    <string name="news_232_notifications_summary">Browse groups and keep independent alerts distinct</string>
+    <string name="news_232_notifications_body">Tap a group count to browse all its notifications and open one. Both manual panels and the notification hub retain active Android entries after previews expire. Independent active keys remain separate even if an app reuses its conversation shortcut. Edited messages update the conversation instead of duplicating it, and displaying alerts separately still allows conversation history. Dismissed group headers do not reappear; hidden, protected and edited alerts are protected when an earlier dismissal is committed. Startup with accessibility enabled and panel scrolling also received fixes.</string>
+    <string name="news_232_brief_title">Daily overview</string>
+    <string name="news_232_brief_summary">Configure it directly after enabling it</string>
+    <string name="news_232_brief_body">Open Display rules → Defaults → Daily overview. Its settings appear directly below the switch when enabled; no extra settings gear is needed.</string>
+    <string name="news_232_music_title">Playback indicator</string>
+    <string name="news_232_music_summary">Track artwork, artist and the Next action</string>
+    <string name="news_232_music_body">The playback indicator uses the music pill artwork or icon and accent, with the track title and artist. Tap it to skip without opening the player when Next is supported; otherwise it is not clickable. Display over other apps and notification access are sufficient; Shizuku is no longer needed.</string>
+    <string name="news_232_modules_title">Module news</string>
+    <string name="news_232_modules_summary">See changes for each module</string>
+    <string name="news_232_modules_body">Module updates open on a dedicated screen with summaries, separate fork and original changes, details and read controls. Opening one module does not mark other updates as read.</string>
     <string name="news_232_motion_title">Island animations</string>
     <string name="news_232_motion_summary">Respect the Android animation speed</string>
     <string name="news_232_motion_body">Island transitions now follow the Android system animation scale.</string>
+    <string name="news_232_layout_title">Island and Duo refinements</string>
+    <string name="news_232_layout_summary">Improved compact previews and landscape placement</string>
+    <string name="news_232_layout_body">Original Essentials 23.2 fixes compact preview sizing and landscape camera positioning, prevents secondary bubbles when edge bonding is enabled, and restores the previous Duo gesture handling. Community translations were also updated.</string>
 </resources>

@@ -53,6 +53,11 @@ internal object ModuleNews {
         ModuleNewsEntry("23.2-rules-arrivals", R.string.news_232_rules_body, featureId = ISLAND_BEHAVIOR_FEATURE_ID),
         ModuleNewsEntry("23.2-panel-gestures", R.string.news_232_panel_body, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
         ModuleNewsEntry("23.2-system-animation-speed", R.string.news_232_motion_body, featureId = ISLAND_VISUALS_FEATURE_ID, source = ModuleNewsSource.UPSTREAM),
+        ModuleNewsEntry("23.2-display-defaults", R.string.news_232_defaults_body, featureId = ISLAND_BEHAVIOR_FEATURE_ID),
+        ModuleNewsEntry("23.2-active-notifications", R.string.news_232_notifications_body, featureId = ISLAND_NOTIFICATIONS_FEATURE_ID),
+        ModuleNewsEntry("23.2-daily-overview", R.string.news_232_brief_body, featureId = ISLAND_BRIEF_FEATURE_ID),
+        ModuleNewsEntry("23.2-playback-indicator", R.string.news_232_music_body, featureId = "Media chip"),
+        ModuleNewsEntry("23.2-island-layout", R.string.news_232_layout_body, featureId = "Island", source = ModuleNewsSource.UPSTREAM),
     )
 
     fun unread(read: Set<String>, catalog: List<ModuleNewsEntry> = entries): List<ModuleNewsEntry> =

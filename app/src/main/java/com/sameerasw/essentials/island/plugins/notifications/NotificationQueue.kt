@@ -2,6 +2,8 @@ package com.sameerasw.essentials.island.plugins.notifications
 
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
 import com.sameerasw.essentials.domain.model.isSameConversation
+import com.sameerasw.essentials.domain.model.isConversationEditOf
+import com.sameerasw.essentials.domain.model.isOlderPostThan
 import com.sameerasw.essentials.island.model.NotificationGrouping
 import com.sameerasw.essentials.island.model.Presentation
 
@@ -119,6 +121,47 @@ internal class ConversationGrouping(
     }
 }
 
+/**
+ * A native active notification key represents an independently actionable row.
+ * Conversation IDs are history hints, never a license to discard another active key.
+ */
+internal class HubSnapshot(
+    incoming: List<ActiveNotificationAlert>,
+    stored: List<ActiveNotificationAlert>,
+    grouping: ConversationGrouping,
+) {
+    val live = incoming.distinctBy { it.key }
+    private val liveKeys = live.mapTo(hashSetOf()) { it.key }
+    private val storedKeys = stored.mapTo(hashSetOf()) { it.key }
+    private val missing = stored.filter { it.key !in liveKeys && !it.key.startsWith("simulated_") }
+    private val threadCounts = live.mapNotNull(grouping::threadIdentity).groupingBy { it }.eachCount()
+    private val missingByThread = missing.mapNotNull { alert ->
+        grouping.threadIdentity(alert)?.let { it to alert }
+    }.groupBy({ it.first }, { it.second })
+
+    // Only migrate an edited conversation when its old key is no longer active and
+    // there is exactly one unambiguous successor. Simultaneous keys stay separate.
+    private val replacements = live.mapNotNull { alert ->
+        if (alert.key in storedKeys) return@mapNotNull null
+        val thread = grouping.threadIdentity(alert) ?: return@mapNotNull null
+        if (threadCounts[thread] != 1) return@mapNotNull null
+        val former = missingByThread[thread]?.singleOrNull() ?: return@mapNotNull null
+        if (!alert.isConversationEditOf(former) || alert.isOlderPostThan(former)) return@mapNotNull null
+        alert.key to former.key
+    }.toMap()
+    private val replacedKeys = replacements.values.toHashSet()
+    val staleKeys = missing.map { it.key }.filter { it !in replacedKeys }
+
+    fun storedKey(alert: ActiveNotificationAlert): String = replacements[alert.key] ?: alert.key
+}
+
+internal fun List<ActiveNotificationAlert>.existingAlertIndex(
+    incoming: ActiveNotificationAlert,
+    grouping: ConversationGrouping,
+    keepNativeKeys: Boolean,
+): Int = indexOfFirst { it.key == incoming.key }.takeIf { it >= 0 }
+    ?: if (keepNativeKeys) -1 else indexOfFirst { grouping.combines(incoming, it) }
+
 /** Preserve icon positions while a card is open, but always use the latest alert objects. */
 internal class NotificationStrip(private val grouping: ConversationGrouping) {
     private val order = StableNotificationOrder()
@@ -175,11 +218,12 @@ internal fun List<ActiveNotificationAlert>.nextDisplayedNotification(currentKey:
 internal class DeferredNotificationQueue(
     private val limit: Int,
     private val grouping: ConversationGrouping,
+    private val keepNativeKeys: () -> Boolean = { false },
 ) {
     private val entries = LinkedHashMap<String, ActiveNotificationAlert>()
 
     fun find(alert: ActiveNotificationAlert): ActiveNotificationAlert? =
-        entries[alert.key] ?: entries.values.firstOrNull { grouping.combines(alert, it) }
+        entries[alert.key] ?: if (keepNativeKeys()) null else entries.values.firstOrNull { grouping.combines(alert, it) }
 
     fun put(alert: ActiveNotificationAlert, moveToEnd: Boolean = true) {
         val previous = find(alert)

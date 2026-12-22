@@ -93,7 +93,7 @@ class NotificationListener : NotificationListenerService() {
         fun onNotificationAlertPosted(alert: ActiveNotificationAlert)
         fun onNotificationAlertRemoved(key: String)
         fun onNotificationAlertsInvalidated() {}
-        fun onManualPanelAlertsChanged(key: String) {}
+        fun onActiveNotificationsChanged(key: String) {}
     }
 
     companion object {
@@ -1161,10 +1161,10 @@ class NotificationListener : NotificationListenerService() {
             scheduleProgressRefresh()
         }
 
-        // The manual panels track native active keys independently of popup eligibility.
-        if (IslandShade.isOpen && update != NotificationRepostFilter.Update.REPOST) {
+        // Both the hub and manual panels track native keys independently of popup eligibility.
+        if ((IslandShade.isOpen || isHubEnabled()) && update != NotificationRepostFilter.Update.REPOST) {
             val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
-            listenersCopy.forEach { it.onManualPanelAlertsChanged(sbn.key) }
+            listenersCopy.forEach { it.onActiveNotificationsChanged(sbn.key) }
         }
         val bubble = bubbleDisposition(sbn)
         if (sbn.notification.visibility == Notification.VISIBILITY_SECRET || isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {

@@ -16,6 +16,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
+import com.sameerasw.essentials.ui.modifiers.whatsNewSetting
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.ui.core.cards.IconToggleItem
@@ -75,6 +76,7 @@ internal fun IslandRuleList(
                         description = stringResource(R.string.island_rule_defaults_summary),
                         showToggle = false,
                         onClick = { haptic(); onOpenDefaults() },
+                        modifier = Modifier.whatsNewSetting("island_rule_defaults", ISLAND_BEHAVIOR_FEATURE_ID),
                     )
                 }
             }

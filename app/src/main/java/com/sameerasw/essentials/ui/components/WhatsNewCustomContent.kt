@@ -179,16 +179,46 @@ private val highlights231 = listOf(
 private val highlights232 = listOf(
     R.string.whats_new_fork_heading to listOf(
         ReleaseHighlight(
-            R.drawable.rounded_flash_on_24,
+            R.drawable.rounded_settings_motion_mode_24,
+            R.string.news_232_defaults_title,
+            R.string.news_232_defaults_summary,
+            R.string.news_232_defaults_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_filter_alt_24,
             R.string.news_232_rules_title,
             R.string.news_232_rules_summary,
             R.string.news_232_rules_body,
         ),
         ReleaseHighlight(
-            R.drawable.rounded_notifications_unread_24,
+            R.drawable.rounded_swipe_right_alt_24,
             R.string.news_231_panel_title,
             R.string.news_232_panel_summary,
             R.string.news_232_panel_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_notifications_unread_24,
+            R.string.news_232_notifications_title,
+            R.string.news_232_notifications_summary,
+            R.string.news_232_notifications_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_calendar_today_24,
+            R.string.news_232_brief_title,
+            R.string.news_232_brief_summary,
+            R.string.news_232_brief_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_music_note_24,
+            R.string.news_232_music_title,
+            R.string.news_232_music_summary,
+            R.string.news_232_music_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_apps_24,
+            R.string.news_232_modules_title,
+            R.string.news_232_modules_summary,
+            R.string.news_232_modules_body,
         ),
     ),
     R.string.whats_new_upstream_heading to listOf(
@@ -197,6 +227,12 @@ private val highlights232 = listOf(
             R.string.news_232_motion_title,
             R.string.news_232_motion_summary,
             R.string.news_232_motion_body,
+        ),
+        ReleaseHighlight(
+            R.drawable.rounded_bubble_chart_24,
+            R.string.news_232_layout_title,
+            R.string.news_232_layout_summary,
+            R.string.news_232_layout_body,
         ),
     ),
 )
