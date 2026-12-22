@@ -14,7 +14,7 @@ A fork of [Essentials by Sameera Sandakelum and contributors](https://github.com
 
 ## What this fork adds
 
-- Choose which notifications appear on the Island, how they’re grouped and which panel opens with a swipe.
+- Choose which notifications appear on the Island, how they’re grouped and which panel opens with a swipe. Both Essentials panels browse active notifications independently of popup duration.
 - Edit rules on one screen or change defaults for multiple sources in **Display rules → Defaults → By source**.
 - Hide modules you don't use and pause supported background tasks without losing settings.
 - Show your own pills and cards with the optional [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) add-on.
