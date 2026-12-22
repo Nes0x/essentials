@@ -8,6 +8,10 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.os.Process
+import android.os.SystemClock
+import android.os.UserHandle
+import android.provider.AlarmClock
 import android.text.format.DateFormat
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -41,6 +45,11 @@ import com.sameerasw.essentials.island.ui.components.ConnectedTextLabel
 import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.island.ui.components.MarqueeText
 import com.sameerasw.essentials.utils.CalendarEventUtil
+import com.sameerasw.essentials.utils.ShellUtils
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.time.Instant
@@ -233,6 +242,64 @@ object NextAlarm {
         return info.takeIf {
             displayableAlarmTime(it.triggerTime, it.showIntent?.creatorPackage, System.currentTimeMillis()) != null
         }
+    }
+
+    private val fallbackMutex = Mutex()
+    private data class FallbackCache(val key: Long, val zone: ZoneId, val checked: Long, val time: Long?)
+    private var fallbackCache: FallbackCache? = null
+
+    /**
+     * Recover a genuine clock alarm only when Tasker masks the public API.
+     * The diagnostic fallback is read-only and never requests privileges.
+     */
+    suspend fun resolveTime(context: Context): Long? = withContext(Dispatchers.IO) {
+        get(context)?.let { return@withContext it.triggerTime }
+        if (Process.myUserHandle() != UserHandle.getUserHandleForUid(0) ||
+            !ShellUtils.usesShizukuBinder(context) ||
+            !ShellUtils.hasPermission(context)) return@withContext null
+        fallbackMutex.withLock {
+            get(context)?.let { return@withLock it.triggerTime }
+            val masked = systemAlarm(context)?.takeIf {
+                isAutomationAlarmSource(it.showIntent?.creatorPackage)
+            } ?: return@withLock null
+            val zone = ZoneId.systemDefault()
+            val now = SystemClock.elapsedRealtime()
+            fallbackCache?.let {
+                if (it.key == masked.triggerTime && it.zone == zone && now - it.checked < 5_000L) {
+                    return@withLock it.time?.takeIf { time -> time > System.currentTimeMillis() }
+                }
+            }
+            val time = recoverClockTime(context, zone)
+            fallbackCache = FallbackCache(masked.triggerTime, zone, SystemClock.elapsedRealtime(), time)
+            get(context)?.triggerTime ?: time?.takeIf {
+                val current = systemAlarm(context)
+                current != null && isAutomationAlarmSource(current.showIntent?.creatorPackage) &&
+                    current.triggerTime == masked.triggerTime
+            }
+        }
+    }
+
+    private fun recoverClockTime(context: Context, zone: ZoneId): Long? {
+        fun commandOutput(command: String): String? {
+            if (!ShellUtils.usesShizukuBinder(context) || !ShellUtils.hasPermission(context)) return null
+            return ShellUtils.runCommandWithOutput(
+                context, "$command && printf '\nESSENTIALS_ALARM_READ_COMPLETE\n'",
+                notifyOnError = false,
+            )?.takeIf { it.endsWith("\nESSENTIALS_ALARM_READ_COMPLETE") }
+                ?.removeSuffix("\nESSENTIALS_ALARM_READ_COMPLETE")
+        }
+
+        if (commandOutput("cmd user list --all")?.let(PendingClockAlarm::isSingleOwner) != true) return null
+        val clockPackages = runCatching {
+            fun handlers(action: String) = context.packageManager.queryIntentActivities(Intent(action), 0)
+                .map { it.activityInfo.packageName }.toSet()
+            handlers(AlarmClock.ACTION_SHOW_ALARMS).intersect(handlers(AlarmClock.ACTION_SET_ALARM))
+        }.getOrNull().orEmpty()
+        if (clockPackages.isEmpty()) return null
+        val dump = commandOutput("dumpsys -t 3 alarm") ?: return null
+        // Do not attribute a record to this profile if the user list has changed.
+        if (commandOutput("cmd user list --all")?.let(PendingClockAlarm::isSingleOwner) != true) return null
+        return PendingClockAlarm.earliest(dump, clockPackages, System.currentTimeMillis(), zone)
     }
 
     fun format(context: Context, millis: Long, withPeriod: Boolean): String =

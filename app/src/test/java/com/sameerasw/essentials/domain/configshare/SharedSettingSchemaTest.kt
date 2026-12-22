@@ -116,6 +116,14 @@ class SharedSettingSchemaTest {
     }
 
     @Test
+    fun briefPersonalizationIsPortableAndRejectsUnknownPartNames() {
+        assertEquals("clock,live_navigation,notifications", clean("island_brief_hidden_parts",
+            "\"clock,live_navigation,unknown,notifications,clock\""))
+        assertEquals("media,battery", clean("island_brief_section_order", "\"media,battery\""))
+        assertEquals("media", clean("island_brief_hidden_sections", "\"media\""))
+    }
+
+    @Test
     fun clampsNumbers() {
         assertEquals(2f, clean("island_camera_size", "1000000"))
         assertEquals(2f, clean("island_camera_size@1080x2400@portrait", "1e300"))

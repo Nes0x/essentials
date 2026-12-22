@@ -13,6 +13,7 @@ import com.sameerasw.essentials.island.remote.OvercastLink
 import com.sameerasw.essentials.ui.features.display.ISLAND_NOTIFICATIONS_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.BuildConfig
+import com.sameerasw.essentials.island.plugins.brief.BriefPart
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.domain.DIYTabs
 import com.sameerasw.essentials.liveupdates.LiveUpdatesNotifier
@@ -45,18 +46,19 @@ object WhatsNewRegistry {
 
     val releases: Map<String, List<WhatsNewItem>> =
         mapOf(
-            "23.2" to listOf(
+            "23.2" to (listOf(
                 WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_display_rules"),
                 WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_rule_defaults"),
                 WhatsNewItem("Island", "island_entry_notifications"),
                 WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub"),
                 WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
                 WhatsNewItem(ISLAND_BRIEF_FEATURE_ID),
+                WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, "island_brief_section_order"),
                 WhatsNewItem(ISLAND_VISUALS_FEATURE_ID),
                 WhatsNewItem(ISLAND_PLACEMENT_FEATURE_ID),
                 WhatsNewItem("Media chip"),
                 WhatsNewItem("Duo"),
-            ),
+            ) + BriefPart.entries.map { WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, "island_brief_part_${it.id}") }),
             "23.1" to listOf(
                 WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_notif_peek_style"),
                 WhatsNewItem(ISLAND_BEHAVIOR_FEATURE_ID, "island_inline_peek"),

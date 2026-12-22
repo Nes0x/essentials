@@ -1338,6 +1338,14 @@ object FeatureRegistry {
                             R.string.island_brief_options_title,
                             "island_brief_section_order",
                         ),
+                        SearchSetting(R.string.island_brief_header_clock, R.string.island_brief_header_section_title, "island_brief_part_clock"),
+                        SearchSetting(R.string.island_brief_header_date, R.string.island_brief_header_section_title, "island_brief_part_date"),
+                        SearchSetting(R.string.island_brief_header_battery, R.string.island_brief_header_section_title, "island_brief_part_header_battery"),
+                        SearchSetting(R.string.island_brief_header_signal, R.string.island_brief_header_section_title, "island_brief_part_signal"),
+                        SearchSetting(R.string.island_brief_header_sound, R.string.island_brief_header_section_title, "island_brief_part_sound"),
+                        SearchSetting(R.string.island_brief_live_sources_title, R.string.island_brief_options_title, "island_brief_live_sources"),
+                        SearchSetting(R.string.island_section_notifications, R.string.island_brief_below_section_title, "island_brief_part_notifications"),
+                        SearchSetting(R.string.island_brief_show_below_hidden, R.string.island_brief_below_section_title, "island_brief_part_hidden_items"),
                     ),
             ) {
                 override fun isEnabled(viewModel: MainViewModel) = true

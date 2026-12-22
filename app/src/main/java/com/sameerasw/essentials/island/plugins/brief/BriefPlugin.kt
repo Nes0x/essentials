@@ -1,6 +1,5 @@
 package com.sameerasw.essentials.island.plugins.brief
 
-import androidx.compose.ui.layout.Placeable
 import com.sameerasw.essentials.island.model.IslandLiveCard
 import com.sameerasw.essentials.island.remote.LiveWideCards
 import com.sameerasw.essentials.island.state.IslandStillness
@@ -187,6 +186,7 @@ class BriefPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_BRIEF_SHOW_ALARM,
         SettingsRepository.KEY_ISLAND_BRIEF_SECTION_ORDER,
         SettingsRepository.KEY_ISLAND_BRIEF_HIDDEN_SECTIONS,
+        SettingsRepository.KEY_ISLAND_BRIEF_HIDDEN_PARTS,
         SettingsRepository.KEY_ISLAND_BRIEF_PHONE_BATTERY,
         SettingsRepository.KEY_ISLAND_BRIEF_WIFI_NAME,
         SettingsRepository.KEY_ISLAND_BRIEF_SHOW_SECONDS,
@@ -213,7 +213,14 @@ class BriefPlugin : BaseIslandPlugin() {
         val calendarEnabled = settings.isIslandShowCalendarEnabled() &&
             context.checkSelfPermission(Manifest.permission.READ_CALENDAR) == PackageManager.PERMISSION_GRANTED
         val twoLineHeader = settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_TWO_LINE_HEADER, false)
-        val layout = BriefLayout(settings.getIslandBriefSectionOrder(), settings.getIslandBriefHiddenSections(), settings.getIslandBriefCardShapes(), settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_TRANSLUCENT_CARDS, false))
+        val layout = BriefLayout(
+            order = settings.getIslandBriefSectionOrder(),
+            hidden = settings.getIslandBriefHiddenSections(),
+            shapes = settings.getIslandBriefCardShapes(),
+            translucentCards = settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_TRANSLUCENT_CARDS, false),
+            visibility = BriefContentVisibility(settings.getIslandBriefHiddenParts()),
+        )
+        BriefMore.notificationsVisible = layout.visibility.shows(BriefPart.NOTIFICATIONS)
         val phoneInSection = BriefSections.BATTERY !in layout.hidden && settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_PHONE_BATTERY, false)
         val wifiName = settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_WIFI_NAME, false)
         val showPercentage = settings.isBatteryShowPercentageEnabled()
@@ -283,7 +290,8 @@ private fun BriefExpanded(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     var page by remember { mutableStateOf<BriefPage>(BriefPage.Overview) }
-    val media by IslandMediaState.current.collectAsState()
+    val mediaSnapshot by IslandMediaState.current.collectAsState()
+    val media = mediaSnapshot.takeIf { BriefSections.MEDIA !in layout.hidden }
     val searchAllowed = appSearch && !rememberKeyguardLocked()
     LaunchedEffect(searchAllowed) {
         if (!searchAllowed && page == BriefPage.Search) page = BriefPage.Overview
@@ -548,12 +556,14 @@ private fun BriefOverview(
     }
     // Cards of neighbouring plugins are merged so their squares can share a row
     val liveItems by IslandItemsState.live.collectAsState()
+    val visibility = layout.visibility
+    val calendarShown = calendarEnabled && BriefSections.CALENDAR in sections
     val liveShown = BriefSections.LIVE in sections
     val liveSquare = (layout.shapes[BriefSections.LIVE] ?: IslandCardShape.SQUARE) == IslandCardShape.SQUARE
     val liveCards = if (!liveShown) {
         emptyList()
     } else {
-        liveItems.flatMap { item ->
+        liveItems.filter { visibility.showsLive(it.key) }.flatMap { item ->
             val open = { onItemClick(IslandItemEntry(item, true)) }
             item.liveCards.ifEmpty {
                 val line = item.line
@@ -651,7 +661,9 @@ private fun BriefOverview(
         }
     }
     // Brief shows the next clock alarm, not the standalone alarm plugin's advance window.
-    val alarm = remember(now, showAlarm, alarmRevision) { if (showAlarm) NextAlarm.get(context) else null }
+    val alarmTime by produceState<Long?>(null, now, showAlarm, alarmRevision) {
+        value = if (showAlarm) NextAlarm.resolveTime(context) else null
+    }
     val devices by produceState(BriefDevicesCache.devices, now) {
         if (BriefDevicesCache.isFresh()) return@produceState
         delay(1000L)
@@ -660,8 +672,8 @@ private fun BriefOverview(
         BriefDevicesCache.stamp = System.currentTimeMillis()
         if (fresh != value) value = fresh
     }
-    val events by produceState<List<UpcomingCalendarEvent>?>(null, calendarEnabled, eventCount, calendarIds, showAllDay) {
-        if (!calendarEnabled) {
+    val events by produceState<List<UpcomingCalendarEvent>?>(null, calendarShown, eventCount, calendarIds, showAllDay) {
+        if (!calendarShown) {
             value = emptyList()
             return@produceState
         }
@@ -673,7 +685,7 @@ private fun BriefOverview(
     val locale = context.islandLocale
     val timeSettings = remember { BriefDevicesCache.settings(context) }
     val still by IslandStillness.still.collectAsState()
-    val tickSeconds = showSeconds && !still
+    val tickSeconds = visibility.shows(BriefPart.CLOCK) && showSeconds && !still
     // Separate from now so the alarm and device lookups stay on the minute
     var clock by remember { mutableLongStateOf(System.currentTimeMillis()) }
     LaunchedEffect(tickSeconds) {
@@ -682,13 +694,13 @@ private fun BriefOverview(
             delay(1000L - clock % 1000L)
         }
     }
-    val time = if (tickSeconds) {
+    val time = if (!visibility.shows(BriefPart.CLOCK)) null else if (tickSeconds) {
         remember(clock, locale) { IslandTimeFormat.format(context, timeSettings, clock, seconds = true) }
     } else {
         remember(now, locale) { IslandTimeFormat.format(context, timeSettings, now) }
     }
     val batteryColor = remember(battery, accent) { battery?.let { batteryStateColor(timeSettings, it) ?: batteryIdleColor(timeSettings) } ?: accent }
-    val date = remember(now, locale) { BriefDevicesCache.dateFormat(locale).format(Date(now)) }
+    val date = if (visibility.shows(BriefPart.DATE)) remember(now, locale) { BriefDevicesCache.dateFormat(locale).format(Date(now)) } else null
 
     val openClock = {
         IslandHaptics.button(context)
@@ -707,8 +719,8 @@ private fun BriefOverview(
     }
     val batteryShown = BriefSections.BATTERY in sections && tiles.isNotEmpty()
     val hasMacTile = batteryShown && tiles.any { it.key == BluetoothDeviceOrder.MAC }
-    val moreItems = remember(itemEntries, hasMacTile, signal != null, sound != null, liveShown, accent) { itemEntries.filter {
-        !(liveShown && IslandItemsState.isLive(it.item.key)) &&
+    val moreItems = remember(itemEntries, hasMacTile, signal != null, sound != null, liveShown, visibility, accent) { itemEntries.filter {
+        visibility.showsLive(it.item.key) && !(liveShown && IslandItemsState.isLive(it.item.key)) &&
         !(hasMacTile && it.item.key == AirSyncLink.DEVICE_ITEM_KEY) &&
             !(signal != null && it.item.key == SignalPlugin.KEY) &&
             !(sound != null && it.item.key == SoundModePlugin.ITEM_KEY) &&
@@ -720,7 +732,7 @@ private fun BriefOverview(
     } }
     val settledItems = rememberSettledItems(moreItems)
     val moreOwner = remember { Any() }
-    SideEffect { BriefMore.items = settledItems }
+    SideEffect { BriefMore.items = if (visibility.shows(BriefPart.HIDDEN_ITEMS)) settledItems else emptyList() }
     DisposableEffect(moreOwner) {
         BriefMore.owner = moreOwner
         BriefMore.open = timeSettings.isIslandBriefCarouselOpensHidden()
@@ -736,12 +748,20 @@ private fun BriefOverview(
         }
     }
 
+    val shownBattery = battery?.takeIf { visibility.shows(BriefPart.HEADER_BATTERY) && !phoneInSection }
+    val shownSignal = signal?.takeIf { visibility.shows(BriefPart.SIGNAL) }
+    val shownSound = sound?.takeIf { visibility.shows(BriefPart.SOUND) }
+    val alarmLabel = alarmTime?.takeIf { showAlarm && it > now }?.let { NextAlarm.formatBrief(context, it, now) }
+    val hasHeader = time != null || date != null || shownBattery != null ||
+        shownSignal != null || shownSound != null || alarmLabel != null
+    val hasBody = batteryShown || liveCards.isNotEmpty() || calendarShown || media != null ||
+        segments.any { (_, cards) -> cards.isNotEmpty() }
+
     CompositionLocalProvider(LocalBriefTranslucentCards provides layout.translucentCards) {
         Box(propagateMinConstraints = true) {
             Column(Modifier.fillMaxWidth().padding(spec.expandedOutset).padding(bottom = spec.expandedBottomPadding)) {
                 Spacer(Modifier.height(spec.expandedTopPadding))
-                val shownBattery = battery?.takeUnless { phoneInSection }
-                BriefHeader(
+                if (hasHeader) BriefHeader(
                     scope = scope,
                     time = time,
                     seconds = showSeconds,
@@ -749,9 +769,9 @@ private fun BriefOverview(
                     wideFont = wideFont,
                     date = date,
                     accent = accent,
-                    alarm = alarm?.let { NextAlarm.formatBrief(context, it.triggerTime, now) },
-                    sound = sound,
-                    signal = signal,
+                    alarm = alarmLabel,
+                    sound = shownSound,
+                    signal = shownSignal,
                     battery = shownBattery,
                     batteryColor = batteryColor,
                     iconStyle = iconStyle,
@@ -768,7 +788,14 @@ private fun BriefOverview(
                             )
                         }
                     },
-                )
+                ) else Spacer(Modifier.height(spec.compactHeight))
+                if (!hasHeader && !hasBody) {
+                    TranslatableText(
+                        R.string.island_brief_empty_content,
+                        style = IslandTextStyles.body,
+                        modifier = Modifier.padding(horizontal = sidePadding, vertical = 8.dp),
+                    )
+                }
 
                 val blockPadding = sidePadding
                 val batteryBlock: @Composable () -> Unit = {
@@ -813,7 +840,7 @@ private fun BriefOverview(
                 }
             }
             val calendarBlock: @Composable () -> Unit = {
-                    if (calendarEnabled) {
+                    if (calendarShown) {
                         Spacer(Modifier.height(12.dp))
                         val list = events
                         Box(Modifier.fillMaxWidth().padding(horizontal = blockPadding)) {
@@ -832,7 +859,8 @@ private fun BriefOverview(
                 val screenHeight = LocalContext.current.resources.displayMetrics.heightPixels
                 val room = with(density) {
                     val outer = (screenHeight - (spec.surfaceTop + spec.expandedOffsetY + SCREEN_BOTTOM_RESERVE).toPx()) / spec.expandedScale
-                    val chrome = spec.expandedTopPadding + spec.expandedBottomPadding + spec.compactHeight + ChipAreaHeight + spec.expandedOutset * 2
+                    val chrome = spec.expandedTopPadding + spec.expandedBottomPadding + spec.compactHeight +
+                        (if (hasHeader) ChipAreaHeight else 0.dp) + spec.expandedOutset * 2
                     (outer - chrome.toPx()).toInt().coerceAtLeast(0)
                 }
                 val playerBlock: @Composable () -> Unit = {
@@ -843,44 +871,60 @@ private fun BriefOverview(
                         }
                     }
                 }
+                val maxBodyHeight = with(density) { room.toDp() }
                 if (spec.landscape) {
-                    val landscapeItems = buildList<@Composable () -> Unit> {
+                    val landscapeItems = buildList<BriefLandscapeBlock> {
                         segments.forEach { (section, cards) ->
                             when (section) {
                                 null -> cards.forEach { card ->
-                                add { RemoteBriefCardGroup(listOf(card), scope, { card -> card.activate(scope) { onCardClick(card.key) } }) }
-                            }
-                            BriefSections.SQUARES -> if (cards.isNotEmpty() || squareTiles.isNotEmpty()) {
-                                add { RemoteBriefCardGroup(cards, scope, { card -> card.activate(scope) { onCardClick(card.key) } }, tiles = squareTiles, tilesAt = tilesAt) }
-                            }
-                            BriefSections.LIVE -> if (liveCards.isNotEmpty()) add { LiveWideCards(liveCards) }
-                            BriefSections.CALENDAR -> if (calendarEnabled) {
+                                    add(BriefLandscapeBlock(false) {
+                                        RemoteBriefCardGroup(listOf(card), scope, { it.activate(scope) { onCardClick(it.key) } })
+                                    })
+                                }
+                                BriefSections.SQUARES -> if (cards.isNotEmpty() || squareTiles.isNotEmpty()) {
+                                    add(BriefLandscapeBlock(false) {
+                                        RemoteBriefCardGroup(cards, scope, { it.activate(scope) { onCardClick(it.key) } }, tiles = squareTiles, tilesAt = tilesAt)
+                                    })
+                                }
+                                BriefSections.LIVE -> if (liveCards.isNotEmpty()) add(BriefLandscapeBlock(false) { LiveWideCards(liveCards) })
+                                BriefSections.BATTERY -> if (batteryShown) add(BriefLandscapeBlock(true) { batteryBlock() })
+                                BriefSections.MEDIA -> if (media != null) add(BriefLandscapeBlock(true) { playerBlock() })
+                                BriefSections.CALENDAR -> if (calendarShown) {
                                     val list = events
                                     when {
                                         list == null -> Unit
-                                        list.isEmpty() -> add { TranslatableText(R.string.island_brief_no_events, style = IslandTextStyles.body) }
-                                        else -> add { BriefEventList(list, now, accent, timeSettings, onEventClick) }
+                                        list.isEmpty() -> add(BriefLandscapeBlock(false) {
+                                            TranslatableText(R.string.island_brief_no_events, style = IslandTextStyles.body)
+                                        })
+                                        else -> add(BriefLandscapeBlock(false) { BriefEventList(list, now, accent, timeSettings, onEventClick) })
                                     }
                                 }
                             }
                         }
                     }
-                    FitColumn(room, pinned = playerBlock) {
-                        if (BriefSections.BATTERY in sections) Column { batteryBlock() }
-                        if (landscapeItems.isNotEmpty()) {
-                            Column {
-                                Spacer(Modifier.height(12.dp))
-                                BalancedColumns(
-                                    modifier = Modifier.fillMaxWidth().padding(horizontal = blockPadding),
-                                    rowGap = 6.dp,
-                                    columnGap = 8.dp,
-                                    maxHeight = room,
-                                ) { landscapeItems.forEach { it() } }
+                    BriefScrollableSections(maxBodyHeight, scope::keepAlive) {
+                        var index = 0
+                        while (index < landscapeItems.size) {
+                            val block = landscapeItems[index]
+                            if (block.fullWidth) {
+                                block.content()
+                                index++
+                            } else {
+                                val group = landscapeItems.drop(index).takeWhile { !it.fullWidth }
+                                Column {
+                                    Spacer(Modifier.height(12.dp))
+                                    BalancedColumns(
+                                        modifier = Modifier.fillMaxWidth().padding(horizontal = blockPadding),
+                                        rowGap = 6.dp,
+                                        columnGap = 8.dp,
+                                    ) { group.forEach { it.content() } }
+                                }
+                                index += group.size
                             }
                         }
                     }
                 } else {
-                    FitColumn(room, pinned = playerBlock) {
+                    BriefScrollableSections(maxBodyHeight, scope::keepAlive) {
                         segments.forEach { (section, cards) ->
                             when (section) {
                                 null -> cards.forEach { card -> Column { cardsBlock(listOf(listOf(card))) } }
@@ -893,6 +937,7 @@ private fun BriefOverview(
                                 }
                                 BriefSections.BATTERY -> Column { batteryBlock() }
                                 BriefSections.CALENDAR -> Column { calendarBlock() }
+                                BriefSections.MEDIA -> Column { playerBlock() }
                             }
                         }
                     }
@@ -1157,31 +1202,10 @@ private fun readDevices(context: Context): List<BriefDevice> {
     return devices
 }
 
-@Composable
-private fun FitColumn(maxHeight: Int, pinned: @Composable () -> Unit, content: @Composable () -> Unit) {
-    Layout(contents = listOf(content, pinned)) { (blocks, last), constraints ->
-        val loose = Constraints(minWidth = constraints.maxWidth, maxWidth = constraints.maxWidth)
-        val footer = last.map { it.measure(loose) }
-        var used = footer.sumOf { it.height }
-        val fitting = mutableListOf<Placeable>()
-        for (block in blocks) {
-            val placeable = block.measure(loose)
-            if (used + placeable.height > maxHeight) break
-            used += placeable.height
-            fitting += placeable
-        }
-        layout(constraints.maxWidth, used) {
-            var y = 0
-            (fitting + footer).forEach {
-                it.placeRelative(0, y)
-                y += it.height
-            }
-        }
-    }
-}
+private data class BriefLandscapeBlock(val fullWidth: Boolean, val content: @Composable () -> Unit)
 
 @Composable
-private fun BalancedColumns(modifier: Modifier = Modifier, rowGap: Dp, columnGap: Dp, maxHeight: Int = Int.MAX_VALUE, content: @Composable () -> Unit) {
+private fun BalancedColumns(modifier: Modifier = Modifier, rowGap: Dp, columnGap: Dp, content: @Composable () -> Unit) {
     Layout(content = content, modifier = modifier) { measurables, constraints ->
         val gapX = columnGap.roundToPx()
         val gapY = rowGap.roundToPx()
@@ -1194,14 +1218,13 @@ private fun BalancedColumns(modifier: Modifier = Modifier, rowGap: Dp, columnGap
         for (placeable in placeables) {
             val column = if (heights[1] < heights[0]) 1 else 0
             val next = heights[column] + placeable.height + if (counts[column] > 0) gapY else 0
-            if (next > maxHeight) break
             heights[column] = next
             counts[column]++
             columnOf += column
         }
         layout(constraints.maxWidth, maxOf(heights[0], heights[1])) {
             val y = IntArray(2)
-            placeables.take(columnOf.size).forEachIndexed { index, placeable ->
+            placeables.forEachIndexed { index, placeable ->
                 val column = columnOf[index]
                 placeable.placeRelative(column * (columnWidth + gapX), y[column])
                 y[column] += placeable.height + gapY

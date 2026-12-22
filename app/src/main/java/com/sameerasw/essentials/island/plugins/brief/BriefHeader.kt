@@ -76,11 +76,11 @@ private val WideClockFont = FontFamily(
 @Composable
 internal fun BriefHeader(
     scope: IslandExpandedScope,
-    time: String,
+    time: String?,
     seconds: Boolean,
     twoLineHeader: Boolean,
     wideFont: Boolean,
-    date: String,
+    date: String?,
     accent: Color,
     alarm: String?,
     sound: SoundStatus?,
@@ -105,30 +105,28 @@ internal fun BriefHeader(
     Row(
         Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
     ) {
-        Column(
-            Modifier
-                .weight(1f)
-                .padding(start = if (cameraLeft) cornerInset else 0.dp)
-                .height(spec.compactHeight + ChipAreaHeight)
-                .morphTag(IslandMorph.ICON)
-                .clip(RoundedCornerShape(12.dp))
-                .clickable(onClick = onClockClick),
-            verticalArrangement = Arrangement.Center,
-        ) {
-            if (twoLineHeader) {
-                BriefClock(time, if (seconds) CLOCK_SECONDS_SIZE else CLOCK_SIZE, wideFont)
-                Text(date, style = IslandTextStyles.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            } else {
-                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                    BriefClock(time, if (seconds) CLOCK_SECONDS_SIZE else CLOCK_SIZE, wideFont)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        date,
-                        style = IslandTextStyles.body,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f),
-                    )
+        if (time == null && date == null) {
+            Spacer(Modifier.weight(1f))
+        } else {
+            Column(
+                Modifier
+                    .weight(1f)
+                    .padding(start = if (cameraLeft) cornerInset else 0.dp)
+                    .height(spec.compactHeight + ChipAreaHeight)
+                    .morphTag(IslandMorph.ICON)
+                    .clip(RoundedCornerShape(12.dp))
+                    .clickable(onClick = onClockClick),
+                verticalArrangement = Arrangement.Center,
+            ) {
+                if (time != null && date != null && !twoLineHeader) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        BriefClock(time, if (seconds) CLOCK_SECONDS_SIZE else CLOCK_SIZE, wideFont)
+                        Spacer(Modifier.width(8.dp))
+                        Text(date, style = IslandTextStyles.body, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    }
+                } else {
+                    time?.let { BriefClock(it, if (seconds) CLOCK_SECONDS_SIZE else CLOCK_SIZE, wideFont) }
+                    date?.let { Text(it, style = IslandTextStyles.body, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                 }
             }
         }

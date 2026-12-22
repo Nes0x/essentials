@@ -4,10 +4,25 @@
     <string name="island_brief_show_below_hidden">Ukryte elementy wyspy</string>
     <string name="island_brief_carousel_prefers_help">Wybierz listę pod podsumowaniem. Jeśli jest pusta, pojawi się druga lista.</string>
     <string name="island_brief_alarm_help">Pokazuje najbliższy budzik, także w kolejnych dniach.</string>
-    <string name="island_brief_alarm_masked">Tasker ustawił alarm do uruchomienia automatyzacji. Android zgłasza tylko ten najbliższy wpis, więc nie udostępnia teraz właściwego budzika.</string>
+    <string name="island_brief_alarm_masked">Tasker zasłania właściwy budzik. Nie udało się potwierdzić jego godziny przez Shizuku. Sprawdź, czy Shizuku działa i Essentials ma do niego dostęp.</string>
     <string name="island_brief_devices_section_title">Baterie urządzeń</string>
     <string name="island_brief_section_devices_help">Połączone urządzenia z informacją o baterii. Aby dodać telefon, włącz opcję powyżej.</string>
     <string name="island_brief_section_live_help">Pokazuje działające minutniki, trasy i inne aktywności. Pusta sekcja jest ukryta.</string>
     <string name="island_brief_section_provider_help">Pokazuje karty przesyłane do podsumowania przez tę aplikację.</string>
     <string name="island_brief_section_calendar_help">Wymaga włączonego źródła Kalendarz i dostępu do kalendarza.</string>
+    <string name="island_brief_header_section_title">Nagłówek</string>
+    <string name="island_brief_header_clock">Godzina</string>
+    <string name="island_brief_header_date">Data</string>
+    <string name="island_brief_header_battery">Bateria telefonu</string>
+    <string name="island_brief_header_battery_help">Nie jest powielana, gdy telefon pojawia się na liście urządzeń.</string>
+    <string name="island_brief_header_signal">Zasięg sieci i Wi-Fi</string>
+    <string name="island_brief_header_sound">Tryb dźwięku</string>
+    <string name="island_brief_sections_personalization_help">Włącz tylko potrzebne sekcje. Przewiń podsumowanie, gdy nie mieszczą się na ekranie.</string>
+    <string name="island_brief_section_options_title">Ustawienia sekcji</string>
+    <string name="island_brief_section_media_title">Odtwarzacz multimediów</string>
+    <string name="island_brief_section_media_help">Pojawia się podczas odtwarzania multimediów wraz z okładką.</string>
+    <string name="island_brief_below_section_title">Pod podsumowaniem</string>
+    <string name="island_brief_live_sources_title">Rodzaje aktywności na żywo</string>
+    <string name="island_brief_live_sources_help">Wybierz aktywności, które mają się pojawiać w podsumowaniu.</string>
+    <string name="island_brief_empty_content">Brak zawartości do wyświetlenia. Możesz ją zmienić w ustawieniach Podsumowania.</string>
 </resources>

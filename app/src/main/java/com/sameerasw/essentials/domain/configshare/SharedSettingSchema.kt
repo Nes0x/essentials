@@ -13,6 +13,7 @@ import com.sameerasw.essentials.domain.configshare.SharedSettingSpec.NameSet
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.model.QueueOverflow
 import com.sameerasw.essentials.island.plugins.brief.BriefSections
+import com.sameerasw.essentials.island.plugins.brief.BriefPart
 import com.sameerasw.essentials.island.plugins.media.MediaPlayerStyle
 import com.sameerasw.essentials.ui.core.pickers.NetworkType
 
@@ -177,6 +178,7 @@ object SharedSettingSchema {
                 "shade_theme" to choice("auto", "light", "dark"),
                 "brief_section_order" to CsvList(briefSections),
                 "brief_hidden_sections" to CsvList(briefSections),
+                "brief_hidden_parts" to CsvList(BriefPart.entries.map { it.id }.toSet()),
             ) +
             islandEntries.flatMap { id ->
                 listOf(
