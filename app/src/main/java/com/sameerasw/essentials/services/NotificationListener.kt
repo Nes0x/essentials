@@ -54,6 +54,7 @@ import com.sameerasw.essentials.island.model.IslandShade
 import com.sameerasw.essentials.domain.model.matchesCopiedOtp
 import com.sameerasw.essentials.domain.model.CONVERSATION_MESSAGE_LIMIT
 import com.sameerasw.essentials.domain.model.ConversationMessage
+import com.sameerasw.essentials.domain.model.conversationShortcutIdentity
 import com.sameerasw.essentials.domain.model.DashConfig
 import com.sameerasw.essentials.domain.model.NotificationActionItem
 import com.sameerasw.essentials.domain.model.NotificationLightingColorMode
@@ -2690,8 +2691,15 @@ class NotificationListener : NotificationListenerService() {
             image = contentImage(notif),
             expandedText = expandedText,
             latestMessageTimestamp = NotificationRepostFilter.latestMessageTimestamp(notif),
-            // Shortcut IDs identify a thread within one app and user profile.
-            conversationId = notif.shortcutId?.takeIf(String::isNotBlank)?.let { "${sbn.user}:${sbn.packageName}:$it" },
+            // Shortcut IDs without a native messaging payload can be reused by
+            // unrelated alerts (for example scheduled reports from one app).
+            conversationId = conversationShortcutIdentity(
+                user = sbn.user.toString(),
+                packageName = sbn.packageName,
+                shortcutId = notif.shortcutId,
+                hasNativeMessaging = conversationMessages.isNotEmpty() ||
+                    extras.getString(Notification.EXTRA_TEMPLATE)?.endsWith("MessagingStyle") == true,
+            ),
             conversationMessages = conversationMessages,
         )
         return if (sbn.isScreenRecordingSession()) {

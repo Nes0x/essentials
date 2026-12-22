@@ -54,6 +54,18 @@ data class ConversationMessage(
 
 internal const val CONVERSATION_MESSAGE_LIMIT = 12
 
+/**
+ * A shortcut may represent an app destination, not a chat thread. Only use it to
+ * coalesce different Android notification keys when the notification actually
+ * supplies native messaging evidence. Category MESSAGE alone is not sufficient.
+ */
+internal fun conversationShortcutIdentity(
+    user: String,
+    packageName: String,
+    shortcutId: String?,
+    hasNativeMessaging: Boolean,
+): String? = shortcutId?.takeIf { hasNativeMessaging && it.isNotBlank() }?.let { "$user:$packageName:$it" }
+
 internal fun ActiveNotificationAlert.isSameConversation(other: ActiveNotificationAlert): Boolean =
     isConversation && other.isConversation && !ongoing && !other.ongoing &&
         packageName == other.packageName &&
@@ -68,10 +80,11 @@ internal fun ActiveNotificationAlert.withConversationHistory(
     val history = previous.messageHistory()
     val incoming = messageHistory()
     // Some apps re-stamp edited messages. Align the native window before appending.
-    val replaced = editedWindowSize(previous)
-    if (replaced > 0) {
-        val window = if (append) incoming else incoming.take(replaced)
-        return copy(conversationMessages = (history.dropLast(replaced) + window).takeLast(CONVERSATION_MESSAGE_LIMIT))
+    val alignment = editedWindow(previous)
+    if (alignment != null) {
+        val aligned = incoming.drop(alignment.incomingStart)
+        val window = if (append) aligned else aligned.take(alignment.size)
+        return copy(conversationMessages = (history.dropLast(alignment.size) + window).takeLast(CONVERSATION_MESSAGE_LIMIT))
     }
     // Never use the notification key alone as a message identifier.
     val updatedHistory = history.map { message ->
@@ -150,18 +163,28 @@ private fun ActiveNotificationAlert.hasDifferentText(previous: ActiveNotificatio
     title != previous.title || text != previous.text ||
         senderName != previous.senderName || expandedText != previous.expandedText
 
+private data class EditedWindow(val incomingStart: Int, val size: Int)
+
 // A native update may contain both a correction and replies received during extraction.
 // Only align a suffix with an unchanged anchor. Prefer a genuine sliding window.
-private fun ActiveNotificationAlert.editedWindowSize(previous: ActiveNotificationAlert): Int {
-    val window = conversationMessages
+private fun ActiveNotificationAlert.editedWindow(previous: ActiveNotificationAlert): EditedWindow? {
     val history = previous.conversationMessages
+    // A native conversation snapshot can start earlier than our retained history, for
+    // example when Messenger supplies extra context after a correction. That prefix
+    // is not a new message or part of the window we are replacing. Only skip it if
+    // all stored message times are known and it strictly precedes every stored message.
+    val oldestStoredTime = history.minOfOrNull { it.timestamp ?: Long.MIN_VALUE }
+    val start = if (oldestStoredTime == null) 0 else conversationMessages.takeWhile {
+        it.timestamp?.let { time -> time < oldestStoredTime } == true
+    }.size
+    val window = conversationMessages.drop(start)
     val maximum = minOf(window.size, history.size)
-    if (maximum < 2 || !editOnly && history.overlapWith(window) > 0) return 0
+    if (maximum < 2 || !editOnly && history.overlapWith(window) > 0) return null
     for (size in maximum downTo 2) {
         val before = history.takeLast(size)
         val changed = before.indices.filter { before[it] != window[it] }
-        if (changed.isEmpty()) return 0
-        if (changed.size == size && (!editOnly || size != window.size)) continue
+        if (changed.isEmpty()) return null
+        if (changed.size == size && (start > 0 || !editOnly || size != window.size)) continue
         if (changed.none { before[it].text != window[it].text }) continue
         if (changed.any { index ->
                 val old = before[index]
@@ -169,9 +192,9 @@ private fun ActiveNotificationAlert.editedWindowSize(previous: ActiveNotificatio
                 old.senderId != replacement.senderId ||
                     (old.timestamp != null && replacement.timestamp != null && replacement.timestamp < old.timestamp)
             }) continue
-        return size
+        return EditedWindow(start, size)
     }
-    return 0
+    return null
 }
 
 internal fun ActiveNotificationAlert.isConversationEditOf(previous: ActiveNotificationAlert): Boolean {
@@ -184,7 +207,8 @@ internal fun ActiveNotificationAlert.isConversationEditOf(previous: ActiveNotifi
         }
         return original != null && original.text != single.text
     }
-    return conversationMessages.isNotEmpty() && editedWindowSize(previous) == conversationMessages.size
+    val alignment = editedWindow(previous) ?: return false
+    return alignment.incomingStart + alignment.size == conversationMessages.size
 }
 
 internal fun ActiveNotificationAlert.isOlderPostThan(previous: ActiveNotificationAlert): Boolean =
