@@ -47,9 +47,13 @@ class ModuleNewsTest {
         val (current, previous) = ModuleNews.entries.partition { it.id.startsWith("23.2-") }
         val read = ModuleNews.acknowledge(emptySet(), previous)
         assertEquals(current, ModuleNews.unread(read))
-        assertEquals(2, current.count { it.source == ModuleNewsSource.FORK })
-        assertEquals(1, current.count { it.source == ModuleNewsSource.UPSTREAM })
-        assertEquals(3, current.map { it.featureId }.distinct().size)
+        assertEquals(6, current.count { it.source == ModuleNewsSource.FORK })
+        assertEquals(2, current.count { it.source == ModuleNewsSource.UPSTREAM })
+        assertEquals(6, current.map { it.featureId }.distinct().size)
+        assertTrue(current.any { it.id == "23.2-active-notifications" })
+        assertTrue(current.any { it.id == "23.2-playback-indicator" })
+        assertTrue(current.any { it.id == "23.2-display-defaults" })
+        assertTrue(current.any { it.id == "23.2-daily-overview" })
     }
 
     @Test fun version231ModuleNewsKeepsItsAttribution() {

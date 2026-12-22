@@ -1,10 +1,28 @@
 <resources>
-    <string name="news_232_rules_title">Reguły powiadomień</string>
-    <string name="news_232_rules_summary">Wybierz, jak grupować powiadomienia i kiedy mają pulsować ich ikony</string>
-    <string name="news_232_rules_body">W sekcji Wyspa → Reguły wyświetlania wybierz ikonę grupy, pulsowanie przy nadejściu powiadomienia i układ pasujących wpisów w Panelu podręcznym lub karuzeli Essentials. Poświata wokół wyspy przy zmianie aktywności jest osobnym ustawieniem.</string>
-    <string name="news_232_panel_summary">Wybrany panel pozostaje widoczny podczas czytania</string>
-    <string name="news_232_panel_body">Wybierz panel dla przeciągnięcia od góry, a osobno dla przytrzymania. Schowanie paska stanu nie zamyka widoku. Stuknij wiersz, aby rozwinąć powiadomienie, lub ikonę, aby otworzyć aplikację.</string>
+    <string name="news_232_defaults_title">Ustawienia wyświetlania w jednym miejscu</string>
+    <string name="news_232_defaults_summary">Czytelne kategorie i wspólne ustawienia dla źródeł</string>
+    <string name="news_232_defaults_body">W Wyspa → Reguły wyświetlania → Ustawienia domyślne znajdziesz widoczność, zachowanie źródeł, powiadomienia, dymki przy aparacie i dodatki, podsumowanie dnia oraz czas wyświetlania. Zastosuj wybrane ustawienia jednocześnie do wszystkich pasujących źródeł bez zmiany pozostałych opcji. Każde źródło ma własną ikonę, a zbędne skróty z nawigacji usunięto.</string>
+    <string name="news_232_rules_title">Reguły wyświetlania i powiadomień</string>
+    <string name="news_232_rules_summary">Wybierz, co wyświetlać, kiedy i jak</string>
+    <string name="news_232_rules_body">Twórz nazwane reguły na jednym ekranie z sekcjami Co, Kiedy i Jak, bieżącym podsumowaniem, osobnym testerem i bezpośrednim zapisem. Dopasuj aplikację, tytuł lub treść powiadomienia albo konkretny element dodatku. Osobno ustaw grupowanie, próg zmiany ikony, pulsowanie przy nadejściu i układ panelu lub karuzeli. Reszta opcji korzysta z ustawień domyślnych. Poświata aktywności jest niezależna od pulsowania ikon.</string>
+    <string name="news_232_panel_summary">Dopasuj panele i gesty bez przerywania czytania</string>
+    <string name="news_232_panel_body">Otwórz koło zębate obok Pokazuj powiadomienia, aby znaleźć wspólne i osobne ustawienia paneli. Wybierz panel dla przeciągnięcia od góry i osobno dla przytrzymania, ustaw stronę, szerokość i miejsce rozpoczęcia gestu albo przeciągnij ikonę powiadomienia w dół. W pełnym ekranie najpierw odsłoń pasek Androida lub wykonaj dłuższy gest w poziomie; druga strona pozostaje dostępna dla Androida. Panel korzysta z animacji wyspy i nie zamyka się po schowaniu paska. Stuknij wiersz, aby zobaczyć szczegóły, lub ikonę, aby otworzyć aplikację. Wyczyść wszystkie wpisy jednym dotknięciem. Ciche powiadomienia możesz pokazać w Panelu podręcznym pod osobnym nagłówkiem.</string>
+    <string name="news_232_notifications_title">Komplet powiadomień</string>
+    <string name="news_232_notifications_summary">Przeglądaj grupy i zachowaj oddzielne wpisy</string>
+    <string name="news_232_notifications_body">Stuknij licznik grupy, aby zobaczyć wszystkie powiadomienia i wybrać jedno. Oba panele oraz centrum powiadomień zachowują aktywne wpisy Androida po wygaśnięciu podglądów. Osobne powiadomienia pozostają oddzielne, nawet gdy aplikacja używa tego samego skrótu rozmowy. Edytowana wiadomość aktualizuje historię zamiast się powielać, a opcja Pokaż osobno nie wyłącza historii rozmów. Usunięte nagłówki grup nie wracają, a przed usunięciem aplikacja sprawdza aktualny stan, by nie skasować ukrytych, chronionych ani zaktualizowanych powiadomień. Poprawiono też uruchamianie z włączonymi ułatwieniami dostępu oraz płynność paneli.</string>
+    <string name="news_232_brief_title">Podsumowanie dnia</string>
+    <string name="news_232_brief_summary">Ustaw wszystkie opcje od razu po włączeniu</string>
+    <string name="news_232_brief_body">Otwórz Reguły wyświetlania → Ustawienia domyślne → Podsumowanie dnia. Po włączeniu podsumowania ustawienia pojawią się bezpośrednio pod przełącznikiem, bez dodatkowego koła zębatego.</string>
+    <string name="news_232_music_title">Wskaźnik odtwarzania</string>
+    <string name="news_232_music_summary">Okładka, wykonawca i zmiana utworu</string>
+    <string name="news_232_music_body">Wskaźnik pokazuje tytuł i wykonawcę oraz tę samą okładkę lub ikonę i kolor co muzyczna kapsułka. Stuknij go, aby przełączyć utwór bez otwierania odtwarzacza, jeśli obsługuje akcję Następny. W przeciwnym razie dotknięcie nic nie robi. Wystarczy zezwolić na wyświetlanie nad aplikacjami i dostęp do powiadomień; Shizuku nie jest już potrzebne.</string>
+    <string name="news_232_modules_title">Nowości w modułach</string>
+    <string name="news_232_modules_summary">Sprawdź, co zmieniło się w każdym module</string>
+    <string name="news_232_modules_body">Nowości mają osobny ekran z krótkimi podsumowaniami, szczegółami, podziałem na zmiany forka i oryginału oraz oznaczaniem jako przeczytane. Otwarcie jednego modułu nie usuwa oznaczeń nowości w pozostałych.</string>
     <string name="news_232_motion_title">Animacje wyspy</string>
     <string name="news_232_motion_summary">Zgodne z tempem animacji Androida</string>
     <string name="news_232_motion_body">Animacje przejść na wyspie uwzględniają teraz skalę animacji ustawioną w Androidzie.</string>
+    <string name="news_232_layout_title">Poprawki wyspy i Duo</string>
+    <string name="news_232_layout_summary">Lepsze krótkie podglądy i położenie w poziomie</string>
+    <string name="news_232_layout_body">W oryginalnym Essentials 23.2 poprawiono rozmiar krótkiego podglądu i dopasowanie wyspy do wycięcia aparatu w poziomie, wyłączono dodatkowe dymki przy przyleganiu wyspy do krawędzi oraz przywrócono poprzednią obsługę gestów Duo. Zaktualizowano też tłumaczenia społeczności.</string>
 </resources>

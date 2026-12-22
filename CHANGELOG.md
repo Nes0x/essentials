@@ -1,5 +1,14 @@
 # Changelog
 
+## 23.2 (Unreleased)
+
+- Centralize display defaults, allow bulk source edits, simplify named rules and support notification text, element IDs, grouping, layout and icon thresholds.
+- Unify panel and gesture options, preserve manual reading in full screen, use Island motion and show optional silent rows in Quick panel.
+- Keep all active Android notification keys in both panels and the notification hub, browse grouped entries, and reconcile edited conversations without duplicate messages.
+- Configure daily overview inline. Improve playback indicator artwork, artist and Next action without Shizuku.
+- Open module news on its own screen and retain separate upstream and fork highlights.
+- Merge original Essentials 23.2, including compact-preview and landscape fixes, system animation speed, restored Duo gestures and community translations.
+
 ## 23.1
 
 - Open a notification from its icon or expanded preview. Swipe either part of a clearable row to dismiss it. Actions follow the full preview.

@@ -1852,7 +1852,7 @@ fun IslandNotificationSettingsUI(
                     HapticUtil.performVirtualKeyHaptic(view)
                     viewModel.setIslandNotifHub(checked)
                 },
-                modifier = Modifier.highlight("island_notif_hub", highlightSetting),
+                modifier = Modifier.whatsNewSetting("island_notif_hub", ISLAND_NOTIFICATIONS_FEATURE_ID).highlight("island_notif_hub", highlightSetting),
             )
             IconToggleItem(
                 iconRes = R.drawable.rounded_keyboard_arrow_down_24,
@@ -1865,7 +1865,7 @@ fun IslandNotificationSettingsUI(
                 showToggle = false,
                 onClick = { showHubSheet = true },
                 trailingContent = { Icon(painterResource(R.drawable.rounded_chevron_right_24), null) },
-                modifier = Modifier.highlight("island_notif_hub_panel", highlightSetting),
+                modifier = Modifier.whatsNewSetting("island_notif_hub_panel", ISLAND_NOTIFICATIONS_FEATURE_ID).highlight("island_notif_hub_panel", highlightSetting),
             )
         }
 

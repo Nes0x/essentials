@@ -97,7 +97,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     internal var deferFor: (ActiveNotificationAlert) -> Boolean = { false }
     internal var groupingFor: (ActiveNotificationAlert) -> NotificationGrouping = { NotificationGrouping.DEFAULT }
     private val conversationGrouping = ConversationGrouping(::matchesPanelRules, ::keepsConversationHistory)
-    private val deferred = DeferredNotificationQueue(MAX_QUEUE, conversationGrouping)
+    private val deferred = DeferredNotificationQueue(MAX_QUEUE, conversationGrouping, ::hub)
     private var checkingDeferred = false
 
     // Validate against Android before delivering. Identity checks protect against edits,
@@ -527,14 +527,17 @@ class NotificationsPlugin : BaseIslandPlugin() {
             }
         }
 
-        override fun onManualPanelAlertsChanged(key: String) {
+        override fun onActiveNotificationsChanged(key: String) {
             val session = ctx ?: return
             session.mainHandler.post {
-                if (ctx !== session || !IslandShade.isOpen) return@post
-                // Invalidate old text/actions immediately; Android supplies the replacement.
-                manualPanel.remove(key)
-                syncShade()
-                schedulePanelRefresh()
+                if (ctx !== session) return@post
+                scheduleHubRefresh()
+                if (IslandShade.isOpen) {
+                    // Invalidate old text/actions immediately; Android supplies the replacement.
+                    manualPanel.remove(key)
+                    syncShade()
+                    schedulePanelRefresh()
+                }
             }
         }
 
@@ -852,6 +855,15 @@ class NotificationsPlugin : BaseIslandPlugin() {
 
     private var hubSyncGeneration = 0
     private var snapshotPending = false
+    private val hubRefresh = Runnable { syncNotifications() }
+
+    private fun scheduleHubRefresh() {
+        if (!hub()) return
+        val handler = ctx?.mainHandler ?: return
+        invalidateSnapshot()
+        handler.removeCallbacks(hubRefresh)
+        handler.postDelayed(hubRefresh, 100L)
+    }
 
     private fun invalidateSnapshot() {
         hubSyncGeneration++
@@ -859,6 +871,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun syncNotifications() {
+        ctx?.mainHandler?.removeCallbacks(hubRefresh)
         invalidateSnapshot()
         val generation = hubSyncGeneration
         val session = ctx ?: return
@@ -884,18 +897,11 @@ class NotificationsPlugin : BaseIslandPlugin() {
     private fun applyHub(allLive: List<ActiveNotificationAlert>) {
         val allowed = allowedPackages()
         val filtered = allLive.filter { passesFilters(it, true, allowed, includeSilent = true) }
-        val live = filtered.distinctBy { conversationGrouping.threadIdentity(it) ?: "key:${it.key}" }
-        val liveKeys = live.mapTo(HashSet()) { it.key }
-        val eligibleKeys = filtered.mapTo(HashSet()) { it.key }
-        val liveConversations = live.mapNotNullTo(HashSet(), conversationGrouping::threadIdentity)
-        val stale = alerts.filter { stored ->
-            !stored.key.startsWith("simulated_") && stored.key !in liveKeys &&
-                !(stored.key in eligibleKeys && conversationGrouping.threadIdentity(stored) in liveConversations) &&
-                !live.any { conversationGrouping.combines(it, stored) && it.isConversationEditOf(stored) && !it.isOlderPostThan(stored) }
-        }
-        stale.forEach { removeQuietly(it.key) }
-        live.forEach { alert ->
-            val index = findExistingAlert(alert)
+        val snapshot = HubSnapshot(filtered, alerts, conversationGrouping)
+        snapshot.staleKeys.forEach(::removeQuietly)
+        snapshot.live.forEach { alert ->
+            val key = snapshot.storedKey(alert)
+            val index = alerts.indexOfFirst { it.key == key }
             if (index >= 0) {
                 val previous = alerts[index]
                 // Leave fresh updates to the live event so it can also restart the timer.
@@ -964,8 +970,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
     }
 
     private fun findExistingAlert(alert: ActiveNotificationAlert): Int =
-        alerts.indexOfFirst { it.key == alert.key }.takeIf { it >= 0 }
-            ?: alerts.indexOfFirst { conversationGrouping.combines(alert, it) }
+        alerts.existingAlertIndex(alert, conversationGrouping, keepNativeKeys = hub())
 
     private fun grouping(alert: ActiveNotificationAlert) = (panelGrouping ?: groupingFor)(alert)
 
@@ -1108,7 +1113,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
                     deferred.put(quietUpdate(alert, previous), moveToEnd = false)
                 }
                 // Do not turn a waiting live notification into a seen hub entry.
-                if (hub() && alerts.none { conversationGrouping.sameEntry(alert, it) }) {
+                if (hub() && alerts.none { it.key == alert.key }) {
                     addSilently(alert.copy(hubOnly = true))
                 }
             } else {
@@ -1432,7 +1437,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
             // An app with one notification and the same app with several are the same visual group.
             return "app:" + lead.packageName
         }
-        return conversationGrouping.threadIdentity(lead) ?: "entry:" + entry.key
+        return "entry:" + entry.key
     }
 
     private fun panelAvailable() = manualPanelAvailable() && unlocked()
@@ -1548,6 +1553,7 @@ class NotificationsPlugin : BaseIslandPlugin() {
         browsedGroup = null
         openingManually = false
         invalidateSnapshot()
+        ctx?.mainHandler?.removeCallbacks(hubRefresh)
         ctx?.mainHandler?.removeCallbacks(unpinRunnable)
         pinnedKey = null
         catchingUp = false
