@@ -114,4 +114,12 @@ class IslandSourceSettingsRouteTest {
         assertEquals(AppRoute.IslandRuleSource("brief", "island_visibility_brief_lock"),
             islandDisplaySettingsRoute(ISLAND_BRIEF_FEATURE_ID, "island_visibility_brief_lock"))
     }
+    @Test fun oldNavigationShortcutOpensTheActualVisibilitySetting() {
+        val key = "island_navigation_options_island_navigation_hide_in_app_title"
+        assertEquals(AppRoute.IslandRuleDefaults("island_navigation_hide_in_app"),
+            islandDisplaySettingsRoute("Island", key))
+        assertEquals(AppRoute.IslandRuleDefaults("island_navigation_hide_in_app"),
+            islandDisplaySettingsRoute(ISLAND_BEHAVIOR_FEATURE_ID, key))
+        assertNull(islandDisplaySettingsRoute("Island", "island_navigation_options_island_navigation_expand_title"))
+    }
 }

@@ -50,6 +50,11 @@ internal fun islandDisplaySettingsRoute(featureId: String, highlight: String?): 
     if (featureId == ISLAND_BRIEF_FEATURE_ID) {
         return AppRoute.IslandRuleDefaults(highlight?.takeIf { it.startsWith("island_brief_") } ?: "island_brief_enabled")
     }
+    if (featureId in setOf("Island", ISLAND_BEHAVIOR_FEATURE_ID) &&
+        highlight == "island_navigation_options_island_navigation_hide_in_app_title"
+    ) {
+        return AppRoute.IslandRuleDefaults("island_navigation_hide_in_app")
+    }
     val owner = IslandDisplaySettingLinks.ownerFor(featureId, highlight) ?: featureId
     if (owner == ISLAND_DURATION_FEATURE_ID) return AppRoute.IslandRuleTiming(highlight)
     if (owner == ISLAND_BEHAVIOR_FEATURE_ID) {
