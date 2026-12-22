@@ -74,6 +74,7 @@ import com.sameerasw.essentials.utils.VolumePanelDetector
 import com.sameerasw.essentials.utils.media.AppVolumeController
 import com.sameerasw.essentials.utils.performHapticFeedback
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
@@ -842,9 +843,8 @@ class ScreenOffAccessibilityService :
         if (event.eventType == AccessibilityEvent.TYPE_WINDOW_CONTENT_CHANGED) {
             wallpaperDockHandler.onContentChanged(event)
             if (event.packageName?.toString() == "com.android.systemui" &&
-                event.contentChangeTypes and AccessibilityEvent.CONTENT_CHANGE_TYPE_SUBTREE != 0 &&
                 islandOverlayHandler.watchesNotificationStatusBar()
-            ) requestWindowScan()
+            ) requestBarScan()
             return
         }
 
@@ -911,6 +911,25 @@ class ScreenOffAccessibilityService :
         }
     }
 
+    // A slow foreground/volume node lookup must not block a quick second pull.
+    // Conflate bursts, keeping at most one outstanding visibility query.
+    private val barScans by lazy {
+        Channel<Unit>(Channel.CONFLATED).also { requests ->
+            serviceScope.launch(Dispatchers.IO) {
+                for (request in requests) {
+                    val visible = runCatching { StatusBarLayoutUtil.hasVisibleStatusBar(windows) }.getOrNull() ?: continue
+                    withContext(Dispatchers.Main.immediate) {
+                        if (useFastStatusBarEvents && isScreenOn) islandOverlayHandler.onStatusBarWindowVisibility(visible)
+                    }
+                }
+            }
+        }
+    }
+
+    private fun requestBarScan() {
+        if (useFastStatusBarEvents && isScreenOn) barScans.trySend(Unit)
+    }
+
     private val windowThread = HandlerThread("essentials-windows").apply { start() }
     private val windowHandler = Handler(windowThread.looper)
     private val uiHandler = Handler(Looper.getMainLooper())
@@ -923,6 +942,7 @@ class ScreenOffAccessibilityService :
 
     // Window queries are binder calls, so they run on their own thread, once per burst of events, and only the results hop to main
     private fun requestWindowScan() {
+        requestBarScan()
         if (windowScanQueued.compareAndSet(false, true)) windowHandler.post(windowScanRunnable)
     }
 
@@ -934,13 +954,6 @@ class ScreenOffAccessibilityService :
             null
         }
         val fastBarEvents = useFastStatusBarEvents
-        // Deliver the fast bar observation before querying foreground and volume nodes.
-        if (fastBarEvents) {
-            val visible = isScreenOn && runCatching { StatusBarLayoutUtil.hasVisibleStatusBar(snapshot) }.getOrDefault(false)
-            uiHandler.post {
-                if (useFastStatusBarEvents) islandOverlayHandler.onStatusBarWindowVisibility(visible && isScreenOn)
-            }
-        }
         // Events can come from overlays or background apps. Only a focused app
         // window establishes ownership for the Island's hide-in-owner filter.
         val focusedPackage = runCatching {

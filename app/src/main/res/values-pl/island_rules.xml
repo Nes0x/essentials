@@ -6,7 +6,7 @@
     <string name="island_rule_navigation">Ukrywaj nawigację w aplikacji, która ją prowadzi</string>
     <string name="island_rule_override">Wybierz, w których sytuacjach ta reguła ma pokazać element mimo ogólnych ustawień ukrywania.</string>
     <string name="island_rule_filter">Ogranicz do wybranych aplikacji</string>
-    <string name="island_rule_check">Sprawdź działanie reguł</string>
+    <string name="island_rule_check">Sprawdź reguły</string>
     <string name="island_rule_unknown">Nie określono</string>
     <string name="island_rule_portrait">Pion</string>
     <string name="island_rule_full_portrait">Pełny ekran w pionie</string>
@@ -92,7 +92,7 @@
     <string name="island_rule_grouping_merge">Grupuj</string>
     <string name="island_rule_grouping_separate">Pokaż osobno</string>
     <string name="island_rule_grouping_help">Dotyczy tylko wyspy, nie panelu Androida. Wiadomości z różnych rozmów nie są scalane.</string>
-    <string name="island_rule_options_default">Dziedzicz z pasujących reguł lub ustawień wyspy</string>
+    <string name="island_rule_options_default">Dziedzicz</string>
     <string name="island_rule_group_icon">Ikona powiadomienia</string>
     <string name="island_rule_group_app">Używaj ikony aplikacji</string>
     <string name="island_rule_group_original">Używaj zdjęcia z powiadomienia, jeśli jest dostępne</string>
@@ -120,8 +120,8 @@
     <string name="island_rule_review_inherited">Dziedziczone ustawienia — %1$s</string>
     <string name="island_rule_details_shown">Szczegóły widoczne</string>
     <string name="island_rule_details_hidden">Szczegóły ukryte</string>
-    <string name="island_rule_priority_help">Bardziej szczegółowa pasująca reguła decyduje o widoczności i wyglądzie. Przy tym samym priorytecie wygrywa reguła zapisana wcześniej. Wstrzymane reguły nie działają.</string>
-    <string name="island_rule_options_inheritance">Jeśli nie ustawisz danej opcji powiadomień, wyspa szuka jej w kolejnej pasującej regule. Jeśli żadna jej nie ustawia, obowiązuje ustawienie wyspy.</string>
+    <string name="island_rule_priority_help">Wygrywa najdokładniejsza aktywna reguła. Przy remisie decyduje kolejność zapisu.</string>
+    <string name="island_rule_options_inheritance">Wyspa szuka wartości w kolejnych pasujących regułach. Jeśli jej nie znajdzie, używa ustawień ogólnych.</string>
     <string name="island_rule_conversation_help">Osobne powiadomienia zmieniają układ listy, nie historię wiadomości. Aby widzieć kolejne wiadomości w jednym powiadomieniu, w ustawieniach wyspy włącz „Łącz wiadomości w rozmowy”.</string>
     <string name="island_rule_conversation_on">Włączone. Wiadomości z tego samego czatu pozostają razem.</string>
     <string name="island_rule_conversation_off">Wyłączone. Włącz tę opcję w ustawieniach wyspy, aby widzieć wiadomości z jednego czatu razem.</string>
@@ -138,4 +138,6 @@
     <string name="island_rule_provider_tester_help">Ten podgląd nie sprawdza ID elementu ani jego dostępnych widoków. Sprawdź te filtry na elemencie wysłanym z dodatku.</string>
     <string name="island_rule_provider_view_help">Pokaż ten widok, jeśli udostępnia go dodatek.</string>
     <string name="island_rule_provider_compact_help">Zostaw pigułkę, jeśli udostępnia ją dodatek.</string>
+    <string name="island_rule_manage">Dodawaj, edytuj i testuj reguły</string>
+    <string name="island_rule_result">Wynik</string>
 </resources>

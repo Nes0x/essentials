@@ -1498,7 +1498,7 @@ fun IslandDurationSettingsUI(
 @Composable
 fun IslandBehaviorSettingsUI(
     viewModel: MainViewModel,
-    onOpenRule: (String?) -> Unit,
+    onOpenRules: () -> Unit,
     modifier: Modifier = Modifier,
     highlightSetting: String? = null,
 ) {
@@ -1728,17 +1728,13 @@ fun IslandBehaviorSettingsUI(
 
         }
 
-        IslandRuleList(
-            previewSettings,
-            com.sameerasw.essentials.island.model.IslandHiding(
-                landscape = !foldable && !viewModel.isIslandKeepOnLandscape.value,
-                fullscreen = !viewModel.isIslandKeepInFullscreen.value,
-                owner = viewModel.isIslandHideInOwnerApp.value,
-                mediaOwner = viewModel.isIslandHideMediaInOwnerApp.value,
-                navigationOwner = viewModel.isIslandNavigationHideInApp.value,
-            ),
+        IconToggleItem(
+            iconRes = R.drawable.rounded_filter_alt_24,
+            title = stringResource(R.string.island_rule_title),
+            description = stringResource(R.string.island_rule_manage),
+            showToggle = false,
+            onClick = onOpenRules,
             modifier = Modifier.highlight("island_display_rules", highlightSetting),
-            onOpenRule = onOpenRule,
         )
 
         IslandSettingsSection(R.string.island_section_statusbar) {

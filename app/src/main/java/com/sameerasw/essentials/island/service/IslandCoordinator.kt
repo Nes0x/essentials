@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.island.service
 
 import com.sameerasw.essentials.island.model.NotificationGestures
+import com.sameerasw.essentials.island.model.NotificationEdgeStart
 import com.sameerasw.essentials.data.repository.ForkNotificationSettings
 import android.accessibilityservice.AccessibilityService
 import android.app.KeyguardManager
@@ -56,7 +57,7 @@ import com.sameerasw.essentials.island.model.CompactCell
 import com.sameerasw.essentials.island.model.CompactPlacement
 import com.sameerasw.essentials.island.model.ExpandedContent
 import com.sameerasw.essentials.island.model.DisplayRule
-import com.sameerasw.essentials.island.model.IslandHiding
+import com.sameerasw.essentials.island.model.islandHiding
 import com.sameerasw.essentials.island.model.IslandDisplayPolicy
 import com.sameerasw.essentials.island.model.NotificationContent
 import com.sameerasw.essentials.domain.model.ActiveNotificationAlert
@@ -244,15 +245,7 @@ class IslandCoordinator(
     private fun readPolicy() = IslandDisplayPolicy(DisplayRule.read(settings.getString(SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1)))
     private var policy = readPolicy()
 
-    private fun readHiding() = IslandHiding(
-        landscape = !settings.isFoldableDevice() && !settings.isIslandKeepOnLandscapeEnabled(),
-        fullscreen = !settings.isIslandKeepInFullscreenEnabled(),
-        owner = settings.isIslandHideInOwnerAppEnabled(),
-        mediaOwner = settings.isIslandHideMediaInOwnerAppEnabled(),
-        navigationOwner = settings.isIslandNavigationHideInAppEnabled(),
-    )
-
-    private var defaults = readHiding()
+    private var defaults = settings.islandHiding()
     private var heldNotificationSource: String? = null
 
     private fun ActiveNotificationAlert.ruleContent(): NotificationContent {
@@ -380,12 +373,24 @@ class IslandCoordinator(
 
     internal fun watchesNotificationStatusBar(): Boolean = running &&
         IslandShade.gestures.edge > 0 && IslandShade.gestures.panel != PanelAction.SYSTEM &&
-        !IslandShade.gestures.startsBelowStatusBar(isLandscape) && settings.isIslandShowNotificationsEnabled()
+        IslandShade.gestures.edgeStart != NotificationEdgeStart.BELOW && settings.isIslandShowNotificationsEnabled()
 
     internal fun onStatusBarWindowVisibility(visible: Boolean) {
         if (statusBarWindowVisible == visible) return
         statusBarWindowVisible = visible
-        if (!IslandShade.gestures.startsBelowStatusBar(isLandscape)) syncNotificationEdge()
+        onStatusBarChanged()
+    }
+
+    private fun barVisible() = statusBarAllowsNotificationEdge(windowHost.statusBarVisible(), statusBarWindowVisible)
+
+    private fun onStatusBarChanged() {
+        // Arm input before refreshing content. The next DOWN can arrive during the reveal animation.
+        syncNotificationEdge()
+        if (running && (isFullscreenApp || pendingFullscreen) && barVisible()) {
+            mainHandler.removeCallbacks(applyFullscreen)
+            pendingFullscreen = false
+            applyFullscreen.run()
+        }
     }
 
     private fun currentNotificationEdgeMode() = notificationEdgeMode(
@@ -401,10 +406,9 @@ class IslandCoordinator(
     private fun syncNotificationEdge() {
         val gestures = IslandShade.gestures
         val mode = currentNotificationEdgeMode()
-        // Auto keeps the same location throughout landscape playback, even while Android
-        // shows and hides its transient bar. Existing side/width choices still apply.
         val startsBelow = gestures.startsBelowStatusBar(isLandscape)
         val zone = notificationEdge.zone(gestures, enabled = mode != NotificationEdgeMode.OFF, belowStatusBar = startsBelow)
+            ?.withRevealedBar(gestures.edgeStart, isLandscape, barVisible())
         windowHost.setNotificationEdgeZone(zone)
         notificationEdge.update(zone, windowHost.interactiveBounds, mode)
     }
@@ -836,11 +840,17 @@ class IslandCoordinator(
     private var pendingFullscreen = false
     private val applyFullscreen = Runnable {
         // Edge-to-edge apps can fill the display even with a visible status bar.
-        if (pendingFullscreen && windowHost.statusBarVisible() == true) pendingFullscreen = false
+        if (pendingFullscreen && barVisible()) pendingFullscreen = false
         if (isFullscreenApp == pendingFullscreen) return@Runnable
         isFullscreenApp = pendingFullscreen
         refreshRules()
-        updateState()
+        // The listener already owns the notification snapshot. Unhide it in this frame
+        // without rebuilding geometry or requesting fresh data from every plugin.
+        if (!isFullscreenApp && running && !hiding && settings.isIslandEnabled()) {
+            applySuppression()
+        } else {
+            updateState()
+        }
     }
 
     fun setFullscreen(fullscreen: Boolean) {
@@ -879,12 +889,13 @@ class IslandCoordinator(
     fun onConfigurationChanged() {
         notificationEdge.invalidateDisplayGeometry()
         colorRevision++
-        defaults = readHiding()
+        defaults = settings.islandHiding()
         val landscape = service.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
         if (landscape != isLandscape) {
             notifications.endReading()
             closePanelOnContextChange()
             isLandscape = landscape
+            statusBarWindowVisible = false
             refreshRules()
             applyVisibilityRules()
             updateState()
@@ -973,7 +984,7 @@ class IslandCoordinator(
         windowHost.onSurfaceTouch = ::onSurfaceTouch
         windowHost.onOutsideTouch = ::onOutsideTouch
         windowHost.onInteractiveBoundsChanged = ::syncNotificationEdge
-        windowHost.onStatusBarInsetsChanged = ::syncNotificationEdge
+        windowHost.onStatusBarInsetsChanged = ::onStatusBarChanged
         windowHost.canOpenNotificationEdge = ::canUseNotificationEdge
         windowHost.hiddenTouch = hiddenGestures::onTouch
         IslandShade.onOpenChanged = { open ->
@@ -1690,7 +1701,7 @@ class IslandCoordinator(
             SettingsRepository.KEY_ISLAND_KEEP_ON_LANDSCAPE, SettingsRepository.KEY_ISLAND_KEEP_IN_FULLSCREEN,
             SettingsRepository.KEY_ISLAND_HIDE_IN_OWNER_APP, SettingsRepository.KEY_ISLAND_HIDE_MEDIA_IN_OWNER_APP,
             SettingsRepository.KEY_ISLAND_NAVIGATION_HIDE_IN_APP -> {
-                defaults = readHiding()
+                defaults = settings.islandHiding()
                 refreshRules()
                 updateState()
             }

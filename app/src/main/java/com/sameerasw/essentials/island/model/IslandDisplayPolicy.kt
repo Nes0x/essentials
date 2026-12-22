@@ -354,6 +354,20 @@ internal class IslandDisplayPolicy(rules: List<DisplayRule>) {
         }
     }
 
+    fun preview(input: RulePreviewInput, hiding: IslandHiding): RulePreviewResult = with(input) {
+        val content = if (group == NOTIFICATION_RULE_GROUP) NotificationContent(title, body) else null
+        val match = activeRules(screen.landscape, screen.fullscreen).firstOrNull {
+            it.target.matches(group, source, foreground, content)
+        }
+        val style = resolvePresentation(match, group, source, foreground, screen.landscape, screen.fullscreen, hiding)
+        if (content == null || style == Presentation.HIDDEN) return RulePreviewResult(style, match?.name)
+        RulePreviewResult(
+            style, match?.name,
+            notificationGrouping(source, foreground, screen.landscape, screen.fullscreen, content),
+            notificationOptions(source, foreground, screen.landscape, screen.fullscreen, content),
+        )
+    }
+
     fun resolve(
         group: String,
         source: String?,

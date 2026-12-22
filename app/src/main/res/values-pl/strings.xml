@@ -4493,17 +4493,19 @@
 
     <string name="feat_media_chip_title">Wskaźnik odtwarzania</string>
 
-    <string name="feat_media_chip_desc">Pokazuje aplikację i tytuł utworu podczas odtwarzania.</string>
+    <string name="feat_media_chip_desc">Pokazuje tytuł i wykonawcę pod wyspą. Stuknij, aby pominąć utwór, jeśli odtwarzacz na to pozwala.</string>
 
-    <string name="about_desc_media_chip">Gdy odtwarzanie się zacznie, zostanie wznowione lub zmieni się utwór, Android pokaże ikonę aplikacji i tytuł utworu. Funkcja jest eksperymentalna. Treści komunikatu systemowego nie można zmienić, a jego wygląd i działanie zależą od telefonu i wersji Androida. Wymaga Shizuku.</string>
+    <string name="about_desc_media_chip">Wskaźnik używa okładki i koloru kapsułki muzycznej. Zezwól na wyświetlanie nad aplikacjami i dostęp do powiadomień. Stuknięcie pomija utwór, jeśli odtwarzacz obsługuje tę akcję. Opcjonalny przycisk pauzy działa niezależnie.</string>
 
+    <string name="media_chip_next">Następny utwór</string>
+    <string name="media_chip_pause">Wstrzymaj</string>
     <string name="media_chip_new_track">Nowy utwór</string>
 
     <string name="media_chip_resume">Wznowienie odtwarzania</string>
 
     <string name="media_chip_duration">Czas trwania</string>
 
-    <string name="media_chip_undo">Pokaż przycisk wstrzymania</string>
+    <string name="media_chip_undo">Pokaż przycisk pauzy</string>
 
     <string name="island_brief_app_search_bubbles_title">Uwzględniaj aplikacje z dymkami</string>
 
@@ -4734,7 +4736,7 @@
     <string name="panel_essentials">Kurtyna Essentials</string>
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
-    <string name="panel_edge_hint">Wybierz stronę i szerokość strefy Essentials. Reszta zostaje dla Androida. Gdy zaczynasz pod paskiem, samą górną krawędź obsługuje Android.</string>
+    <string name="panel_edge_hint">W poziomie tryb automatyczny obejmuje strefę pod paskiem i sam pasek po odsłonięciu. Druga strona pozostaje dla Androida.</string>
     <string name="panel_reset">Przywróć domyślny panel i gesty</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
     <string name="panel_empty">Brak powiadomień</string>
@@ -4743,7 +4745,7 @@
     <string name="panel_full">Cała szerokość</string>
     <string name="panel_show_edge">Pokaż strefę gestu</string>
     <string name="panel_edge_start">Miejsce rozpoczęcia gestu</string>
-    <string name="panel_edge_start_auto">Automatycznie (w poziomie pod paskiem)</string>
+    <string name="panel_edge_start_auto">Automatycznie</string>
     <string name="panel_edge_start_top">Od górnej krawędzi</string>
     <string name="panel_edge_start_below">Tuż pod paskiem stanu</string>
     <string name="panel_below_status">Przeciąganie tuż pod paskiem stanu</string>

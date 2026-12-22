@@ -346,9 +346,7 @@ class IslandController(
                 true
             }
             IslandStage.Line -> current.focusedKey?.let {
-                val interactions = current.focused?.interactions
-                if (interactions?.lineTapEnabled == false) return false
-                if (interactions?.onLineTap?.invoke() != true) expand(it, manual = true)
+                if (current.focused?.interactions?.onLineTap?.invoke() != true) expand(it, manual = true)
                 true
             } ?: false
             IslandStage.Compact -> {

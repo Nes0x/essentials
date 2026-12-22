@@ -4,7 +4,7 @@
  *
  * Feature Module: UI Feature - Media Chip
  * File: MediaChipSettingsUI.kt
- * Description: Settings for the system media chip shown on new tracks and resume.
+ * Description: Settings for the playback indicator shown on new tracks and resume.
  */
 
 package com.sameerasw.essentials.ui.features.mediachip

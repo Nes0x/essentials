@@ -1,5 +1,8 @@
 package com.sameerasw.essentials.island
 
+import com.sameerasw.essentials.island.model.NotificationEdgeStart
+import com.sameerasw.essentials.island.service.withRevealedBar
+import com.sameerasw.essentials.utils.isStatusBarFrame
 import com.sameerasw.essentials.island.service.EdgeDrag
 import com.sameerasw.essentials.island.service.acceptsNotificationIconPull
 import com.sameerasw.essentials.island.service.islandTouchBounds
@@ -20,6 +23,34 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class NotificationEdgeFrameTest {
+    @Test fun autoLandscapeTakesSecondDownAtFirstVisiblePixelOnConfiguredSideOnly() {
+        for (right in listOf(false, true)) {
+            val strip = notificationEdgeFrame(2400, 40, 72, 48, true)!!.zone(2400, right)
+            val x = if (right) 2200f else 200f
+            fun zone(bottom: Int) = strip.withRevealedBar(
+                NotificationEdgeStart.AUTO, landscape = true,
+                visible = statusBarAllowsNotificationEdge(false, isStatusBarFrame(bottom - 72, bottom, 2400)),
+            )
+            assertFalse(zone(0).acceptsNotificationIconPull(x, 0f))
+            val revealed = zone(1)
+            assertTrue(revealed.acceptsNotificationIconPull(x, 0f))
+            assertTrue(revealed.acceptsNotificationIconPull(x, 80f))
+            assertFalse(revealed.acceptsNotificationIconPull(2400f - x, 0f))
+            assertEquals(EdgeDrag.OPEN, notificationEdgeDrag(2f, 90f, 70f))
+            assertEquals(strip.bottom, zone(72).bottom)
+            assertEquals(strip, zone(0))
+        }
+    }
+
+    @Test fun explicitBelowBarAndPortraitDoNotMoveWhenBarAppears() {
+        val strip = EdgeRect(0, 72, 600, 120)
+        assertEquals(strip, strip.withRevealedBar(NotificationEdgeStart.BELOW, true, true))
+        assertEquals(strip, strip.withRevealedBar(NotificationEdgeStart.AUTO, false, true))
+        assertFalse(isStatusBarFrame(0, 1080, 2400))
+        assertFalse(isStatusBarFrame(30, 60, 2400))
+        assertFalse(isStatusBarFrame(-72, 0, 2400))
+    }
+
     @Test fun configuredZoneStaysInPassThroughUntilARealBarAppears() {
         fun mode(native: Boolean?, observed: Boolean) = notificationEdgeMode(true, native, observed)
 

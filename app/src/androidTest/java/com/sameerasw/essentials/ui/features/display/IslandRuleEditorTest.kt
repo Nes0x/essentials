@@ -22,7 +22,6 @@ import androidx.test.platform.app.InstrumentationRegistry
 import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.DisplayRule
-import com.sameerasw.essentials.island.model.IslandHiding
 import com.sameerasw.essentials.island.model.Presentation
 import com.sameerasw.essentials.island.model.PROVIDER_RULE_GROUP
 import com.sameerasw.essentials.island.model.ProviderSurface
@@ -65,7 +64,7 @@ class IslandRuleEditorTest {
                     if (editorOpen) {
                         IslandRuleScreen(serializedRule, onClose = { editorOpen = false }, settings = settings)
                     } else {
-                        IslandRuleList(settings, IslandHiding(), onOpenRule = {
+                        IslandRuleList(settings = settings, onBack = {}, onCheck = {}, onOpenRule = {
                             serializedRule = it
                             editorOpen = true
                         })
@@ -92,13 +91,15 @@ class IslandRuleEditorTest {
             click(R.string.island_rule_back)
             click(R.string.island_rule_step_review)
             compose.onNodeWithText(app.getString(R.string.island_rule_review_title)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_options_inheritance)).assertDoesNotExist()
+            compose.onNodeWithTag("rule_review_priority").performScrollTo().performClick()
             compose.onNodeWithText(app.getString(R.string.island_rule_options_inheritance)).assertExists()
             val inherited = listOf(
                 R.string.island_rule_grouping, R.string.island_rule_group_icon, R.string.island_rule_pulse,
                 R.string.island_rule_panel_layout, R.string.island_rule_carousel_layout,
             ).joinToString(", ") { app.getString(it) }
             compose.onNodeWithText(app.getString(R.string.island_rule_review_inherited, inherited)).assertExists()
-            compose.onNodeWithText(app.getString(R.string.island_rule_name)).performTextInput("Travel alerts")
+            compose.onNodeWithText(app.getString(R.string.island_rule_name)).performScrollTo().performTextInput("Travel alerts")
             compose.runOnIdle { assertEquals(listOf(original), DisplayRule.read(settings.getString(key))) }
             click(R.string.island_rule_save)
             compose.runOnIdle {
@@ -117,6 +118,32 @@ class IslandRuleEditorTest {
             settings.remove(key)
         }
     }
+    @Test
+    fun checkerShowsOneResultWithoutEditingRules() {
+        val app = InstrumentationRegistry.getInstrumentation().targetContext
+        val settings = SettingsRepository(object : ContextWrapper(app) {
+            override fun getSharedPreferences(name: String, mode: Int) =
+                super.getSharedPreferences("rule_check_$name", Context.MODE_PRIVATE)
+        })
+        val key = SettingsRepository.KEY_ISLAND_DISPLAY_RULES_V1
+        val rule = DisplayRule(RuleTarget(ScreenMode.BOTH), Presentation.HIDDEN, name = "Landscape test")
+        settings.putString(key, rule.encode())
+        try {
+            compose.setContent {
+                MaterialTheme { IslandRuleCheckScreen(onBack = {}, settings = settings) }
+            }
+            compose.onNode(isDialog()).assertDoesNotExist()
+            compose.onNodeWithTag("rule_preview_result").assertExists()
+            compose.onNodeWithText("Landscape test").assertDoesNotExist()
+            compose.onNodeWithText(app.getString(R.string.island_rule_landscape)).performClick()
+            compose.onNodeWithText(app.getString(R.string.island_rule_fullscreen)).performClick()
+            compose.onNodeWithText("Landscape test").assertExists()
+            compose.runOnIdle { assertEquals(rule.encode(), settings.getString(key)) }
+        } finally {
+            settings.remove(key)
+        }
+    }
+
     @Test
     fun providerReviewKeepsSpecificIdScopedToOneApp() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext

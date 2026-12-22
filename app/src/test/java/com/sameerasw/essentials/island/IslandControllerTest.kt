@@ -16,7 +16,6 @@ import com.sameerasw.essentials.island.model.StackIcon
 import com.sameerasw.essentials.island.state.Cancellable
 import com.sameerasw.essentials.island.state.DelayScheduler
 import com.sameerasw.essentials.island.state.IslandController
-import com.sameerasw.essentials.island.plugins.media.musicLineInteractions
 import com.sameerasw.essentials.island.plugins.notifications.NotificationsPlugin
 import com.sameerasw.essentials.island.plugins.notifications.PopupCountdown
 import com.sameerasw.essentials.island.plugins.notifications.hideInFullscreen
@@ -371,29 +370,9 @@ class IslandControllerTest {
         assertEquals(1, next)
     }
 
-    @Test fun disabledMusicLineIgnoresTapsUntilCapabilitiesChange() {
-        var skips = 0
-        var supported = true
-        fun media(enabled: Boolean) = item("media", interactions = musicLineInteractions(
-            enabled, next = { skips++ }, stillSupported = { supported },
-        ))
-        controller.setItems("media", listOf(media(false)))
+    @Test fun unhandledMediaLineTapStillExpands() {
+        controller.setItems("media", listOf(item("media", interactions = InteractionOverrides(onLineTap = { false }))))
         controller.peek("media", 3000)
-        assertFalse(controller.onTap(null))
-        assertEquals(0, skips)
-        assertEquals(IslandStage.Line, stage)
-        controller.setItems("media", listOf(media(true)))
-        assertTrue(controller.onTap(null))
-        assertEquals(1, skips)
-        supported = false
-        controller.onTap(null)
-        assertEquals(1, skips)
-        assertEquals(IslandStage.Line, stage)
-    }
-
-    @Test fun unhandledNonMediaLineTapStillExpands() {
-        controller.setItems("timer", listOf(item("timer", interactions = InteractionOverrides(onLineTap = { false }))))
-        controller.peek("timer", 3000)
         controller.onTap(null)
         assertEquals(IslandStage.Expanded, stage)
     }

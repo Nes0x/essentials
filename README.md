@@ -10,7 +10,7 @@ This is my version of [Sameera Sandakelum's Essentials](https://github.com/samee
 
 1. Use Android 8 or later and install the signed Nes0x APK. Some features need a newer Android version or extra permissions.
 2. Open Essentials, turn on **Island** and allow access for the features you want.
-3. Open **Island → Visibility and previews → Display rules**. Use **What**, **When** and **How** to edit the source, conditions and appearance on separate screens. For add-ons such as Tasker Island Integration, you can specify an exact item ID. Choose **Review** to check the rule before saving. Each inherited notification option uses the first matching rule that sets it, then falls back to Island settings.
+3. Open **Island → Visibility and previews → Display rules**. Use **What**, **When** and **How** to edit the source, conditions and appearance on separate screens. For add-ons such as Tasker Island Integration, you can specify an exact item ID. Choose **Review** before saving. From the list, open **Test rules** to check one orientation and screen mode at a time. Each inherited notification option uses the first matching rule that sets it, then falls back to Island settings.
 
 ### Updating the fork
 
@@ -30,13 +30,13 @@ If Essentials closes on startup, install the newer signed Nes0x APK over the exi
 - **Position and size** controls the camera cutout and bubbles. **Visuals** controls colors and effects. Enable transparency to adjust progressive blur.
 - **Timers and stopwatches** includes screen recording. Use the settings button next to an enabled source to configure it. Turning a parent option off keeps its saved choices.
 
-The music banner below the Island shows the title and artist with the same cover or icon and accent as the music pill. Tap to skip to the next track without opening the app. The banner ignores taps when the player does not support skipping.
+Enable **Notifications → Media chip** and grant notification access and permission to display over other apps. Shizuku is optional for the app and unnecessary for this feature. The music banner below the Island shows the title and artist with the same cover or icon and accent as the music pill. Tap to skip to the next track without opening the app. The banner ignores taps when the player does not support skipping. The optional pause button works independently. The Island line peek has its own settings.
 
 ## Notification panels and gestures
 
 Choose how to open either panel and adjust its own settings from this one screen.
 
-In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. You can also pull down directly on the Island's notification icons on that side. Automatic placement uses a separate strip below the bar in landscape. Swipe from the very top to reveal Android’s status bar, or start just below it on your chosen side to open Essentials. You can also choose the top edge or the below-bar strip in both orientations. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
+In **Island → Notifications → Notification panels and gestures**, choose which panel opens when you hold a notification. You can turn off opening on hold or restore defaults. Tapping and swiping sideways keep their usual actions. Tap **Clear all** to dismiss clearable notifications without holding. The optional pull-down area follows the status bar on the selected side. You can also pull down directly on the Island's notification icons on that side. In landscape with Automatic placement, swipe from the very top to reveal Android’s status bar. Once visible, swipe again on your chosen side to open the selected panel. You can also start just below the bar to open it directly. You can also choose the top edge or the below-bar strip in both orientations. Choose **Left half** or **Right half**, then adjust the width with the slider to keep part of the bar for Android. **Show gesture area** briefly highlights where the pull works without covering Island controls.
 
 The Quick panel expands and collapses like the Island. It opens and closes immediately if Android animations are off. In the Quick panel, tap a row to expand or collapse its details. Tap the icon to open the source app. Swipe sideways to dismiss a clearable alert. The Essentials shade follows your tap-to-expand setting and offers Undo when enabled.
 
