@@ -1041,7 +1041,10 @@ private fun IslandRootContent(
             }
         },
     )
-    val foreignStackOwner = if (focusedItem != null && focusedItem.key != NotificationsPlugin.ITEM_KEY && focusedItem.stack.isEmpty() && !liveFocused) {
+    val briefFocused = stage == IslandStage.Expanded && focusedItem?.key == BriefPlugin.ITEM_KEY
+    val foreignStackOwner = if (focusedItem != null && focusedItem.key != NotificationsPlugin.ITEM_KEY &&
+        focusedItem.stack.isEmpty() && !liveFocused && (!briefFocused || BriefMore.notificationsVisible)
+    ) {
         state.items.values.firstOrNull { it.key != focusedItem.key && it.stack.isNotEmpty() && !it.expandedQueueOnly }
     } else {
         null
@@ -1054,7 +1057,6 @@ private fun IslandRootContent(
         foreignStack.isNotEmpty() -> fullStack
         else -> focusedItem?.queued ?: fullStack.filterNot { it.current }
     }
-    val briefFocused = stage == IslandStage.Expanded && focusedItem?.key == BriefPlugin.ITEM_KEY
     val briefMore = when {
         briefFocused -> BriefMore.items
         liveFocused -> liveItems.filterNot { it.key == focusedItem?.key }

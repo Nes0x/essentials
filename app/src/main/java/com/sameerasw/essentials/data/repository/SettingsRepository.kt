@@ -922,6 +922,7 @@ class SettingsRepository(
         const val KEY_ISLAND_BRIEF_EVENT_COUNT = "island_brief_event_count"
         const val KEY_ISLAND_BRIEF_SECTION_ORDER = "island_brief_section_order"
         const val KEY_ISLAND_BRIEF_HIDDEN_SECTIONS = "island_brief_hidden_sections"
+        const val KEY_ISLAND_BRIEF_HIDDEN_PARTS = "island_brief_hidden_parts"
         const val KEY_ISLAND_BRIEF_PHONE_BATTERY = "island_brief_phone_battery"
         const val KEY_ISLAND_BRIEF_WIFI_NAME = "island_brief_wifi_name"
         const val KEY_ISLAND_BRIEF_CAROUSEL_PREFERS = "island_brief_carousel_prefers"
@@ -5336,6 +5337,9 @@ class SettingsRepository(
     fun getIslandBriefHiddenSections(): Set<String> =
         getString(KEY_ISLAND_BRIEF_HIDDEN_SECTIONS, null)?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty()
     fun setIslandBriefHiddenSections(ids: Set<String>) = putString(KEY_ISLAND_BRIEF_HIDDEN_SECTIONS, ids.joinToString(","))
+    fun getIslandBriefHiddenParts(): Set<String> =
+        getString(KEY_ISLAND_BRIEF_HIDDEN_PARTS, null)?.split(",")?.filter { it.isNotBlank() }?.toSet().orEmpty()
+    fun setIslandBriefHiddenParts(ids: Set<String>) = putString(KEY_ISLAND_BRIEF_HIDDEN_PARTS, ids.sorted().joinToString(","))
 
     fun getIslandBriefCarouselPrefers(): String =
         getString(KEY_ISLAND_BRIEF_CAROUSEL_PREFERS, null) ?: ISLAND_BRIEF_CAROUSEL_LAST

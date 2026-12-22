@@ -56,6 +56,8 @@ internal fun briefHiddenListOpen(preferHidden: Boolean, hasHidden: Boolean, hasN
 internal object BriefMore {
     var items by mutableStateOf<List<BriefCarouselItem>>(emptyList())
     var open by mutableStateOf(false)
+    // Set by BriefPlugin.refresh before the overview opens. Never affects the global hub.
+    var notificationsVisible by mutableStateOf(true)
     var owner: Any? = null
 
     fun clear() {

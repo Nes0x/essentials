@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.domain
 
 import com.sameerasw.essentials.data.repository.SettingsRepository
+import com.sameerasw.essentials.island.plugins.brief.BriefPart
 import com.sameerasw.essentials.domain.registry.AppSettingsRegistry
 import com.sameerasw.essentials.domain.registry.FeatureRegistry
 import com.sameerasw.essentials.domain.registry.WhatsNewItem
@@ -52,11 +53,12 @@ class WhatsNewRegistryTest {
                 WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub"),
                 WhatsNewItem(ISLAND_NOTIFICATIONS_FEATURE_ID, "island_notif_hub_panel"),
                 WhatsNewItem(ISLAND_BRIEF_FEATURE_ID),
+                WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, "island_brief_section_order"),
                 WhatsNewItem(ISLAND_VISUALS_FEATURE_ID),
                 WhatsNewItem(ISLAND_PLACEMENT_FEATURE_ID),
                 WhatsNewItem("Media chip"),
                 WhatsNewItem("Duo"),
-            ),
+            ) + BriefPart.entries.map { WhatsNewItem(ISLAND_BRIEF_FEATURE_ID, "island_brief_part_${it.id}") },
             current.toSet(),
         )
         assertEquals(current.size, current.toSet().size)

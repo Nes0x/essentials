@@ -4,6 +4,39 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class BriefSectionBehaviorTest {
+    @Test fun newControlsDefaultToExistingVisibleContentAndEachSwitchIsIndependent() {
+        val defaults = BriefContentVisibility()
+        assertTrue(BriefPart.entries.all(defaults::shows))
+        val changed = defaults.with(BriefPart.CLOCK, false)
+            .with(BriefPart.LIVE_TIMER, false)
+            .with(BriefPart.NOTIFICATIONS, false)
+        assertFalse(changed.shows(BriefPart.CLOCK))
+        assertTrue(changed.shows(BriefPart.DATE))
+        assertFalse(changed.showsLive("timer:123"))
+        assertTrue(changed.showsLive("navigation"))
+        assertTrue(changed.showsLive("future_source"))
+        assertFalse(changed.bothListsEnabled())
+        assertTrue(changed.shows(BriefPart.HIDDEN_ITEMS))
+        assertFalse(changed.with(BriefPart.HIDDEN_ITEMS, false).shows(BriefPart.HIDDEN_ITEMS))
+    }
+
+    @Test fun mediaIsAddedAtEndOfLegacySectionOrderAndCanBeMovedOrHidden() {
+        val legacy = listOf(BriefSections.BATTERY, BriefSections.LIVE, BriefSections.CALENDAR)
+        assertEquals(legacy + BriefSections.MEDIA, BriefSections.ordered(legacy, emptyList()))
+        val reordered = listOf(BriefSections.MEDIA) + legacy
+        assertEquals(reordered, BriefSections.ordered(reordered, emptyList()))
+        assertFalse(BriefSections.MEDIA in BriefSections.ordered(reordered, emptyList()).filterNot {
+            it in BriefSections.hidden(setOf(BriefSections.MEDIA), emptyList())
+        })
+    }
+
+    @Test fun unavailableProviderKeepsItsSavedRelativePosition() {
+        val prior = listOf(BriefSections.BATTERY, "provider:missing", BriefSections.LIVE)
+        val edited = listOf(BriefSections.MEDIA, BriefSections.BATTERY, BriefSections.LIVE)
+        assertEquals(listOf(BriefSections.MEDIA, BriefSections.BATTERY, "provider:missing", BriefSections.LIVE),
+            BriefSections.preserveUnavailableOrder(prior, edited))
+    }
+
     @Test fun chosenListIsUsedWhenBothListsExistAndFallbackWorksWhenEmpty() {
         assertTrue(briefHiddenListOpen(true, true, true))
         assertFalse(briefHiddenListOpen(false, true, true))

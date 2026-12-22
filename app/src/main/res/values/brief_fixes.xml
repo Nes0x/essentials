@@ -4,10 +4,25 @@
     <string name="island_brief_show_below_hidden">Hidden Island items</string>
     <string name="island_brief_carousel_prefers_help">Choose which list opens below Brief. If it is empty, the other list is shown.</string>
     <string name="island_brief_alarm_help">Shows the next clock alarm, including alarms on later days.</string>
-    <string name="island_brief_alarm_masked">Tasker registered a wake-up for its automation. Android only reports this next event, so the real clock alarm is currently unavailable.</string>
+    <string name="island_brief_alarm_masked">Tasker is masking the clock alarm and Shizuku could not verify its time. Check that Shizuku is running and Essentials has access.</string>
     <string name="island_brief_devices_section_title">Device batteries</string>
     <string name="island_brief_section_devices_help">Connected devices with battery data. Enable the phone battery option above to include the phone.</string>
     <string name="island_brief_section_live_help">Shows running timers, routes and other active items. Hidden when there are none.</string>
     <string name="island_brief_section_provider_help">Shows cards sent to Brief by this app.</string>
     <string name="island_brief_section_calendar_help">Requires the Calendar source to be enabled and calendar access granted.</string>
+    <string name="island_brief_header_section_title">Header</string>
+    <string name="island_brief_header_clock">Clock</string>
+    <string name="island_brief_header_date">Date</string>
+    <string name="island_brief_header_battery">Phone battery</string>
+    <string name="island_brief_header_battery_help">Not duplicated when the phone is already in the device list.</string>
+    <string name="island_brief_header_signal">Mobile signal and Wi-Fi</string>
+    <string name="island_brief_header_sound">Sound mode</string>
+    <string name="island_brief_sections_personalization_help">Enable only the sections you need. Scroll Brief when they do not fit on screen.</string>
+    <string name="island_brief_section_options_title">Section settings</string>
+    <string name="island_brief_section_media_title">Media player</string>
+    <string name="island_brief_section_media_help">Appears during media playback with the artwork.</string>
+    <string name="island_brief_below_section_title">Below Brief</string>
+    <string name="island_brief_live_sources_title">Live activity types</string>
+    <string name="island_brief_live_sources_help">Choose which activities can appear in Brief.</string>
+    <string name="island_brief_empty_content">Nothing to show. Choose content in Brief settings.</string>
 </resources>

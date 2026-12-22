@@ -16,6 +16,7 @@ Fork [Essentials stworzonego przez Sameerę Sandakeluma i współtwórców](http
 
 - Wybierasz, które powiadomienia trafiają na wyspę, jak się grupują i który panel otwiera gest. Oba panele Essentials pokazują aktywne powiadomienia niezależnie od czasu podglądu.
 - Edytujesz reguły na jednym ekranie lub zmieniasz ustawienia wielu źródeł w **Regułach wyświetlania → Ustawienia domyślne → Według źródła**.
+- Wybierasz nagłówek, aktywności, karty i listy w Podsumowaniu dnia. Przewijasz włączone sekcje.
 - Ukrywasz nieużywane moduły, a tam, gdzie jest taka opcja, wstrzymujesz ich działanie w tle bez utraty ustawień.
 - Dodajesz własne pigułki i karty przez opcjonalny dodatek [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration).
 
