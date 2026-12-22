@@ -40,7 +40,7 @@ timeout 60 adb install dist/app-debug.apk
 timeout 10 adb shell pm grant "$pkg" android.permission.POST_NOTIFICATIONS
 timeout 180 adb shell cmd package compile -m speed -f "$pkg" | grep -F Success
 timeout 10 adb logcat -c
-timeout 240 adb shell logcat -b system -b main -b crash -b events > /tmp/launch.log &
+timeout 360 adb shell logcat -b system -b main -b crash -b events > /tmp/launch.log &
 logger_pid=$!
 start_result=$(timeout 30 adb shell am start -W -n "$pkg/.MainActivity")
 printf '%s\n' "$start_result"
@@ -66,12 +66,69 @@ while (( SECONDS < deadline )); do
       if grep -E "$failure" /tmp/launch.log; then exit 1; fi
       grep -E "$focus" /tmp/windows.txt
       grep -E "$frames" /tmp/frames.txt
-      exit 0
+      break
     fi
   else
     ready=0
   fi
   sleep 2
 done
-echo "Essentials did not reach a stable, rendered foreground window." >&2
-exit 1
+if (( ready != 2 )); then
+  echo "Essentials did not reach a stable, rendered foreground window." >&2
+  exit 1
+fi
+
+# Exercise the enabled Brief settings route, not merely app startup.
+# Seed only this disposable debug install to skip onboarding and change notes.
+timeout 10 adb shell am force-stop "$pkg"
+# UIAutomator waits for accessibility idle; infinite decorative animations and
+# the first-run tour can prevent that even when the screen is healthy.
+timeout 10 adb shell settings put global window_animation_scale 0
+timeout 10 adb shell settings put global transition_animation_scale 0
+timeout 10 adb shell settings put global animator_duration_scale 0
+timeout 10 adb shell "run-as $pkg mkdir -p shared_prefs"
+timeout 10 adb shell "run-as $pkg rm -f shared_prefs/essentials_prefs.xml.bak"
+cat <<'XML' | timeout 10 adb shell -T "run-as $pkg sh -c 'cat > shared_prefs/essentials_prefs.xml'"
+<?xml version='1.0' encoding='utf-8' standalone='yes' ?>
+<map>
+  <boolean name="onboarding_completed" value="true" />
+  <int name="whats_new_last_shown_counter" value="2147483647" />
+  <string name="tour_seen_steps">TOOLBAR,FEATURE_ITEM,SEARCH_FAB,BUG_REPORT_FAB,HELP_FAB,DESIGN_SWITCH</string>
+  <boolean name="new_feature_glow" value="false" />
+  <boolean name="animated_new_feature_glow" value="false" />
+  <boolean name="island_brief_enabled" value="true" />
+  <boolean name="island_brief_show_alarm" value="true" />
+  <string name="island_brief_section_order">battery,live,calendar</string>
+</map>
+XML
+start_result=$(timeout 30 adb shell am start -W -n "$pkg/.MainActivity" --es deep_link_uri 'essentials://open/island-brief')
+printf '%s\n' "$start_result"
+grep -Eq '^Status: ok[[:space:]]*$' <<< "$start_result"
+# Both the route title and a newly-added switch must be present in the real UI.
+# The smoke image is English; match the exact text rather than coordinates.
+brief_ready=0
+deadline=$((SECONDS + 100))
+while (( SECONDS < deadline )); do
+  kill -0 "$emulator_pid" "$logger_pid"
+  if grep -E "$failure" /tmp/launch.log; then exit 1; fi
+  if timeout 30 adb shell uiautomator dump /sdcard/brief-smoke.xml &&
+     timeout 5 adb shell cat /sdcard/brief-smoke.xml > /tmp/brief-smoke.xml &&
+     grep -Fq 'text="Daily overview"' /tmp/brief-smoke.xml &&
+     grep -Fq 'text="Clock"' /tmp/brief-smoke.xml &&
+     timeout 5 adb shell pidof "$pkg" > /dev/null; then
+    brief_ready=1
+    break
+  fi
+  sleep 2
+done
+if (( brief_ready != 1 )); then
+  echo "Enabled Brief settings did not render the personalized header." >&2
+  cat /tmp/brief-smoke.xml 2>/dev/null || true
+  exit 1
+fi
+sleep 3
+if grep -E "$failure" /tmp/launch.log; then exit 1; fi
+timeout 5 adb shell pidof "$pkg" > /dev/null
+timeout 5 adb shell dumpsys window > /tmp/windows.txt
+grep -Eq "$focus" /tmp/windows.txt
+echo 'Enabled Brief settings rendered successfully.'

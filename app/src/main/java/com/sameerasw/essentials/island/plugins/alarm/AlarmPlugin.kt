@@ -47,6 +47,7 @@ import com.sameerasw.essentials.island.ui.components.MarqueeText
 import com.sameerasw.essentials.utils.CalendarEventUtil
 import com.sameerasw.essentials.utils.ShellUtils
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -212,6 +213,18 @@ internal fun isAutomationAlarmSource(packageName: String?): Boolean =
 internal fun displayableAlarmTime(triggerTime: Long, source: String?, now: Long): Long? =
     triggerTime.takeIf { it > now && !isAutomationAlarmSource(source) }
 
+/** An optional device service or its output must not terminate the Island or its settings. */
+internal suspend fun readAlarmSafely(read: suspend () -> Long?): Long? = try {
+    read()
+} catch (cancelled: CancellationException) {
+    throw cancelled
+} catch (_: Exception) {
+    null
+} catch (_: LinkageError) {
+    // Vendor builds or different privileged-service versions can lack an API.
+    null
+}
+
 internal enum class AlarmDay { TODAY, TOMORROW, LATER }
 
 internal fun alarmDay(triggerTime: Long, now: Long, zone: ZoneId): AlarmDay {
@@ -232,15 +245,22 @@ object NextAlarm {
             null
         }
 
-    fun isMaskedByAutomation(context: Context): Boolean =
+    fun isMaskedByAutomation(context: Context): Boolean = try {
         isAutomationAlarmSource(systemAlarm(context)?.showIntent?.creatorPackage)
+    } catch (_: Exception) {
+        false
+    }
 
     fun get(context: Context): AlarmManager.AlarmClockInfo? {
         val info = systemAlarm(context) ?: return null
         // Android exposes only the earliest alarm-clock event. Do not invent a
         // later alarm when a scheduler masks it, and do not alter its settings.
-        return info.takeIf {
-            displayableAlarmTime(it.triggerTime, it.showIntent?.creatorPackage, System.currentTimeMillis()) != null
+        return try {
+            info.takeIf {
+                displayableAlarmTime(it.triggerTime, it.showIntent?.creatorPackage, System.currentTimeMillis()) != null
+            }
+        } catch (_: Exception) {
+            null
         }
     }
 
@@ -252,7 +272,11 @@ object NextAlarm {
      * Recover a genuine clock alarm only when Tasker masks the public API.
      * The diagnostic fallback is read-only and never requests privileges.
      */
-    suspend fun resolveTime(context: Context): Long? = withContext(Dispatchers.IO) {
+    suspend fun resolveTime(context: Context): Long? = readAlarmSafely {
+        resolveTimeOnIo(context)
+    }
+
+    private suspend fun resolveTimeOnIo(context: Context): Long? = withContext(Dispatchers.IO) {
         get(context)?.let { return@withContext it.triggerTime }
         if (Process.myUserHandle() != UserHandle.getUserHandleForUid(0) ||
             !ShellUtils.usesShizukuBinder(context) ||
