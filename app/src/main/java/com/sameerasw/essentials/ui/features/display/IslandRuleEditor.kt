@@ -1,6 +1,7 @@
 package com.sameerasw.essentials.ui.features.display
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.selection.toggleable
@@ -28,6 +29,7 @@ import androidx.compose.ui.semantics.stateDescription
 import com.sameerasw.essentials.utils.HapticUtil
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.sameerasw.essentials.R
@@ -356,14 +358,49 @@ internal fun IslandRuleScreen(
                 }
             }
         }
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            if (section == RuleDetails.OVERVIEW) {
-                TextButton(onClick = onClose) { Text(stringResource(android.R.string.cancel)) }
-                Button(onClick = { open(RuleDetails.REVIEW) }) { Text(stringResource(R.string.island_rule_step_review)) }
-            } else {
-                TextButton(onClick = ::back) { Text(stringResource(R.string.island_rule_back)) }
-                if (section == RuleDetails.REVIEW) {
-                    Button(onClick = { save(draft) }) { Text(stringResource(R.string.island_rule_save)) }
+        RuleEditorFooter(
+            secondaryLabel = stringResource(
+                if (section == RuleDetails.OVERVIEW) android.R.string.cancel else R.string.island_rule_back,
+            ),
+            onSecondary = if (section == RuleDetails.OVERVIEW) onClose else ::back,
+            primaryLabel = when (section) {
+                RuleDetails.OVERVIEW -> stringResource(R.string.island_rule_step_review)
+                RuleDetails.REVIEW -> stringResource(R.string.island_rule_save)
+                else -> null
+            },
+            onPrimary = {
+                if (section == RuleDetails.OVERVIEW) open(RuleDetails.REVIEW)
+                else if (section == RuleDetails.REVIEW) save(draft)
+            },
+        )
+    }
+}
+
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+private fun RuleEditorFooter(
+    secondaryLabel: String,
+    onSecondary: () -> Unit,
+    primaryLabel: String?,
+    onPrimary: () -> Unit,
+) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
+    ) {
+        FlowRow(
+            modifier = Modifier.fillMaxWidth().padding(12.dp),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+            verticalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            OutlinedButton(onClick = onSecondary, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(secondaryLabel, textAlign = TextAlign.Center)
+            }
+            if (primaryLabel != null) {
+                Button(onClick = onPrimary, modifier = Modifier.heightIn(min = 48.dp)) {
+                    Text(primaryLabel, textAlign = TextAlign.Center)
                 }
             }
         }

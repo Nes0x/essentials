@@ -4293,7 +4293,7 @@
     <string name="island_settings_icon_duration_desc">Gdy centrum powiadomień wyspy jest wyłączone, ikona znika po tym czasie od zamknięcia podglądu.</string>
     <string name="island_settings_notification_timing_link">Ustaw, jak długo widać podgląd, rozwiniętą kartę i ikony.</string>
     <string name="island_settings_landscape_link">Wyspa w poziomie</string>
-    <string name="island_settings_landscape_link_desc">W sekcji „Widoczność i podglądy” włącz wyspę w poziomie.</string>
+    <string name="island_settings_landscape_link_desc">W Regułach wyświetlania otwórz Ustawienia domyślne i włącz wyspę w poziomie.</string>
     <string name="island_settings_landscape_desc">Zezwól na wyświetlanie wyspy w poziomie. Reguły wyświetlania mogą zmieniać to domyślne zachowanie.</string>
     <string name="island_settings_owner_inherited">Element jest już ukrywany przez ustawienie powyżej.</string>
     <string name="island_settings_media_owner_desc">Ukrywaj odtwarzacz tylko wtedy, gdy korzystasz z aplikacji odtwarzającej.</string>
@@ -4699,7 +4699,7 @@
     <string name="island_notif_main_switch_title">Przełącznik powiadomień na wyspie</string>
     <string name="island_notif_main_switch_off">Powiadomienia są wyłączone. Włącz je na głównym ekranie wyspy. Pozostałe ustawienia zostaną bez zmian.</string>
     <string name="island_notif_main_switch_location">Zmień to na głównym ekranie wyspy.</string>
-    <string name="island_notif_preview_off_hint">W sekcji „Widoczność i podglądy” włącz podglądy i wybierz ich styl.</string>
+    <string name="island_notif_preview_off_hint">W Regułach wyświetlania otwórz Ustawienia domyślne, aby włączyć podglądy i wybrać ich styl.</string>
     <string name="snippets_variables_label">Wstaw zmienną</string>
     <string name="snippets_preview_label">Podgląd</string>
     <string name="island_notif_dismiss_elasticity">Opór przy przesuwaniu</string>
@@ -4721,7 +4721,7 @@
     <string name="news_231_shade_summary">Czytaj i odpowiadaj bez wychodzenia z aplikacji</string>
     <string name="news_231_shade_body">Rozwiń grupę, odpowiedz na wiadomość lub odłóż powiadomienie. Włącz cofanie, aby przywracać usunięte powiadomienia przed zamknięciem kurtyny.</string>
     <string name="news_231_preview_summary">Zachowaj widoczne dymki</string>
-    <string name="news_231_preview_body">W sekcji „Widoczność i podglądy” wybierz styl podglądu i wyświetlaj krótkie powiadomienia na wyspie bez zasłaniania bocznych dymków.</string>
+    <string name="news_231_preview_body">W Ustawieniach domyślnych reguł wyświetlania wybierz styl podglądu i wyświetlaj krótkie powiadomienia na wyspie bez zasłaniania bocznych dymków.</string>
     <string name="news_231_snippets_summary">Data, godzina i pozycja kursora</string>
     <string name="news_231_snippets_body">Wstaw zmienną z bieżącą datą lub godziną, ustaw pozycję kursora i sprawdź wynik na podglądzie.</string>
     <string name="panel_opening_section">Otwieranie paneli</string>

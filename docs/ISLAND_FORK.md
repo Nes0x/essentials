@@ -6,7 +6,7 @@
 
 In **Notifications → Notification panels and gestures**, choose the preferred panel and bind individual bubble gestures. Holding the bubble opens the preferred panel by default. This screen also contains the Essentials shade theme. The expanded notification stack also offers a shortcut to the shade. Try undo before closing it. The shade can list silent alerts separately even when their icons are hidden. Display rules, DND and lock-screen restrictions still apply.
 
-Choose the notification preview style in **Visibility and previews**. Old preview links open that screen. Inline previews keep the side bubbles visible. Existing line preview and conversation settings are preserved.
+Choose the notification preview style in **Display rules → Defaults**. Old preview links open that screen. Inline previews keep the side bubbles visible. Existing line preview and conversation settings are preserved.
 
 ## Upgrading to 23.0
 
@@ -26,7 +26,7 @@ In landscape, the selected gesture area is ready even if the status bar is hidde
 
 ## Display rules
 
-Open **By source** to change defaults for each source, such as lock screen, home screen, orientation, Brief, bubble or capsule. Only supported choices appear. Existing choices use the same preferences as before; conditional rules remain separate.
+Open **Defaults** for screen and lock visibility, landscape and fullscreen behavior, source-app hiding, the item limit, preview style and status bar interaction. **By source** is inside Defaults and contains per-source lock screen, home screen, orientation, Brief, bubble and capsule settings where supported. **Timing** in Defaults controls preview, expanded card and icon duration plus app-specific times. Existing choices use the same preferences as before; conditional rules remain separate.
 
 In Island settings, open **Display rules**. From the list, choose **Test rules** to preview a single orientation and full-screen state. Change the source and foreground app to test a match. Use the help icon for preview limitations. Open a rule to edit it. Choose What (item and source app), When (screen mode and app you are using), and How (standard, expanded, line, icons only, or hidden). Review shows the scope, timing and action at a glance. Expand one section at a time for exact filters, display options and exceptions. Expand Priority and defaults in Review to see inherited notification fields. Back returns to the overview without saving. The optional name labels the rule without affecting priority. The list identifies the selected apps by name and icon. Select one or more items, source apps, screen modes and foreground apps in a single rule. Choices within a field are alternatives (OR); the four fields must all match (AND). No individual selection means unrestricted for that field. Use the same rule for several apps instead of duplicating it. Pause a rule with its switch without deleting it. Saving the same target replaces its rule.
 
@@ -92,7 +92,7 @@ The main Island screen groups sources by purpose. Open **Notifications** from **
 
 ### Consistent notification order and timing
 
-Compact notification icons, the expanded strip and the notification panel use the same visual ordering; groups stay contiguous while expanded. Automatic popup delivery retains its own queue. Opening the notification bubble selects its leading icon. The Timing page groups the brief preview, expanded card, icon retention and per-app durations. With the hub enabled, active icons remain until removed; dynamic sorting uses the stored retention time to pin the latest previewed notification instead. On non-foldable devices landscape visibility is controlled in **Visibility and previews**. **Position and size** links to it and keeps geometry settings. Foldable orientation profiles retain their own controls. Stored preferences are unchanged.
+Compact notification icons, the expanded strip and the notification panel use the same visual ordering; groups stay contiguous while expanded. Automatic popup delivery retains its own queue. Opening the notification bubble selects its leading icon. The Timing page groups the brief preview, expanded card, icon retention and per-app durations. With the hub enabled, active icons remain until removed; dynamic sorting uses the stored retention time to pin the latest previewed notification instead. On non-foldable devices landscape visibility is controlled in **Display rules → Defaults**. **Position and size** links to it and keeps geometry settings. Foldable orientation profiles retain their own controls. Stored preferences are unchanged.
 
 Enable **Keep notifications open while reading** in Timing → Expanded card to stop the timer only for manually expanded ordinary notifications. Incoming alerts wait while reading; closing the card allows normal delivery to resume. Removal, privacy rules, and OTP behavior are not overridden. Disabled by default for compatibility.
 

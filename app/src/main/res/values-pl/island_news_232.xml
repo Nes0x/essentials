@@ -1,7 +1,7 @@
 <resources>
     <string name="news_232_rules_title">Reguły powiadomień</string>
     <string name="news_232_rules_summary">Wybierz, jak grupować powiadomienia i kiedy mają pulsować ich ikony</string>
-    <string name="news_232_rules_body">W sekcji Wyspa → Widoczność i podglądy → Reguły wyświetlania wybierz ikonę grupy, pulsowanie przy nadejściu powiadomienia i układ pasujących wpisów w Panelu podręcznym lub karuzeli Essentials. Poświata wokół wyspy przy zmianie aktywności jest osobnym ustawieniem.</string>
+    <string name="news_232_rules_body">W sekcji Wyspa → Reguły wyświetlania wybierz ikonę grupy, pulsowanie przy nadejściu powiadomienia i układ pasujących wpisów w Panelu podręcznym lub karuzeli Essentials. Poświata wokół wyspy przy zmianie aktywności jest osobnym ustawieniem.</string>
     <string name="news_232_panel_summary">Wybrany panel pozostaje widoczny podczas czytania</string>
     <string name="news_232_panel_body">Wybierz panel dla przeciągnięcia od góry, a osobno dla przytrzymania. Schowanie paska stanu nie zamyka widoku. Stuknij wiersz, aby rozwinąć powiadomienie, lub ikonę, aby otworzyć aplikację.</string>
     <string name="news_232_motion_title">Animacje wyspy</string>

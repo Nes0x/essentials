@@ -3,6 +3,8 @@
     <string name="island_rule_sources_summary">Choose when and how the clock, notifications, and other sources appear.</string>
     <string name="island_rule_title">Display rules</string>
     <string name="island_rule_help">Create rules for specific items, apps or screen modes. More specific active rules take precedence.</string>
+    <string name="island_rule_defaults_title">Defaults</string>
+    <string name="island_rule_defaults_summary">Set the defaults for the entire Island or for a specific source.</string>
     <string name="island_rule_defaults">Default visibility</string>
     <string name="island_rule_hide_landscape">Hide in landscape</string>
     <string name="island_rule_navigation">Hide navigation in its own app</string>
@@ -140,6 +142,6 @@
     <string name="island_rule_provider_tester_help">This preview does not match by add-on item ID or available views. Test those filters using the actual add-on.</string>
     <string name="island_rule_provider_view_help">Show this view if the add-on supplies it.</string>
     <string name="island_rule_provider_compact_help">Keep the pill if the add-on supplies one.</string>
-    <string name="island_rule_manage">Add, edit and test rules</string>
+    <string name="island_rule_manage">Set defaults, add or test rules</string>
     <string name="island_rule_result">Result</string>
 </resources>
