@@ -932,11 +932,6 @@ object FeatureRegistry {
                             "island_notif_keep_progress",
                         ),
                         SearchSetting(
-                            R.string.island_brief_title,
-                            R.string.island_brief_desc,
-                            "island_brief_enabled",
-                        ),
-                        SearchSetting(
                             R.string.island_show_devices_title,
                             R.string.island_devices_connected,
                             "island_show_devices",
@@ -1019,21 +1014,6 @@ object FeatureRegistry {
                             R.string.island_carousel_scale_title,
                             R.string.island_carousel_scale_title,
                             "island_carousel_scale",
-                        ),
-                        SearchSetting(
-                            R.string.island_secondary_bubble_title,
-                            R.string.island_section_placement,
-                            "island_secondary_bubble",
-                        ),
-                        SearchSetting(
-                            R.string.island_secondary_bubble_split_title,
-                            R.string.island_secondary_bubble_title,
-                            "island_secondary_bubble_split",
-                        ),
-                        SearchSetting(
-                            R.string.island_expanded_bubbles_title,
-                            R.string.island_secondary_bubble_title,
-                            "island_expanded_bubbles",
                         ),
                     ),
             ) {
@@ -1161,6 +1141,116 @@ object FeatureRegistry {
                             R.string.island_rule_defaults_summary,
                             "island_max_items",
                         ),
+                        SearchSetting(
+                            R.string.island_secondary_bubble_title,
+                            R.string.island_bubbles_layout_section,
+                            "island_secondary_bubble",
+                        ),
+                        SearchSetting(
+                            R.string.island_secondary_bubble_split_title,
+                            R.string.island_secondary_bubble_title,
+                            "island_secondary_bubble_split",
+                        ),
+                        SearchSetting(
+                            R.string.island_expanded_bubbles_title,
+                            R.string.island_secondary_bubble_title,
+                            "island_expanded_bubbles",
+                        ),
+                        SearchSetting(
+                            R.string.island_secondary_bubble_side_title,
+                            R.string.island_bubbles_layout_section,
+                            "island_secondary_bubble_side",
+                        ),
+                        SearchSetting(
+                            R.string.island_secondary_bubbles_count_title,
+                            R.string.island_bubbles_layout_section,
+                            "island_secondary_bubbles_count",
+                        ),
+                        SearchSetting(
+                            R.string.island_live_order_title,
+                            R.string.island_bubbles_layout_section,
+                            "island_live_order_picker",
+                        ),
+                        SearchSetting(
+                            R.string.island_attachments_title,
+                            R.string.island_attachments_info,
+                            "island_attachments",
+                        ),
+                        SearchSetting(
+                            R.string.island_brief_title,
+                            R.string.island_brief_desc,
+                            "island_brief_enabled",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_skip_chat_pictures_title,
+                            R.string.island_notif_section_messages,
+                            "island_notif_skip_chat_pictures",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_filter_apps_title,
+                            R.string.island_notif_filter_apps_desc,
+                            "island_notif_filter_apps",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_skip_silent_title,
+                            R.string.island_notif_skip_silent_desc,
+                            "island_notif_skip_silent",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_show_time_title,
+                            R.string.island_notif_show_time_title,
+                            "island_notif_show_time",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_follow_dnd_title,
+                            R.string.island_notif_follow_dnd_desc,
+                            "island_notif_follow_dnd",
+                        ),
+                        SearchSetting(R.string.bubble_mode_title, R.string.bubble_mode_desc, "island_bubbles"),
+                        SearchSetting(
+                            R.string.island_notif_conversations_title,
+                            R.string.island_notif_conversations_desc,
+                            "island_notif_conversations",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_expand_apps_title,
+                            R.string.island_notif_section_heads_up,
+                            "island_notif_expand_apps",
+                        ),
+                        SearchSetting(
+                            R.string.island_notif_queue_title,
+                            R.string.island_notif_queue_desc,
+                            "island_notif_queue",
+                        ),
+                        SearchSetting(
+                            R.string.island_otp_enabled_title,
+                            R.string.island_otp_enabled_desc,
+                            "island_otp_enabled",
+                        ),
+                        SearchSetting(
+                            R.string.island_otp_tap_to_copy_title,
+                            R.string.island_otp_tap_to_copy_desc,
+                            "island_otp_tap_to_copy",
+                        ),
+                        SearchSetting(
+                            R.string.island_otp_dismiss_after_copy_title,
+                            R.string.island_otp_section,
+                            "island_otp_dismiss_after_copy",
+                        ),
+                        SearchSetting(
+                            R.string.island_otp_timeout_title,
+                            R.string.island_otp_section,
+                            "island_otp_timeout_ms",
+                        ),
+                        SearchSetting(
+                            R.string.island_otp_bypass_filter_title,
+                            R.string.island_otp_bypass_filter_desc,
+                            "island_otp_bypass_filter",
+                        ),
+                        SearchSetting(R.string.island_notif_peek_on_landscape_title, R.string.island_notif_section_heads_up, "island_notif_peek_on_landscape"),
+                        SearchSetting(R.string.island_notif_skip_shown_title, R.string.island_notif_skip_shown_desc, "island_notif_skip_shown"),
+                        SearchSetting(R.string.island_notif_conceal_locked_title, R.string.island_notif_section_lock_screen, "island_notif_conceal_locked"),
+                        SearchSetting(R.string.island_notif_conceal_chat_pictures_title, R.string.island_notif_section_lock_screen, "island_notif_conceal_chat_pictures"),
                         SearchSetting(
                             R.string.island_rule_sources_title,
                             R.string.island_rule_sources_summary,
@@ -1351,7 +1441,7 @@ object FeatureRegistry {
             },
             object : Feature(
                 id = ISLAND_NOTIFICATIONS_FEATURE_ID,
-                title = R.string.island_section_notifications,
+                title = R.string.island_notification_panel_settings_title,
                 iconRes = R.drawable.rounded_notifications_unread_24,
                 category = R.string.cat_interface,
                 description = R.string.island_settings_notifications_summary,
@@ -1383,72 +1473,6 @@ object FeatureRegistry {
                             R.string.island_notif_force_dismiss_on_open,
                             R.string.panel_shared_settings,
                             "island_notification_hub_options_island_notif_force_dismiss_on_open",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_skip_chat_pictures_title,
-                            R.string.island_notif_section_messages,
-                            "island_notif_skip_chat_pictures",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_filter_apps_title,
-                            R.string.island_notif_filter_apps_desc,
-                            "island_notif_filter_apps",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_skip_silent_title,
-                            R.string.island_notif_skip_silent_desc,
-                            "island_notif_skip_silent",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_show_time_title,
-                            R.string.island_notif_show_time_title,
-                            "island_notif_show_time",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_follow_dnd_title,
-                            R.string.island_notif_follow_dnd_desc,
-                            "island_notif_follow_dnd",
-                        ),
-                        SearchSetting(R.string.bubble_mode_title, R.string.bubble_mode_desc, "island_bubbles"),
-                        SearchSetting(
-                            R.string.island_notif_conversations_title,
-                            R.string.island_notif_conversations_desc,
-                            "island_notif_conversations",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_expand_apps_title,
-                            R.string.island_notif_section_heads_up,
-                            "island_notif_expand_apps",
-                        ),
-                        SearchSetting(
-                            R.string.island_notif_queue_title,
-                            R.string.island_notif_queue_desc,
-                            "island_notif_queue",
-                        ),
-                        SearchSetting(
-                            R.string.island_otp_enabled_title,
-                            R.string.island_otp_enabled_desc,
-                            "island_otp_enabled",
-                        ),
-                        SearchSetting(
-                            R.string.island_otp_tap_to_copy_title,
-                            R.string.island_otp_tap_to_copy_desc,
-                            "island_otp_tap_to_copy",
-                        ),
-                        SearchSetting(
-                            R.string.island_otp_dismiss_after_copy_title,
-                            R.string.island_otp_section,
-                            "island_otp_dismiss_after_copy",
-                        ),
-                        SearchSetting(
-                            R.string.island_otp_timeout_title,
-                            R.string.island_otp_section,
-                            "island_otp_timeout_ms",
-                        ),
-                        SearchSetting(
-                            R.string.island_otp_bypass_filter_title,
-                            R.string.island_otp_bypass_filter_desc,
-                            "island_otp_bypass_filter",
                         ),
                     ),
             ) {

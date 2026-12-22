@@ -114,263 +114,218 @@ internal fun IslandRuleScreen(
         grouping = if (configureNotifications) grouping else NotificationGrouping.DEFAULT,
         name = ruleName.trim().takeIf { it.isNotEmpty() },
     )
-    var section by rememberSaveable(savedRule) { mutableStateOf(RuleDetails.OVERVIEW) }
-    fun open(page: RuleDetails) {
+    var section by rememberSaveable(savedRule) { mutableStateOf<RuleEditorSection?>(RuleEditorSection.CONTENT) }
+    var howDetails by rememberSaveable(savedRule) { mutableStateOf<RuleHowDetails?>(null) }
+    var priorityExpanded by rememberSaveable(savedRule) { mutableStateOf(false) }
+    var confirmDelete by rememberSaveable(savedRule) { mutableStateOf(false) }
+    fun toggle(page: RuleEditorSection) {
         haptic()
-        section = page
+        section = page.takeUnless { section == it }
+        howDetails = null
     }
-    var reviewExpanded by rememberSaveable(savedRule) { mutableStateOf<RuleReviewDetails?>(null) }
-    fun toggleReview(details: RuleReviewDetails) {
+    fun toggleHow(page: RuleHowDetails) {
         haptic()
-        reviewExpanded = if (reviewExpanded == details) null else details
+        howDetails = page.takeUnless { howDetails == it }
     }
-    fun back() {
-        val parent = section.parent
-        if (parent == null) onClose() else open(parent)
+
+    val groupLabel = ruleSelectionSummary(savedTarget.groups, labels.groups, "")
+    val appSummary = savedTarget.sources.takeIf { it.isNotEmpty() }?.let {
+        ruleSelectionSummary(it, sourceApps, "")
     }
-    val title = section.title ?: if (editing == null) R.string.island_rule_add else R.string.island_rule_edit
-    BackHandler(enabled = isActive && section.parent != null, onBack = ::back)
-    RulePage(title, ::back) {
-        key(section) {
-            Column(
-                Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
+    val modeLabel = ruleSelectionSummary(savedTarget.screenModes - ScreenMode.ALWAYS, labels.modes, ScreenMode.ALWAYS)
+    val foregroundSummary = savedTarget.foregroundApps.takeIf { it.isNotEmpty() }?.let {
+        ruleSelectionSummary(it, apps, "")
+    }
+    val what = listOfNotNull(
+        appSummary, groupLabel,
+        savedTarget.providerSurface?.let { labels.providerSurfaces[it] },
+        savedTarget.providerItemId?.let { stringResource(R.string.island_rule_provider_id_summary, it) },
+        savedTarget.notificationText?.let {
+            stringResource(R.string.island_rule_text_summary, labels.textFields.getValue(it.field), labels.textMatches.getValue(it.match), it.query)
+        },
+    ).joinToString(" · ")
+    val timing = listOfNotNull(modeLabel, foregroundSummary).joinToString(" · ")
+    val presentationLabel = labels.styleLabel(draft.presentation, draft.target.includesNotifications)
+    val howSummary = listOfNotNull(
+        presentationLabel,
+        labels.groupingChoices.getValue(draft.grouping).takeIf { configureNotifications && draft.grouping != NotificationGrouping.DEFAULT },
+        labels.summary(draft.options).takeIf { configureNotifications },
+        labels.exceptions(draft.exceptions).takeIf { draft.exceptions.isNotEmpty() },
+    ).joinToString(" · ")
+
+    BackHandler(enabled = isActive, onBack = onClose)
+    RulePage(if (editing == null) R.string.island_rule_add else R.string.island_rule_edit, onClose) {
+        Column(
+            Modifier.weight(1f).fillMaxWidth().verticalScroll(rememberScrollState()),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            OutlinedTextField(
+                value = ruleName,
+                onValueChange = { if (it.length <= RULE_NAME_LIMIT && it.none { char -> Character.isISOControl(char) }) ruleName = it },
+                modifier = Modifier.fillMaxWidth(),
+                label = { Text(stringResource(R.string.island_rule_name)) },
+                singleLine = true,
+                shape = MaterialTheme.shapes.medium,
+            )
+            RuleDisclosure(
+                title = stringResource(R.string.island_rule_step_content),
+                summary = what,
+                icon = R.drawable.rounded_filter_alt_24,
+                expanded = section == RuleEditorSection.CONTENT,
+                onToggle = { toggle(RuleEditorSection.CONTENT) },
+                modifier = Modifier.testTag("rule_editor_content"),
             ) {
-                when (section) {
-                    RuleDetails.PRESENTATION -> {
-                        visibleStyles.forEach { (option, label) ->
-                            val description = stringResource(when {
-                                providerOnly && (option == Presentation.EXPANDED || option == Presentation.LINE) -> R.string.island_rule_provider_view_help
-                                providerOnly && option == Presentation.COMPACT -> R.string.island_rule_provider_compact_help
-                                option == Presentation.NORMAL -> R.string.island_rule_normal_desc
-                                option == Presentation.EXPANDED -> R.string.island_rule_expanded_desc
-                                option == Presentation.LINE -> R.string.island_rule_line_desc
-                                option == Presentation.HIDDEN -> R.string.island_rule_hidden_desc
-                                else -> R.string.island_rule_compact_desc
-                            })
-                            Surface(
-                                color = if (effectiveStyle == option) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainerHigh,
-                                shape = MaterialTheme.shapes.medium,
-                                onClick = { haptic(); style = option },
-                            ) {
-                                Row(Modifier.fillMaxWidth().padding(10.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                                    RuleIcon(ruleStyleIcon(option))
-                                    Column(Modifier.weight(1f)) {
-                                        Text(label, style = MaterialTheme.typography.titleSmall)
-                                        Text(description, style = MaterialTheme.typography.bodySmall)
-                                    }
-                                    RadioButton(selected = effectiveStyle == option, onClick = null)
-                                }
-                            }
-                        }
-                        if (showLocation) {
-                            RuleChoice(stringResource(R.string.island_rule_icon_location), labels.locations, location, icon = R.drawable.rounded_apps_24) { location = it }
-                        }
-                    }
-                    RuleDetails.NOTIFICATIONS -> RuleNotificationSettings(
-                        labels, draft, onGrouping = { grouping = it }, onOptions = { options = it },
+                RuleMultiChoice(stringResource(R.string.island_rule_group), labels.groups, "", target.groups, icon = R.drawable.rounded_notifications_24) {
+                    val keepProviderFilters = it == setOf(PROVIDER_RULE_GROUP)
+                    target = target.copy(
+                        group = it.encodeRuleValues(),
+                        providerSurface = target.providerSurface.takeIf { keepProviderFilters },
+                        providerItemId = target.providerItemId.takeIf { keepProviderFilters },
                     )
-                    RuleDetails.EXCEPTIONS -> RuleExceptions(labels, exceptions) {
-                        haptic()
-                        exceptions = it
-                    }
-                    RuleDetails.CONTENT -> {
-                        RuleMultiChoice(stringResource(R.string.island_rule_group), labels.groups, "", target.groups, icon = R.drawable.rounded_notifications_24) {
-                            val keepProviderFilters = it == setOf(PROVIDER_RULE_GROUP)
-                            target = target.copy(
-                                group = it.encodeRuleValues(),
-                                providerSurface = target.providerSurface.takeIf { keepProviderFilters },
-                                providerItemId = target.providerItemId.takeIf { keepProviderFilters },
-                            )
-                        }
-                        RuleMultiChoice(labels.sourceLabel, if (providerOnly) providerAppChoices else choices, "", target.sources, true, R.drawable.rounded_apps_24) { sources ->
-                            target = target.copy(
-                                source = sources.encodeRuleValues(),
-                                providerItemId = target.providerItemId.takeIf { sources == target.sources },
-                            )
-                        }
-                        if (providerOnly) RuleProviderFilters(target, labels.providerSurfaces) { target = it }
-                        if (target.includesNotifications) {
-                            OutlinedTextField(
-                                value = textQuery,
-                                onValueChange = {
-                                    if (it.length <= NOTIFICATION_RULE_TEXT_LIMIT) textQuery = it
-                                },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(stringResource(R.string.island_rule_text_query)) },
-                                singleLine = true,
-                                supportingText = { Text(stringResource(R.string.island_rule_text_help)) },
-                            )
-                            if (textQuery.isNotBlank()) {
-                                RuleChoice(stringResource(R.string.island_rule_text_field), labels.textFields, textField) { textField = it }
-                                RuleChoice(stringResource(R.string.island_rule_text_match), labels.textMatches, textMatch) { textMatch = it }
-                            }
-                        }
-                    }
-                    RuleDetails.WHEN -> {
-                        RuleMultiChoice(stringResource(R.string.island_rule_mode), labels.modes, ScreenMode.ALWAYS, target.screenModes - ScreenMode.ALWAYS, icon = R.drawable.rounded_fullscreen_portrait_24) {
-                            target = target.withScreenModes(it)
-                        }
-                        RuleMultiChoice(labels.foregroundLabel, choices, "", target.foregroundApps, true, R.drawable.rounded_smartphone_24) {
-                            target = target.copy(foreground = it.encodeRuleValues())
-                        }
-                    }
-                    RuleDetails.HOW -> {
-                        RuleSectionRow(
-                            stringResource(R.string.island_rule_editor_presentation),
-                            labels.styleLabel(draft.presentation, draft.target.includesNotifications),
-                            ruleStyleIcon(style),
-                        ) { open(RuleDetails.PRESENTATION) }
-                        if (configureNotifications) {
-                            RuleSectionRow(
-                                stringResource(R.string.island_section_notifications),
-                                labels.groupingChoices.getValue(grouping),
-                                R.drawable.rounded_notifications_24,
-                            ) { open(RuleDetails.NOTIFICATIONS) }
-                        }
-                        if (visible) {
-                            RuleSectionRow(
-                                stringResource(R.string.island_rule_exception_short),
-                                labels.exceptions(draft.exceptions),
-                                R.drawable.rounded_visibility_24,
-                            ) { open(RuleDetails.EXCEPTIONS) }
-                        }
-                        RuleHelpDisclosure(
-                            stringResource(R.string.island_rule_view_help_title),
-                            if (providerOnly) R.string.island_rule_provider_action_help else R.string.island_rule_hint,
-                        )
-                    }
-                    RuleDetails.OVERVIEW, RuleDetails.REVIEW -> {
-                        val groupLabel = ruleSelectionSummary(savedTarget.groups, labels.groups, "")
-                        val appSummary = savedTarget.sources.takeIf { it.isNotEmpty() }?.let {
-                            ruleSelectionSummary(it, sourceApps, "")
-                        }
-                        val modeLabel = ruleSelectionSummary(savedTarget.screenModes - ScreenMode.ALWAYS, labels.modes, ScreenMode.ALWAYS)
-                        val foregroundSummary = savedTarget.foregroundApps.takeIf { it.isNotEmpty() }?.let {
-                            ruleSelectionSummary(it, apps, "")
-                        }
-                        val presentationLabel = labels.styleLabel(draft.presentation, draft.target.includesNotifications)
-                        val what = listOfNotNull(
-                            appSummary, groupLabel,
-                            savedTarget.providerItemId?.let { stringResource(R.string.island_rule_provider_id_summary, it) },
-                        ).joinToString(" · ")
-                        val timing = listOfNotNull(modeLabel, foregroundSummary).joinToString(" · ")
-                        if (section == RuleDetails.OVERVIEW) {
-                            RuleSectionRow(stringResource(R.string.island_rule_step_content), what, R.drawable.rounded_filter_alt_24) {
-                                open(RuleDetails.CONTENT)
-                            }
-                            RuleSectionRow(stringResource(R.string.island_rule_step_when), timing, R.drawable.rounded_fullscreen_portrait_24) {
-                                open(RuleDetails.WHEN)
-                            }
-                            RuleSectionRow(stringResource(R.string.island_rule_step_how), presentationLabel, ruleStyleIcon(draft.presentation)) {
-                                open(RuleDetails.HOW)
-                            }
-                        } else {
-                            OutlinedTextField(
-                                value = ruleName,
-                                onValueChange = { if (it.length <= RULE_NAME_LIMIT && it.none { char -> Character.isISOControl(char) }) ruleName = it },
-                                modifier = Modifier.fillMaxWidth(),
-                                label = { Text(stringResource(R.string.island_rule_name)) },
-                                singleLine = true,
-                            )
-                            RuleDisclosure(
-                                title = stringResource(R.string.island_rule_step_content),
-                                summary = what,
-                                expanded = reviewExpanded == RuleReviewDetails.CONTENT,
-                                onToggle = { toggleReview(RuleReviewDetails.CONTENT) },
-                                modifier = Modifier.testTag("rule_review_content"),
-                            ) {
-                                RuleReviewValue(stringResource(R.string.island_rule_group), groupLabel)
-                                Text(labels.sourceLabel, style = MaterialTheme.typography.labelMedium)
-                                RuleSourceApps(savedTarget.sources, sourceApps)
-                                savedTarget.providerSurface?.let {
-                                    RuleReviewValue(stringResource(R.string.island_rule_provider_surface), labels.providerSurfaces.getValue(it))
-                                }
-                                savedTarget.providerItemId?.let { RuleReviewValue(stringResource(R.string.island_rule_provider_id), it) }
-                                savedTarget.notificationText?.let {
-                                    Text(stringResource(R.string.island_rule_text_summary, labels.textFields.getValue(it.field), labels.textMatches.getValue(it.match), it.query))
-                                }
-                            }
-                            RuleDisclosure(
-                                title = stringResource(R.string.island_rule_step_when),
-                                summary = timing,
-                                expanded = reviewExpanded == RuleReviewDetails.WHEN,
-                                onToggle = { toggleReview(RuleReviewDetails.WHEN) },
-                                modifier = Modifier.testTag("rule_review_when"),
-                            ) {
-                                RuleReviewValue(stringResource(R.string.island_rule_mode), modeLabel)
-                                Text(labels.foregroundLabel, style = MaterialTheme.typography.labelMedium)
-                                RuleSourceApps(savedTarget.foregroundApps, apps)
-                            }
-                            RuleDisclosure(
-                                title = stringResource(R.string.island_rule_step_how),
-                                summary = presentationLabel,
-                                expanded = reviewExpanded == RuleReviewDetails.HOW,
-                                onToggle = { toggleReview(RuleReviewDetails.HOW) },
-                                modifier = Modifier.testTag("rule_review_how"),
-                            ) {
-                                if (providerOnly && effectiveStyle != Presentation.HIDDEN && (briefOnly || effectiveStyle != Presentation.NORMAL)) {
-                                    Text(stringResource(R.string.island_rule_provider_action_help), style = MaterialTheme.typography.bodySmall)
-                                }
-                                if (effectiveStyle != Presentation.HIDDEN && target.includesNotifications) {
-                                    if (grouping != NotificationGrouping.DEFAULT) {
-                                        RuleReviewValue(labels.groupingLabel, labels.groupingChoices.getValue(grouping))
-                                    }
-                                    if (grouping == NotificationGrouping.SEPARATE) {
-                                        Text(
-                                            stringResource(if (settings.isIslandNotifConversationsEnabled()) R.string.island_rule_conversation_on
-                                                else R.string.island_rule_conversation_off),
-                                            style = MaterialTheme.typography.bodySmall,
-                                        )
-                                    }
-                                    labels.summary(options)?.let { Text(it, style = MaterialTheme.typography.bodySmall) }
-                                }
-                                RuleReviewValue(stringResource(R.string.island_rule_exception_short), labels.exceptions(draft.exceptions))
-                            }
-                            RuleDisclosure(
-                                title = stringResource(R.string.island_rule_priority_title),
-                                expanded = reviewExpanded == RuleReviewDetails.PRIORITY,
-                                onToggle = { toggleReview(RuleReviewDetails.PRIORITY) },
-                                modifier = Modifier.testTag("rule_review_priority"),
-                            ) {
-                                Text(stringResource(R.string.island_rule_priority_help), style = MaterialTheme.typography.bodySmall)
-                                if (configureNotifications) {
-                                    val inherited = labels.inherited(draft)
-                                    if (inherited.isNotEmpty()) {
-                                        Text(stringResource(R.string.island_rule_review_inherited, inherited.joinToString(", ")),
-                                            style = MaterialTheme.typography.bodySmall)
-                                        InheritanceHelp()
-                                    }
-                                }
-                            }
-                            if (rules.any { it != editing && it.target == savedTarget }) {
-                                Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error)
-                            }
-                            if (editing != null) {
-                                TextButton(onClick = { save(null) }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
-                                    RuleIcon(R.drawable.rounded_delete_24)
-                                    Spacer(Modifier.width(8.dp))
-                                    Text(stringResource(R.string.island_rule_remove))
-                                }
-                            }
-                        }
+                }
+                RuleMultiChoice(labels.sourceLabel, if (providerOnly) providerAppChoices else choices, "", target.sources, true, R.drawable.rounded_apps_24) { sources ->
+                    target = target.copy(
+                        source = sources.encodeRuleValues(),
+                        providerItemId = target.providerItemId.takeIf { sources == target.sources },
+                    )
+                }
+                if (providerOnly) RuleProviderFilters(target, labels.providerSurfaces) { target = it }
+                if (target.includesNotifications) {
+                    OutlinedTextField(
+                        value = textQuery,
+                        onValueChange = {
+                            if (it.length <= NOTIFICATION_RULE_TEXT_LIMIT) textQuery = it
+                        },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text(stringResource(R.string.island_rule_text_query)) },
+                        singleLine = true,
+                        supportingText = { Text(stringResource(R.string.island_rule_text_help)) },
+                    )
+                    if (textQuery.isNotBlank()) {
+                        RuleChoice(stringResource(R.string.island_rule_text_field), labels.textFields, textField) { textField = it }
+                        RuleChoice(stringResource(R.string.island_rule_text_match), labels.textMatches, textMatch) { textMatch = it }
                     }
                 }
             }
+            RuleDisclosure(
+                title = stringResource(R.string.island_rule_step_when),
+                summary = timing,
+                icon = R.drawable.rounded_fullscreen_portrait_24,
+                expanded = section == RuleEditorSection.WHEN,
+                onToggle = { toggle(RuleEditorSection.WHEN) },
+                modifier = Modifier.testTag("rule_editor_when"),
+            ) {
+                RuleMultiChoice(stringResource(R.string.island_rule_mode), labels.modes, ScreenMode.ALWAYS, target.screenModes - ScreenMode.ALWAYS, icon = R.drawable.rounded_fullscreen_portrait_24) {
+                    target = target.withScreenModes(it)
+                }
+                RuleMultiChoice(labels.foregroundLabel, choices, "", target.foregroundApps, true, R.drawable.rounded_smartphone_24) {
+                    target = target.copy(foreground = it.encodeRuleValues())
+                }
+            }
+            RuleDisclosure(
+                title = stringResource(R.string.island_rule_step_how),
+                summary = howSummary,
+                icon = ruleStyleIcon(draft.presentation),
+                expanded = section == RuleEditorSection.HOW,
+                onToggle = { toggle(RuleEditorSection.HOW) },
+                modifier = Modifier.testTag("rule_editor_how"),
+            ) {
+                RuleChoice(
+                    stringResource(R.string.island_rule_editor_presentation),
+                    visibleStyles, effectiveStyle, icon = ruleStyleIcon(style),
+                ) { style = it }
+                val description = stringResource(when {
+                    providerOnly && (effectiveStyle == Presentation.EXPANDED || effectiveStyle == Presentation.LINE) -> R.string.island_rule_provider_view_help
+                    providerOnly && effectiveStyle == Presentation.COMPACT -> R.string.island_rule_provider_compact_help
+                    effectiveStyle == Presentation.NORMAL -> R.string.island_rule_normal_desc
+                    effectiveStyle == Presentation.EXPANDED -> R.string.island_rule_expanded_desc
+                    effectiveStyle == Presentation.LINE -> R.string.island_rule_line_desc
+                    effectiveStyle == Presentation.HIDDEN -> R.string.island_rule_hidden_desc
+                    else -> R.string.island_rule_compact_desc
+                })
+                Text(description, style = MaterialTheme.typography.bodySmall)
+                if (showLocation) {
+                    RuleChoice(stringResource(R.string.island_rule_icon_location), labels.locations, location, icon = R.drawable.rounded_apps_24) { location = it }
+                }
+                if (configureNotifications) {
+                    RuleDisclosure(
+                        title = stringResource(R.string.island_section_notifications),
+                        summary = listOfNotNull(labels.groupingChoices.getValue(grouping), labels.summary(options)).joinToString(" · "),
+                        expanded = howDetails == RuleHowDetails.NOTIFICATIONS,
+                        onToggle = { toggleHow(RuleHowDetails.NOTIFICATIONS) },
+                    ) {
+                        RuleNotificationSettings(labels, draft, onGrouping = { grouping = it }, onOptions = { options = it })
+                        if (grouping == NotificationGrouping.SEPARATE) {
+                            Text(
+                                stringResource(if (settings.isIslandNotifConversationsEnabled()) R.string.island_rule_conversation_on
+                                    else R.string.island_rule_conversation_off),
+                                style = MaterialTheme.typography.bodySmall,
+                            )
+                        }
+                    }
+                }
+                if (visible) {
+                    RuleDisclosure(
+                        title = stringResource(R.string.island_rule_exception_short),
+                        summary = labels.exceptions(draft.exceptions),
+                        expanded = howDetails == RuleHowDetails.EXCEPTIONS,
+                        onToggle = { toggleHow(RuleHowDetails.EXCEPTIONS) },
+                    ) {
+                        RuleExceptions(labels, exceptions) {
+                            haptic()
+                            exceptions = it
+                        }
+                    }
+                }
+                RuleHelpDisclosure(
+                    stringResource(R.string.island_rule_view_help_title),
+                    if (providerOnly) R.string.island_rule_provider_action_help else R.string.island_rule_hint,
+                )
+            }
+            RuleDisclosure(
+                title = stringResource(R.string.island_rule_priority_title),
+                expanded = priorityExpanded,
+                onToggle = { haptic(); priorityExpanded = !priorityExpanded },
+                modifier = Modifier.testTag("rule_editor_priority"),
+            ) {
+                Text(stringResource(R.string.island_rule_priority_help), style = MaterialTheme.typography.bodySmall)
+                if (configureNotifications) {
+                    val inherited = labels.inherited(draft)
+                    if (inherited.isNotEmpty()) {
+                        Text(stringResource(R.string.island_rule_review_inherited, inherited.joinToString(", ")), style = MaterialTheme.typography.bodySmall)
+                        InheritanceHelp()
+                    }
+                }
+            }
+            if (editing != null) {
+                TextButton(onClick = { confirmDelete = true }, colors = ButtonDefaults.textButtonColors(contentColor = MaterialTheme.colorScheme.error)) {
+                    RuleIcon(R.drawable.rounded_delete_24)
+                    Spacer(Modifier.width(8.dp))
+                    Text(stringResource(R.string.island_rule_remove))
+                }
+            }
+        }
+        if (rules.any { it != editing && it.target == savedTarget }) {
+            Text(stringResource(R.string.island_rule_replace), color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall)
         }
         RuleEditorFooter(
-            secondaryLabel = stringResource(
-                if (section == RuleDetails.OVERVIEW) android.R.string.cancel else R.string.island_rule_back,
-            ),
-            onSecondary = if (section == RuleDetails.OVERVIEW) onClose else ::back,
-            primaryLabel = when (section) {
-                RuleDetails.OVERVIEW -> stringResource(R.string.island_rule_step_review)
-                RuleDetails.REVIEW -> stringResource(R.string.island_rule_save)
-                else -> null
+            secondaryLabel = stringResource(android.R.string.cancel),
+            onSecondary = onClose,
+            primaryLabel = stringResource(R.string.island_rule_save),
+            onPrimary = { save(draft) },
+        )
+    }
+    if (confirmDelete && editing != null) {
+        AlertDialog(
+            onDismissRequest = { confirmDelete = false },
+            title = { Text(stringResource(R.string.island_rule_delete_confirm)) },
+            confirmButton = {
+                TextButton(onClick = { confirmDelete = false; save(null) }) {
+                    Text(stringResource(R.string.island_rule_remove))
+                }
             },
-            onPrimary = {
-                if (section == RuleDetails.OVERVIEW) open(RuleDetails.REVIEW)
-                else if (section == RuleDetails.REVIEW) save(draft)
+            dismissButton = {
+                TextButton(onClick = { confirmDelete = false }) { Text(stringResource(android.R.string.cancel)) }
             },
         )
     }
@@ -381,7 +336,7 @@ internal fun IslandRuleScreen(
 private fun RuleEditorFooter(
     secondaryLabel: String,
     onSecondary: () -> Unit,
-    primaryLabel: String?,
+    primaryLabel: String,
     onPrimary: () -> Unit,
 ) {
     Surface(
@@ -392,16 +347,14 @@ private fun RuleEditorFooter(
     ) {
         FlowRow(
             modifier = Modifier.fillMaxWidth().padding(12.dp),
-            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.End),
+            horizontalArrangement = Arrangement.spacedBy(12.dp, Alignment.CenterHorizontally),
             verticalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             OutlinedButton(onClick = onSecondary, modifier = Modifier.heightIn(min = 48.dp)) {
                 Text(secondaryLabel, textAlign = TextAlign.Center)
             }
-            if (primaryLabel != null) {
-                Button(onClick = onPrimary, modifier = Modifier.heightIn(min = 48.dp)) {
-                    Text(primaryLabel, textAlign = TextAlign.Center)
-                }
+            Button(onClick = onPrimary, modifier = Modifier.heightIn(min = 48.dp)) {
+                Text(primaryLabel, textAlign = TextAlign.Center)
             }
         }
     }
@@ -565,6 +518,7 @@ internal fun RuleDisclosure(
     onToggle: () -> Unit,
     modifier: Modifier = Modifier,
     summary: String? = null,
+    icon: Int? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     val state = stringResource(if (expanded) R.string.island_rule_details_shown else R.string.island_rule_details_hidden)
@@ -578,6 +532,7 @@ internal fun RuleDisclosure(
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
+                if (icon != null) RuleIcon(icon)
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                     Text(title, style = MaterialTheme.typography.titleSmall)
                     if (summary != null) Text(summary, maxLines = 2, overflow = TextOverflow.Ellipsis,
@@ -605,32 +560,8 @@ internal fun RuleHelpDisclosure(title: String, vararg paragraphs: Int) {
     }
 }
 
-@Composable
-private fun RuleReviewValue(label: String, value: String) {
-    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
-        Text(label, style = MaterialTheme.typography.labelMedium)
-        Text(value, style = MaterialTheme.typography.bodyMedium)
-    }
-}
-
-private enum class RuleReviewDetails { CONTENT, WHEN, HOW, PRIORITY }
-private enum class RuleDetails(val title: Int? = null) {
-    OVERVIEW,
-    CONTENT(R.string.island_rule_step_content),
-    WHEN(R.string.island_rule_step_when),
-    HOW(R.string.island_rule_step_how),
-    PRESENTATION(R.string.island_rule_editor_presentation),
-    NOTIFICATIONS(R.string.island_section_notifications),
-    EXCEPTIONS(R.string.island_rule_exception_short),
-    REVIEW(R.string.island_rule_review_title);
-
-    val parent: RuleDetails?
-        get() = when (this) {
-            OVERVIEW -> null
-            PRESENTATION, NOTIFICATIONS, EXCEPTIONS -> HOW
-            else -> OVERVIEW
-        }
-}
+private enum class RuleEditorSection { CONTENT, WHEN, HOW }
+private enum class RuleHowDetails { NOTIFICATIONS, EXCEPTIONS }
 
 private val RuleTargetSaver = Saver<RuleTarget, String>(
     save = {
@@ -649,29 +580,6 @@ private val RuleExceptionsSaver = Saver<Set<VisibilityException>, Int>(
     save = { selected -> selected.fold(0) { mask, flag -> mask or (1 shl flag.ordinal) } },
     restore = { mask -> VisibilityException.entries.filter { mask and (1 shl it.ordinal) != 0 }.toSet() },
 )
-
-@Composable
-private fun RuleSectionRow(title: String, summary: String, icon: Int, onClick: () -> Unit) {
-    Surface(
-        modifier = Modifier.fillMaxWidth(),
-        shape = MaterialTheme.shapes.medium,
-        color = MaterialTheme.colorScheme.surfaceContainerHighest,
-        onClick = onClick,
-    ) {
-        Row(
-            Modifier.padding(12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            RuleIcon(icon)
-            Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleSmall)
-                Text(summary, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary)
-            }
-            RuleIcon(R.drawable.rounded_arrow_forward_24)
-        }
-    }
-}
 
 internal fun ruleStyleIcon(style: Presentation): Int = when (style) {
     Presentation.NORMAL -> R.drawable.rounded_visibility_24
