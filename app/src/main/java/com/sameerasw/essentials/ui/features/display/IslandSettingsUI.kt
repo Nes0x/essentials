@@ -22,7 +22,6 @@ import com.sameerasw.essentials.island.remote.ProviderTrustStore
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.foundation.background
 import com.sameerasw.essentials.ui.core.pickers.ColorSwatchPicker
-import com.sameerasw.essentials.ui.core.pickers.SegmentedPicker
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.expandVertically
@@ -114,7 +113,6 @@ import com.sameerasw.essentials.ui.features.display.sheets.IslandCaffeinateOptio
 import com.sameerasw.essentials.ui.features.display.sheets.IslandSignalOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.IslandTimerOptionsBottomSheet
 import com.sameerasw.essentials.ui.features.display.sheets.StatusGlanceCalendarOptionsBottomSheet
-import com.sameerasw.essentials.ui.modifiers.CopyLinkHost
 import com.sameerasw.essentials.ui.modifiers.highlight
 import com.sameerasw.essentials.utils.DeviceUtils
 import com.sameerasw.essentials.utils.HapticUtil
@@ -282,7 +280,6 @@ fun IslandSettingsUI(
             R.string.island_settings_categories,
             ISLAND_BEHAVIOR_FEATURE_ID,
             ISLAND_NOTIFICATIONS_FEATURE_ID,
-            ISLAND_DURATION_FEATURE_ID,
             ISLAND_INTERACTIONS_FEATURE_ID,
         )
         IslandPageLinks(
@@ -307,30 +304,6 @@ fun IslandSettingsUI(
                 },
                 modifier = Modifier.highlight("island_brief_enabled", highlightSetting),
             )
-        }
-
-        IslandSettingsSection(R.string.duo_section_what_to_show) {
-            CopyLinkHost(modifier = Modifier.fillMaxWidth().background(MaterialTheme.colorScheme.surfaceBright, MaterialTheme.shapes.extraSmall).padding(top = 12.dp).highlight("island_max_items", highlightSetting)) {
-                Column() {
-                    TranslatableText(
-                        stringResId = R.string.island_max_items_title,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(horizontal = 16.dp),
-                    )
-                    SegmentedPicker(
-                        items = listOf(1, 2, 3, 4, 5, 6),
-                        selectedItem = viewModel.islandMaxItems.value,
-                        onItemSelected = {
-                            HapticUtil.performVirtualKeyHaptic(view)
-                            viewModel.setIslandMaxItems(it)
-                        },
-                        labelProvider = { it.toString() },
-                        title = R.string.island_max_items_title,
-                        modifier = Modifier.fillMaxWidth().highlight("island_max_items_title_picker", highlightSetting),
-                    )
-                }
-            }
         }
 
         Text(

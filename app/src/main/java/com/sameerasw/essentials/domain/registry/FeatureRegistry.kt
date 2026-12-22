@@ -1115,8 +1115,8 @@ object FeatureRegistry {
             },
             object : Feature(
                 id = ISLAND_BEHAVIOR_FEATURE_ID,
-                title = R.string.island_section_behavior,
-                iconRes = R.drawable.rounded_settings_motion_mode_24,
+                title = R.string.island_rule_title,
+                iconRes = R.drawable.rounded_filter_alt_24,
                 category = R.string.cat_interface,
                 description = R.string.island_settings_behavior_summary,
                 showToggle = false,
@@ -1148,8 +1148,18 @@ object FeatureRegistry {
                         ),
                         SearchSetting(
                             R.string.island_rule_title,
-                            R.string.island_rule_icon_location,
+                            R.string.island_rule_manage,
                             "island_display_rules",
+                        ),
+                        SearchSetting(
+                            R.string.island_rule_defaults_title,
+                            R.string.island_rule_defaults_summary,
+                            com.sameerasw.essentials.ui.navigation.ISLAND_DEFAULTS_SETTINGS_SEARCH,
+                        ),
+                        SearchSetting(
+                            R.string.island_max_items_title,
+                            R.string.island_rule_defaults_summary,
+                            "island_max_items",
                         ),
                         SearchSetting(
                             R.string.island_rule_sources_title,

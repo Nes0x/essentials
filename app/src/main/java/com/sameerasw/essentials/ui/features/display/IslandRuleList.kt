@@ -57,7 +57,7 @@ internal fun IslandRuleList(
     onBack: () -> Unit,
     onCheck: () -> Unit,
     onOpenRule: (String?) -> Unit,
-    onOpenSources: () -> Unit,
+    onOpenDefaults: () -> Unit,
     settings: SettingsRepository = rememberRuleSettings(),
 ) {
     val (store, apps, labels) = rememberRuleData(settings)
@@ -70,11 +70,11 @@ internal fun IslandRuleList(
             item {
                 RoundedCardContainer {
                     IconToggleItem(
-                        iconRes = R.drawable.rounded_visibility_24,
-                        title = stringResource(R.string.island_rule_sources_title),
-                        description = stringResource(R.string.island_rule_sources_summary),
+                        iconRes = R.drawable.rounded_settings_motion_mode_24,
+                        title = stringResource(R.string.island_rule_defaults_title),
+                        description = stringResource(R.string.island_rule_defaults_summary),
                         showToggle = false,
-                        onClick = { haptic(); onOpenSources() },
+                        onClick = { haptic(); onOpenDefaults() },
                     )
                 }
             }

@@ -4513,7 +4513,7 @@
     <string name="island_settings_icon_duration_desc">How long the icon remains after the brief preview closes, when the hub is off.</string>
     <string name="island_settings_notification_timing_link">Preview, card and icon duration.</string>
     <string name="island_settings_landscape_link">Show in landscape</string>
-    <string name="island_settings_landscape_link_desc">Open Visibility and previews to show the Island in landscape.</string>
+    <string name="island_settings_landscape_link_desc">Open Display rules → Defaults to show the Island in landscape.</string>
     <string name="island_settings_landscape_desc">Allow the Island in landscape. Individual display rules may override this default.</string>
     <string name="island_settings_owner_inherited">The general rule above already hides this.</string>
     <string name="island_settings_media_owner_desc">Hide only media controls while their source app is open.</string>
@@ -4863,7 +4863,7 @@
     <string name="island_notif_main_switch_title">Main notification switch</string>
     <string name="island_notif_main_switch_off">Notifications are off. Open the Island page to turn them on without changing your other preferences.</string>
     <string name="island_notif_main_switch_location">Change this on the main Island page.</string>
-    <string name="island_notif_preview_off_hint">Open Visibility and previews to enable previews and choose a style.</string>
+    <string name="island_notif_preview_off_hint">Open Display rules → Defaults to enable previews and choose a style.</string>
     <string name="island_inline_peek_title">Show previews inside Island</string>
     <string name="island_inline_peek_info">Some alerts fit inside Island so the side bubbles stay visible.</string>
     <string name="news_231_panel_title">Notification panels and gestures</string>
@@ -4871,7 +4871,7 @@
     <string name="news_231_shade_summary">Read and reply without leaving your app</string>
     <string name="news_231_shade_body">Expand a group, reply or snooze an alert. Enable undo to restore dismissed notifications before you close the shade.</string>
     <string name="news_231_preview_summary">Keep side bubbles in view</string>
-    <string name="news_231_preview_body">In Visibility and previews, choose a preview style and let short alerts appear inside Island without replacing the side bubbles.</string>
+    <string name="news_231_preview_body">In Display rules → Defaults, choose a preview style and let short alerts appear inside Island without replacing the side bubbles.</string>
     <string name="news_231_snippets_summary">Dates, times and cursor placement</string>
     <string name="news_231_snippets_body">Insert a variable for the current date or time, choose where the cursor lands and preview the result.</string>
     <string name="panel_opening_section">Opening the panels</string>

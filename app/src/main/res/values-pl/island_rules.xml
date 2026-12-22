@@ -3,6 +3,8 @@
     <string name="island_rule_sources_summary">Wybierz, kiedy i jak pokazywać zegar, powiadomienia i inne źródła.</string>
     <string name="island_rule_title">Reguły wyświetlania</string>
     <string name="island_rule_help">Wybierz, co wyspa ma pokazywać i kiedy. Jeśli pasuje kilka włączonych reguł, wyspa użyje tej najbardziej szczegółowej.</string>
+    <string name="island_rule_defaults_title">Ustawienia domyślne</string>
+    <string name="island_rule_defaults_summary">Ustaw domyślne zachowanie całej wyspy lub wybranego źródła.</string>
     <string name="island_rule_defaults">Domyślna widoczność</string>
     <string name="island_rule_hide_landscape">Ukrywaj w poziomie</string>
     <string name="island_rule_navigation">Ukrywaj nawigację w aplikacji, która ją prowadzi</string>
@@ -140,6 +142,6 @@
     <string name="island_rule_provider_tester_help">Ten podgląd nie sprawdza ID elementu ani jego dostępnych widoków. Sprawdź te filtry na elemencie wysłanym z dodatku.</string>
     <string name="island_rule_provider_view_help">Pokaż ten widok, jeśli udostępnia go dodatek.</string>
     <string name="island_rule_provider_compact_help">Zostaw pigułkę, jeśli udostępnia ją dodatek.</string>
-    <string name="island_rule_manage">Dodawaj, edytuj i testuj reguły</string>
+    <string name="island_rule_manage">Ustaw wartości domyślne, dodawaj i testuj reguły</string>
     <string name="island_rule_result">Wynik</string>
 </resources>

@@ -55,6 +55,8 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
 import com.sameerasw.essentials.ui.features.display.IslandRuleList
+import com.sameerasw.essentials.ui.features.display.IslandRuleDefaultsScreen
+import com.sameerasw.essentials.ui.features.display.IslandRuleTimingScreen
 import com.sameerasw.essentials.ui.features.display.IslandRuleCheckScreen
 import com.sameerasw.essentials.ui.features.display.IslandRuleScreen
 import com.sameerasw.essentials.ui.features.display.IslandRuleSourceList
@@ -1286,7 +1288,8 @@ class MainActivity : AppCompatActivity() {
                                                 )
                                                 .progressiveBlur(
                                                     blurRadius = if (isBlurEnabled) 40f else 0f,
-                                                    height = bottomBlurHeightPx,
+                                                    // Rule pages handle their own insets and have no overlaid bottom bar.
+                                                    height = if (topRoute is AppRoute.IslandRulePage) 0f else bottomBlurHeightPx,
                                                     direction = BlurDirection.BOTTOM,
                                                 ),
                                         onBack = { navViewModel.pop() },
@@ -1487,8 +1490,20 @@ class MainActivity : AppCompatActivity() {
                                                         onBack = { navViewModel.pop() },
                                                         onCheck = { navViewModel.navigate(AppRoute.IslandRuleCheck) },
                                                         onOpenRule = { navViewModel.navigate(AppRoute.IslandRuleEditor(it)) },
-                                                        onOpenSources = { navViewModel.navigate(AppRoute.IslandRuleSources) },
+                                                        onOpenDefaults = { navViewModel.navigate(AppRoute.IslandRuleDefaults()) },
                                                     )
+                                                }
+                                                entry<AppRoute.IslandRuleDefaults>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
+                                                    IslandRuleDefaultsScreen(
+                                                        viewModel = viewModel,
+                                                        onBack = navViewModel::pop,
+                                                        onOpenSources = { navViewModel.navigate(AppRoute.IslandRuleSources) },
+                                                        onOpenTiming = { navViewModel.navigate(AppRoute.IslandRuleTiming()) },
+                                                        highlightSetting = route.highlightSetting,
+                                                    )
+                                                }
+                                                entry<AppRoute.IslandRuleTiming>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->
+                                                    IslandRuleTimingScreen(viewModel, navViewModel::pop, route.highlightSetting)
                                                 }
                                                 entry<AppRoute.IslandRuleSources>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) {
                                                     IslandRuleSourceList(
@@ -1529,7 +1544,6 @@ class MainActivity : AppCompatActivity() {
                                                                         it.featureId == route.featureId && backStack.lastOrNull() == route
                                                                     },
                                                                 onImportClosed = { navViewModel.pendingConfig = null },
-                                                                onOpenIslandRules = { navViewModel.navigate(AppRoute.IslandRules) },
                                                             )
                                                         }
                                                     }

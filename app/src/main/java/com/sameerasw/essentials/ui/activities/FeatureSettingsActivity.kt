@@ -110,8 +110,6 @@ import com.sameerasw.essentials.ui.features.system.CalendarSyncSettingsUI
 import com.sameerasw.essentials.ui.features.display.AodWallpaperPreviewCard
 import com.sameerasw.essentials.ui.features.display.AodWallpaperSettingsUI
 import com.sameerasw.essentials.ui.features.display.DuoSettingsUI
-import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
-import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_BRIEF_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.IslandBriefSettingsUI
 import com.sameerasw.essentials.ui.features.display.ISLAND_INTERACTIONS_FEATURE_ID
@@ -122,8 +120,6 @@ import com.sameerasw.essentials.ui.features.display.ISLAND_MEDIA_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.ISLAND_SUB_PAGE_IDS
 import com.sameerasw.essentials.ui.features.display.ISLAND_VISUALS_FEATURE_ID
-import com.sameerasw.essentials.ui.features.display.IslandBehaviorSettingsUI
-import com.sameerasw.essentials.ui.features.display.IslandDurationSettingsUI
 import com.sameerasw.essentials.ui.features.display.IslandNotificationSettingsUI
 import com.sameerasw.essentials.ui.features.display.IslandPlacementSettingsUI
 import com.sameerasw.essentials.ui.features.display.IslandSettingsUI
@@ -197,13 +193,12 @@ fun FeatureSettingsScreen(
     onBack: () -> Unit,
     importConfig: ParsedConfig? = null,
     onImportClosed: () -> Unit = {},
-    onOpenIslandRules: () -> Unit,
 ) {
     CompositionLocalProvider(
         LocalWhatsNewScope provides route.featureId,
         LocalHighlightSetting provides route.highlightSetting,
     ) {
-        FeatureSettingsContent(route, onBack, importConfig, onImportClosed, onOpenIslandRules)
+        FeatureSettingsContent(route, onBack, importConfig, onImportClosed)
     }
 }
 
@@ -213,7 +208,6 @@ private fun FeatureSettingsContent(
     onBack: () -> Unit,
     importConfig: ParsedConfig?,
     onImportClosed: () -> Unit,
-    onOpenIslandRules: () -> Unit,
 ) {
     val featureId = route.featureId
     val hidden by ModuleManager.unavailable.collectAsState()
@@ -1478,23 +1472,6 @@ private fun FeatureSettingsContent(
                             ISLAND_VISUALS_FEATURE_ID -> {
                                 IslandVisualsSettingsUI(
                                     viewModel = viewModel,
-                                    modifier = Modifier.padding(top = 16.dp),
-                                    highlightSetting = highlightSetting,
-                                )
-                            }
-
-                            ISLAND_DURATION_FEATURE_ID -> {
-                                IslandDurationSettingsUI(
-                                    viewModel = viewModel,
-                                    modifier = Modifier.padding(top = 16.dp),
-                                    highlightSetting = highlightSetting,
-                                )
-                            }
-
-                            ISLAND_BEHAVIOR_FEATURE_ID -> {
-                                IslandBehaviorSettingsUI(
-                                    viewModel = viewModel,
-                                    onOpenRules = onOpenIslandRules,
                                     modifier = Modifier.padding(top = 16.dp),
                                     highlightSetting = highlightSetting,
                                 )

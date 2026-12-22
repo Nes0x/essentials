@@ -64,7 +64,7 @@ class IslandRuleEditorTest {
                     if (editorOpen) {
                         IslandRuleScreen(serializedRule, onClose = { editorOpen = false }, settings = settings)
                     } else {
-                        IslandRuleList(settings = settings, onBack = {}, onCheck = {}, onOpenSources = {}, onOpenRule = {
+                        IslandRuleList(settings = settings, onBack = {}, onCheck = {}, onOpenDefaults = {}, onOpenRule = {
                             serializedRule = it
                             editorOpen = true
                         })

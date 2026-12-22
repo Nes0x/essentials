@@ -40,6 +40,8 @@ sealed interface AppRoute {
     // Internal destination: do not expose rule contents through intents or deep links.
     sealed interface IslandRulePage : AppRoute
     data object IslandRules : IslandRulePage
+    data class IslandRuleDefaults(val highlightSetting: String? = null) : IslandRulePage
+    data class IslandRuleTiming(val highlightSetting: String? = null) : IslandRulePage
     data object IslandRuleCheck : IslandRulePage
     data object IslandRuleSources : IslandRulePage
     data class IslandRuleSource(val entryId: String, val highlightSetting: String? = null) : IslandRulePage
@@ -82,7 +84,7 @@ class AppNavigationViewModel : ViewModel() {
 
     fun navigate(route: AppRoute) {
         if (route is AppRoute.FeatureSettings) {
-            islandSourceSettingsRoute(route.highlightSetting)?.let {
+            islandDisplaySettingsRoute(route.featureId, route.highlightSetting)?.let {
                 navigate(it)
                 return
             }
@@ -209,6 +211,16 @@ object AppRoutes {
                 Intent(context, ModeEditorActivity::class.java).apply {
                     route.modeId?.let { putExtra(ModeEditorActivity.EXTRA_MODE_ID, it) }
                 }
+            is AppRoute.IslandRuleDefaults ->
+                toIntent(context, AppRoute.FeatureSettings(
+                    com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID,
+                    route.highlightSetting ?: ISLAND_DEFAULTS_SETTINGS_SEARCH,
+                ))
+            is AppRoute.IslandRuleTiming ->
+                toIntent(context, AppRoute.FeatureSettings(
+                    com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID,
+                    route.highlightSetting,
+                ))
             is AppRoute.IslandRulePage ->
                 toIntent(context, AppRoute.FeatureSettings(com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID))
             AppRoute.Home -> mainIntent(context)

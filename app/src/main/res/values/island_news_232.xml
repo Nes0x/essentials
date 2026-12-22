@@ -1,7 +1,7 @@
 <resources>
     <string name="news_232_rules_title">Notification rules</string>
     <string name="news_232_rules_summary">Choose how alerts are grouped and when their icons pulse</string>
-    <string name="news_232_rules_body">In Island → Visibility and previews → Display rules, choose group icons, when icons pulse on arrival and how matching notifications appear in the Quick panel or the Essentials carousel. The activity glow around Island is a separate setting.</string>
+    <string name="news_232_rules_body">In Island → Display rules, choose group icons, when icons pulse on arrival and how matching notifications appear in the Quick panel or the Essentials carousel. The activity glow around Island is a separate setting.</string>
     <string name="news_232_panel_summary">Keep the chosen panel visible while reading</string>
     <string name="news_232_panel_body">Choose a panel for the top-edge gesture and, separately, for a long press. Hiding the status bar no longer closes your reading view. Tap one row to expand it or tap its icon to open the app.</string>
     <string name="news_232_motion_title">Island animations</string>
