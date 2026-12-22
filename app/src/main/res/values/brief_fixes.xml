@@ -1,0 +1,13 @@
+<resources>
+    <string name="island_brief_show_below_title">List below Brief</string>
+    <string name="island_brief_show_below_last">Last opened list</string>
+    <string name="island_brief_show_below_hidden">Hidden Island items</string>
+    <string name="island_brief_carousel_prefers_help">Choose which list opens below Brief. If it is empty, the other list is shown.</string>
+    <string name="island_brief_alarm_help">Shows the next clock alarm, including alarms on later days.</string>
+    <string name="island_brief_alarm_masked">Tasker registered a wake-up for its automation. Android only reports this next event, so the real clock alarm is currently unavailable.</string>
+    <string name="island_brief_devices_section_title">Device batteries</string>
+    <string name="island_brief_section_devices_help">Connected devices with battery data. Enable the phone battery option above to include the phone.</string>
+    <string name="island_brief_section_live_help">Shows running timers, routes and other active items. Hidden when there are none.</string>
+    <string name="island_brief_section_provider_help">Shows cards sent to Brief by this app.</string>
+    <string name="island_brief_section_calendar_help">Requires the Calendar source to be enabled and calendar access granted.</string>
+</resources>

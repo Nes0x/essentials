@@ -190,7 +190,7 @@ internal fun BriefHeader(
                     alarm?.let {
                         BriefChip(accent) {
                             IslandIcon(R.drawable.rounded_alarm_24, tint = accent, size = 14.dp)
-                            Text(it, style = IslandTextStyles.compact.copy(fontSize = 13.sp), maxLines = 1)
+                            Text(it, style = IslandTextStyles.compact.copy(fontSize = 13.sp), maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                     }
                     if (sound != null && modeName != null) {

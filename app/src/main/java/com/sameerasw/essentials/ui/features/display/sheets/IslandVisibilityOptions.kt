@@ -185,10 +185,12 @@ internal fun <T> IslandModeDropdownItem(
     options: List<Pair<T, String>>,
     onSelected: (T) -> Unit,
     modifier: Modifier = Modifier,
+    description: String? = null,
 ) {
     val view = LocalView.current
     ConfigPickerItem(
         title = title,
+        description = description,
         selectedValue = options.firstOrNull { it.first == selected }?.second ?: options.first().second,
         iconRes = iconRes,
         modifier = modifier,

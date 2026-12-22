@@ -1,0 +1,13 @@
+<resources>
+    <string name="island_brief_show_below_title">Lista pod podsumowaniem</string>
+    <string name="island_brief_show_below_last">Ostatnio otwarta lista</string>
+    <string name="island_brief_show_below_hidden">Ukryte elementy wyspy</string>
+    <string name="island_brief_carousel_prefers_help">Wybierz listę pod podsumowaniem. Jeśli jest pusta, pojawi się druga lista.</string>
+    <string name="island_brief_alarm_help">Pokazuje najbliższy budzik, także w kolejnych dniach.</string>
+    <string name="island_brief_alarm_masked">Tasker ustawił alarm do uruchomienia automatyzacji. Android zgłasza tylko ten najbliższy wpis, więc nie udostępnia teraz właściwego budzika.</string>
+    <string name="island_brief_devices_section_title">Baterie urządzeń</string>
+    <string name="island_brief_section_devices_help">Połączone urządzenia z informacją o baterii. Aby dodać telefon, włącz opcję powyżej.</string>
+    <string name="island_brief_section_live_help">Pokazuje działające minutniki, trasy i inne aktywności. Pusta sekcja jest ukryta.</string>
+    <string name="island_brief_section_provider_help">Pokazuje karty przesyłane do podsumowania przez tę aplikację.</string>
+    <string name="island_brief_section_calendar_help">Wymaga włączonego źródła Kalendarz i dostępu do kalendarza.</string>
+</resources>

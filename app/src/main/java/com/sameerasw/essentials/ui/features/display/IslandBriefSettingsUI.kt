@@ -9,6 +9,11 @@
 
 package com.sameerasw.essentials.ui.features.display
 
+import android.app.AlarmManager
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
 import androidx.compose.animation.fadeIn
@@ -33,6 +38,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -51,6 +57,7 @@ import com.sameerasw.essentials.R
 import com.sameerasw.essentials.data.repository.SettingsRepository
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.island.plugins.brief.BriefSections
+import com.sameerasw.essentials.island.plugins.alarm.NextAlarm
 import com.sameerasw.essentials.island.remote.ProviderDiscovery
 import com.sameerasw.essentials.island.remote.ProviderTrustStore
 import com.sameerasw.essentials.translation.TranslatableText
@@ -132,6 +139,18 @@ fun IslandBriefSettingsUI(
     var wifiName by remember { mutableStateOf(settings.getBoolean(SettingsRepository.KEY_ISLAND_BRIEF_WIFI_NAME, false)) }
     var carouselPrefers by remember { mutableStateOf(settings.getIslandBriefCarouselPrefers()) }
     var requestingLocation by remember { mutableStateOf(false) }
+    var alarmMasked by remember(context) { mutableStateOf(NextAlarm.isMaskedByAutomation(context)) }
+    DisposableEffect(context) {
+        val receiver = object : BroadcastReceiver() {
+            override fun onReceive(c: Context?, intent: Intent?) {
+                alarmMasked = NextAlarm.isMaskedByAutomation(context)
+            }
+        }
+        val registered = runCatching {
+            context.registerReceiver(receiver, IntentFilter(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED))
+        }.isSuccess
+        onDispose { if (registered) runCatching { context.unregisterReceiver(receiver) } }
+    }
 
     if (requestingLocation) {
         PermissionsBottomSheet(
@@ -199,13 +218,14 @@ fun IslandBriefSettingsUI(
                 )
             }
             IslandModeDropdownItem(
-                iconRes = R.drawable.rounded_add_24,
-                title = stringResource(R.string.island_brief_carousel_prefers_title),
+                iconRes = R.drawable.rounded_view_headline_24,
+                title = stringResource(R.string.island_brief_show_below_title),
+                description = stringResource(R.string.island_brief_carousel_prefers_help),
                 selected = carouselPrefers,
                 options = listOf(
-                    SettingsRepository.ISLAND_BRIEF_CAROUSEL_LAST to stringResource(R.string.island_brief_carousel_last),
+                    SettingsRepository.ISLAND_BRIEF_CAROUSEL_LAST to stringResource(R.string.island_brief_show_below_last),
                     SettingsRepository.ISLAND_BRIEF_CAROUSEL_NOTIFICATIONS to stringResource(R.string.island_section_notifications),
-                    SettingsRepository.ISLAND_BRIEF_CAROUSEL_HIDDEN to stringResource(R.string.island_brief_carousel_hidden_items),
+                    SettingsRepository.ISLAND_BRIEF_CAROUSEL_HIDDEN to stringResource(R.string.island_brief_show_below_hidden),
                 ),
                 onSelected = {
                     carouselPrefers = it
@@ -224,6 +244,9 @@ fun IslandBriefSettingsUI(
             IconToggleItem(
                 iconRes = R.drawable.rounded_alarm_24,
                 title = stringResource(R.string.island_brief_show_alarm_title),
+                description = stringResource(R.string.island_brief_alarm_help),
+                infoText = if (alarmMasked && viewModel.isIslandBriefShowAlarm.value) stringResource(R.string.island_brief_alarm_masked) else null,
+                infoWarning = alarmMasked,
                 isChecked = viewModel.isIslandBriefShowAlarm.value,
                 onCheckedChange = { checked ->
                     HapticUtil.performVirtualKeyHaptic(view)
@@ -309,9 +332,8 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
     val squares = squaresFor(shapes)
 
     val commit = {
-        val line = working.indexOf(HIDE_LINE)
         saved = working - HIDE_LINE
-        hidden = working.drop(line + 1).toSet()
+        hidden = BriefSections.committedHidden(hidden, working, HIDE_LINE)
         settings.setIslandBriefSectionOrder(saved)
         settings.setIslandBriefHiddenSections(hidden)
         editing = false
@@ -393,8 +415,12 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                         }
                         val onChecked = { checked: Boolean ->
                             HapticUtil.performVirtualKeyHaptic(view)
-                            hidden = if (checked) hidden - id else hidden + id
-                            settings.setIslandBriefHiddenSections(hidden)
+                            if (editing) {
+                                working = BriefSections.withDraftVisibility(working, id, checked, HIDE_LINE, squares)
+                            } else {
+                                hidden = if (checked) hidden - id else hidden + id
+                                settings.setIslandBriefHiddenSections(hidden)
+                            }
                         }
                         Box(Modifier.alpha(if (below) 0.45f else 1f)) {
                             if (provider != null) {
@@ -415,7 +441,8 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                     IconToggleItem(
                                         leadingIcon = ProviderAppIcon(provider.packageName),
                                         title = provider.label,
-                                        isChecked = id !in hidden,
+                                        description = stringResource(R.string.island_brief_section_provider_help),
+                                        isChecked = if (editing) !below else id !in hidden,
                                         onCheckedChange = onChecked,
                                         dragHandle = handle.takeIf { editing },
                                     )
@@ -438,7 +465,8 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                     IconToggleItem(
                                         iconRes = R.drawable.rounded_timer_24,
                                         title = stringResource(R.string.island_brief_live_activities_title),
-                                        isChecked = id !in hidden,
+                                        description = stringResource(R.string.island_brief_section_live_help),
+                                        isChecked = if (editing) !below else id !in hidden,
                                         onCheckedChange = onChecked,
                                         dragHandle = handle.takeIf { editing },
                                     )
@@ -447,8 +475,9 @@ private fun BriefSectionEditor(modifier: Modifier = Modifier) {
                                 val battery = id == BriefSections.BATTERY
                                 IconToggleItem(
                                     iconRes = if (battery) R.drawable.rounded_battery_android_frame_alert_24 else R.drawable.rounded_calendar_today_24,
-                                    title = stringResource(if (battery) R.string.island_devices_battery_title else R.string.diy_category_calendar),
-                                    isChecked = id !in hidden,
+                                    title = stringResource(if (battery) R.string.island_brief_devices_section_title else R.string.diy_category_calendar),
+                                    description = stringResource(if (battery) R.string.island_brief_section_devices_help else R.string.island_brief_section_calendar_help),
+                                    isChecked = if (editing) !below else id !in hidden,
                                     onCheckedChange = onChecked,
                                     dragHandle = handle.takeIf { editing },
                                 )

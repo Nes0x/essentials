@@ -49,6 +49,10 @@ import com.sameerasw.essentials.island.ui.components.IslandIcon
 import com.sameerasw.essentials.island.ui.components.islandAccent
 import com.sameerasw.essentials.island.ui.islandOutline
 
+/** A missing preferred list must never leave the other list inaccessible. */
+internal fun briefHiddenListOpen(preferHidden: Boolean, hasHidden: Boolean, hasNotifications: Boolean): Boolean =
+    hasHidden && (preferHidden || !hasNotifications)
+
 internal object BriefMore {
     var items by mutableStateOf<List<BriefCarouselItem>>(emptyList())
     var open by mutableStateOf(false)
@@ -57,6 +61,7 @@ internal object BriefMore {
     fun clear() {
         items = emptyList()
         open = false
+        owner = null
     }
 }
 
@@ -81,7 +86,7 @@ internal fun BriefMoreRow(
     if (items.isNotEmpty()) lastItems = items
     val arrival = remember { MutableTransitionState(false) }
     arrival.targetState = items.isNotEmpty()
-    val open = items.isNotEmpty() && (BriefMore.open || stack == null)
+    val open = briefHiddenListOpen(BriefMore.open, items.isNotEmpty(), stack != null)
     val progress by animateFloatAsState(if (open) 1f else 0f, IslandMotion.expressiveDefaultSpatial(), label = "briefMore")
     val toggle = { value: Boolean ->
         IslandHaptics.button(context)

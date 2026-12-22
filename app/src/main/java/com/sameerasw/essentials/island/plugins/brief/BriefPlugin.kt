@@ -33,6 +33,8 @@ import com.sameerasw.essentials.island.remote.LocalRemotePaused
 import com.sameerasw.essentials.island.remote.RemoteExpanded
 import com.sameerasw.essentials.island.ui.SurfaceBackdrop
 import android.Manifest
+import android.app.AlarmManager
+import android.content.SharedPreferences
 import android.content.BroadcastReceiver
 import android.content.Context
 import androidx.compose.animation.slideInVertically
@@ -192,7 +194,6 @@ class BriefPlugin : BaseIslandPlugin() {
         SettingsRepository.KEY_ISLAND_BRIEF_CARD_SHAPES,
         SettingsRepository.KEY_ISLAND_BRIEF_TRANSLUCENT_CARDS,
         SettingsRepository.KEY_ISLAND_BRIEF_EVENT_COUNT,
-        SettingsRepository.KEY_ISLAND_ALARM_WINDOW_HOURS,
         SettingsRepository.KEY_ISLAND_BRIEF_APP_SEARCH,
     )
 
@@ -204,7 +205,7 @@ class BriefPlugin : BaseIslandPlugin() {
         val statusIcon = settings.isIslandBatteryStatusIconEnabled()
         val iconStyle = settings.getIslandBatteryStyle() == SettingsRepository.ISLAND_BATTERY_STYLE_ICON
         val devicesIconStyle = settings.getIslandDevicesBatteryStyle() == SettingsRepository.ISLAND_BATTERY_STYLE_ICON
-        val alarmHours = if (settings.isIslandBriefShowAlarmEnabled()) settings.getIslandAlarmWindowHours() else null
+        val showAlarm = settings.isIslandBriefShowAlarmEnabled()
         val calendarIds = settings.getStatusGlanceCalendarSelectedCalendars().mapNotNull { it.toLongOrNull() }.toSet()
         val showAllDay = settings.isStatusGlanceCalendarShowAllDayEnabled()
         val showGlow = settings.isIslandShowGlowEnabled()
@@ -224,7 +225,6 @@ class BriefPlugin : BaseIslandPlugin() {
             BriefDevicesCache.settings(context)
             BriefDevicesCache.devices = readDevices(context)
             BriefDevicesCache.stamp = System.currentTimeMillis()
-            if (calendarEnabled) BriefDevicesCache.events = CalendarEventUtil.queryBriefEvents(context, calendarIds, showAllDay, eventCount)
         }
         publish(
             IslandItem(
@@ -235,7 +235,7 @@ class BriefPlugin : BaseIslandPlugin() {
                 compact = listOf(CompactCell("brief.placeholder") {}),
                 expanded = ExpandedContent { scope ->
                     BriefExpanded(
-                        scope, iconStyle, devicesIconStyle, statusIcon, alarmHours, calendarEnabled, calendarIds, showAllDay, eventCount, showGlow,
+                        scope, iconStyle, devicesIconStyle, statusIcon, showAlarm, calendarEnabled, calendarIds, showAllDay, eventCount, showGlow,
                         twoLineHeader, showSeconds, appSearch, layout, phoneInSection, wifiName, showPercentage, wideFont,
                         onRequestExpand = { ctx?.request?.invoke(PluginRequest.Expand(it, manual = true)) },
                     ) { open ->
@@ -263,7 +263,7 @@ private fun BriefExpanded(
     iconStyle: Boolean,
     devicesIconStyle: Boolean,
     statusIcon: Boolean,
-    alarmHours: Int?,
+    showAlarm: Boolean,
     calendarEnabled: Boolean,
     calendarIds: Set<Long>,
     showAllDay: Boolean,
@@ -339,7 +339,7 @@ private fun BriefExpanded(
                         iconStyle = iconStyle,
                         devicesIconStyle = devicesIconStyle,
                         statusIcon = statusIcon,
-                        alarmHours = alarmHours,
+                        showAlarm = showAlarm,
                         calendarEnabled = calendarEnabled,
                         calendarIds = calendarIds,
                         showAllDay = showAllDay,
@@ -517,7 +517,7 @@ private fun BriefOverview(
     iconStyle: Boolean,
     devicesIconStyle: Boolean,
     statusIcon: Boolean,
-    alarmHours: Int?,
+    showAlarm: Boolean,
     calendarEnabled: Boolean,
     calendarIds: Set<Long>,
     showAllDay: Boolean,
@@ -632,7 +632,26 @@ private fun BriefOverview(
         batteryState = readBatteryStatus(context, sticky)
         onDispose { context.unregisterReceiver(receiver) }
     }
-    val alarm = remember(now, alarmHours) { alarmHours?.let { NextAlarm.within(context, it) } }
+    var alarmRevision by remember { mutableLongStateOf(0L) }
+    DisposableEffect(context, showAlarm) {
+        if (!showAlarm) {
+            onDispose { }
+        } else {
+            val receiver = object : BroadcastReceiver() {
+                override fun onReceive(c: Context?, intent: Intent?) { alarmRevision++ }
+            }
+            val registered = runCatching {
+                context.registerReceiver(receiver, IntentFilter().apply {
+                    addAction(AlarmManager.ACTION_NEXT_ALARM_CLOCK_CHANGED)
+                    addAction(Intent.ACTION_TIME_CHANGED)
+                    addAction(Intent.ACTION_TIMEZONE_CHANGED)
+                })
+            }.isSuccess
+            onDispose { if (registered) runCatching { context.unregisterReceiver(receiver) } }
+        }
+    }
+    // Brief shows the next clock alarm, not the standalone alarm plugin's advance window.
+    val alarm = remember(now, showAlarm, alarmRevision) { if (showAlarm) NextAlarm.get(context) else null }
     val devices by produceState(BriefDevicesCache.devices, now) {
         if (BriefDevicesCache.isFresh()) return@produceState
         delay(1000L)
@@ -641,14 +660,13 @@ private fun BriefOverview(
         BriefDevicesCache.stamp = System.currentTimeMillis()
         if (fresh != value) value = fresh
     }
-    val events by produceState<List<UpcomingCalendarEvent>?>(if (calendarEnabled) BriefDevicesCache.events?.take(eventCount) else emptyList(), calendarEnabled, eventCount) {
+    val events by produceState<List<UpcomingCalendarEvent>?>(null, calendarEnabled, eventCount, calendarIds, showAllDay) {
         if (!calendarEnabled) {
             value = emptyList()
             return@produceState
         }
-        val fresh = withContext(Dispatchers.IO) { CalendarEventUtil.queryBriefEvents(context, calendarIds, showAllDay, eventCount) }
-        BriefDevicesCache.events = fresh
-        if (fresh != value) value = fresh
+        value = null
+        value = withContext(Dispatchers.IO) { CalendarEventUtil.queryBriefEvents(context, calendarIds, showAllDay, eventCount) }
     }
 
     val battery = batteryState
@@ -703,10 +721,19 @@ private fun BriefOverview(
     val settledItems = rememberSettledItems(moreItems)
     val moreOwner = remember { Any() }
     SideEffect { BriefMore.items = settledItems }
-    DisposableEffect(Unit) {
+    DisposableEffect(moreOwner) {
         BriefMore.owner = moreOwner
         BriefMore.open = timeSettings.isIslandBriefCarouselOpensHidden()
-        onDispose { if (BriefMore.owner === moreOwner) BriefMore.clear() }
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, key ->
+            if (key == SettingsRepository.KEY_ISLAND_BRIEF_CAROUSEL_PREFERS && BriefMore.owner === moreOwner) {
+                BriefMore.open = timeSettings.isIslandBriefCarouselOpensHidden()
+            }
+        }
+        timeSettings.registerOnSharedPreferenceChangeListener(listener)
+        onDispose {
+            timeSettings.unregisterOnSharedPreferenceChangeListener(listener)
+            if (BriefMore.owner === moreOwner) BriefMore.clear()
+        }
     }
 
     CompositionLocalProvider(LocalBriefTranslucentCards provides layout.translucentCards) {
@@ -722,7 +749,7 @@ private fun BriefOverview(
                     wideFont = wideFont,
                     date = date,
                     accent = accent,
-                    alarm = alarm?.let { NextAlarm.format(context, it.triggerTime, withPeriod = false) },
+                    alarm = alarm?.let { NextAlarm.formatBrief(context, it.triggerTime, now) },
                     sound = sound,
                     signal = signal,
                     battery = shownBattery,
@@ -1084,9 +1111,6 @@ private fun isSameDay(a: Long, b: Long): Boolean {
 private object BriefDevicesCache {
     @Volatile
     var devices: List<BriefDevice> = emptyList()
-
-    @Volatile
-    var events: List<UpcomingCalendarEvent>? = null
 
     @Volatile
     var stamp = 0L
