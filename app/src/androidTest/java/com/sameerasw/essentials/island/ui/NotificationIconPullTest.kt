@@ -29,11 +29,12 @@ class NotificationIconPullTest {
 
     @Test fun downwardPullOpensOnceWithoutTakingTapHoldOrHorizontalSwipe() {
         var acceptsPull = true
+        var longPull = false
         var opened = 0
         var taps = 0
         var holds = 0
         var horizontalDrags = 0
-        val action = NotificationIconPull(accepts = { acceptsPull }, open = { opened++ })
+        val action = NotificationIconPull(accepts = { acceptsPull }, open = { opened++ }, requiresLongPull = { longPull })
         compose.setContent {
             CompositionLocalProvider(LocalNotificationIconPull provides action) {
                 Box(
@@ -72,6 +73,14 @@ class NotificationIconPullTest {
             acceptsPull = false
         }
         icon.performTouchInput { swipeDown() }
+        compose.runOnIdle {
+            assertEquals(1, opened)
+            acceptsPull = true
+            longPull = true
+        }
+        icon.performTouchInput { swipeDown(startY = height * .35f, endY = height * .65f) }
         compose.runOnIdle { assertEquals(1, opened) }
+        icon.performTouchInput { swipeDown() }
+        compose.runOnIdle { assertEquals(2, opened) }
     }
 }

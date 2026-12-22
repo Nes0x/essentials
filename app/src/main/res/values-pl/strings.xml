@@ -4736,7 +4736,7 @@
     <string name="panel_essentials">Kurtyna Essentials</string>
     <string name="panel_android">Panel Androida</string>
     <string name="panel_off">Bez akcji</string>
-    <string name="panel_edge_hint">W poziomie tryb automatyczny obejmuje strefę pod paskiem i sam pasek po odsłonięciu. Druga strona pozostaje dla Androida.</string>
+    <string name="panel_edge_hint">W poziomie przesuń dalej, gdy pasek stanu jest ukryty. Gdy już go widać, wystarczy zwykły gest w dół. Poza wybraną strefą gest obsługuje Android.</string>
     <string name="panel_reset">Przywróć domyślny panel i gesty</string>
     <string name="panel_open_notification">Otwórz powiadomienie</string>
     <string name="panel_empty">Brak powiadomień</string>

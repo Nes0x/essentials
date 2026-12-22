@@ -1728,14 +1728,16 @@ fun IslandBehaviorSettingsUI(
 
         }
 
-        IconToggleItem(
-            iconRes = R.drawable.rounded_filter_alt_24,
-            title = stringResource(R.string.island_rule_title),
-            description = stringResource(R.string.island_rule_manage),
-            showToggle = false,
-            onClick = onOpenRules,
-            modifier = Modifier.highlight("island_display_rules", highlightSetting),
-        )
+        RoundedCardContainer {
+            IconToggleItem(
+                iconRes = R.drawable.rounded_filter_alt_24,
+                title = stringResource(R.string.island_rule_title),
+                description = stringResource(R.string.island_rule_manage),
+                showToggle = false,
+                onClick = onOpenRules,
+                modifier = Modifier.highlight("island_display_rules", highlightSetting),
+            )
+        }
 
         IslandSettingsSection(R.string.island_section_statusbar) {
             IconToggleItem(

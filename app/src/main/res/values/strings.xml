@@ -4886,7 +4886,7 @@
     <string name="panel_essentials">Essentials shade</string>
     <string name="panel_android">Android panel</string>
     <string name="panel_off">No action</string>
-    <string name="panel_edge_hint">In landscape, Auto covers the area below the bar and the bar itself once revealed. The other side stays with Android.</string>
+    <string name="panel_edge_hint">In landscape, drag farther while the status bar is hidden. Once it appears, a normal swipe opens the panel. Outside the selected area, Android handles the gesture.</string>
     <string name="panel_reset">Reset panel and gestures</string>
     <string name="panel_open_notification">Open notification</string>
     <string name="panel_empty">No notifications</string>
