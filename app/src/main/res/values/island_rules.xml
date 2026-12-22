@@ -144,4 +144,10 @@
     <string name="island_rule_provider_compact_help">Keep the pill if the add-on supplies one.</string>
     <string name="island_rule_manage">Set defaults, add or test rules</string>
     <string name="island_rule_result">Result</string>
+    <string name="island_source_bulk_title">Edit all sources</string>
+    <string name="island_source_bulk_description">Choose what to change. Other settings stay as they are, and unsupported options are skipped.</string>
+    <string name="island_source_bulk_no_change">Leave unchanged</string>
+    <string name="island_source_bulk_apply">Apply changes</string>
+    <string name="island_source_bulk_confirm">Apply to all supported sources?</string>
+    <string name="island_source_bulk_scope">At least one selected setting applies to %1$d of %2$d sources. Individual display rules stay unchanged.</string>
 </resources>

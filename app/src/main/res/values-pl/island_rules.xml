@@ -144,4 +144,10 @@
     <string name="island_rule_provider_compact_help">Zostaw pigułkę, jeśli udostępnia ją dodatek.</string>
     <string name="island_rule_manage">Ustaw wartości domyślne, dodawaj i testuj reguły</string>
     <string name="island_rule_result">Wynik</string>
+    <string name="island_source_bulk_title">Edytuj wszystkie źródła</string>
+    <string name="island_source_bulk_description">Wybierz, co zmienić. Pozostałe ustawienia zostaną bez zmian, a źródła bez danej opcji zostaną pominięte.</string>
+    <string name="island_source_bulk_no_change">Bez zmian</string>
+    <string name="island_source_bulk_apply">Zastosuj zmiany</string>
+    <string name="island_source_bulk_confirm">Zastosować do wszystkich pasujących źródeł?</string>
+    <string name="island_source_bulk_scope">Co najmniej jedna wybrana opcja dotyczy %1$d z %2$d źródeł. Osobne reguły wyświetlania nie zmienią się.</string>
 </resources>
