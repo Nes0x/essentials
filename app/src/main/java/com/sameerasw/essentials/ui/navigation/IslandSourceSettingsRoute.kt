@@ -1,9 +1,10 @@
 package com.sameerasw.essentials.ui.navigation
 
+import com.sameerasw.essentials.domain.deeplink.IslandDisplaySettingLinks
 import com.sameerasw.essentials.island.model.IslandPriorityEntries
 import com.sameerasw.essentials.ui.features.display.ISLAND_BEHAVIOR_FEATURE_ID
+import com.sameerasw.essentials.ui.features.display.IslandDefaultsCategory
 import com.sameerasw.essentials.ui.features.display.ISLAND_DURATION_FEATURE_ID
-import com.sameerasw.essentials.ui.features.display.ISLAND_PLACEMENT_FEATURE_ID
 import com.sameerasw.essentials.ui.features.display.STARLINK_CHIP_HIGHLIGHT
 import com.sameerasw.essentials.ui.features.display.TIME_CHIP_HIGHLIGHT
 
@@ -35,18 +36,24 @@ internal fun islandSourceSettingsRoute(highlight: String?): AppRoute.IslandRuleP
 }
 
 
+internal fun islandDefaultsCategoryForHighlight(highlight: String?): IslandDefaultsCategory? = when {
+    highlight == null || highlight == ISLAND_DEFAULTS_SETTINGS_SEARCH -> null
+    highlight == "island_brief_enabled" -> IslandDefaultsCategory.BRIEF
+    highlight in IslandDisplaySettingLinks.notifications -> IslandDefaultsCategory.NOTIFICATIONS
+    highlight in IslandDisplaySettingLinks.bubbles -> IslandDefaultsCategory.BUBBLES
+    else -> IslandDefaultsCategory.VISIBILITY
+}
+
 internal fun islandDisplaySettingsRoute(featureId: String, highlight: String?): AppRoute.IslandRulePage? {
     islandSourceSettingsRoute(highlight)?.let { return it }
-    if (featureId == ISLAND_DURATION_FEATURE_ID) return AppRoute.IslandRuleTiming(highlight)
-    if (featureId == ISLAND_BEHAVIOR_FEATURE_ID) {
+    val owner = IslandDisplaySettingLinks.ownerFor(featureId, highlight) ?: featureId
+    if (owner == ISLAND_DURATION_FEATURE_ID) return AppRoute.IslandRuleTiming(highlight)
+    if (owner == ISLAND_BEHAVIOR_FEATURE_ID) {
         return when (highlight) {
             null, "island_display_rules" -> AppRoute.IslandRules
             ISLAND_DEFAULTS_SETTINGS_SEARCH -> AppRoute.IslandRuleDefaults()
             else -> AppRoute.IslandRuleDefaults(highlight)
         }
     }
-    val movedFromIsland = featureId == "Island" && highlight in setOf("island_max_items", "island_max_items_title_picker")
-    val movedFromPlacement = featureId == ISLAND_PLACEMENT_FEATURE_ID &&
-        highlight == "foldable_hide_current_orientation_title_2"
-    return if (movedFromIsland || movedFromPlacement) AppRoute.IslandRuleDefaults(highlight) else null
+    return null
 }

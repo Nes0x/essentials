@@ -1500,6 +1500,7 @@ class MainActivity : AppCompatActivity() {
                                                         onOpenSources = { navViewModel.navigate(AppRoute.IslandRuleSources) },
                                                         onOpenTiming = { navViewModel.navigate(AppRoute.IslandRuleTiming()) },
                                                         highlightSetting = route.highlightSetting,
+                                                        isActive = backStack.lastOrNull() == route,
                                                     )
                                                 }
                                                 entry<AppRoute.IslandRuleTiming>(metadata = { mapOf(ROUTE_METADATA_KEY to it) }) { route ->

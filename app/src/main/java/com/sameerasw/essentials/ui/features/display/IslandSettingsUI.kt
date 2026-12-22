@@ -279,7 +279,6 @@ fun IslandSettingsUI(
         IslandPageLinks(
             R.string.island_settings_categories,
             ISLAND_BEHAVIOR_FEATURE_ID,
-            ISLAND_NOTIFICATIONS_FEATURE_ID,
             ISLAND_INTERACTIONS_FEATURE_ID,
         )
         IslandPageLinks(
@@ -288,23 +287,6 @@ fun IslandSettingsUI(
             ISLAND_VISUALS_FEATURE_ID,
         )
 
-        IslandSettingsSection(R.string.island_settings_daily_summary) {
-            IconToggleItem(
-                iconRes = R.drawable.rounded_calendar_today_24,
-                title = stringResource(R.string.island_brief_title),
-                description = stringResource(R.string.island_brief_desc),
-                isChecked = viewModel.isIslandBriefEnabled.value,
-                onCheckedChange = { checked ->
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    viewModel.setIslandBriefEnabled(checked)
-                },
-                onSettingsClick = {
-                    HapticUtil.performVirtualKeyHaptic(view)
-                    openBriefSettings(null)
-                },
-                modifier = Modifier.highlight("island_brief_enabled", highlightSetting),
-            )
-        }
 
         Text(
             text = stringResource(if (reorderMode) R.string.island_settings_priority_edit_hint else R.string.island_settings_priority_hint),
@@ -399,6 +381,8 @@ fun IslandSettingsUI(
                             HapticUtil.performVirtualKeyHaptic(view)
                             viewModel.setIslandShowNotifications(checked)
                         },
+                        onSettingsClick = { Destinations.openFeature(context, ISLAND_NOTIFICATIONS_FEATURE_ID) },
+                        showSettingsWhenOff = true,
                         modifier = Modifier.highlight("island_show_notifications", highlightSetting),
                     )
                     "time" -> IconToggleItem(

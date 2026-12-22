@@ -4485,12 +4485,12 @@
     <string name="whats_new_shake_try">Give your phone a shake now to try it!</string>
     <string name="whats_new_read_more">Read more</string>
     <string name="island_settings_categories">Visibility and controls</string>
-    <string name="island_settings_placement_summary">Camera cutout, bubbles and spacing</string>
+    <string name="island_settings_placement_summary">Camera cutout, size and spacing</string>
     <string name="island_settings_visuals_summary">Colors, effects, text and animations</string>
     <string name="island_settings_duration_summary">Preview, card and icon duration</string>
-    <string name="island_settings_behavior_summary">Screen, source apps and display rules</string>
+    <string name="island_settings_behavior_summary">Screen, bubbles, sources and rules</string>
     <string name="island_settings_interactions_summary">Tap, hold and swipe on the Island</string>
-    <string name="island_settings_notifications_summary">App filters, panels, bubble gestures and privacy</string>
+    <string name="island_settings_notifications_summary">Panels and bubble gestures</string>
     <string name="island_settings_daily_summary">Daily overview</string>
     <string name="island_settings_group_communication">Communication and alerts</string>
     <string name="island_settings_group_daily">Time and daily activities</string>
@@ -4511,9 +4511,6 @@
     <string name="island_settings_dynamic_pin_duration">Newest icon priority duration</string>
     <string name="island_settings_dynamic_pin_desc">In dynamic sorting, the latest preview stays first for this time. The icon does not disappear afterward.</string>
     <string name="island_settings_icon_duration_desc">How long the icon remains after the brief preview closes, when the hub is off.</string>
-    <string name="island_settings_notification_timing_link">Preview, card and icon duration.</string>
-    <string name="island_settings_landscape_link">Show in landscape</string>
-    <string name="island_settings_landscape_link_desc">Open Display rules → Defaults to show the Island in landscape.</string>
     <string name="island_settings_landscape_desc">Allow the Island in landscape. Individual display rules may override this default.</string>
     <string name="island_settings_owner_inherited">The general rule above already hides this.</string>
     <string name="island_settings_media_owner_desc">Hide only media controls while their source app is open.</string>

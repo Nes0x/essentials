@@ -42,7 +42,7 @@
     <string name="island_rule_auto_bubble">Use the secondary bubble when enabled</string>
     <string name="island_rule_inline">Always on the island</string>
     <string name="island_notif_section_messages">Conversations and repeats</string>
-    <string name="island_notif_section_queue">Queue and timing</string>
+    <string name="island_notif_section_queue">Queue</string>
     <string name="island_rule_empty">No custom rules yet. Your general settings apply.</string>
     <string name="island_rule_exception_short">Visibility exceptions</string>
     <string name="island_rule_enabled">Enable rule</string>
@@ -113,15 +113,13 @@
     <string name="island_rule_layout_help">Tap a group in the Quick panel to see its messages. Tap a group icon in the carousel to list its notifications, then choose one to read. Alerts marked Show separately stay outside groups.</string>
     <string name="island_rule_open_group">See all (%1$d)</string>
     <string name="island_rule_group_count">%1$s · %2$d</string>
-    <string name="island_rule_step_review">Review</string>
-    <string name="island_rule_review_title">Rule summary</string>
     <string name="island_rule_name">Rule name (optional)</string>
     <string name="island_rule_name_help">This name helps you find the rule. It does not change how it works.</string>
     <string name="island_rule_more_apps">and %1$d more</string>
     <string name="island_rule_priority_title">Priority and defaults</string>
     <string name="island_rule_notification_help_title">How grouping works</string>
     <string name="island_rule_view_help_title">About available views</string>
-    <string name="island_rule_review_inherited">Inherited settings — %1$s</string>
+    <string name="island_rule_review_inherited">Inherited settings: %1$s</string>
     <string name="island_rule_details_shown">Details shown</string>
     <string name="island_rule_details_hidden">Details hidden</string>
     <string name="island_rule_priority_help">The most specific active rule wins. Ties follow the saved order.</string>
@@ -150,4 +148,12 @@
     <string name="island_source_bulk_apply">Apply changes</string>
     <string name="island_source_bulk_confirm">Apply to all supported sources?</string>
     <string name="island_source_bulk_scope">At least one selected setting applies to %1$d of %2$d sources. Individual display rules stay unchanged.</string>
+    <string name="island_rule_delete_confirm">Delete this rule?</string>
+    <string name="island_defaults_visibility_title">Visibility</string>
+    <string name="island_defaults_visibility_desc">Screen, lock state, item limit and status bar.</string>
+    <string name="island_defaults_notification_desc">Filters, previews, conversations and queue.</string>
+    <string name="island_defaults_bubbles_title">Bubbles and add-ons</string>
+    <string name="island_defaults_bubbles_desc">Bubble position, count and content.</string>
+    <string name="island_defaults_brief_desc">Daily overview visibility and settings.</string>
+    <string name="island_notification_panel_settings_title">Notification panel</string>
 </resources>

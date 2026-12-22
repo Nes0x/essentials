@@ -53,9 +53,6 @@ class IslandRuleEditorTest {
             if (scroll) node.performScrollTo()
             node.performClick()
         }
-        fun how() {
-            compose.onNode(hasText(app.getString(R.string.island_rule_step_how)) and hasClickAction()).performClick()
-        }
         try {
             compose.setContent {
                 MaterialTheme {
@@ -75,24 +72,19 @@ class IslandRuleEditorTest {
             editButton.performClick()
             compose.onNode(isDialog()).assertDoesNotExist()
             compose.onNodeWithText(app.getString(R.string.island_rule_title)).assertDoesNotExist()
-            click(R.string.island_rule_step_content)
-            compose.onNodeWithText(app.getString(R.string.island_rule_save)).assertDoesNotExist()
-            click(R.string.island_rule_back)
-            click(R.string.island_rule_step_when)
-            click(R.string.island_rule_back)
-            how()
+            compose.onNodeWithText(app.getString(R.string.island_rule_save)).assertExists()
+            compose.onNodeWithText(app.getString(R.string.island_rule_group)).assertExists()
+            compose.onNodeWithTag("rule_editor_when").performScrollTo().performClick()
+            compose.onNodeWithText(app.getString(R.string.island_rule_group)).assertDoesNotExist()
+            compose.onNodeWithText(app.getString(R.string.island_rule_mode)).assertExists()
+            compose.onNodeWithTag("rule_editor_how").performScrollTo().performClick()
+            compose.onNodeWithText(app.getString(R.string.island_rule_mode)).assertDoesNotExist()
             click(R.string.island_rule_editor_presentation, scroll = true)
-            click(R.string.island_rule_expanded, scroll = true)
-            click(R.string.island_rule_back)
+            click(R.string.island_rule_expanded)
             click(R.string.island_rule_exception_short, scroll = true)
             click(R.string.island_rule_exception_fullscreen, scroll = true)
-            click(R.string.island_rule_back)
             compose.runOnIdle { assertEquals(listOf(original), DisplayRule.read(settings.getString(key))) }
-            click(R.string.island_rule_back)
-            click(R.string.island_rule_step_review)
-            compose.onNodeWithText(app.getString(R.string.island_rule_review_title)).assertExists()
-            compose.onNodeWithText(app.getString(R.string.island_rule_options_inheritance)).assertDoesNotExist()
-            compose.onNodeWithTag("rule_review_priority").performScrollTo().performClick()
+            compose.onNodeWithTag("rule_editor_priority").performScrollTo().performClick()
             compose.onNodeWithText(app.getString(R.string.island_rule_options_inheritance)).assertExists()
             val inherited = listOf(
                 R.string.island_rule_grouping, R.string.island_rule_group_icon, R.string.island_rule_pulse,
@@ -112,6 +104,11 @@ class IslandRuleEditorTest {
             compose.onNodeWithText("Travel alerts").assertExists()
             click(R.string.island_rule_add)
             compose.onNode(isDialog()).assertDoesNotExist()
+            compose.onNodeWithText(app.getString(R.string.island_rule_name)).performScrollTo().performTextInput("Unsaved rule")
+            click(android.R.string.cancel)
+            compose.onNodeWithText(app.getString(R.string.island_rule_title)).assertExists()
+            compose.onNodeWithText("Unsaved rule").assertDoesNotExist()
+            click(R.string.island_rule_add)
             compose.onNode(hasContentDescription(app.getString(R.string.content_desc_back))).performClick()
             compose.onNodeWithText(app.getString(R.string.island_rule_title)).assertExists()
         } finally {
@@ -145,7 +142,7 @@ class IslandRuleEditorTest {
     }
 
     @Test
-    fun providerReviewKeepsSpecificIdScopedToOneApp() {
+    fun providerEditorKeepsSpecificIdScopedToOneApp() {
         val app = InstrumentationRegistry.getInstrumentation().targetContext
         val settings = SettingsRepository(object : ContextWrapper(app) {
             override fun getSharedPreferences(name: String, mode: Int) =
@@ -169,22 +166,17 @@ class IslandRuleEditorTest {
             compose.setContent {
                 MaterialTheme { IslandRuleScreen(rule.encode(), onClose = {}, settings = settings) }
             }
-            compose.onNode(hasText(app.getString(R.string.island_rule_step_review)) and hasClickAction()).performClick()
             compose.onNodeWithText("Weather pill").assertExists()
-            compose.onNodeWithText("weather").assertDoesNotExist()
-            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertDoesNotExist()
-
-            compose.onNodeWithTag("rule_review_content").performScrollTo().performClick()
             compose.onNodeWithText("weather").assertExists()
             compose.onNodeWithText(app.getString(R.string.island_rule_provider_pill)).assertExists()
-
-            compose.onNodeWithTag("rule_review_how").performScrollTo().performClick()
-            compose.onNodeWithText("weather").assertDoesNotExist()
-            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertExists()
-            compose.onNodeWithText(app.getString(R.string.island_rule_priority_help)).assertDoesNotExist()
-
-            compose.onNodeWithTag("rule_review_priority").performScrollTo().performClick()
             compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertDoesNotExist()
+
+            compose.onNodeWithTag("rule_editor_how").performScrollTo().performClick()
+            compose.onNodeWithText("weather").assertDoesNotExist()
+            compose.onNode(hasText(app.getString(R.string.island_rule_view_help_title)) and hasClickAction()).performScrollTo().performClick()
+            compose.onNodeWithText(app.getString(R.string.island_rule_provider_action_help)).assertExists()
+
+            compose.onNodeWithTag("rule_editor_priority").performScrollTo().performClick()
             compose.onNodeWithText(app.getString(R.string.island_rule_priority_help)).assertExists()
             compose.runOnIdle { assertEquals(listOf(rule), DisplayRule.read(settings.getString(key))) }
         } finally {

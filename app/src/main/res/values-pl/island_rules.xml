@@ -42,7 +42,7 @@
     <string name="island_rule_auto_bubble">W dodatkowym dymku, gdy jest włączony</string>
     <string name="island_rule_inline">Zawsze na wyspie</string>
     <string name="island_notif_section_messages">Konwersacje i powtórzenia</string>
-    <string name="island_notif_section_queue">Kolejka i czas wyświetlania</string>
+    <string name="island_notif_section_queue">Kolejka</string>
     <string name="island_rule_empty">Nie masz jeszcze własnych reguł. Obowiązują ustawienia ogólne.</string>
     <string name="island_rule_exception_short">Wyjątki od ukrywania</string>
     <string name="island_rule_enabled">Włącz regułę</string>
@@ -113,15 +113,13 @@
     <string name="island_rule_layout_help">Stuknij grupę w Panelu podręcznym, aby zobaczyć wiadomości. Stuknij ikonę grupy w karuzeli, aby zobaczyć listę i wybrać powiadomienie. Wpisy z regułą „Pokaż osobno” pozostają poza grupami.</string>
     <string name="island_rule_open_group">Zobacz wszystkie (%1$d)</string>
     <string name="island_rule_group_count">%1$s · %2$d</string>
-    <string name="island_rule_step_review">Podsumuj</string>
-    <string name="island_rule_review_title">Podsumowanie reguły</string>
     <string name="island_rule_name">Nazwa reguły (opcjonalna)</string>
     <string name="island_rule_name_help">Nazwa pomaga znaleźć regułę. Nie zmienia jej działania.</string>
     <string name="island_rule_more_apps">i jeszcze %1$d</string>
     <string name="island_rule_priority_title">Priorytet i dziedziczenie</string>
     <string name="island_rule_notification_help_title">Jak działa grupowanie?</string>
     <string name="island_rule_view_help_title">Jak działają widoki?</string>
-    <string name="island_rule_review_inherited">Dziedziczone ustawienia — %1$s</string>
+    <string name="island_rule_review_inherited">Dziedziczone ustawienia: %1$s</string>
     <string name="island_rule_details_shown">Szczegóły widoczne</string>
     <string name="island_rule_details_hidden">Szczegóły ukryte</string>
     <string name="island_rule_priority_help">Wygrywa najdokładniejsza aktywna reguła. Przy remisie decyduje kolejność zapisu.</string>
@@ -150,4 +148,12 @@
     <string name="island_source_bulk_apply">Zastosuj zmiany</string>
     <string name="island_source_bulk_confirm">Zastosować do wszystkich pasujących źródeł?</string>
     <string name="island_source_bulk_scope">Co najmniej jedna wybrana opcja dotyczy %1$d z %2$d źródeł. Osobne reguły wyświetlania nie zmienią się.</string>
+    <string name="island_rule_delete_confirm">Usunąć tę regułę?</string>
+    <string name="island_defaults_visibility_title">Widoczność</string>
+    <string name="island_defaults_visibility_desc">Ekran, blokada, liczba elementów i pasek stanu.</string>
+    <string name="island_defaults_notification_desc">Filtry, podglądy, rozmowy i kolejka.</string>
+    <string name="island_defaults_bubbles_title">Dymki i dodatki</string>
+    <string name="island_defaults_bubbles_desc">Położenie, liczba i zawartość dymków.</string>
+    <string name="island_defaults_brief_desc">Widoczność i ustawienia podsumowania dnia.</string>
+    <string name="island_notification_panel_settings_title">Panel powiadomień</string>
 </resources>

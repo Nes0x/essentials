@@ -8,14 +8,14 @@ A fork of [Essentials by Sameera Sandakelum and contributors](https://github.com
 
 1. Install the signed Nes0x APK on Android 8 or later.
 2. Open Essentials, enable **Island** and grant access for the features you want.
-3. Pick your apps and gestures in **Island → Notifications**.
+3. Choose apps and previews in **Display rules → Defaults → Notifications**. Open the gear next to **Show notifications** for panel gestures.
 
 **Switching from the original Essentials or another build?** Export your settings first. Android may require uninstalling an app signed with a different key. If you already use the signed Nes0x fork, update through Essentials.
 
 ## What this fork adds
 
 - Choose which notifications appear on the Island, how they’re grouped and which panel opens with a swipe.
-- Change defaults for several Island sources at once in **Display rules → Defaults → By source**.
+- Edit rules on one screen or change defaults for multiple sources in **Display rules → Defaults → By source**.
 - Hide modules you don't use and pause supported background tasks without losing settings.
 - Show your own pills and cards with the optional [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration) add-on.
 

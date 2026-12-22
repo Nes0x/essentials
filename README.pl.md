@@ -8,14 +8,14 @@ Fork [Essentials stworzonego przez Sameerę Sandakeluma i współtwórców](http
 
 1. Zainstaluj podpisany APK Nes0x na Androidzie 8 lub nowszym.
 2. Otwórz Essentials, włącz **Wyspę** i przyznaj uprawnienia do funkcji, których chcesz używać.
-3. Wybierz aplikacje i gesty w **Wyspa → Powiadomienia**.
+3. W **Regułach wyświetlania → Ustawienia domyślne → Powiadomienia** wybierz aplikacje i podglądy. Koło zębate obok **Pokazuj powiadomienia** otwiera ustawienia panelu.
 
 **Przechodzisz z oryginalnego Essentials lub innej kompilacji?** Najpierw wyeksportuj ustawienia. Android może wymagać odinstalowania aplikacji podpisanej innym kluczem. Jeśli masz już podpisany fork Nes0x, zaktualizuj go w Essentials.
 
 ## Co dodaje fork?
 
 - Wybierasz, które powiadomienia trafiają na wyspę, jak się grupują i który panel otwiera gest.
-- Zmieniasz ustawienia wielu źródeł naraz w **Regułach wyświetlania → Ustawienia domyślne → Według źródła**.
+- Edytujesz reguły na jednym ekranie lub zmieniasz ustawienia wielu źródeł w **Regułach wyświetlania → Ustawienia domyślne → Według źródła**.
 - Ukrywasz nieużywane moduły, a tam, gdzie jest taka opcja, wstrzymujesz ich działanie w tle bez utraty ustawień.
 - Dodajesz własne pigułki i karty przez opcjonalny dodatek [Tasker Island Integration](https://github.com/Nes0x/TaskerIslandIntegration).
 

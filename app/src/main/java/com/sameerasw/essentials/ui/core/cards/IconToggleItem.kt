@@ -85,6 +85,7 @@ fun IconToggleItem(
     dragHandle: (@Composable () -> Unit)? = null,
     leadingIcon: (@Composable () -> Unit)? = null,
     statusMessage: FeatureMessage? = null,
+    showSettingsWhenOff: Boolean = false,
 ) {
     val view = LocalView.current
     val finalIconRes = icon ?: iconRes
@@ -317,7 +318,7 @@ fun IconToggleItem(
                         ) {
                             renderMessage()
                             if (statusMessage == null) LocalIconToggleStatus.current?.invoke()
-                            if (onSettingsClick != null && enabled && finalIsChecked) {
+                            if (onSettingsClick != null && enabled && (finalIsChecked || showSettingsWhenOff)) {
                                 IconButton(
                                     onClick = {
                                         HapticUtil.performVirtualKeyHaptic(view)
