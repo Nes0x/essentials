@@ -93,7 +93,7 @@ class NotificationListener : NotificationListenerService() {
         fun onNotificationAlertPosted(alert: ActiveNotificationAlert)
         fun onNotificationAlertRemoved(key: String)
         fun onNotificationAlertsInvalidated() {}
-        fun onQuickSilentAlertsChanged(key: String) {}
+        fun onManualPanelAlertsChanged(key: String) {}
     }
 
     companion object {
@@ -1161,6 +1161,11 @@ class NotificationListener : NotificationListenerService() {
             scheduleProgressRefresh()
         }
 
+        // The manual panels track native active keys independently of popup eligibility.
+        if (IslandShade.isOpen && update != NotificationRepostFilter.Update.REPOST) {
+            val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
+            listenersCopy.forEach { it.onManualPanelAlertsChanged(sbn.key) }
+        }
         val bubble = bubbleDisposition(sbn)
         if (sbn.notification.visibility == Notification.VISIBILITY_SECRET || isHandledAsProgress(sbn) || bubble == BubbleDisposition.HIDE) {
             alertDeliveries.invalidate(sbn.key)
@@ -1182,12 +1187,6 @@ class NotificationListener : NotificationListenerService() {
             deliverAlertAsync(sbn) {
                 hubAlertOf(sbn, rankingMap)?.copy(editOnly = update == NotificationRepostFilter.Update.EDIT)
             }
-        } else if (update != NotificationRepostFilter.Update.REPOST &&
-            IslandShade.isOpen && IslandShade.quick && IslandShade.gestures.quickShowSilent
-        ) {
-            // A non-heads-up post can change the manual list, but must not enter the Island queue.
-            val listenersCopy = synchronized(alertListeners) { alertListeners.toList() }
-            listenersCopy.forEach { it.onQuickSilentAlertsChanged(sbn.key) }
         }
 
         val pm = getSystemService(POWER_SERVICE) as PowerManager
@@ -2311,7 +2310,14 @@ class NotificationListener : NotificationListenerService() {
     fun hubAlertsAsync(onResult: (List<ActiveNotificationAlert>?) -> Unit) {
         runOffMain {
             val alerts = safeActiveNotifications()?.let { active ->
-                active.mapNotNull { sbn -> hubAlertOf(sbn, null, active)?.let { sbn to it } }
+                active.mapNotNull { sbn ->
+                    try {
+                        hubAlertOf(sbn, null, active)?.let { sbn to it }
+                    } catch (e: RuntimeException) {
+                        Log.w("NotificationListener", "Unable to extract an active notification", e)
+                        null
+                    }
+                }
                     .sortedByDescending { it.second.timestamp }
             }
             alertHandler.post {
