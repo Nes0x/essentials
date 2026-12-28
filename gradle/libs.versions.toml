@@ -52,7 +52,7 @@ graphicsShapes = "1.1.0"
 media3 = "1.10.1"
 wearRemoteInteractions = "1.2.0"
 genaiSchema = "1.0.0-alpha1"
-appfunctions = "1.0.0-alpha10"
+appfunctions = "1.1.0-alpha02"
 zxing = "3.5.3"
 
 [libraries]
