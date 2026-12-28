@@ -2,6 +2,9 @@
 
 **English** · [Polski](README.pl.md)
 
+> [!IMPORTANT]
+> Development of this fork has moved to **[Nesland](https://github.com/Nes0x/Nesland)**, a standalone Android Island app based on Essentials. It includes a customizable Island, notification and display rules, a built-in Creator, and automation integrations. This fork is no longer actively maintained; its existing source and releases remain available. [Original Essentials](https://github.com/sameerasw/essentials) continues independently.
+
 A fork of [Essentials by Sameera Sandakelum and contributors](https://github.com/sameerasw/essentials). The Island next to your camera shows notifications, timers and media without opening another app.
 
 ## Get started

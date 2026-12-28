@@ -2,6 +2,9 @@
 
 [English](README.md) · **Polski**
 
+> [!IMPORTANT]
+> Rozwój tego forka jest kontynuowany w **[Nesland](https://github.com/Nes0x/Nesland)** - samodzielnej aplikacji na Androida opartej na Essentials. Zawiera konfigurowalną wyspę, reguły wyświetlania i powiadomień, wbudowany kreator oraz integracje z automatyką. Ten fork nie jest już aktywnie rozwijany; dotychczasowy kod i wydania pozostają dostępne. [Oryginalny Essentials](https://github.com/sameerasw/essentials) jest rozwijany niezależnie.
+
 Fork [Essentials stworzonego przez Sameerę Sandakeluma i współtwórców](https://github.com/sameerasw/essentials). Wyspa obok aparatu pokazuje powiadomienia, minutniki i odtwarzacz bez otwierania innej aplikacji.
 
 ## Szybki start
